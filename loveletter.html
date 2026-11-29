@@ -854,7 +854,7 @@ function applyGame(s,a,v){
 /* ---------- shared views ---------- */
 function topbar(){
   const R=G.R;
-  return `<div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button>
+  return `<div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="grules" aria-label="규칙 보기" style="font-weight:900">?</button>
   <div class="stat"><span>라운드 <b>${G.roundNo}</b></span><span>남은 덱 <b>${R.deck.length+(NET()?dealPending():0)}</b>장</span><span>목표 <b>♥${G.target}</b></span></div>
   <button class="ib" data-a="info" aria-label="게임 정보">ⓘ</button></div>`;
 }
@@ -1438,7 +1438,7 @@ function renderLobby(){
   if(host){
     const tlSeg=`<h2 style="margin-top:14px">시간제한 <small>(한 차례당)</small></h2><div class="seg">${[0,15,30,60].map(x=>`<button class="segb ${(O.tl||0)===x?'on':''}" data-a="o-tl" data-v="${x}"><b>${x?x+'초':'없음'}</b></button>`).join('')}</div>
       <p class="hint">시간이 지나면 AI처럼 자동으로 진행돼요.</p>`;
-    if(BUILD==='artifact')return `<button class="backlink" data-a="menu">☰ 메뉴</button>
+    if(BUILD==='artifact')return `<button class="backlink" data-a="menu">☰ 메뉴</button><button class="backlink" data-a="grules" aria-label="규칙 보기" style="margin-left:6px;font-weight:900">?</button>
     <div class="panel"><h2>참가자 ${n}명 <small>· ${ed.label} (${ed.min}~${ed.max}인)</small></h2>${rows}
       <button class="btn ghost" style="width:100%;margin:10px 0 0;color:var(--ink);border-color:var(--line)" data-a="o-addbot" ${n>=ed.max?'disabled':''}>🤖 AI 플레이어 추가</button>
       <p class="hint">토큰 ${ed.tokens[Math.min(Math.max(n,2),ed.max)]}개를 먼저 모으면 승리</p>${tlSeg}</div>
@@ -1446,7 +1446,7 @@ function renderLobby(){
     <p class="hint">친구들과 함께하려면 <a href="${MULTI_URL}" target="_blank" rel="noopener" style="color:#ffd27a">멀티용 주소 ↗</a></p>`;
     if(!O.qr)makeQR();
     const url=pageURL()+'#room-'+O.code;
-    return `<button class="backlink" data-a="menu">☰ 메뉴</button>${conn}
+    return `<button class="backlink" data-a="menu">☰ 메뉴</button><button class="backlink" data-a="grules" aria-label="규칙 보기" style="margin-left:6px;font-weight:900">?</button>${conn}
     <div class="panel qrbox"><h2>QR을 찍어 입장하세요</h2>
       ${O.qr?`<img src="${O.qr}" alt="입장 QR 코드">`:'<p class="hint">QR 코드를 만드는 중…</p>'}
       <div class="bigcode">${esc(O.code.toUpperCase())}</div>
@@ -1459,7 +1459,7 @@ function renderLobby(){
     <button class="btn big rose" data-a="o-start" ${n<ed.min||n>ed.max?'disabled':''}>${n<ed.min?'참가자를 기다리는 중…':n>ed.max?`최대 ${ed.max}명까지 가능해요`:'게임 시작 (카드 나눠 주기)'}</button>`;
   }
   const inList=list.some(p=>p.pid===O.pid);
-  return `<button class="backlink" data-a="menu">☰ 메뉴</button>${conn}
+  return `<button class="backlink" data-a="menu">☰ 메뉴</button><button class="backlink" data-a="grules" aria-label="규칙 보기" style="margin-left:6px;font-weight:900">?</button>${conn}
   <div class="banner"><div class="crown">💌</div><div class="turnlabel">방 ${esc(O.code.toUpperCase())}</div>
     <h1 class="serif">${esc(O.name)}</h1>
     <p>${!O.hostSeen&&O.relay?'중계 서버로 방장에게 연결하는 중…':!O.hostSeen?(O.notFound?'방을 찾지 못했어요. 코드가 맞는지, 방장 화면이 켜져 있는지 확인해 주세요. (자동으로 다시 시도 중)':'방장에게 연결하는 중…'):inList?'방장이 게임을 시작하면 카드를 받아요.':'입장 처리 중…'}</p></div>

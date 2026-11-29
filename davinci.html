@@ -524,7 +524,7 @@ function render(){
   const isCurMe=A===ME&&ph!=='end';
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>
      <span class="ttl">다빈치 코드 · ${G.turnNo}번째 차례${G.opts.joker?' · 조커':''}</span>${hgHTML}
      ${cnt?'<button class="ib" data-a="count">📊 카운팅</button>':''}
      <button class="ib ${CFG.sfx?'':'off'}" data-a="snd" aria-label="소리">${CFG.sfx?'🔊':'🔇'}</button></div>
