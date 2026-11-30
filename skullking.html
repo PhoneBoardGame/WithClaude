@@ -1319,7 +1319,8 @@ function render(){
   const canPlayNow=my&&ph==='play';
   const n=M.hand.length,W=Math.min(innerWidth,520)-24,cw=n>7?50:56,gap=n>1?Math.min(6,(W-cw*n)/(n-1)):0;
   const hand=M.hand.map((c,i)=>{const ok=canPlayNow&&canPlay(G,ME,i);
-    return cardHTML(c,{sel:UI.sel===i,dim:canPlayNow&&!ok,pick:ok,attr:`style="margin-left:${i?gap:0}px;--cw:${cw}px" ${ok?`data-a="card" data-i="${i}"`:''}`})}).join('');
+    const act=ok?`data-a="card" data-i="${i}"`:(!canPlayNow&&c.k!=='n'?`data-a="cinfo" data-h="${i}"`:''); // 낼 수 없을 땐 특수 카드 설명
+    return cardHTML(c,{sel:UI.sel===i,dim:canPlayNow&&!ok,pick:ok||!!act,attr:`style="margin-left:${i?gap:0}px;--cw:${cw}px" ${act}`})}).join('');
   // 예측 / 행동
   let acts='';
   if(ph==='bid'&&!M.ai){
@@ -1534,7 +1535,7 @@ document.addEventListener('click',e=>{
   case 'score':openSheet('score');break;
   case 'count':openSheet('count');break;
   case 'lastt':openSheet('last');break;
-  case 'cinfo':{let e=null,back=false;if(b.dataset.t!=null)e=G.trick[+b.dataset.t];else if(b.dataset.l!=null&&G.last){e=G.last.trick[+b.dataset.l];back=true}
+  case 'cinfo':{let e=null,back=false;if(b.dataset.h!=null){const c=G.players[ME].hand[+b.dataset.h];if(c)e={c}}else if(b.dataset.t!=null)e=G.trick[+b.dataset.t];else if(b.dataset.l!=null&&G.last){e=G.last.trick[+b.dataset.l];back=true}
     if(e)openSheet('cinfo',{c:e.c,as:e.as,p:e.p,back});break}
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
