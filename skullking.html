@@ -212,9 +212,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pc .pn{font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px}
 .pc .pb{margin-top:3px;white-space:nowrap;display:flex;justify-content:center;gap:4px;flex-wrap:wrap;font-weight:800;color:#e3edf2}
 .pc .bw{white-space:nowrap}
+.bwb{display:inline-flex;gap:4px;justify-content:center;align-items:center;border:1.5px solid transparent;border-radius:7px;padding:1px 4px;transition:border-color .3s,background .3s}
+.opps.narrow .bwb{flex-direction:column;gap:0;padding:1px 2px}.bwb.me{margin-left:2px}
 .pc .ok{color:var(--ok);font-size:15px;line-height:1}.pc .mute{color:var(--mute)}
 .pc .ps{color:var(--mute);font-size:11px;margin-top:2px;white-space:nowrap}
-.opps.narrow .pc{font-size:11px;border-radius:9px}.opps.narrow .pc .pn{font-size:11.5px}.opps.narrow .pc .pb{font-size:10.5px;gap:1px;flex-direction:column;align-items:center}.opps.narrow .pc .ps{font-size:10px}
+.opps.narrow .pc{font-size:11px;border-radius:9px}.opps.narrow .pc .pn{font-size:11.5px}.opps.narrow .pc .pb{font-size:10.5px;gap:1px;align-items:center}.opps.narrow .pc .ps{font-size:10px}
 .trick{flex:1;min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:22px;margin:8px 10px 6px;padding:10px 8px 22px;position:relative;
   background:radial-gradient(ellipse at center,rgba(46,138,168,.38),rgba(0,0,0,.18) 75%);border:1px solid var(--line)}
 .trick.done{background:radial-gradient(ellipse at center,rgba(242,193,78,.22),rgba(0,0,0,.18) 75%)}
@@ -1168,6 +1170,14 @@ const SP_DESC={
   sk:['해적을 포함해 모든 카드를 이겨요.','단, 같은 판에 인어가 나오면 인어에게 잡혀요!','스컬킹으로 시작한 판은 내야 하는 카드 종류가 없어요.','보너스: 잡은 해적 하나당 +30'],
   mer:['숫자 카드를 모두 이기지만 해적에게 져요.','같은 판에 스컬킹이 있으면 인어가 이겨요 (보너스 +40).','인어끼리는 먼저 낸 쪽이 이겨요. 인어로 시작한 판은 내야 하는 카드 종류가 없어요.']};
 const cname=c=>c.k==='n'?SUIT_IC[c.s]+' '+SUIT_NAME[c.s]+' '+c.v:SP_IC[c.k]+' '+SP_NAME[c.k];
+/* 예측 상태 테두리: 맞히는 중이면 파랑(라운드가 갈수록 진하게), 넘었거나 이제 못 맞히면 빨강 */
+function bidState(P){
+  if(P.bid==null||P.bid<0||G.phase==='bid')return '';
+  const R=P.hand.length,won=P.won;
+  if(won>P.bid||won+R<P.bid)return 'border-color:#ff4d4d;background:rgba(255,77,77,.16)';
+  if(won===P.bid){const pr=G.h?(G.h-R)/G.h:1,a=(.25+.75*pr).toFixed(2);return `border-color:rgba(80,160,255,${a});background:rgba(80,160,255,${(a*.22).toFixed(2)})`}
+  return '';
+}
 function pname(p){return p===ME?'나':G.players[p].name}
 
 /* ---------- 설정 화면 ---------- */
@@ -1215,7 +1225,7 @@ function render(){
   const opp=order.map((p,k)=>{
     const P=G.players[p],cur=(ph==='play'&&G.cur===p),me=p===ME,lead=k===0&&ph!=='round'&&ph!=='end';
     const st=ph==='bid'?(P.bid!=null?'<span class="ok">✓</span>':'<span class="mute">…</span>')
-      :`<span class="bw">🎯${P.bid}</span><span class="bw">🏆${P.won}</span>`;
+      :`<span class="bwb" style="${bidState(P)}"><span class="bw">🎯${P.bid}</span><span class="bw">🏆${P.won}</span></span>`;
     const off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const done=ph==='play'&&played.has(p);
     return `<div class="pc ${cur?'cur':''} ${me?'me':''} ${lead?'lead':''} ${done?'done':''}" data-px="${esc(P.pid||'')}">${lead?'<span class="leadb">⚓1</span>':(ph!=='round'&&ph!=='end'?`<span class="ordb">${k+1}</span>`:'')}<div class="pn">${wide?(me?'🙂 ':P.ai?'🤖 ':'🙂 '):''}${me?'나':esc(P.name)}${off?'📴':''}</div><div class="pb">${st}</div><div class="ps">${P.score}점</div></div>`;
@@ -1259,7 +1269,7 @@ function render(){
    <div class="opps ${wide?'wide':'narrow'}">${opp}</div>
    ${trick}
    <div class="mine">
-     <div class="me-h ${my?'cur':''} ${meLead?'lead':''}" data-px="${esc(M.pid||'')}">${meLead?'<span class="leadb">⚓ 선</span>':''}🙂 <b>${esc(M.name)}</b>${ph==='bid'?(M.bid!=null?` · 🎯 <b>${M.bid}</b>`:''):` · 🎯 <b>${M.bid}</b> · 🏆 <b>${M.won}</b>`} · ${M.score}점${my&&ph==='play'?'<span class="myturn">내 차례</span>':''}</div>
+     <div class="me-h ${my?'cur':''} ${meLead?'lead':''}" data-px="${esc(M.pid||'')}">${meLead?'<span class="leadb">⚓ 선</span>':''}🙂 <b>${esc(M.name)}</b>${ph==='bid'?(M.bid!=null?` · 🎯 <b>${M.bid}</b>`:''):` <span class="bwb me" style="${bidState(M)}">🎯 <b>${M.bid}</b> · 🏆 <b>${M.won}</b></span>`} · ${M.score}점${my&&ph==='play'?'<span class="myturn">내 차례</span>':''}</div>
      <div class="hand">${hand}</div>
      ${acts}
      ${CFG.help?`<div class="help">${help}</div>`:''}
