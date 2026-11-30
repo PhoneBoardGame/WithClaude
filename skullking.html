@@ -219,7 +219,7 @@ button{font:inherit;color:inherit;cursor:pointer}
   background:radial-gradient(ellipse at center,rgba(46,138,168,.38),rgba(0,0,0,.18) 75%);border:1px solid var(--line)}
 .trick.done{background:radial-gradient(ellipse at center,rgba(242,193,78,.22),rgba(0,0,0,.18) 75%)}
 .tinfo{font-size:13px;color:#d8e6ec;margin-bottom:10px;text-align:center;line-height:1.4}.tinfo b{color:var(--gold)}.gold{color:var(--gold);font-weight:800}
-.tcs{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+.tcs{display:flex;flex-wrap:wrap;justify-content:center;gap:20px 7px;padding-top:14px}
 .tc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#cfe0e8;max-width:66px}
 .tc span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
 .tc.won span{color:var(--gold);font-weight:800}
@@ -289,6 +289,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .legend .lg{display:inline-block;width:11px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px;background:#5a8aa0}
 .legend .lg.cg{opacity:.25}.legend .lg.cm{box-shadow:0 0 0 2px #6ab7ff}
 .sheet{position:relative}
+.tc{position:relative}
+.tc.best .cd{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(242,193,78,.45)}
+.bestb{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap;font-size:10px;font-weight:900;color:#3a2200;background:var(--gold);border-radius:99px;padding:1px 6px;z-index:2}
 .tc.info{cursor:pointer}.tc.info .cd{outline:1.5px dashed rgba(255,255,255,.45);outline-offset:2px}
 .tinfo small.mute{color:var(--mute);font-size:11.5px}
 .cinfo{text-align:center;position:relative}.cinfo .cbig{display:flex;justify-content:center;margin:6px 0 10px}.cinfo .cbig .cd{--cw:92px}
@@ -1191,7 +1194,8 @@ function render(){
   // 가운데: 이번 판
   const tr=G.trick,ls=ledSuit(tr);
   const twi=ph==='trick'&&G.tw?G.tw.i:-1;
-  const trickCards=tr.map((e,i)=>`<div class="tc ${i===twi?'won':''} ${e.c.k!=='n'?'info':''}" ${e.c.k!=='n'?`data-a="cinfo" data-t="${i}"`:''}>${cardHTML(e.c,{as:e.as,win:i===twi,cls:'cmid'})}<span>${esc(pname(e.p))}</span></div>`).join('');
+  const best=ph==='play'&&tr.length>=2?trickWinner(tr):-1; // 지금 상태로 이 판을 가져갈 카드
+  const trickCards=tr.map((e,i)=>`<div class="tc ${i===twi?'won':''} ${i===best?'best':''} ${e.c.k!=='n'?'info':''}" ${e.c.k!=='n'?`data-a="cinfo" data-t="${i}"`:''}>${i===best?'<em class="bestb">가장 강함</em>':''}${cardHTML(e.c,{as:e.as,win:i===twi,cls:'cmid'})}<span>${esc(pname(e.p))}</span></div>`).join('');
   let tinfo='';
   if(ph==='bid')tinfo=`<b>${G.round}라운드</b> · 카드 ${G.h}장 · 몇 판 이길지 예측하세요<br><span class="leadline">⚓ 선 플레이어: <b>${esc(pname(G.lead))}</b></span>`;
   else if(ph==='trick'&&G.tw)tinfo=`🏆 <b>${esc(pname(G.tw.p))}</b> 승리${G.tw.bonus?` · <span class="gold">보너스 +${G.tw.bonus}</span>`:''}`;
