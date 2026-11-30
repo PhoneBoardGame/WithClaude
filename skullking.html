@@ -302,6 +302,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tsuit svg{width:18px;height:20px;vertical-align:-5px}
 .pc.lead,.me-h.lead{border-color:#f2c14e}
 .leadb{position:absolute;top:-15px;left:50%;transform:translateX(-50%);z-index:2;padding:1px 6px;line-height:1.3;border-radius:99px;background:linear-gradient(#ffe08a,#e3a92b);color:#3a2200;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.45);border:1px solid #fff3c4;white-space:nowrap}
+.ordb{position:absolute;top:-10px;left:50%;transform:translateX(-50%);z-index:2;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#163a50;border:1px solid rgba(255,255,255,.35);color:#d9e6ec;font-size:11px;font-weight:900;line-height:17px;box-shadow:0 2px 5px rgba(0,0,0,.4)}
 .me-h{position:relative}.me-h .leadb{top:-11px;left:auto;right:8px;transform:none}
 .leadline{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(242,193,78,.16);border:1px solid rgba(242,193,78,.5)}
 
@@ -1185,7 +1186,7 @@ function render(){
       :`<span class="bw">🎯${P.bid}</span><span class="bw">🏆${P.won}</span>`;
     const off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const done=ph==='play'&&played.has(p);
-    return `<div class="pc ${cur?'cur':''} ${me?'me':''} ${lead?'lead':''} ${done?'done':''}" data-px="${esc(P.pid||'')}">${lead?'<span class="leadb">⚓선</span>':''}<div class="pn">${wide?(me?'🙂 ':P.ai?'🤖 ':'🙂 '):''}${me?'나':esc(P.name)}${off?'📴':''}</div><div class="pb">${st}</div><div class="ps">${P.score}점</div></div>`;
+    return `<div class="pc ${cur?'cur':''} ${me?'me':''} ${lead?'lead':''} ${done?'done':''}" data-px="${esc(P.pid||'')}">${lead?'<span class="leadb">⚓1</span>':(ph!=='round'&&ph!=='end'?`<span class="ordb">${k+1}</span>`:'')}<div class="pn">${wide?(me?'🙂 ':P.ai?'🤖 ':'🙂 '):''}${me?'나':esc(P.name)}${off?'📴':''}</div><div class="pb">${st}</div><div class="ps">${P.score}점</div></div>`;
   }).join('');
   // 가운데: 이번 판
   const tr=G.trick,ls=ledSuit(tr);
