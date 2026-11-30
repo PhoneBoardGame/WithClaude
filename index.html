@@ -74,6 +74,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .invite{display:block;width:100%;padding:15px;border-radius:16px;border:0;font:inherit;font-size:16.5px;font-weight:800;color:#14233a;cursor:pointer;
   background:linear-gradient(180deg,#ffe08a,#ffc94a);box-shadow:0 5px 0 #b8862a,0 10px 22px rgba(0,0,0,.35)}
 .invite:active{transform:translateY(3px);box-shadow:0 2px 0 #b8862a}
+.game .meta .tag{color:#ffe7a3;font-weight:800}
 .invsub{text-align:center;color:var(--mute);font-size:12px;margin:8px 0 0}
 .lob{padding:14px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);box-shadow:0 8px 22px rgba(0,0,0,.3)}
 .lh{display:flex;align-items:center;gap:6px}
@@ -153,71 +154,60 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
     <h1>휴대폰에서 즐기는 보드게임</h1>
     <p>각자 휴대폰으로 함께하거나, AI와 혼자 연습해요</p>
   </header>
-  <div class="hint-snd" id="sndHint">화면을 한 번 누르면 음악이 시작돼요</div>
   <section id="lobby"></section>
 
-  <div class="viewbar"><span class="cnt" id="gcnt"></span><div class="seg" role="group" aria-label="게임 목록 보기 방식"><button data-v="list">☰ 리스트</button><button data-v="grid">▦ 요약</button></div></div>
+  <div class="viewbar"><span class="cnt" id="gcnt"></span><div class="seg" role="group" aria-label="게임 목록 보기 방식"><button data-v="list" aria-label="리스트로 보기" title="리스트">☰</button><button data-v="grid" aria-label="요약으로 보기" title="요약">▦</button></div></div>
   <nav class="list">
     <div class="game kraken" data-game="kraken">
       <a class="main" href="kraken.html">
       <span class="ic">🐙</span>
-      <span class="tx"><b>노 터치 크라켄</b><span class="desc">보물은 찾고 크라켄은 피하라! 정체를 숨기는 블러핑 게임</span>
-        <span class="meta"><span>👥 4~8명</span><span>⏱ 15분</span></span></span></a>
+      <span class="tx"><b>노 터치 크라켄</b><span class="desc">보물은 찾고, 크라켄은 피하라!</span>
+        <span class="meta"><span>👥 4~8명</span><span>⏱ 15분</span><span class="tag">블러핑</span></span></span></a>
       <div class="acts"><a class="go" href="kraken.html">플레이</a><a class="tut" href="tutorial.html#kraken">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game love" data-game="loveletter">
       <a class="main" href="loveletter.html">
       <span class="ic">💌</span>
-      <span class="tx"><b>러브레터</b><span class="desc">카드 한 장으로 추리하고 견제하는 짧고 굵은 게임</span>
-        <span class="meta"><span>👥 2~6명</span><span>⏱ 20분</span></span></span></a>
+      <span class="tx"><b>러브레터</b><span class="desc">공주의 편지를 받을 사람은 누구?</span>
+        <span class="meta"><span>👥 2~6명</span><span>⏱ 20분</span><span class="tag">추리</span></span></span></a>
       <div class="acts"><a class="go" href="loveletter.html">플레이</a><a class="tut" href="tutorial.html#loveletter">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game celestia" data-game="celestia">
       <a class="main" href="celestia.html">
       <span class="ic">🎈</span>
-      <span class="tx"><b>셀레스티아</b><span class="desc">비행선을 타고 섬을 넘나드는 눈치 싸움 모험 게임</span>
-        <span class="meta"><span>👥 2~6명</span><span>⏱ 30분</span></span></span></a>
+      <span class="tx"><b>셀레스티아</b><span class="desc">끝까지 비행선에 남을 용기는?</span>
+        <span class="meta"><span>👥 2~6명</span><span>⏱ 30분</span><span class="tag">눈치</span></span></span></a>
       <div class="acts"><a class="go" href="celestia.html">플레이</a><a class="tut" href="tutorial.html#celestia">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game dhorse" data-game="darkhorse">
       <a class="main" href="darkhorse.html">
       <span class="ic">🏇</span>
-      <span class="tx"><b>다크호스</b><span class="desc">마권을 몰래 쥐고 경주 순서를 뒤집는 베팅 게임</span>
-        <span class="meta"><span>👥 2~6명</span><span>⏱ 15분</span></span></span></a>
+      <span class="tx"><b>다크호스</b><span class="desc">몰래 쥔 마권, 내 말을 1등으로!</span>
+        <span class="meta"><span>👥 2~6명</span><span>⏱ 15분</span><span class="tag">베팅</span></span></span></a>
       <div class="acts"><a class="go" href="darkhorse.html">플레이</a><a class="tut" href="tutorial.html#darkhorse">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game davinci" data-game="davinci">
       <a class="main" href="davinci.html">
       <span class="ic">🔢</span>
-      <span class="tx"><b>다빈치 코드</b><span class="desc">숨겨진 숫자 패를 추리해 상대의 코드를 깨뜨리는 게임</span>
-        <span class="meta"><span>👥 2~4명</span><span>⏱ 15분</span></span></span></a>
+      <span class="tx"><b>다빈치 코드</b><span class="desc">숨겨진 숫자를 추리해 코드를 깨라!</span>
+        <span class="meta"><span>👥 2~4명</span><span>⏱ 15분</span><span class="tag">추리</span></span></span></a>
       <div class="acts"><a class="go" href="davinci.html">플레이</a><a class="tut" href="tutorial.html#davinci">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game ciao" data-game="ciao">
       <a class="main" href="ciao.html">
       <span class="ic">🌉</span>
-      <span class="tx"><b>챠오챠오</b><span class="desc">주사위는 나만 본다! 허세로 늪 위의 다리를 건너는 게임</span>
-        <span class="meta"><span>👥 2~4명</span><span>⏱ 20분</span></span></span></a>
+      <span class="tx"><b>챠오챠오</b><span class="desc">나만 본 주사위, 믿을까 말까?</span>
+        <span class="meta"><span>👥 2~4명</span><span>⏱ 20분</span><span class="tag">블러핑</span></span></span></a>
       <div class="acts"><a class="go" href="ciao.html">플레이</a><a class="tut" href="tutorial.html#ciao">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
   </nav>
 
-  <div class="howto">
-    <b>함께하는 방법</b>
-    <ol>
-      <li>방장이 <b>초대하기</b>를 누르고, 친구들은 <b>QR</b>을 찍어 닉네임을 입력해요.</li>
-      <li>하고 싶은 게임에 <b>요청</b>을 누르고, 다 됐으면 <b>준비</b>를 눌러요.</li>
-      <li>모두 준비되면 방장이 <b>플레이</b>를 눌러요. 모두 그 게임으로 함께 이동해요.</li>
-      <li>게임 대기실에서 방장이 설정과 <b>AI 플레이어</b>를 정한 뒤 시작해요.</li>
-    </ol>
-  </div>
-  <footer>방장은 게임이 끝날 때까지 화면을 켜 두세요 · 게임이 끝나면 뒤로가기로 로비에 돌아와요</footer>
   <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p>
   <div id="ovl"></div>
 </div>
@@ -1729,7 +1719,7 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
     var box=$('#lobby'),inRoom=!!L.role,now=Date.now();
     document.querySelector('.list').classList.toggle('inroom',inRoom);
     if(!inRoom){
-      setH(box,'<button class="invite" data-a="invite">📨 친구 초대하기</button><p class="invsub">초대하면 친구들과 함께 게임을 고르고, 같이 이동해요</p>');
+      setH(box,'<button class="invite" data-a="invite">📨 친구 초대하기</button>');
     }else{
       var others=L.members.filter(function(m){return !m.host}),readyN=others.filter(function(m){return m.ready}).length;
       var chips=L.members.map(function(m){

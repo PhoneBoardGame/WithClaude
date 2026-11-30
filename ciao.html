@@ -7,7 +7,7 @@
 <title>챠오챠오</title>
 <style>
 .cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
-:root{--bg1:#1f4a35;--bg2:#0e2219;--gold:#ffd166;--ink:#f4f1e6;--mute:#a9c2b3;--line:rgba(255,255,255,.14);--ok:#6ee7a1;--bad:#ff7a7a;--wood:#b07a45;--wood2:#7d5130}
+:root{--ss-acc:var(--gold);--bg1:#1f4a35;--bg2:#0e2219;--gold:#ffd166;--ink:#f4f1e6;--mute:#a9c2b3;--line:rgba(255,255,255,.14);--ok:#6ee7a1;--bad:#ff7a7a;--wood:#b07a45;--wood2:#7d5130}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);
@@ -48,7 +48,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- 게임 ---------- */
 .game{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;gap:6px;padding:8px 10px 4px}
-.top .ttl{flex:1;font-weight:800;font-size:14px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl{flex:1;font-weight:800;font-size:13px;color:var(--mute);text-align:left;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:38px;height:36px;padding:0 9px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:15px;font-weight:800;white-space:nowrap}
 .ib.off{opacity:.45}
 .hg{font-weight:900;color:var(--gold);font-size:13px;min-width:38px;text-align:center}
@@ -170,6 +170,52 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank div small{margin-left:auto;color:var(--mute);font-weight:700}
 .think::after{content:"…";animation:dots 1s steps(3) infinite}
 @keyframes dots{0%{content:"."}33%{content:".."}66%{content:"..."}}
+/* 다리: 입체 발판 */
+.plank{border-top:7px solid #e0ac6e;border-bottom:6px solid #5a3a1e;border-left:1px solid #6b4526;border-right:1px solid #4a2f18;
+  background:repeating-linear-gradient(90deg,#9a663a 0 3px,#a8713f 3px 7px,#8f5d34 7px 9px)!important;
+  box-shadow:0 10px 0 -3px rgba(0,0,0,.28),0 14px 10px rgba(0,0,0,.35)!important;transform:perspective(220px) rotateX(10deg)}
+.plank.hi{box-shadow:0 0 0 3px var(--gold),0 0 18px rgba(255,209,102,.6),0 14px 10px rgba(0,0,0,.35)!important}
+.plank.hi2{box-shadow:0 0 0 3px #ff9a62,0 14px 10px rgba(0,0,0,.35)!important}
+.plank::after{content:"";position:absolute;left:30%;width:40%;bottom:-26px;height:20px;background:linear-gradient(#4a2f18,#2b1a0c);border-radius:0 0 3px 3px;z-index:-1}
+.bridge::before{display:none}
+.bridge{padding-bottom:14px}
+/* 늪 바닥 */
+.swamp{justify-content:flex-start!important;gap:18px!important;padding-top:14px!important}
+.mud{position:relative;margin-top:auto;border-radius:14px;padding:6px 8px 10px;background:linear-gradient(rgba(20,50,30,0),rgba(10,30,18,.55) 30%,rgba(6,20,12,.8));min-height:64px}
+.mudlbl{font-size:11.5px;font-weight:800;color:var(--mute);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.mudlbl b{color:#bfe;margin-right:4px}
+.mudlbl .dot{width:9px;height:9px;border-width:1px;margin-left:4px}
+.sunkrow{display:flex;flex-wrap:wrap;gap:0 2px;margin-top:6px;align-items:flex-end;min-height:30px}
+.sunk{position:relative;display:inline-block;width:20px;height:22px;overflow:hidden;transform:rotate(var(--r)) translateY(var(--y));opacity:.85}
+.sunk .pawn{position:absolute;left:0;top:0}
+.sunk::after{content:"";position:absolute;left:-2px;right:-2px;bottom:0;height:9px;background:linear-gradient(rgba(40,90,60,.2),rgba(10,40,24,.95));border-radius:50% 50% 0 0}
+.mudempty{font-size:11px;color:rgba(255,255,255,.35)}
+/* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
+.ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ss-top .hubback{margin:0}
+.ss-top .sp{flex:1}
+.sndb{display:flex;gap:4px}
+.sndb button{position:relative;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-size:15px;line-height:1;padding:0;color:inherit;cursor:pointer}
+.sndb button.off{opacity:.45}
+.sndb button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);border-radius:1px}
+.ss-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ss-mode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.07);color:inherit;cursor:pointer;text-align:center;font:inherit}
+.ss-mode .ic{font-size:26px;line-height:1.1}
+.ss-mode b{font-size:14.5px}
+.ss-mode small{font-size:11.5px;opacity:.7}
+.ss-mode.on{border-color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.13)}
+.ss-mode[disabled]{opacity:.45;cursor:not-allowed}
+.ss-rules{display:flex;gap:8px;margin:12px 0 0}
+.ss-rt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.ss-rt .arr{transition:transform .15s;opacity:.7}
+.ss-rt.open .arr{transform:rotate(90deg)}
+.ss-tut{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:0 14px;border-radius:14px;border:1px solid var(--ss-acc,#ffd166);color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.04);font-weight:800;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.ss-rbody{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.65}
+.ss-rbody h4{margin:10px 0 2px;font-size:14px;color:var(--ss-acc,#ffd166)}
+.ss-rbody h4:first-child{margin-top:0}
+.ss-rbody ul{margin:2px 0;padding-left:18px}
+.sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
+.noanim,.noanim *{animation:none!important}
 </style>
 </head>
 <body>
@@ -328,7 +374,7 @@ if(typeof module!=='undefined')module.exports={newGame,act,actor,botAction,judge
 const SKEY='ciao-solo-v1',CKEY='ciao-cfg-v1';
 const AINAMES=['지노','파올라','루카','키아라','마테오','엘레나','레오','줄리아','니코','비앙카','토니','로사'];
 let ME=0;
-let CFG={name:'나',ais:['지노','파올라'],tl:0,jt:8,help:true,bgm:true,sfx:true};
+let CFG={name:'나',ais:['지노','파올라'],tl:0,jt:8,help:true,bgm:true,sfx:true,vib:true,mode:'ai'};
 let G=null,UI={pick:null,sheet:null,shakeUntil:0,splash:[]};
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
@@ -339,7 +385,8 @@ const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sndBtns=()=>`<div class="sndb"><button class="${CFG.bgm?'':'off'}" data-a="tbgm" aria-label="배경음악" title="배경음악">🎵</button><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="효과음" title="효과음">🔊</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
 
 /* ---------- 소리 ---------- */
 let AC=null,bgmT=null,bgmStep=0;
@@ -384,19 +431,26 @@ function subj(p){return p===ME?'내가':pname(p)+'님이'}
 function renderSetup(){
   if(NET){renderRoom();return}
   const old=$('.setup'),keep=old?old.scrollTop:0;
-  const n=1+CFG.ais.length;
-  $('#app').innerHTML=`<div class="setup">${HUBLINK()}
-  <div class="logo"><div class="art">🌉🐊</div><h1>챠오챠오</h1><p>주사위는 나만 본다. 믿을까, 의심할까?</p></div>
-  <div class="card"><h3>참가자 <small>${n}명 · 2~4명</small></h3>
+  const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
+  const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av" style="background:${COLORS[0]}">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
+      <div class="prow"><span class="av" style="background:#555">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
+      <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 QR을 찍거나 방 코드로 들어와요.</p></div>`
+    :`<div class="card"><h3>참가자 <small>${n}명 · 2~4명</small></h3>
     <div class="prow"><span class="av" style="background:${COLORS[0]}">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
     ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av" style="background:${COLORS[i+1]}">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
-    <button class="addai" data-a="addai" ${n>=4?'disabled':''}>＋ AI 플레이어 추가</button>
-  </div>
-  <div class="card"><h3>방 설정</h3>${optsHTML({tl:CFG.tl,jt:CFG.jt},true,'')}</div>
-  <button class="big" data-a="start">게임 시작</button>
-  <button class="sub" data-a="rules">📜 규칙 보기</button>
-  <div style="height:12px"></div>${setupMultiCard()}
-  <div class="foot">말은 한 사람당 7개. 3개를 먼저 건너면 바로 승리!</div>${CPY}</div>`;
+    <button class="addai" data-a="addai" ${n>=4?'disabled':''}>＋ AI 플레이어 추가</button></div>`;
+  $('#app').innerHTML=`<div class="setup">
+  <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
+  <div class="logo"><div class="art">🌉🐊</div><h1>챠오챠오</h1><p>주사위는 나만 본다, 믿을까 의심할까?</p></div>
+  <div class="card"><h3>게임 방식</h3><div class="ss-modes">
+    <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
+    <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
+  ${rulesRow()}
+  <div style="height:12px"></div>
+  ${people}
+  <div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있어요</small>':''}</h3>${optsHTML({tl:CFG.tl,jt:CFG.jt},true,'')}</div>
+  <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🌉 게임 시작'}</button>
+  ${CPY}</div>`;
   const nw=$('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 function optsHTML(o,can,pre){
@@ -436,18 +490,27 @@ function render(){
   const steps=[...Array(PODIUM)].map((_,k)=>{const s=k+1,x=G.podium.find(q=>q.pts===s);return `<div class="step" style="height:${16+s*4}px">${x?pawnHTML(x.p):''}${s}</div>`}).join('');
   const plants=PLANTS.map(([x,y,e])=>`<span style="left:${x}%;top:${y}%">${e}</span>`).join('');
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl">챠오챠오 · ${G.turnNo}번째 차례</span>
-     ${(G.deadline||G.jdl)&&ph!=='end'?'<span class="hg" id="hg"></span>':''}<button class="ib ${CFG.sfx?'':'off'}" data-a="snd" aria-label="소리">${CFG.sfx?'🔊':'🔇'}</button></div>
+   <div class="top"><button class="ib" data-a="hist" aria-label="기록">📋 기록</button><span class="ttl">${G.turnNo}번째 차례</span>
+     ${(G.deadline||G.jdl)&&ph!=='end'?'<span class="hg" id="hg"></span>':''}${sndBtns()}<button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="menu" aria-label="메뉴">☰</button></div>
    <div class="pls" style="grid-template-columns:repeat(${G.n},minmax(0,1fr))">${pls}</div>
    <div class="swamp"><div class="plants">${plants}</div>
      <div class="bridgewrap"><div class="bridge"><div class="endcap">🏁</div>${planks}<div class="endcap" style="${crossHi?'filter:drop-shadow(0 0 6px #ffd166)':''}">🏆</div></div></div>
      <div><div class="podium">${steps}</div><div class="podlbl">시상대 · 늦게 건널수록 점수가 커요 (${G.arrivals}/${PODIUM})</div></div>
+     ${mudHTML()}
    </div>
    <div class="panel">${bannerHTML()}${zoneHTML()}
      ${CFG.help?`<div class="help">${helpText()}</div>`:''}
      <div class="helpbar"><span class="htog" data-a="help">부연설명 <span class="tog ${CFG.help?'on':''}"></span></span></div></div></div>`;
-  if(UI.sheet)drawSheet();
+  if(UI.sheet&&UI.sheet.k==='hist')drawSheet(true); // 규칙·메뉴 창은 다시 그리지 않음(깜빡임 방지)
   hgTick();
+}
+/* 늪 바닥: 빠진 말이 차례로 쌓여요 */
+function mudHTML(){
+  let order=G.log.filter(e=>e.k==='fall').map(e=>e.p);
+  const tot=G.players.reduce((a,P)=>a+P.fell,0);
+  if(order.length<tot){order=[];G.players.forEach((P,p)=>{for(let k=0;k<P.fell;k++)order.push(p)})}
+  const pw=order.map((p,k)=>`<span class="sunk" style="--c:${col(p)};--r:${((k*47)%50)-25}deg;--y:${(k*13)%9}px"><span class="pawn" style="--c:${col(p)}"></span></span>`).join('');
+  return `<div class="mud"><div class="mudlbl">🫧 늪에 빠진 말 <b>${tot}</b>${G.players.map((P,p)=>P.fell?` <span class="dot" style="background:${col(p)}"></span>${P.fell}`:'').join('')}</div><div class="sunkrow">${pw||'<span class="mudempty">아직 아무도 빠지지 않았어요</span>'}</div></div>`;
 }
 function bannerHTML(){
   const L=G.last;let h='';
@@ -498,11 +561,19 @@ function helpText(){
   return '';
 }
 
+/* ---------- 규칙 본문 ---------- */
+function rulesHTML(){return `<h4>목표</h4>늪 위의 다리를 건너 말 <b>3개</b>를 먼저 시상대에 올리면 바로 승리! 아무도 못 하면 <b>시상대 점수</b>가 높은 사람이 이겨요.
+      <h4>준비</h4><ul><li>말은 한 사람당 7개, 다리 위에는 언제나 1개만 있어요.</li><li>다리는 9칸. 1번 칸에서 출발해서 9번 칸을 넘어가면 시상대로 올라가요(남는 칸은 버려요).</li></ul>
+      <h4>차례</h4><ul><li>컵을 흔들고 주사위를 <b>나만</b> 봐요. 주사위는 1·2·3·4와 ✖ 두 면.</li><li>1~4 중 하나를 외쳐요. 진짜여도, 거짓말이어도 돼요. <b>✖가 나오면 반드시 거짓말</b>.</li><li>다른 사람들은 믿거나 의심해요. 모두 믿으면 외친 만큼 전진.</li></ul>
+      <h4>의심하면</h4><ul><li>시계 방향으로 먼저인 <b>한 명</b>만 도전해요. 주사위를 공개!</li><li>거짓말이었으면: 외친 사람의 말이 늪으로(챠오 챠오!), 의심한 사람이 그 숫자만큼 전진.</li><li>진짜였으면: 의심한 사람의 말이 늪으로, 외친 사람이 전진.</li><li>늪에 빠진 말 대신 새 말이 1번 칸에서 다시 출발해요.</li></ul>
+      <h4>시상대</h4><ul><li>먼저 건넌 말은 1점, 다음은 2점… 늦을수록 점수가 커요(최대 ${PODIUM}칸).</li><li>말을 다 쓴 사람도 시상대에 말이 있으면 의심할 수 있어요. 틀리면 시상대의 말(가장 높은 점수)을 잃어요.</li></ul>
+      <h4>끝</h4><ul><li>누군가 3개를 건너면 즉시 승리.</li><li>시상대 ${PODIUM}칸이 다 차거나, 다리 위에 아무 말도 없으면 점수가 가장 높은 사람이 승리.</li></ul>`}
+function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#ciao">🎓 튜토리얼</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 /* ---------- 시트 ---------- */
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
-function drawSheet(){
-  let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
+function drawSheet(keep){
+  let s=$('#sheet');const oldSc=keep&&s&&s.querySelector('.sheet')?s.querySelector('.sheet').scrollTop:0;if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;
   if(k==='menu'){
     h=`<div class="sheet menu"><h2>메뉴</h2><p class="sh-sub">믿을지 정하는 시간 ${G.opts.jt?G.opts.jt+'초':'없음'} · 차례 시간 ${G.opts.tl?G.opts.tl+'초':'없음'}</p>
@@ -513,13 +584,7 @@ function drawSheet(){
         NET.role==='host'?'<button data-a="restart">🔄 같은 멤버로 새 게임</button><button data-a="toroom">🚪 모두 대기실로</button>':'<button data-a="leave">🚪 방에서 나가기</button>'}
       <button data-a="sheetx" style="text-align:center">닫기</button>${CPY}</div>`;
   }else if(k==='rules'){
-    h=`<div class="sheet rules"><h2>📜 챠오챠오 규칙</h2>
-      <h4>목표</h4>늪 위의 다리를 건너 말 <b>3개</b>를 먼저 시상대에 올리면 바로 승리! 아무도 못 하면 <b>시상대 점수</b>가 높은 사람이 이겨요.
-      <h4>준비</h4><ul><li>말은 한 사람당 7개, 다리 위에는 언제나 1개만 있어요.</li><li>다리는 9칸. 1번 칸에서 출발해서 9번 칸을 넘어가면 시상대로 올라가요(남는 칸은 버려요).</li></ul>
-      <h4>차례</h4><ul><li>컵을 흔들고 주사위를 <b>나만</b> 봐요. 주사위는 1·2·3·4와 ✖ 두 면.</li><li>1~4 중 하나를 외쳐요. 진짜여도, 거짓말이어도 돼요. <b>✖가 나오면 반드시 거짓말</b>.</li><li>다른 사람들은 믿거나 의심해요. 모두 믿으면 외친 만큼 전진.</li></ul>
-      <h4>의심하면</h4><ul><li>시계 방향으로 먼저인 <b>한 명</b>만 도전해요. 주사위를 공개!</li><li>거짓말이었으면: 외친 사람의 말이 늪으로(챠오 챠오!), 의심한 사람이 그 숫자만큼 전진.</li><li>진짜였으면: 의심한 사람의 말이 늪으로, 외친 사람이 전진.</li><li>늪에 빠진 말 대신 새 말이 1번 칸에서 다시 출발해요.</li></ul>
-      <h4>시상대</h4><ul><li>먼저 건넌 말은 1점, 다음은 2점… 늦을수록 점수가 커요(최대 ${PODIUM}칸).</li><li>말을 다 쓴 사람도 시상대에 말이 있으면 의심할 수 있어요. 틀리면 시상대의 말(가장 높은 점수)을 잃어요.</li></ul>
-      <h4>끝</h4><ul><li>누군가 3개를 건너면 즉시 승리.</li><li>시상대 ${PODIUM}칸이 다 차거나, 다리 위에 아무 말도 없으면 점수가 가장 높은 사람이 승리.</li></ul>
+    h=`<div class="sheet rules"><h2>📜 챠오챠오 규칙</h2>${rulesHTML()}
       <button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='hist'){
     const end=G.phase==='end';
@@ -544,7 +609,9 @@ function drawSheet(){
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
       <button class="sub" data-a="hist">🎲 주사위 기록 보기</button><button class="sub" data-a="sheetx">판 보기</button></div>`;
   }
-  s.innerHTML=`<div class="dim ${center?'center':''}" data-a="dimx">${h}</div>`;
+  if(k!=='confirm'&&k!=='end')h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
+  s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
+  if(keep&&oldSc){const sh=s.querySelector('.sheet');if(sh)sh.scrollTop=oldSc}
 }
 
 /* ---------- 진행 ---------- */
@@ -626,6 +693,11 @@ document.addEventListener('click',e=>{
   case 'addai':{if(CFG.ais.length>=3)return;const used=new Set(CFG.ais);const pool=AINAMES.filter(n=>!used.has(n));CFG.ais.push(pool[Math.floor(Math.random()*pool.length)]||'AI');saveCfg();renderSetup();break}
   case 'rmai':{if(CFG.ais.length<=1){toast('최소 2명이 필요해요');return}CFG.ais.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
   case 'opt':CFG[b.dataset.k]=+b.dataset.s;saveCfg();renderSetup();break;
+  case 'mode':if(b.dataset.m==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있어요');return}CFG.mode=b.dataset.m;saveCfg();renderSetup();break;
+  case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;renderSetup();break;
+  case 'tbgm':CFG.bgm=!CFG.bgm;saveCfg();if(G)render();else renderSetup();break;
+  case 'tsfx':CFG.sfx=!CFG.sfx;saveCfg();if(G)render();else renderSetup();break;
+  case 'tvib':CFG.vib=CFG.vib===false;saveCfg();if(CFG.vib)vib(60);if(G)render();else renderSetup();break;
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'hist':openSheet('hist');break;
@@ -858,13 +930,13 @@ function renderRoom(){
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
   }
-  $('#app').innerHTML=`<div class="setup">${HUBLINK()}<div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">챠오챠오 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">챠오챠오 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
     ${NET.status&&R?`<div class="card" style="color:#ffb4b4;font-size:13px;text-align:center">${esc(NET.status)}</div>`:''}${body}${CPY}</div>`;
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 /* 참가 이름 받기 */
 function renderJoin(code){
-  $('#app').innerHTML=`<div class="setup">${HUBLINK()}<div class="logo"><h1>챠오챠오</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo"><h1>챠오챠오</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
     <div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="jname" maxlength="8" placeholder="친구들에게 보일 이름" value="${esc(CFG.name==='나'?'':CFG.name)}"></div></div>
     <button class="big" data-a="joingo" data-code="${esc(code)}">입장하기</button>
     <button class="sub" data-a="joinx">처음으로</button>${CPY}</div>`;

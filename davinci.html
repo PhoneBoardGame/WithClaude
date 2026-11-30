@@ -7,7 +7,7 @@
 <title>다빈치 코드</title>
 <style>
 .cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
-:root{--bg1:#232046;--bg2:#121024;--gold:#e9c46a;--ink:#f3efe6;--mute:#a9a3c2;--line:rgba(255,255,255,.13);--ok:#5fe39a;--bad:#ff7a7a;--sel:#ffd35a}
+:root{--ss-acc:var(--gold);--bg1:#232046;--bg2:#121024;--gold:#e9c46a;--ink:#f3efe6;--mute:#a9a3c2;--line:rgba(255,255,255,.13);--ok:#5fe39a;--bad:#ff7a7a;--sel:#ffd35a}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
 body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;color:var(--ink);
@@ -86,13 +86,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* ---------- 게임 화면 ---------- */
 .game{height:100%;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
 .top{display:flex;align-items:center;gap:6px;padding:8px 10px 4px}
-.top .ttl{flex:1;font-weight:800;font-size:14px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl{flex:1;font-weight:800;font-size:13px;color:var(--mute);text-align:left;padding-left:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ib{min-width:38px;height:36px;padding:0 9px;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-size:15px;font-weight:800;white-space:nowrap}
 .ib.off{opacity:.45}
 .hg{font-weight:900;color:var(--gold);font-size:13px;padding:0 4px;min-width:38px;text-align:center}
 .hg.low{color:var(--bad);animation:blink .5s steps(2) infinite}
 @keyframes blink{50%{opacity:.4}}
-.opps{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 10px 0;display:flex;flex-direction:column;gap:7px}
+.opps{flex:0 1 auto;min-height:0;overflow:auto;padding:2px 10px 0;display:flex;flex-direction:column;gap:7px}
 .opp{border-radius:14px;padding:7px 9px 8px;background:rgba(255,255,255,.05);border:1px solid var(--line);transition:background .2s}
 .opp.cur{background:rgba(233,196,106,.13);border-color:rgba(233,196,106,.55)}
 .opp.out{opacity:.45}
@@ -103,7 +103,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .oh .st{margin-left:auto;font-size:11px;font-weight:800;color:var(--gold);white-space:nowrap}
 .row{display:flex;gap:4px;justify-content:center;flex-wrap:nowrap;padding-bottom:2px}
 .row.hasmiss{padding-bottom:14px}
-.mid{flex:0 0 auto;padding:6px 10px;display:flex;align-items:center;gap:8px}
+.mid{flex:1 1 auto;min-height:0;padding:6px 10px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.mid .banner{width:100%;flex:0 0 auto}
+.table{border-radius:14px;padding:6px 8px 8px;background:radial-gradient(ellipse at 50% 40%,rgba(120,100,200,.18),rgba(0,0,0,.25));border:1px solid var(--line)}
+.table.can{border-color:rgba(233,196,106,.6);box-shadow:0 0 0 2px rgba(233,196,106,.18)}
+.tlbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--mute);margin-bottom:5px}
+.tlbl b{color:var(--gold)}
+.ptiles{display:flex;flex-wrap:wrap;gap:4px 3px;justify-content:center;min-height:24px}
+.t.pt{transform:rotate(var(--rot));box-shadow:0 1px 0 rgba(0,0,0,.5)}
+.t.pt.pick{cursor:pointer;animation:none}
+.table.can .t.pt.pick:active{transform:translateY(-4px) scale(1.1)}
+.ptiles .empty{font-size:11.5px;color:var(--mute)}
 .pool{display:flex;gap:6px}
 .stack{position:relative;border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--mute)}
 .stack .t{--tw:30px}
@@ -186,6 +196,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .flash.ok{background:radial-gradient(circle,rgba(95,227,154,.35),transparent 70%)}
 .flash.no{background:radial-gradient(circle,rgba(255,90,90,.3),transparent 70%)}
 @keyframes fl{to{opacity:0}}
+/* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
+.ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ss-top .hubback{margin:0}
+.ss-top .sp{flex:1}
+.sndb{display:flex;gap:4px}
+.sndb button{position:relative;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-size:15px;line-height:1;padding:0;color:inherit;cursor:pointer}
+.sndb button.off{opacity:.45}
+.sndb button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);border-radius:1px}
+.ss-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ss-mode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.07);color:inherit;cursor:pointer;text-align:center;font:inherit}
+.ss-mode .ic{font-size:26px;line-height:1.1}
+.ss-mode b{font-size:14.5px}
+.ss-mode small{font-size:11.5px;opacity:.7}
+.ss-mode.on{border-color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.13)}
+.ss-mode[disabled]{opacity:.45;cursor:not-allowed}
+.ss-rules{display:flex;gap:8px;margin:12px 0 0}
+.ss-rt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.ss-rt .arr{transition:transform .15s;opacity:.7}
+.ss-rt.open .arr{transform:rotate(90deg)}
+.ss-tut{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:0 14px;border-radius:14px;border:1px solid var(--ss-acc,#ffd166);color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.04);font-weight:800;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.ss-rbody{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.65}
+.ss-rbody h4{margin:10px 0 2px;font-size:14px;color:var(--ss-acc,#ffd166)}
+.ss-rbody h4:first-child{margin-top:0}
+.ss-rbody ul{margin:2px 0;padding-left:18px}
+.sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
+.noanim,.noanim *{animation:none!important}
 </style>
 </head>
 <body>
@@ -386,7 +422,7 @@ if(typeof module!=='undefined')module.exports={newGame,act,actor,botAction,cands
 const SKEY='davinci-solo-v1',CKEY='davinci-cfg-v1';
 const AINAMES=['로렌초','베아트리체','조반니','이사벨라','마르코','루치아','안토니오','카테리나','프란체스코','줄리아','니콜로','소피아','레오네','비토리아'];
 let ME=0;
-let CFG={name:'나',ais:['로렌초','베아트리체'],count:true,joker:false,tl:0,help:true,bgm:true,sfx:true};
+let CFG={name:'나',ais:['로렌초','베아트리체'],count:true,joker:false,tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai'};
 let G=null,UI={sel:null,pick:null,sheet:null,lastSeen:0,lastFx:0};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 let NET=null;
@@ -397,7 +433,8 @@ const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
-const vib=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+const sndBtns=()=>`<div class="sndb"><button class="${CFG.bgm?'':'off'}" data-a="tbgm" aria-label="배경음악" title="배경음악">🎵</button><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="효과음" title="효과음">🔊</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
 
 /* ---------- 소리 (직접 합성) ---------- */
 let AC=null,bgmT=null,bgmStep=0;
@@ -453,26 +490,32 @@ function renderSetup(){
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 function _renderSetup(){
-  const n=1+CFG.ais.length;
+  const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logoT=[['b',3,-8],['w',5,-3],['b','J',2],['w',9,6],['b',11,10]].map(([c,v,r])=>'<div class="t '+c+(v==='J'?' joker':'')+'" style="--r:'+r+'deg">'+numHTML(v)+'</div>').join('');
-  $('#app').innerHTML=`<div class="setup">${HUBLINK()}
-  <div class="logo"><div class="tiles">${logoT}</div><h1>다빈치 코드</h1><p>숨겨진 숫자를 추리해서 상대의 코드를 모두 깨뜨리세요</p></div>
-  <div class="card"><h3>참가자 <small>${n}명 · 2~4명</small></h3>
-    <div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
-    ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
-    <button class="addai" data-a="addai" ${n>=4?'disabled':''}>＋ AI 플레이어 추가</button>
-  </div>
-  <div class="card"><h3>방 설정</h3>
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있어요</small>':''}</h3>
     <div class="opt"><div class="ol"><b>게임 내 카운팅</b><span>${CFG.count?'켜짐 · 남은 숫자와 드러난 숫자를 볼 수 있고, 숫자를 고를 때 이미 나온 숫자는 빠져요.':'꺼짐 · 기록·표시 없이 오직 머리 싸움! 이미 나온 숫자를 실수로 부를 수도 있어요.'}</span></div><button class="tog ${CFG.count?'on':''}" data-a="opt" data-k="count" aria-label="카운팅"></button></div>
     <div class="opt"><div class="ol"><b>조커 넣기</b><span>흑·백 조커(★) 2장을 넣어요. 조커는 원하는 자리에 둘 수 있어서 추리가 어려워져요.</span></div><button class="tog ${CFG.joker?'on':''}" data-a="opt" data-k="joker" aria-label="조커"></button></div>
     <div class="opt" style="display:block"><div class="ol"><b>시간 제한 <span style="display:inline;color:var(--mute);font-weight:600">(한 번 고를 때마다)</span></b><span>시간이 지나면 AI가 대신 골라요.</span></div>
       <div class="segs">${[0,15,30,60].map(s=>`<button data-a="tl" data-s="${s}" class="${CFG.tl===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>
-  </div>
-  <button class="big" data-a="start">게임 시작</button>
-  <button class="sub" data-a="rules">📜 규칙 보기</button>
-  <div style="height:12px"></div>${setupMultiCard()}
-  <div class="foot">2~3명은 4장, 4명은 3장씩 받고 시작해요.</div>${CPY}
   </div>`;
+  const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
+      <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
+      <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 QR을 찍거나 방 코드로 들어와요.</p></div>`
+    :`<div class="card"><h3>참가자 <small>${n}명 · 2~4명</small></h3>
+    <div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
+    ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
+    <button class="addai" data-a="addai" ${n>=4?'disabled':''}>＋ AI 플레이어 추가</button></div>`;
+  $('#app').innerHTML=`<div class="setup">
+  <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
+  <div class="logo"><div class="tiles">${logoT}</div><h1>다빈치 코드</h1><p>숨겨진 숫자를 추리해 상대의 코드를 깨라!</p></div>
+  <div class="card"><h3>게임 방식</h3><div class="ss-modes">
+    <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
+    <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
+  ${rulesRow()}
+  <div style="height:12px"></div>
+  ${people}${opts}
+  <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🔢 게임 시작'}</button>
+  ${CPY}</div>`;
 }
 
 /* ---------- 게임 화면 ---------- */
@@ -501,6 +544,11 @@ function render(){
   // 더미
   const nb=G.pool.filter(t=>t.c==='b').length,nw=G.pool.length-nb,canDraw=my&&ph==='draw';
   const stack=c=>{const k=c==='b'?nb:nw;const endv=ph==='end'&&k;return `<button class="stack ${c} ${canDraw&&k?'can':''}" data-a="${endv?'poolview':'draw'}" data-c="${c}" ${canDraw&&k||endv?'':'disabled'}><div class="t ${c} back"></div><span class="cnt">${k}</span>${COL[c]}</button>`};
+  // 판 위에 깔린 패: 눌러서 그 색을 가져와요
+  const ptw=Math.max(18,Math.min(32,Math.floor((Math.min(innerWidth,520)-44)/Math.max(8,Math.ceil(G.pool.length/2)))-4));
+  const poolTiles=G.pool.slice().sort((a,b)=>(a.id*7919)%101-(b.id*7919)%101).map((t,i)=>{const can=canDraw;const endv=ph==='end';
+    return `<div class="t ${t.c} back pt ${can?'pick':''}" style="--tw:${ptw}px;--rot:${((t.id*37)%9)-4}deg" ${can?`data-a="draw" data-c="${t.c}"`:endv?'data-a="poolview"':''}></div>`}).join('');
+  const poolHTML=`<div class="table ${canDraw?'can':''}"><div class="tlbl"><span>${canDraw?'👇 <b>깔린 패</b>를 눌러 가져오세요':'깔린 패'}</span><span>흑 ${nb} · 백 ${nw}</span></div><div class="ptiles">${poolTiles||'<span class="empty">깔린 패가 없어요 — 이제 가져오지 않고 맞혀요</span>'}</div></div>`;
   // 배너
   const ban=bannerHTML();
   // 내 줄
@@ -525,12 +573,10 @@ function render(){
   const isCurMe=A===ME&&ph!=='end';
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>
-     <span class="ttl">다빈치 코드 · ${G.turnNo}번째 차례${G.opts.joker?' · 조커':''}</span>${hgHTML}
-     ${cnt?'<button class="ib" data-a="count">📊 카운팅</button>':''}
-     <button class="ib ${CFG.sfx?'':'off'}" data-a="snd" aria-label="소리">${CFG.sfx?'🔊':'🔇'}</button></div>
+   <div class="top">${cnt?'<button class="ib" data-a="count">📊 카운팅</button>':''}<span class="ttl">${G.turnNo}번째 차례</span>${hgHTML}
+     ${sndBtns()}<button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="menu" aria-label="메뉴">☰</button></div>
    <div class="opps">${opps}</div>
-   <div class="mid"><div class="pool">${stack('b')}${stack('w')}</div>${ban}</div>
+   <div class="mid">${poolHTML}${ban}</div>
    <div class="mine"><div class="me-h ${isCurMe?'cur':''}">🙂 ${esc(M.name)} <small>숨김 ${M.hand.filter(t=>!t.up).length} · 공개 ${M.hand.filter(t=>t.up).length}</small>${isCurMe?'<span style="margin-left:auto">내 차례</span>':''}${M.out?'<span style="margin-left:auto;color:var(--bad)">탈락</span>':''}</div>
      ${drawn}
      <div class="myrow ${placing?'placing':''}">${row}</div>
@@ -539,7 +585,7 @@ function render(){
      ${CFG.help?`<div class="help">${help}</div>`:''}
      <div class="helpbar"><span class="htog" data-a="help">부연설명 <span class="tog ${CFG.help?'on':''}"></span></span></div>
    </div></div>`;
-  if(UI.sheet)drawSheet();
+  if(UI.sheet&&['count','pick','pool'].includes(UI.sheet.k))drawSheet(true); // 규칙·메뉴 창은 다시 그리지 않음(깜빡임 방지)
   hgTick();
 }
 function bannerHTML(){
@@ -565,7 +611,7 @@ function helpText(my){
   if(ph==='end')return '게임이 끝났어요. 뒤집힌 패나 더미를 누르면 숫자를 확인할 수 있어요.';
   if(!my){const p=actor(G);return esc(G.players[p].name)+'님이 '+(G.players[p].ai?'생각하고 있어요…':'고르는 중이에요…')}
   if(ph==='jokerinit')return '받은 <b>조커(★)</b>를 놓을 자리(노란 칸)를 고르세요. 조커는 어디에 둬도 돼요.';
-  if(ph==='draw')return '가운데 더미에서 <b>흑</b>이나 <b>백</b> 중 가져올 색을 고르세요.';
+  if(ph==='draw')return '가운데 <b>깔린 패</b> 중 하나를 눌러 가져오세요. 흑·백 색만 보고 골라요.';
   if(ph==='guess')return UI.sel?'숫자를 골라 말해 보세요.':(G.drawn?'':'더미가 비어서 패 없이 맞혀요. ')+'상대의 숨겨진 패 하나를 눌러 <b>숫자를 맞혀</b> 보세요.';
   if(ph==='after')return '정답! <b>한 번 더</b> 맞히거나, <b>멈추고</b> 가져온 패를 숨긴 채 내 줄에 놓을 수 있어요.';
   if(ph==='place')return G.placeUp?'틀렸어요. 가져온 조커를 <b>공개한 채</b> 놓을 자리를 고르세요.':'가져온 조커를 <b>숨긴 채</b> 놓을 자리를 고르세요.';
@@ -573,11 +619,23 @@ function helpText(my){
   return '';
 }
 
+/* ---------- 규칙 본문 (첫 화면 펼침·규칙 창 공용) ---------- */
+function rulesHTML(){
+  const jk=G?G.opts.joker:CFG.joker;
+  return `<h4>목표</h4>상대들이 숨긴 숫자 패를 맞혀서 모두 공개시키세요. 자기 패가 전부 공개되면 탈락, <b>마지막까지 남은 사람</b>이 이겨요.
+      <h4>패</h4><ul><li>흑·백 각각 0~11, 모두 24장${jk?' (+ 조커 2장)':''}. 2~3명은 4장, 4명은 3장씩 받고 시작해요.</li><li>자기 패는 항상 <b>왼쪽부터 작은 숫자 순</b>으로 놓여요. 같은 숫자면 <b>흑이 왼쪽</b>.</li><li>패의 색(흑/백)은 모두에게 보이지만 숫자는 자기만 알아요.</li></ul>
+      <h4>차례</h4><ul><li>① 가운데 깔린 패에서 흑이나 백 하나를 가져와요(자기만 봐요).</li><li>② 상대의 숨겨진 패 하나를 골라 숫자를 말해요.</li><li>맞히면 그 패가 공개돼요. 계속 맞힐지, 멈출지 골라요. 멈추면 가져온 패를 <b>숨긴 채</b> 내 줄에 놓아요.</li><li>틀리면 가져온 패를 <b>공개한 채</b> 내 줄에 놓고 차례가 끝나요.</li><li>깔린 패가 없으면 가져오지 않고 맞혀요. 이때 틀리면 내 숨긴 패 하나를 골라 공개해요.</li></ul>
+      <h4>조커(★)</h4><ul><li>방 설정에서 켜면 흑·백 조커 2장이 들어가요. 숫자 순서와 상관없이 원하는 자리에 놓을 수 있어요.</li><li>상대의 패가 조커라고 생각되면 “조커”라고 말하면 돼요.</li></ul>
+      <h4>카운팅</h4><ul><li>켜면: 📊 버튼으로 남은 숫자·드러난 숫자·추측 기록을 보고, 숫자를 고를 때 이미 나온 숫자는 빠져요.</li><li>끄면: 아무 표시 없이 기억으로만 싸워요.</li></ul>`;
+}
+function rulesRow(){
+  return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#davinci">🎓 튜토리얼</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`;
+}
 /* ---------- 시트 ---------- */
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
-function drawSheet(){
-  let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
+function drawSheet(keep){
+  let s=$('#sheet');const oldSc=keep&&s&&s.querySelector('.sheet')?s.querySelector('.sheet').scrollTop:0;if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;
   if(k==='pick'){
     const {tp,ti}=UI.sel,t=G.players[tp].hand[ti],cnt=G.opts.count;
@@ -610,14 +668,7 @@ function drawSheet(){
         NET.role==='host'?'<button data-a="restart">🔄 같은 멤버로 새 게임</button><button data-a="toroom">🚪 모두 대기실로</button>':'<button data-a="leave">🚪 방에서 나가기</button>'}
       <button data-a="sheetx" style="text-align:center">닫기</button>${CPY}</div>`;
   }else if(k==='rules'){
-    center=false;
-    h=`<div class="sheet rules"><h2>📜 다빈치 코드 규칙</h2>
-      <h4>목표</h4>상대들이 숨긴 숫자 패를 맞혀서 모두 공개시키세요. 자기 패가 전부 공개되면 탈락, <b>마지막까지 남은 사람</b>이 이겨요.
-      <h4>패</h4><ul><li>흑·백 각각 0~11, 모두 24장${G&&G.opts.joker||CFG.joker?' (+ 조커 2장)':''}.</li><li>자기 패는 항상 <b>왼쪽부터 작은 숫자 순</b>으로 놓여요. 같은 숫자면 <b>흑이 왼쪽</b>.</li><li>패의 색(흑/백)은 모두에게 보이지만 숫자는 자기만 알아요.</li></ul>
-      <h4>차례</h4><ul><li>① 더미에서 흑이나 백 중 하나를 가져와요(자기만 봐요).</li><li>② 상대의 숨겨진 패 하나를 골라 숫자를 말해요.</li><li>맞히면 그 패가 공개돼요. 계속 맞힐지, 멈출지 골라요. 멈추면 가져온 패를 <b>숨긴 채</b> 내 줄에 놓아요.</li><li>틀리면 가져온 패를 <b>공개한 채</b> 내 줄에 놓고 차례가 끝나요.</li><li>더미가 비면 가져오지 않고 맞혀요. 이때 틀리면 내 숨긴 패 하나를 골라 공개해요.</li></ul>
-      ${G&&G.opts.joker||CFG.joker?'<h4>조커(★)</h4><ul><li>조커는 숫자 순서와 상관없이 원하는 자리에 놓을 수 있어요.</li><li>상대의 패가 조커라고 생각되면 “조커”라고 말하면 돼요.</li></ul>':''}
-      <h4>카운팅</h4><ul><li>켜면: 📊 버튼으로 남은 숫자·드러난 숫자·추측 기록을 보고, 숫자를 고를 때 이미 나온 숫자는 빠져요.</li><li>끄면: 아무 표시 없이 기억으로만 싸워요.</li></ul>
-      <button class="sub" data-a="sheetx">닫기</button></div>`;
+    h=`<div class="sheet rules"><h2>📜 다빈치 코드 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='pool'){
     const ts=G.pool.slice().sort((a,b)=>a.c===b.c?(keyOf(a)??99)-(keyOf(b)??99):a.c==='b'?-1:1);
     h=`<div class="sheet"><h2>더미에 남은 패 (${ts.length}장)</h2><p class="sh-sub">게임이 끝나서 공개해요.</p>
@@ -637,7 +688,9 @@ function drawSheet(){
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
   }
-  s.innerHTML=`<div class="dim ${center?'center':''}" data-a="dimx">${h}</div>`;
+  if(k!=='confirm'&&k!=='end')h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
+  s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
+  if(keep&&oldSc){const sh=s.querySelector('.sheet');if(sh)sh.scrollTop=oldSc}
 }
 function logLines(){
   return G.log.filter(e=>e.k==='guess'||e.k==='out').slice().reverse().map(e=>{
@@ -718,6 +771,11 @@ document.addEventListener('click',e=>{
   case 'rmai':{if(CFG.ais.length<=1){toast('최소 2명이 필요해요');return}CFG.ais.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
   case 'opt':CFG[b.dataset.k]=!CFG[b.dataset.k];saveCfg();renderSetup();break;
   case 'tl':CFG.tl=+b.dataset.s;saveCfg();renderSetup();break;
+  case 'mode':if(b.dataset.m==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있어요');return}CFG.mode=b.dataset.m;saveCfg();renderSetup();break;
+  case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;renderSetup();break;
+  case 'tbgm':CFG.bgm=!CFG.bgm;saveCfg();if(G)render();else renderSetup();break;
+  case 'tsfx':CFG.sfx=!CFG.sfx;saveCfg();if(G)render();else renderSetup();break;
+  case 'tvib':CFG.vib=CFG.vib===false;saveCfg();if(CFG.vib)vib(60);if(G)render();else renderSetup();break;
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'sheetx':closeSheet();break;
@@ -969,13 +1027,13 @@ function renderRoom(){
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
   }
-  $('#app').innerHTML=`<div class="setup">${HUBLINK()}<div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">다빈치 코드 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">다빈치 코드 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
     ${NET.status&&R?`<div class="card" style="color:#ffb4b4;font-size:13px;text-align:center">${esc(NET.status)}</div>`:''}${body}${CPY}</div>`;
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 /* 참가 이름 받기 */
 function renderJoin(code){
-  $('#app').innerHTML=`<div class="setup">${HUBLINK()}<div class="logo"><h1>다빈치 코드</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo"><h1>다빈치 코드</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
     <div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="jname" maxlength="8" placeholder="친구들에게 보일 이름" value="${esc(CFG.name==='나'?'':CFG.name)}"></div></div>
     <button class="big" data-a="joingo" data-code="${esc(code)}">입장하기</button>
     <button class="sub" data-a="joinx">처음으로</button>${CPY}</div>`;

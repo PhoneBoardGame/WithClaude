@@ -258,6 +258,34 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 .bigcard .acard .at{font-size:34px;margin-top:14px}.bigcard .acard .ak{font-size:13px}.bigcard .acard .ad{font-size:26px}.bigcard .acard .ads{font-size:12px}
 .bigcard .who{margin-top:10px;font-size:14px;font-weight:700;text-shadow:0 2px 6px #000}
 .toast{position:fixed;left:50%;bottom:180px;transform:translateX(-50%);background:#000d;padding:10px 16px;border-radius:99px;font-size:13px;z-index:60;animation:fade .2s;white-space:nowrap}
+/* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
+.ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ss-top .hubback{margin:0}
+.ss-top .sp{flex:1}
+.sndb{display:flex;gap:4px}
+.sndb button{position:relative;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-size:15px;line-height:1;padding:0;color:inherit;cursor:pointer}
+.sndb button.off{opacity:.45}
+.sndb button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);border-radius:1px}
+.ss-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ss-mode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.07);color:inherit;cursor:pointer;text-align:center;font:inherit}
+.ss-mode .ic{font-size:26px;line-height:1.1}
+.ss-mode b{font-size:14.5px}
+.ss-mode small{font-size:11.5px;opacity:.7}
+.ss-mode.on{border-color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.13)}
+.ss-mode[disabled]{opacity:.45;cursor:not-allowed}
+.ss-rules{display:flex;gap:8px;margin:12px 0 0}
+.ss-rt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.ss-rt .arr{transition:transform .15s;opacity:.7}
+.ss-rt.open .arr{transform:rotate(90deg)}
+.ss-tut{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:0 14px;border-radius:14px;border:1px solid var(--ss-acc,#ffd166);color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.04);font-weight:800;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.ss-rbody{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.65}
+.ss-rbody h4{margin:10px 0 2px;font-size:14px;color:var(--ss-acc,#ffd166)}
+.ss-rbody h4:first-child{margin-top:0}
+.ss-rbody ul{margin:2px 0;padding-left:18px}
+.sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
+.noanim,.noanim *{animation:none!important}
+:root{--ss-acc:var(--gold2)}
+.sndb button{width:32px;height:32px}
 </style>
 <script>
 /* 휴대폰 뒤로 가기를 누르면 게임 목록(로비)으로: 게임 주소로 바로 들어온 경우에도 */
@@ -271,13 +299,17 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 
 <!-- 시작 화면 -->
 <section id="start">
-  <a class="hubback" href="index.html">‹ 게임 목록</a>
+  <div class="ss-top"><a class="hubback" href="index.html">‹ 게임 목록</a><span class="sp"></span><div class="sndb" data-auto></div></div>
   <div class="logo"><span class="hs">🏇</span><h1>다크호스</h1><p>마권을 몰래 쥐고, 경주를 뒤집어라!</p></div>
   <div class="panel">
     <h3>게임 방식</h3>
-    <button class="mode on" data-mode="ai"><span class="ic">🤖</span><span><b>AI와 하기</b><small>나 + AI 플레이어</small></span></button>
-    <button class="mode" data-mode="qr" disabled><span class="ic">🔳</span><span><b>QR로 입장</b><small>각자 휴대폰으로 · 방장이 QR 생성</small></span><span class="tag">GitHub 버전</span></button>
+    <div class="ss-modes">
+      <button class="mode ss-mode on" data-mode="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
+      <button class="mode ss-mode" data-mode="qr" disabled><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small><span class="tag">GitHub 버전</span></button>
+    </div>
   </div>
+  <div class="ss-rules"><button class="ss-rt" id="rulesTog">📖 게임 규칙 보기<span class="arr">▸</span></button><button class="ss-tut" id="tutStart">🎓 튜토리얼</button></div>
+  <div class="ss-rbody rules hidden" id="rulesStart"></div>
   <div class="panel">
     <h3>설정</h3>
     <div class="row"><label>내 이름</label><input type="text" id="myName" maxlength="6" value="나"></div>
@@ -285,7 +317,6 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
     <div class="row"><label>시간 제한</label><div class="chips" id="timeChips"></div></div>
     <div class="cinfo">말 놓기·카드 내기·마권 교환에 적용돼요. 시간이 지나면 자동으로 진행돼요.</div>
   </div>
-  <div class="panel rules"><div class="rulehead"><details><summary>📖 규칙 간단히 보기</summary><div id="rulesStart"></div></details><button class="tutbtn" id="tutStart">🎓 튜토리얼</button></div></div>
   <div class="panel hidden" id="netPanel">
     <h3>각자 휴대폰으로 함께하기</h3>
     <div class="row"><label>방 코드</label><input type="text" id="joinCode" maxlength="4" placeholder="예: AB12" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:3px;font-weight:800"><button class="chip on" id="joinBtn" style="flex:0 0 72px">입장</button></div>
@@ -299,7 +330,7 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 
 <!-- QR로 들어온 사람 전용 입장 화면 -->
 <section id="joinScreen" class="hidden scr">
-  <a class="hubback" href="index.html">‹ 게임 목록</a>
+  <div class="ss-top"><a class="hubback" href="index.html">‹ 게임 목록</a><span class="sp"></span><div class="sndb" data-auto></div></div>
   <div class="logo"><span class="hs">🏇</span><h1>다크호스</h1><p>초대받은 경주에 입장해요</p></div>
   <div class="panel" style="text-align:center">
     <div class="rcode">방 코드 <b id="jCode">----</b></div>
@@ -314,7 +345,7 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 
 <!-- 대기실 -->
 <section id="lobby" class="hidden scr">
-  <a class="hubback" href="index.html">‹ 게임 목록</a>
+  <div class="ss-top"><a class="hubback" href="index.html">‹ 게임 목록</a><span class="sp"></span><div class="sndb" data-auto></div></div>
   <div class="logo" style="margin:4px 0 0"><h1 style="font-size:22px">🏇 대기실</h1></div>
   <div class="panel" id="hostBox" style="text-align:center">
     <h3>QR을 찍어 입장하세요</h3>
@@ -338,11 +369,11 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 <!-- 게임 화면 -->
 <section id="game" class="hidden">
   <header class="gtop">
-    <span class="ttl">🏇 다크호스</span><span class="turninfo" id="turnInfo"></span>
+    <button class="tbtn" id="usedBtn">🃏 남은 카드</button><span class="turninfo" id="turnInfo"></span>
     <div class="tbtns">
-      <button class="tbtn" id="usedBtn">🃏 남은 카드</button>
-      <button class="tbtn" id="menuBtn">☰</button>
+      <div class="sndb" data-auto></div>
       <button class="tbtn" id="rulesBtn" aria-label="규칙 보기" style="font-weight:900;min-width:32px">?</button>
+      <button class="tbtn" id="menuBtn" aria-label="메뉴" style="min-width:32px">☰</button>
     </div>
   </header>
   <div class="pstrip" id="pstrip"></div>
@@ -874,7 +905,7 @@ const Sound = (() => {
   }
 
   // ---------- 상단 버튼 / 메뉴 ----------
-  $('#rulesBtn').onclick = () => { Sound.play('tap'); const d = popup(`<h2>📖 규칙</h2><div class="rules" style="text-align:left">${RULES_HTML}</div><button class="big ghost" data-a="close">닫기</button>`, 'dim', 'sheet'); closeOnDim(d); };
+  $('#rulesBtn').onclick = () => { Sound.play('tap'); const d = popup(`<button class="sx" data-a="close" aria-label="닫기">✕</button><h2>📖 규칙</h2><div class="rules" style="text-align:left">${RULES_HTML}</div><button class="big ghost" data-a="close">닫기</button>`, 'dim', 'sheet'); d.firstElementChild.style.position = 'relative'; closeOnDim(d); };
   $('#menuBtn').onclick = () => {
     Sound.init(); Sound.play('tap');
     const row = (k, ic, l) => `<div class="mrow"><span>${ic} ${l}</span><span class="tog ${Sound.st[k] ? 'on' : ''}" data-k="${k}"></span></div>`;
@@ -891,7 +922,7 @@ const Sound = (() => {
       const ts = e.target.closest('[data-ts]');
       if (ts) { Sound.setPref('timerStyle', ts.dataset.ts); d.querySelectorAll('[data-ts]').forEach(b => b.className = b === ts ? 'on' : ''); if (tmrRedraw) tmrRedraw(); Sound.play('tick'); return; }
       const tg = e.target.closest('[data-k]');
-      if (tg) { const k = tg.dataset.k, on = Sound.toggle(k); tg.classList.toggle('on', on); if (k === 'bgm') Sound.bgm(true); if (k === 'sfx') Sound.play('tap'); if (k === 'vib') Sound.vib(40); return; }
+      if (tg) { const k = tg.dataset.k, on = Sound.toggle(k); tg.classList.toggle('on', on); if (k === 'bgm') Sound.bgm(true); if (k === 'sfx') Sound.play('tap'); if (k === 'vib') Sound.vib(40); window.paintSnd && paintSnd(); return; }
       if (e.target.closest('[data-a=quit]')) { d.remove(); leaveGame(); }
       if (e.target.closest('[data-a=hub]')) { d.remove(); confirmBox('게임 목록으로 갈까요?' + (isHost() ? '<br><small style="color:var(--mute)">방장이 나가면 방이 닫혀요.</small>' : ''), '게임 목록으로', () => { try { goHome(); } catch (e) {} location.href = 'index.html'; }); }
       if (e.target.closest('[data-a=tut]')) { d.remove(); openTutorial(); }
@@ -1586,6 +1617,19 @@ const Sound = (() => {
   }
   window.addEventListener('message', e => { if (e.data === 'pbg-close-tutorial') layer.querySelector('.tutM')?.remove(); });
   $('#tutStart').onclick = openTutorial;
+  $('#rulesTog').onclick = () => { Sound.play('tap'); const o = $('#rulesStart').classList.toggle('hidden'); $('#rulesTog').classList.toggle('open', !o); };
+  function paintSnd() {
+    document.querySelectorAll('.sndb[data-auto]').forEach(el => {
+      el.innerHTML = [['bgm', '🎵', '배경음악'], ['sfx', '🔊', '효과음'], ['vib', '📳', '진동']].map(([k, i, l]) => `<button class="${Sound.st[k] ? '' : 'off'}" data-snd="${k}" aria-label="${l}" title="${l}">${i}</button>`).join('');
+    });
+  }
+  window.paintSnd = paintSnd;
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.sndb [data-snd]'); if (!b) return;
+    const k = b.dataset.snd, on = Sound.toggle(k);
+    if (k === 'bgm') Sound.bgm(true); if (k === 'vib' && on) Sound.vib(60); Sound.play('tap'); paintSnd();
+  });
+  paintSnd();
 
   // ================= 게임 진행 =================
   function goHome() {

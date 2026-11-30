@@ -321,6 +321,42 @@ table.ref .cname{font-weight:700;white-space:nowrap}
 .notes.compact{padding:6px 12px;margin:6px 16px;font-size:13px}
 .notes.compact h3{font-size:11.5px;margin-bottom:2px}
 .notes.compact .li{padding:3px 0}
+/* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
+.ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.ss-top .hubback{margin:0}
+.ss-top .sp{flex:1}
+.sndb{display:flex;gap:4px}
+.sndb button{position:relative;width:34px;height:34px;border-radius:10px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.08);font-size:15px;line-height:1;padding:0;color:inherit;cursor:pointer}
+.sndb button.off{opacity:.45}
+.sndb button.off::after{content:"";position:absolute;left:7px;right:7px;top:50%;height:2px;background:#ff6b6b;transform:rotate(-40deg);border-radius:1px}
+.ss-modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ss-mode{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px 10px;border-radius:14px;border:2px solid transparent;background:rgba(255,255,255,.07);color:inherit;cursor:pointer;text-align:center;font:inherit}
+.ss-mode .ic{font-size:26px;line-height:1.1}
+.ss-mode b{font-size:14.5px}
+.ss-mode small{font-size:11.5px;opacity:.7}
+.ss-mode.on{border-color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.13)}
+.ss-mode[disabled]{opacity:.45;cursor:not-allowed}
+.ss-rules{display:flex;gap:8px;margin:12px 0 0}
+.ss-rt{flex:1;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer;text-align:left}
+.ss-rt .arr{transition:transform .15s;opacity:.7}
+.ss-rt.open .arr{transform:rotate(90deg)}
+.ss-tut{flex:0 0 auto;display:flex;align-items:center;gap:4px;padding:0 14px;border-radius:14px;border:1px solid var(--ss-acc,#ffd166);color:var(--ss-acc,#ffd166);background:rgba(255,255,255,.04);font-weight:800;font-size:13.5px;text-decoration:none;white-space:nowrap}
+.ss-rbody{margin-top:8px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);font-size:13.5px;line-height:1.65}
+.ss-rbody h4{margin:10px 0 2px;font-size:14px;color:var(--ss-acc,#ffd166)}
+.ss-rbody h4:first-child{margin-top:0}
+.ss-rbody ul{margin:2px 0;padding-left:18px}
+.sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
+.noanim,.noanim *{animation:none!important}
+:root{--ss-acc:#ffd38a}
+.panel .ss-mode{background:#fffaf0;border:2px solid var(--line);color:var(--ink)}
+.panel .ss-mode.on{border-color:#a02c45;background:#fbe7ea}
+.panel .ss-mode b{color:#6b2335}
+.panel .ss-mode small{color:var(--muted);opacity:1}
+.ss-rules .ss-rt,.ss-rules .ss-tut{color:#ffe9d2}
+.ss-inl{font-size:13.5px;line-height:1.65}
+.top .sndb button{width:36px;height:36px;font-size:16px}
+.top .ib{width:38px;height:38px;font-size:18px}
+.top .stat{flex:1;min-width:0}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js';document.head.appendChild(s)"></script>
@@ -856,9 +892,9 @@ function applyGame(s,a,v){
 /* ---------- shared views ---------- */
 function topbar(){
   const R=G.R;
-  return `<div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="grules" aria-label="규칙 보기" style="font-weight:900">?</button>
-  <div class="stat"><span>라운드 <b>${G.roundNo}</b></span><span>남은 덱 <b>${R.deck.length+(NET()?dealPending():0)}</b>장</span><span>목표 <b>♥${G.target}</b></span></div>
-  <button class="ib" data-a="info" aria-label="게임 정보">ⓘ</button></div>`;
+  return `<div class="top"><button class="ib" data-a="info" aria-label="남은 카드·게임 정보">🃏</button>
+  <div class="stat"><span>R<b>${G.roundNo}</b></span><span>덱 <b>${R.deck.length+(NET()?dealPending():0)}</b></span><span>목표 <b>♥${G.target}</b></span></div>
+  ${sndBtns()}<button class="ib" data-a="grules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="menu" aria-label="메뉴">☰</button></div>`;
 }
 function tokensRow(){
   const R=G.R;
@@ -992,12 +1028,34 @@ function renderGameEnd(){
 
 /* ---------- mode select & local views ---------- */
 function loadSolo(){try{const s=localStorage.getItem(SKEY);return s?JSON.parse(s):null}catch(e){return null}}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:99;background:rgba(30,10,16,.95);color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;font-weight:700;max-width:90%;text-align:center';document.body.appendChild(d);setTimeout(()=>d.remove(),2300)}
+const sndBtns=()=>`<div class="sndb"><button class="${SND.bgm?'':'off'}" data-a="snd" data-v="bgm" aria-label="배경음악">🎵</button><button class="${SND.sfx?'':'off'}" data-a="snd" data-v="sfx" aria-label="효과음">🔊</button><button class="${SND.vib?'':'off'}" data-a="snd" data-v="vib" aria-label="진동">📳</button></div>`;
+const SSTOP=()=>`<div class="ss-top" style="padding:8px 12px 0">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>`;
+/* 첫 화면: 게임 방식(AI와 연습 / QR로 입장) → 규칙 → 설정 → 시작 */
 function renderModeSelect(){
-  return `${HUBLINK()}<div class="hero"><div class="seal">💌</div><h1 class="serif">러브레터</h1></div>
-  <button class="mode" data-a="mode" data-v="local"><span class="mi">📱</span><b>휴대폰 1대 모드</b><small>한 대를 돌려 가며 플레이</small></button>
-  <button class="mode" data-a="mode" data-v="online"><span class="mi">📱📱</span><b>각자 휴대폰 모드</b><small>${BUILD==='artifact'?'방을 만들고 AI 플레이어로 채워서 플레이':'QR 코드로 방에 들어와 각자 플레이 · AI 추가 가능'}</small></button>
-  <button class="btn ghost" data-a="grules">게임 규칙 보기</button>
-  <button class="btn ghost" data-a="rules">카드 설명 보기</button>`;
+  const qr=UI.lmode==='qr'&&BUILD==='web',ed=EDITIONS[O.ed]||EDITIONS[Object.keys(EDITIONS)[0]];
+  O.nbots=Math.min(Math.max(O.nbots||2,1),ed.max-1);
+  const sv=loadSolo(),st=loadOnline();
+  const resume=(!qr&&sv&&sv.G&&sv.G.screen!=='gameEnd'?`<button class="btn gold" style="width:calc(100% - 32px);margin:12px 16px 0" data-a="soloresume">진행 중인 AI 게임 이어하기</button>`:'')
+    +(qr&&st&&st.role==='host'&&st.G&&st.G.screen!=='gameEnd'?`<button class="btn gold" style="width:calc(100% - 32px);margin:12px 16px 0" data-a="go-qrresume">진행 중인 방 이어하기 (라운드 ${+st.G.roundNo})</button>`:'');
+  return `${SSTOP()}<div class="hero" style="padding-top:4px"><div class="seal">💌</div><h1 class="serif">러브레터</h1><p>공주의 편지를 받을 사람은 누구?</p></div>
+  <div class="panel"><h2>게임 방식</h2><div class="ss-modes">
+    <button class="ss-mode ${qr?'':'on'}" data-a="lmode" data-v="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
+    <button class="ss-mode ${qr?'on':''}" data-a="lmode" data-v="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
+  <div class="ss-rules" style="margin:0 16px"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#loveletter">🎓 튜토리얼</a>':''}</div>
+  ${UI.rulesOpen?`<div class="panel ss-inl">${rulesHTML()}<h2>카드 목록</h2>${refTable()}</div>`:''}
+  <div class="panel"><h2>내 이름</h2><input class="tin" data-oname maxlength="8" placeholder="이름 (비워 두면 '나')" value="${esc(O.name)}">
+    <h2>판 선택</h2>
+    <div class="seg">${Object.entries(EDITIONS).map(([k,e])=>`<button class="segb ${O.ed===k?'on':''}" data-a="o-ed" data-v="${k}"><b>${e.label}</b><small>${e.sub}</small></button>`).join('')}</div>
+    ${qr?`<h2>코드로 입장 <small>(QR을 못 찍을 때)</small></h2>
+      <div style="display:flex;gap:8px"><input class="tin code" data-ocode maxlength="4" placeholder="ABCD" autocapitalize="characters" value="${esc(O.typedCode||'')}" style="flex:1"><button class="btn gold" style="margin:0;flex:0 0 80px" data-a="go-join">입장</button></div>
+      <p class="hint">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 찍거나 방 코드로 들어와요. AI는 방에서 추가할 수 있어요.</p>`
+     :`<h2>AI 상대 수</h2>
+      <div class="stepper"><button data-a="nbots" data-v="-1" ${O.nbots<=1?'disabled':''}>−</button><div><b>${O.nbots}</b>명</div><button data-a="nbots" data-v="1" ${O.nbots>=ed.max-1?'disabled':''}>+</button></div>
+      <p class="hint">나 포함 ${O.nbots+1}명 · 토큰 ${ed.tokens[O.nbots+1]}개를 먼저 모으면 승리</p>`}
+  </div>
+  ${resume}
+  <button class="btn big rose" style="width:calc(100% - 32px);margin:12px 16px 0" data-a="${qr?'go-qr':'go-ai'}" ${O.busy?'disabled':''}>${qr?(O.busy?'연결 중…':'🔳 방 만들기 (QR 생성)'):'💌 게임 시작'}</button>`;
 }
 function renderSetup(){
   const s=UI.setup,ed=EDITIONS[s.ed];
@@ -1605,8 +1663,8 @@ function soloStart(){
   hostStart();
 }
 function renderOnline(){
-  if(O.phase==='menu')return renderOnlineMenu()+CPY;
-  if(O.phase==='lobby'||!G)return HUBLINK()+renderLobby()+CPY;
+  if(O.phase==='menu')return SSTOP()+renderOnlineMenu()+CPY;
+  if(O.phase==='lobby'||!G)return SSTOP()+renderLobby()+CPY;
   return renderTable();
 }
 
@@ -1719,7 +1777,7 @@ function renderSheet(){
       c=`<h2>최근 기록</h2><div class="log">${R.log.slice().reverse().map(l=>`<div class="li">${safe(l)}</div>`).join('')}</div>`;
       break;
   }
-  return `<div class="sheet-bg" data-a="close"><div class="sheet" data-a="noop"><div class="grab"></div>${c}
+  return `<div class="sheet-bg" data-a="close"><div class="sheet" data-a="noop" style="position:relative"><button class="sx" data-a="close" aria-label="닫기">✕</button><div class="grab"></div>${c}
     <button class="btn gold" data-a="close">닫기</button></div></div>`;
 }
 function render(){
@@ -1731,17 +1789,22 @@ function render(){
   else if(MODE==='solo')html=G?renderTable():renderSoloSetup();
   else html=renderOnline();
   const sheet=renderSheet();
-  const bar=`<div class="bottombar"><button class="toggle sndb" data-a="soundset" aria-label="소리 설정">${SND.bgm||SND.sfx?'🔊':'🔇'}</button><button class="toggle ${UI.desc?'on':''}" data-a="desc" aria-pressed="${UI.desc}"><span>부연설명</span><span class="sw"></span><b>${UI.desc?'ON':'OFF'}</b></button></div>`;
+  const bar=!(G&&MODE!==null)?'':`<div class="bottombar"><button class="toggle ${UI.desc?'on':''}" data-a="desc" aria-pressed="${UI.desc}"><span>부연설명</span><span class="sw"></span><b>${UI.desc?'ON':'OFF'}</b></button></div>`;
   if(NET()&&O.phase==='game'){checkDeal();if(UI.deal&&!UI.dealT)dealTick()}
   const tm=NET()&&G&&G.screen==='turn'&&O.phase==='game';
   const mn=document.querySelector&&document.querySelector('.mine'),mst=mn?mn.scrollTop:0,mkey=G?G.cur+':'+G.step:'';
   $app.className=tm?'tablemode':'';
-  $app.innerHTML=html+bar+sheet;
+  $app.innerHTML=html+bar;
+  /* 창(규칙·메뉴 등)은 따로 두고, 내용이 바뀔 때만 다시 그려요 → 다른 사람 차례에도 깜빡이지 않음 */
+  let sb=document.getElementById?document.getElementById('llsheet'):null;
+  if(!sb&&document.createElement&&document.body){sb=document.createElement('div');sb.id='llsheet';document.body.appendChild(sb)}
+  if(sb){if(sb.__h!==sheet){const keep=!!sheet&&sb.__k===UI.sheet,sc=sb.querySelector('.sheet'),s0=sc?sc.scrollTop:0;
+    sb.innerHTML=sheet;sb.__h=sheet;sb.__k=UI.sheet;sb.className=keep?'noanim':'';if(keep&&s0){const s2=sb.querySelector('.sheet');if(s2)s2.scrollTop=s0}}}
+  else $app.innerHTML+=sheet;
   if(tm&&mst&&mkey===UI.mkey&&document.querySelector){const m2=document.querySelector('.mine');if(m2)m2.scrollTop=mst}
   UI.mkey=mkey;
   if(UI.sheet==='rename'&&document.querySelector){const inp=document.querySelector('input[data-rn]');if(inp&&UI.rnFocus){try{inp.focus();const l=inp.value.length;inp.setSelectionRange(l,l)}catch(e){}}}
   soundDiff();
-  if(st&&document.querySelector){const s2=document.querySelector('.sheet');if(s2)s2.scrollTop=st}
   if(MODE==='local')save();
 }
 
@@ -1753,6 +1816,12 @@ function act(a,v){
   if(NET()&&G&&GAME_ACTS.includes(a)){onlineGameAct(a,v);render();return}
   switch(a){
     case 'desc':UI.desc=!UI.desc;try{localStorage.setItem(KEY+'-desc',UI.desc?'1':'0')}catch(e){}break;
+    case 'lmode':if(v==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있어요');return}UI.lmode=v;break;
+    case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;break;
+    case 'go-ai':MODE='solo';G=null;O.phase='menu';soloStart();break;
+    case 'go-qr':MODE='online';O.phase='menu';O.err='';if(!O.name.trim())O.name='방장';hostCreate();return;
+    case 'go-qrresume':{MODE='online';O.phase='menu';const st=loadOnline();if(st&&st.role==='host')hostResume(st);return}
+    case 'go-join':{const c=(O.typedCode||'').trim().toLowerCase();if(!/^[a-z0-9]{4}$/.test(c)){toast('방 코드 4글자를 입력해 주세요');return}if(!O.name.trim())O.name='손님';MODE='online';O.phase='menu';guestJoin(c);return}
     case 'mode':MODE=v;if(v==='online'){O.phase='menu';O.err=''}else{G=null}if(v==='solo'){G=null;O.phase='menu'}break;
     case 'back':MODE=null;G=null;break;
     case 'ed':UI.setup.ed=v;break;
