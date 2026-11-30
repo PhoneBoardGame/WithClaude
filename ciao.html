@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#173a2a">
 <title>챠오챠오</title>
 <style>
+.cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
 :root{--bg1:#1f4a35;--bg2:#0e2219;--gold:#ffd166;--ink:#f4f1e6;--mute:#a9c2b3;--line:rgba(255,255,255,.14);--ok:#6ee7a1;--bad:#ff7a7a;--wood:#b07a45;--wood2:#7d5130}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%}
@@ -395,7 +396,7 @@ function renderSetup(){
   <button class="big" data-a="start">게임 시작</button>
   <button class="sub" data-a="rules">📜 규칙 보기</button>
   <div style="height:12px"></div>${setupMultiCard()}
-  <div class="foot">말은 한 사람당 7개. 3개를 먼저 건너면 바로 승리!</div></div>`;
+  <div class="foot">말은 한 사람당 7개. 3개를 먼저 건너면 바로 승리!</div>${CPY}</div>`;
   const nw=$('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 function optsHTML(o,can,pre){
@@ -510,7 +511,7 @@ function drawSheet(){
       ${BUILD==='web'?`<button data-a="tohub">🏠 게임 목록(로비)으로${NET&&NET.role==='host'?' <small style="color:var(--mute);font-weight:600">· 방장이 나가면 방이 닫혀요</small>':''}</button>`:''}
       ${!NET?'<button data-a="restart">🔄 같은 설정으로 새 게임</button><button data-a="quit">🚪 방 설정으로 나가기</button>':
         NET.role==='host'?'<button data-a="restart">🔄 같은 멤버로 새 게임</button><button data-a="toroom">🚪 모두 대기실로</button>':'<button data-a="leave">🚪 방에서 나가기</button>'}
-      <button data-a="sheetx" style="text-align:center">닫기</button></div>`;
+      <button data-a="sheetx" style="text-align:center">닫기</button>${CPY}</div>`;
   }else if(k==='rules'){
     h=`<div class="sheet rules"><h2>📜 챠오챠오 규칙</h2>
       <h4>목표</h4>늪 위의 다리를 건너 말 <b>3개</b>를 먼저 시상대에 올리면 바로 승리! 아무도 못 하면 <b>시상대 점수</b>가 높은 사람이 이겨요.
@@ -665,6 +666,7 @@ window.addEventListener('resize',()=>{if(G)render()});
    주제: pbg-ciao-v1/CODE/in (참가자→방장), /to/<pid> (방장→참가자), /all (방 닫힘) */
 const NETP='pbg-ciao-v1/';
 const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
+const CPY='<p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p>';
 const HUBLINK=()=>BUILD==='web'?'<a class="hubback" href="index.html">‹ 게임 목록</a>':'';
 if(BUILD==='web'){try{var _r=document.referrer,_fh=_r.indexOf(location.origin+'/')===0&&/\/(index\.html)?$/.test(_r.split(/[?#]/)[0]);if(!_fh&&!(history.state&&history.state.pbgHub)){const here=location.href;history.replaceState({pbgHub:1},'','index.html');history.pushState(null,'',here)}}catch(e){}
   addEventListener('popstate',e=>{if(e.state&&e.state.pbgHub)location.replace('index.html')})}
@@ -857,7 +859,7 @@ function renderRoom(){
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
   }
   $('#app').innerHTML=`<div class="setup">${HUBLINK()}<div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">챠오챠오 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
-    ${NET.status&&R?`<div class="card" style="color:#ffb4b4;font-size:13px;text-align:center">${esc(NET.status)}</div>`:''}${body}</div>`;
+    ${NET.status&&R?`<div class="card" style="color:#ffb4b4;font-size:13px;text-align:center">${esc(NET.status)}</div>`:''}${body}${CPY}</div>`;
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 /* 참가 이름 받기 */
@@ -865,7 +867,7 @@ function renderJoin(code){
   $('#app').innerHTML=`<div class="setup">${HUBLINK()}<div class="logo"><h1>챠오챠오</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
     <div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="jname" maxlength="8" placeholder="친구들에게 보일 이름" value="${esc(CFG.name==='나'?'':CFG.name)}"></div></div>
     <button class="big" data-a="joingo" data-code="${esc(code)}">입장하기</button>
-    <button class="sub" data-a="joinx">처음으로</button></div>`;
+    <button class="sub" data-a="joinx">처음으로</button>${CPY}</div>`;
   setTimeout(()=>{const i=$('#jname');if(i&&!i.value)i.focus()},50);
 }
 function netClick(a,b){

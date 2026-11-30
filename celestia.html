@@ -7,6 +7,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&display=swap">
 <script src="https://unpkg.com/peerjs@1/dist/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1/dist/peerjs.min.js';document.head.appendChild(s)"></script>
 <style>
+.cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
+
 .hubback{align-self:flex-start;width:auto;display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:99px;background:rgba(127,127,127,.18);border:1px solid rgba(127,127,127,.35);color:inherit;text-decoration:none;font-size:13px;font-weight:800;margin:0 0 4px;position:relative;z-index:2}
 
 :root{
@@ -1701,7 +1703,7 @@ function renderLobby(){
     <button class="big" id="howto">게임 방법 보기</button>
     <div class="toggle-row"><span>🎵 배경음악 · 🔊 효과음</span><button class="switch ${AU.bgmOn?'on':''}" id="sndT"></button></div>
     <p class="foot">지금은 이 기기에서 AI와 함께 플레이합니다. 여러 휴대폰으로 하는 멀티플레이는 다음 단계예요.</p>
-  </div>`;
+  <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   $('#myname').oninput=e=>{myName=e.target.value.trim()||'나';store('cel_name',myName)};
   $('#expT').onclick=e=>{expOn=!expOn;store('cel_exp',expOn?'1':'0');e.currentTarget.classList.toggle('on',expOn)};
   $('#howto').onclick=()=>showRules();
@@ -1742,7 +1744,7 @@ function renderRoom(){
     </div>
     <button class="big primary" id="start" ${R.players.length<2?'disabled':''}>게임 시작</button>
     <button class="big" id="back">로비로</button>
-  </div>`;
+  <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   $('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent='복사됨!'}catch(err){e.target.textContent='복사 실패'}};
   $('#expT').onclick=e=>{R.exp=!R.exp;e.currentTarget.classList.toggle('on',R.exp);sendRoom()};
   $('#addai').onclick=()=>{
@@ -2596,6 +2598,7 @@ function showMenu(){
     ${NET.role==='client'?'<button id="mLeave">🚪 방 나가기</button></div>':`<div class="toggle-row" style="background:#f1f5f9"><span>[테스트] AI 패 보기</span><button class="switch ${SHOW_AI_HANDS?'on':''}" id="mDbg"></button></div>
     <button id="mRoom">🚪 게임 그만하고 방으로</button>
     <button id="mLobby">🏠 방 닫고 로비로</button></div>`}`);
+  m.querySelector('.modal').insertAdjacentHTML('beforeend','<p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p>');
   const q=x=>m.querySelector(x)||{};
   q('#mLeave').onclick=()=>confirmBox('방에서 나갈까요?',()=>clientLeave());
   q('#mHub').onclick=()=>confirmBox('게임 목록으로 갈까요?'+(NET.role==='client'?'':' 방장이 나가면 방이 닫혀요.'),()=>{location.href='index.html'});
@@ -2809,7 +2812,7 @@ function renderJoin(code){
     <label class="field">내 이름 <input id="myname" maxlength="8" value="${esc(myName)}"></label>
     <button class="big primary" id="join">입장하기</button>
     <button class="big" id="solo">혼자 하기(로비로)</button>
-    <p class="foot" id="jmsg"></p></div>`;
+    <p class="foot" id="jmsg"></p><p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   $('#myname').oninput=e=>{myName=e.target.value.trim()||'나';store('cel_name',myName)};
   $('#join').onclick=()=>clientJoin(code);
   $('#solo').onclick=()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){location.hash=''}renderLobby()};
