@@ -2150,7 +2150,7 @@ function cardInfo(c){
 
 /* ================= 로비 / 방 ================= */
 let myName=store('cel_name')||'나';
-let expOn=store('cel_exp')==='1';
+let expOn=store('cel_exp')==='1'; let cntOn=store('cel_cnt')!=='0';
 let ROOM=null;
 const app=$('#app');
 
@@ -2190,12 +2190,13 @@ function renderLobby(){
        :`<div><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">AI 플레이어 수 <span style="font-weight:400">(나 포함 ${LOBBY.nai+1}명)</span></div><div class="seg">${[1,2,3,4,5].map(k=>`<button data-nai="${k}" class="${LOBBY.nai===k?'on':''}">${k}</button>`).join('')}</div>
          ${Array.from({length:LOBBY.nai},(_,k)=>`<div class="ailv">🤖 <span style="flex:1">AI ${AI_NAMES[k]}</span>${lvHTML(LOBBY.lv[k],`data-lvi="${k}"`)}</div>`).join('')}</div>`}
       <div class="toggle-row" style="background:#f1f5f9;padding:10px 12px"><span>확장팩 · 작은 도움</span><button class="switch ${expOn?'on':''}" id="expT" aria-label="확장팩"></button></div>
+      <div class="toggle-row" style="background:#f1f5f9;padding:10px 12px"><span>게임 내 카운팅</span><button class="switch ${cntOn?'on':''}" id="cntT" aria-label="게임 내 카운팅"></button></div>
     </div>
     <button class="big primary" id="mk">${qr?'🔳 방 만들기 (QR 생성)':'🎈 출발하기'}</button>
   <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   const lb=app.querySelector('.lobby');if(keep)lb.scrollTop=keep;
   $('#myname').oninput=e=>{myName=e.target.value.trim()||'나';store('cel_name',myName)};
-  $('#expT').onclick=e=>{expOn=!expOn;store('cel_exp',expOn?'1':'0');e.currentTarget.classList.toggle('on',expOn)};
+  $('#expT').onclick=e=>{expOn=!expOn;store('cel_exp',expOn?'1':'0');e.currentTarget.classList.toggle('on',expOn)};   $('#cntT').onclick=e=>{cntOn=!cntOn;store('cel_cnt',cntOn?'1':'0');e.currentTarget.classList.toggle('on',cntOn)};
   $('#rTog').onclick=()=>{LOBBY.rules=!LOBBY.rules;renderLobby()};
   app.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{LOBBY.mode=b.dataset.lm;store('cel_mode',LOBBY.mode);renderLobby()});
   app.querySelectorAll('[data-nai]').forEach(b=>b.onclick=()=>{LOBBY.nai=+b.dataset.nai;store('cel_nai',String(LOBBY.nai));renderLobby()});
@@ -2206,9 +2207,9 @@ function renderLobby(){
     if(!qr){
       const pl=[{id:'me',name:myName,isAI:false,host:true}];
       for(let k=0;k<LOBBY.nai;k++)pl.push({id:'ai'+k+Math.random().toString(36).slice(2,6),name:'AI '+AI_NAMES[k%AI_NAMES.length],isAI:true,lv:LOBBY.lv[k]});
-      ROOM={code,exp:expOn,players:pl};startGame();return;
+      ROOM={code,exp:expOn,cnt:cntOn,players:pl};startGame();return;
     }
-    ROOM={code,exp:expOn,players:[{id:'me',name:myName,isAI:false,host:true}]};
+    ROOM={code,exp:expOn,cnt:cntOn,players:[{id:'me',name:myName,isAI:false,host:true}]};
     hostOpen(code);renderRoom();
   };
 }
@@ -2230,7 +2231,7 @@ function renderRoom(){
       <button class="small-btn" id="copy">링크 복사</button></div>
     </div>
     <div class="netline ${NET.status==='on'?'on':NET.status==='off'?'off':''}">${NET.status==='on'?'📱 다른 휴대폰으로 QR을 찍거나 링크를 열면 이 방에 들어와요.':NET.status==='off'?'이 화면에서는 QR 입장을 쓸 수 없어요(Claude 안 미리보기 등). GitHub 페이지 링크에서 열면 됩니다. 지금은 AI와 함께 할 수 있어요.':'📡 QR 입장 연결 준비 중…'}</div>
-    <div class="toggle-row"><span>확장팩 · 작은 도움</span><button class="switch ${R.exp?'on':''}" id="expT"></button></div>
+    <div class="toggle-row"><span>확장팩 · 작은 도움</span><button class="switch ${R.exp?'on':''}" id="expT"></button></div>     <div class="toggle-row"><span>게임 내 카운팅</span><button class="switch ${R.cnt!==false?'on':''}" id="cntT"></button></div>
     <div class="panel">
       <div class="sec-title"><span>플레이어 (${R.players.length}/6) · 위에서부터 차례</span><button class="small-btn" id="addai" ${R.players.length>=6?'disabled':''}>＋ AI 추가</button></div>
       <div class="plist">${R.players.map((p,i)=>`<div class="pitem" data-px="${esc(p.id)}">
@@ -2244,7 +2245,7 @@ function renderRoom(){
     <button class="big" id="back">로비로</button>
   <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   $('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent='복사됨!'}catch(err){e.target.textContent='복사 실패'}};
-  $('#expT').onclick=e=>{R.exp=!R.exp;e.currentTarget.classList.toggle('on',R.exp);sendRoom()};
+  $('#expT').onclick=e=>{R.exp=!R.exp;e.currentTarget.classList.toggle('on',R.exp);sendRoom()};   $('#cntT').onclick=e=>{R.cnt=R.cnt===false;cntOn=R.cnt;store('cel_cnt',cntOn?'1':'0');e.currentTarget.classList.toggle('on',R.cnt);sendRoom()};
   $('#addai').onclick=()=>{
     const used=R.players.map(p=>p.name);
     const nm='AI '+(AI_NAMES.find(n=>!used.includes('AI '+n))||R.players.length);
@@ -2312,7 +2313,7 @@ function startGame(){
   const R=ROOM;
   const players=R.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,remote:!!p.remote,color:null,hand:[],tr:[],status:'on',lv:p.lv==null?1:p.lv,risk:!p.isAI?1:p.lv===0?0.6+Math.random()*0.9:p.lv===2?0.95+Math.random()*0.1:0.8+Math.random()*0.45,trust:p.lv===0?0.6+Math.random()*0.4:p.lv===2?0.25:Math.random()*0.6,charUsed:false,lastDrawn:null}));
   const all=buildDeck(R.exp);
-  G={players,exp:R.exp,allCards:all.slice(),deck:shuffle(all.slice()),discard:[],
+  G={players,exp:R.exp,cnt:R.cnt!==false,allCards:all.slice(),deck:shuffle(all.slice()),discard:[],
     cities:CITIES.map((c,i)=>({pile:shuffle(c.cards.map(v=>v==='S'?{id:uid(),t:'spy',city:i}:{id:uid(),t:'tr',city:i,v}))})),
     ship:0,farthest:0,captain:0,dice:[],offMarks:CITIES.map(()=>[]),bubble:null,bubbleCd:0,journey:0,log:[],phase:'setup',active:null,
     helpPool:[],helpBy:new Set(),helpLocked:false,helpNew:false,temp:[],extraDice:0,setAside:0,legLeft:new Set(),me:R.players.findIndex(p=>p.id==='me')};
@@ -2869,6 +2870,7 @@ function renderGameShell(){
 }
 function render(){
   if(!G||!$('#game'))return;
+  $('#cardBtn').style.display=G.cnt===false?'none':'';
   AU.mood=['resolve','crisis','success'].includes(G.phase)?'tense':'calm';
   const nxt=nextCity(G.ship);
   $('#topInfo').innerHTML=`<b>${G.journey?G.journey+'번째 여정':'준비 중'}</b><span>${CITIES[G.ship].name} → ${nxt!=null?CITIES[nxt].name+' 🎲'+CITIES[nxt].dice:'종착'}</span>`;
@@ -3193,7 +3195,7 @@ function hostOpen(code){
 }
 function sendRoom(){
   if(NET.role!=='host'||!ROOM)return;
-  const m={t:'room',code:ROOM.code,exp:ROOM.exp,players:ROOM.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,lv:p.lv,host:!!p.host,remote:!!p.remote}))};
+  const m={t:'room',code:ROOM.code,exp:ROOM.exp,cnt:ROOM.cnt!==false,players:ROOM.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,lv:p.lv,host:!!p.host,remote:!!p.remote}))};
   for(const c of NET.conns.values()){try{c.send(m)}catch(e){}}
 }
 function kick(pid){const c=NET.conns.get(pid);if(c){try{c.send({t:'reject',msg:'방장이 내보냈어요'})}catch(e){}NET.conns.delete(pid);setTimeout(()=>{try{c.close()}catch(e){}},300)}}
@@ -3253,7 +3255,7 @@ function viewFor(i){
   const end=G.phase==='end';
   return {players:G.players.map((p,j)=>({id:p.id,name:p.name,isAI:p.isAI,remote:!!p.remote,color:p.color,status:p.status,charUsed:p.charUsed,offAt:p.offAt,
       hand:(j===i||end)?p.hand:p.hand.map(()=>({t:'x'})),tr:(j===i||end)?p.tr:p.tr.map(c=>({t:'h',city:c.city}))})),
-    exp:G.exp,allCards:G.allCards,deckN:G.deck.length,discard:G.discard,piles:G.cities.map(c=>c.pile.length),spyN:G.cities.reduce((s,c)=>s+c.pile.filter(x=>x.t==='spy').length,0),
+    exp:G.exp,cnt:G.cnt,allCards:G.allCards,deckN:G.deck.length,discard:G.discard,piles:G.cities.map(c=>c.pile.length),spyN:G.cities.reduce((s,c)=>s+c.pile.filter(x=>x.t==='spy').length,0),
     ship:G.ship,farthest:G.farthest,captain:G.captain,dice:G.dice,offMarks:G.offMarks,
     bubble:G.bubble?{pid:G.bubble.pid,kind:G.bubble.kind,text:G.bubble.text}:null,
     journey:G.journey,log:G.log.slice(-120),phase:G.phase,active:G.active,helpN:G.helpPool.length,helpBy:[...G.helpBy],helpLocked:G.helpLocked,
@@ -3361,7 +3363,7 @@ function renderClientRoom(){
   app.innerHTML=`<div class="room"><div class="ss-top"><a class="hubback" href="index.html">‹ 게임 목록</a><span class="sp"></span>${celSnd()}</div>
     <div class="panel"><div class="muted">방 코드</div><div class="code">${esc(R.code)}</div>
     <div class="netline on">✅ 방에 들어왔어요. 방장이 게임을 시작하길 기다리는 중…</div></div>
-    <div class="toggle-row"><span>확장팩 · 작은 도움</span><span>${R.exp?'켜짐':'꺼짐'}</span></div>
+    <div class="toggle-row"><span>확장팩 · 작은 도움</span><span>${R.exp?'켜짐':'꺼짐'}</span></div>     <div class="toggle-row"><span>게임 내 카운팅</span><span>${R.cnt!==false?'켜짐':'꺼짐'}</span></div>
     <div class="panel"><div class="sec-title"><span>플레이어 (${R.players.length}/6) · 위에서부터 차례</span></div>
       <div class="plist">${R.players.map((p,i)=>`<div class="pitem" data-px="${esc(p.id)}"><span class="num">${i+1}</span><span class="nm">${esc(p.name)}${p.host?'<span class="badge">방장</span>':''}${p.id===NET.myId?'<span class="badge ph">나</span>':''}</span>${p.isAI?lvHTML(p.lv,'',true):''}</div>`).join('')}</div></div>
     <button class="big" id="leave">나가기</button></div>`;
@@ -3375,7 +3377,7 @@ function clientOnData(d){
   if(!d||typeof d!=='object')return;
   if(d.t==='px'){PX.recv(d.b);return}
   switch(d.t){
-    case 'room':GEN++;pending=null;G=null;diceModal=null;colorModal=null;endModal=null;closeAllModals();ROOM={code:d.code,exp:d.exp,players:d.players};renderClientRoom();break;
+    case 'room':GEN++;pending=null;G=null;diceModal=null;colorModal=null;endModal=null;closeAllModals();ROOM={code:d.code,exp:d.exp,cnt:d.cnt!==false,players:d.players};renderClientRoom();break;
     case 'pong':break;
     case 'reject':clientLost(d.msg||'입장할 수 없어요');break;
     case 'closed':clientLost('방장이 방을 닫았어요');break;
@@ -3431,7 +3433,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
     if(pb==='host'){
       try{history.replaceState(null,'',location.pathname)}catch(e){}
       renderLobby();PBG.fixed=true;
-      waitPeer(()=>{ROOM={code:pc,exp:expOn,players:[{id:'me',name:myName,isAI:false,host:true}]};hostOpen(pc);renderRoom()});
+      waitPeer(()=>{ROOM={code:pc,exp:expOn,cnt:cntOn,players:[{id:'me',name:myName,isAI:false,host:true}]};hostOpen(pc);renderRoom()});
     }else{
       try{history.replaceState(null,'',location.pathname+'#room-'+pc)}catch(e){}
       PBG.join=true;renderJoin(pc);waitPeer(()=>clientJoin(pc));

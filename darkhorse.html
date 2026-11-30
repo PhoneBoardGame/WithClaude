@@ -726,6 +726,7 @@ const PXM=(()=>{
     <div id="aiLvRows"></div>
     <div class="row"><label>시간 제한</label><div class="chips" id="timeChips"></div></div>
     <div class="cinfo">말 놓기·카드 내기·마권 교환에 적용돼요. 시간이 지나면 자동으로 진행돼요.</div>
+    <div class="row"><label>카운팅</label><div class="chips" id="cntChips"></div></div>
   </div>
   <div class="panel hidden" id="netPanel">
     <h3>각자 휴대폰으로 함께하기</h3>
@@ -1254,7 +1255,7 @@ const Sound = (() => {
   </ul>`;
   $('#rulesStart').innerHTML = RULES_HTML;
 
-  let cfg = { mode: 'ai', count: 4, name: '나', time: 0, lv: [1, 1, 1, 1, 1] };
+  let cfg = { mode: 'ai', count: 4, name: '나', time: 0, cnt: localStorage.getItem('dh-cnt') !== '0', lv: [1, 1, 1, 1, 1] };
   try { const v = JSON.parse(localStorage.getItem('dh-lv') || 'null'); if (Array.isArray(v) && v.length === 5) cfg.lv = v; } catch (e) {}
   // AI 난이도 고르기 (하·중·상)
   const LVN = ['쉬움', '중간', '어려움'];
@@ -1284,6 +1285,12 @@ const Sound = (() => {
     const b = document.createElement('button'); b.className = 'chip' + (v === cfg.time ? ' on' : ''); b.textContent = l; b.dataset.v = v;
     b.onclick = () => { cfg.time = v; tchips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.v === v)); Sound.init(); Sound.play('tap'); };
     tchips.appendChild(b);
+  });
+  const cchips = $('#cntChips');
+  [[1, '켜기'], [0, '끄기']].forEach(([v, l]) => {
+    const b = document.createElement('button'); b.className = 'chip' + (!!v === cfg.cnt ? ' on' : ''); b.textContent = l; b.dataset.v = v;
+    b.onclick = () => { cfg.cnt = !!v; try { localStorage.setItem('dh-cnt', v ? '1' : '0'); } catch (e) {} cchips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.dataset.v === v)); Sound.init(); Sound.play('tap'); };
+    cchips.appendChild(b);
   });
   $('#startBtn').onclick = () => { Sound.init(); Sound.play('confirm'); startGame(); };
   // 휴대폰은 첫 터치 때 소리가 켜져요
@@ -1356,7 +1363,7 @@ const Sound = (() => {
       room.push({ icon: '🚪', label: '방 설정으로 돌아가기', sub: '게임 설정 화면으로 가요', confirm: '방 설정으로 돌아갈까요?', confirmSub: '지금 게임은 사라져요.', yes: '돌아가기', fn: goHome });
     }
     PXM.open({
-      info: S ? `👥 ${S.players.length}명 · ⏱ 시간 제한 ${cfg.time ? cfg.time + '초' : '없음'}` : '',
+      info: S ? `👥 ${S.players.length}명 · ⏱ 시간 제한 ${cfg.time ? cfg.time + '초' : '없음'} · 카운팅 ${cfg.cnt === false ? '꺼짐' : '켜짐'}` : '',
       sound: {
         get: () => ({ bgm: !!Sound.st.bgm, sfx: !!Sound.st.sfx, vib: !!Sound.st.vib }),
         set: (k, on) => { if (!!Sound.st[k] !== on) Sound.toggle(k); if (k === 'bgm' && on) Sound.bgm(true); if (k === 'sfx' && on) Sound.play('tap'); if (k === 'vib' && on) Sound.vib(40); window.paintSnd && paintSnd(); },
@@ -1435,6 +1442,7 @@ const Sound = (() => {
     renderTop(); renderStrip(); renderBoard(); renderHand(); renderBottom();
   }
   function renderTop() {
+    $('#usedBtn').style.display = cfg.cnt === false ? 'none' : '';
     let t = '';
     if (S.phase === 'ready') t = '준비';
     else if (S.phase === 'setup') t = `출발 순서 ${S.placed.length}/7`;
@@ -1709,11 +1717,11 @@ const Sound = (() => {
     }, 3000);
     ME = 0; keepAwake(); showLobby();
   }
-  function roomInfo() { return { t: 'info', code: NET.code, time: cfg.time, inGame: !!NET.inGame, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind, lv: s.lv })) }; }
+  function roomInfo() { return { t: 'info', code: NET.code, time: cfg.time, cnt: cfg.cnt, inGame: !!NET.inGame, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind, lv: s.lv })) }; }
   function bcLobby() {
     if (!isHost()) return;
     (NET.previews || []).forEach(c => safeSend(c, roomInfo()));
-    const m = { t: 'lobby', code: NET.code, time: cfg.time, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind, lv: s.lv })) };
+    const m = { t: 'lobby', code: NET.code, time: cfg.time, cnt: cfg.cnt, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind, lv: s.lv })) };
     NET.seats.forEach(s => { if (s.kind === 'remote' && s.connected) safeSend(s.conn, m); });
   }
 
@@ -1736,7 +1744,7 @@ const Sound = (() => {
       const pid = NET.seats.findIndex(s => s.kind === 'remote' && !s.connected && s.name === name);
       if (pid < 0) { safeSend(conn, { t: 'ingame' }); setTimeout(() => conn.close(), 400); return; }
       const st = NET.seats[pid]; st.conn = conn; st.connected = true; S.players[pid].ctrl = 'remote';
-      safeSend(conn, { t: 'start', pid, time: cfg.time, v: viewFor(pid), rejoin: true });
+      safeSend(conn, { t: 'start', pid, time: cfg.time, cnt: cfg.cnt, v: viewFor(pid), rejoin: true });
       hsay(pid, '다시 왔어요!'); toast(`${st.name}님이 다시 들어왔어요`); pushState();
       return;
     }
@@ -1870,7 +1878,7 @@ const Sound = (() => {
   function showRoomInfo(d) {
     $('#jRetry').classList.add('hidden');
     const people = d.seats.map(s => (s.kind === 'host' ? '👑' : s.kind === 'ai' ? '🤖' : '📱') + s.name).join(' · ');
-    $('#jInfo').innerHTML = `⏱ 시간 제한 <b>${d.time ? d.time + '초' : '없음'}</b><br>👥 현재 <b>${d.seats.length}명</b> (최대 6명)<br><small>${people}</small>`
+    $('#jInfo').innerHTML = `⏱ 시간 제한 <b>${d.time ? d.time + '초' : '없음'}</b> · 카운팅 <b>${d.cnt === false ? '끔' : '켬'}</b><br>👥 현재 <b>${d.seats.length}명</b> (최대 6명)<br><small>${people}</small>`
       + (d.inGame ? '<br><span style="color:var(--gold2)">지금 경주가 진행 중이에요. 연결이 끊겼던 사람만 같은 이름으로 다시 들어갈 수 있어요.</span>' : '')
       + (d.seats.length >= 6 && !d.inGame ? '<br><span style="color:var(--red)">방이 꽉 찼어요.</span>' : '');
   }
@@ -1896,7 +1904,7 @@ const Sound = (() => {
       case 'px': PX.recv(d.b); break;
       case 'info': showRoomInfo(d); break;
       case 'lobby':
-        NET.lobby = d; cfg.time = d.time;
+        NET.lobby = d; cfg.time = d.time; cfg.cnt = d.cnt !== false;
         if (NET.inGame || !$('#game').classList.contains('hidden')) { NET.inGame = false; gid++; S = null; stopTimer(); layer.innerHTML = ''; Sound.bgm(false); }
         layer.querySelector('.connM')?.remove();
         showLobby(); break;
@@ -1904,7 +1912,7 @@ const Sound = (() => {
       case 'ingame': failConnect('이미 경주가 진행 중이에요.<br>같은 이름으로만 다시 들어올 수 있어요.'); break;
       case 'closed': { const n = NET; NET = null; try { n.peer.destroy(); } catch (e) {} goHome(); toast('방장이 방을 닫았어요'); break; }
       case 'start': {
-        ME = d.pid; cfg.time = d.time;
+        ME = d.pid; cfg.time = d.time; cfg.cnt = d.cnt !== false;
         initBoard(d.v, !d.rejoin);
         NET.inGame = true;
         if (!d.rejoin) dealTickets();
@@ -2141,7 +2149,7 @@ const Sound = (() => {
     initBoard(DH.create({ names, ctrls, lvs }), true);
     if (isHost()) {
       NET.inGame = true;
-      NET.seats.forEach((s, pid) => { if (s.kind === 'remote' && s.connected) safeSend(s.conn, { t: 'start', pid, time: cfg.time, v: viewFor(pid) }); });
+      NET.seats.forEach((s, pid) => { if (s.kind === 'remote' && s.connected) safeSend(s.conn, { t: 'start', pid, time: cfg.time, cnt: cfg.cnt, v: viewFor(pid) }); });
     }
     dealTickets();
   }
