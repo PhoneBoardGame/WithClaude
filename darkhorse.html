@@ -284,6 +284,11 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 .ss-rbody ul{margin:2px 0;padding-left:18px}
 .sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
 .noanim,.noanim *{animation:none!important}
+.ss-lv{display:inline-flex;flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-left:4px}
+.ss-lv button,.ss-lv span{border:0;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:6px 9px;cursor:pointer;opacity:.55;line-height:1.1}
+.ss-lv button+button{border-left:1px solid rgba(255,255,255,.18)}
+.ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
+.ss-lv span{cursor:default}
 :root{--ss-acc:var(--gold2)}
 .sndb button{width:32px;height:32px}
 </style>
@@ -314,6 +319,7 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
     <h3>설정</h3>
     <div class="row"><label>내 이름</label><input type="text" id="myName" maxlength="6" value="나"></div>
     <div class="row" id="countRow"><label>인원</label><div class="chips" id="countChips"></div></div>
+    <div id="aiLvRows"></div>
     <div class="row"><label>시간 제한</label><div class="chips" id="timeChips"></div></div>
     <div class="cinfo">말 놓기·카드 내기·마권 교환에 적용돼요. 시간이 지나면 자동으로 진행돼요.</div>
   </div>
@@ -496,7 +502,7 @@ const DH = (() => {
     const s = {
       n, rng,
       players: cfg.names.map((name, i) => ({
-        id: i, name, ctrl: cfg.ctrls[i],
+        id: i, name, ctrl: cfg.ctrls[i], lv: cfg.lvs && cfg.lvs[i] != null ? cfg.lvs[i] : 1,
         tickets: tickets.slice(i * TK, i * TK + TK),
         hand: deck.slice(i * HAND, (i + 1) * HAND),
         token: false, ready: false, played: 0,
@@ -642,10 +648,13 @@ const DH = (() => {
   }
 
   // ---------- AI ----------
+  // 난이도: 0=하, 1=중, 2=상
+  const LV = p => (p && p.lv != null ? p.lv : 1);
   const AI = {
     // 출발 순서: 내 말은 앞에, 남의 말은 뒤에
     place(s, pid) {
       const p = s.players[pid], rng = s.rng;
+      if (LV(p) === 0 && rng() < 0.5) return { horse: s.unplaced[Math.floor(rng() * s.unplaced.length)], end: rng() < 0.5 ? 'front' : 'back' };
       const mine = s.unplaced.filter(h => p.tickets.includes(h));
       if (mine.length && rng() < 0.85) return { horse: mine[Math.floor(rng() * mine.length)], end: 'front' };
       const other = s.unplaced.filter(h => !p.tickets.includes(h));
@@ -657,6 +666,8 @@ const DH = (() => {
       const p = s.players[pid];
       if (p.token || s.tokens <= 0 || p.hand.length < 2) return false;
       const r = rankOf(s.order, s.dark), left = p.hand.length;
+      if (LV(p) === 0) return s.rng() < 0.2;
+      if (LV(p) === 2) return (r <= 2 && left <= 3) || (r <= 3 && left <= 2);
       if (r <= 2 && left <= 3) return true;
       if (r <= 3 && left <= 2) return s.rng() < 0.7;
       if (r <= 1) return s.rng() < 0.4;
@@ -683,7 +694,7 @@ const DH = (() => {
             const mine = p.tickets.map(h => PTS[rankOf(s.order, h) - 1]);
             gain = est - mine[opt.give] - 0.5;
           } else gain = val(applyCard(s.order, c, opt)) - base;
-          gain += (rng() - 0.5) * 0.6;
+          gain += (rng() - 0.5) * [3, 0.6, 0.1][LV(p)];
           if (!best || gain > best.gain) best = { card: c, opt, gain };
         });
       });
@@ -697,6 +708,7 @@ const DH = (() => {
     // 교환 요청을 받으면 지금 점수가 낮은 마권을 줌
     respond(s, pid) {
       const p = s.players[pid];
+      if (LV(p) === 0 && s.rng() < 0.5) return Math.floor(s.rng() * p.tickets.length);
       const v = p.tickets.map(h => PTS[rankOf(s.order, h) - 1]);
       return v.indexOf(Math.min(...v));
     },
@@ -838,7 +850,15 @@ const Sound = (() => {
   </ul>`;
   $('#rulesStart').innerHTML = RULES_HTML;
 
-  let cfg = { mode: 'ai', count: 4, name: '나', time: 0 };
+  let cfg = { mode: 'ai', count: 4, name: '나', time: 0, lv: [1, 1, 1, 1, 1] };
+  try { const v = JSON.parse(localStorage.getItem('dh-lv') || 'null'); if (Array.isArray(v) && v.length === 5) cfg.lv = v; } catch (e) {}
+  // AI 난이도 고르기 (하·중·상)
+  const LVN = ['하', '중', '상'];
+  const lvHTML = (v, attr, ro) => { v = v == null ? 1 : v; return ro ? `<span class="ss-lv"><span>${LVN[v]}</span></span>` : `<span class="ss-lv" title="AI 난이도">${LVN.map((t, k) => `<button ${attr} data-v="${k}" class="${v === k ? 'on' : ''}">${t}</button>`).join('')}</span>`; };
+  function renderAiLv() {
+    const box = $('#aiLvRows'); if (!box) return;
+    box.innerHTML = `<div class="cinfo" style="margin:2px 0 0">AI 기수 난이도</div>` + AI_NAMES.slice(0, cfg.count - 1).map((nm, i) => `<div class="seatrow">🤖 <b style="flex:1">${nm}</b>${lvHTML(cfg.lv[i], `data-lvi="${i}"`)}</div>`).join('');
+  }
   let S = null, gid = 0, busy = false, ME = 0;
   let ui = { sel: null, swap: null, setupHorse: null, sheetHidden: false, scatter: {}, prevOrder: [], moved: [], falling: null };
 
@@ -846,8 +866,14 @@ const Sound = (() => {
   const chips = $('#countChips');
   [2, 3, 4, 5, 6].forEach(n => {
     const b = document.createElement('button'); b.className = 'chip' + (n === cfg.count ? ' on' : ''); b.textContent = n;
-    b.onclick = () => { cfg.count = n; chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.textContent === n)); Sound.init(); Sound.play('tap'); };
+    b.onclick = () => { cfg.count = n; chips.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', +c.textContent === n)); renderAiLv(); Sound.init(); Sound.play('tap'); };
     chips.appendChild(b);
+  });
+  renderAiLv();
+  $('#aiLvRows').addEventListener('click', e => {
+    const b = e.target.closest('[data-lvi]'); if (!b) return;
+    cfg.lv[+b.dataset.lvi] = +b.dataset.v; try { localStorage.setItem('dh-lv', JSON.stringify(cfg.lv)); } catch (e) {}
+    renderAiLv(); Sound.init(); Sound.play('tap');
   });
   const tchips = $('#timeChips');
   [[0, '없음'], [15, '15초'], [30, '30초'], [60, '60초']].forEach(([v, l]) => {
@@ -1254,11 +1280,11 @@ const Sound = (() => {
     }, 3000);
     ME = 0; keepAwake(); showLobby();
   }
-  function roomInfo() { return { t: 'info', code: NET.code, time: cfg.time, inGame: !!NET.inGame, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind })) }; }
+  function roomInfo() { return { t: 'info', code: NET.code, time: cfg.time, inGame: !!NET.inGame, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind, lv: s.lv })) }; }
   function bcLobby() {
     if (!isHost()) return;
     (NET.previews || []).forEach(c => safeSend(c, roomInfo()));
-    const m = { t: 'lobby', code: NET.code, time: cfg.time, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind })) };
+    const m = { t: 'lobby', code: NET.code, time: cfg.time, seats: NET.seats.map(s => ({ name: s.name, kind: s.kind, lv: s.lv })) };
     NET.seats.forEach(s => { if (s.kind === 'remote' && s.connected) safeSend(s.conn, m); });
   }
 
@@ -1534,7 +1560,7 @@ const Sound = (() => {
     $('#seatList').innerHTML = seats.map((s, i) => {
       const ic = s.kind === 'host' ? '👑' : s.kind === 'ai' ? '🤖' : '📱';
       const mine = host ? i === 0 : (s.name === cfg.name && s.kind === 'remote');
-      return `<div class="seatrow">${ic} <b>${s.name}</b>${mine ? ' <span class="me-tag">나</span>' : ''}${s.kind === 'host' ? ' <small>방장</small>' : s.kind === 'ai' ? ' <small>AI</small>' : ''}${host && s.kind !== 'host' ? `<button class="xbtn" data-kick="${i}">✕</button>` : ''}</div>`;
+      return `<div class="seatrow">${ic} <b>${s.name}</b>${mine ? ' <span class="me-tag">나</span>' : ''}${s.kind === 'host' ? ' <small>방장</small>' : s.kind === 'ai' ? ' <span style="flex:1"></span>' + lvHTML(s.lv, `data-slv="${i}"`, !host) : ''}${host && s.kind !== 'host' ? `<button class="xbtn" data-kick="${i}">✕</button>` : ''}</div>`;
     }).join('');
     const n = seats.length;
     $('#lobbyInfo').innerHTML = `⏱ 시간 제한 <b>${time ? time + '초' : '없음'}</b><br>` + (n >= 2 && n <= 6
@@ -1543,6 +1569,8 @@ const Sound = (() => {
     if (host) { $('#addAiBtn').disabled = n >= 6; const bad = n < 2 || n > 6; $('#lobbyStart').disabled = bad; $('#lobbyStart').style.opacity = bad ? 0.45 : 1; }
   }
   $('#seatList').addEventListener('click', e => {
+    const lb = e.target.closest('[data-slv]');
+    if (lb) { if (!isHost() || NET.inGame) return; const st = NET.seats[+lb.dataset.slv]; if (st && st.kind === 'ai') { st.lv = +lb.dataset.v; Sound.play('tap'); renderLobby(); bcLobby(); } return; }
     const b = e.target.closest('[data-kick]'); if (!b || !isHost() || NET.inGame) return;
     const i = +b.dataset.kick, st = NET.seats[i]; if (!st || st.kind === 'host') return;
     if (st.kind === 'remote') {
@@ -1559,7 +1587,7 @@ const Sound = (() => {
     if (!isHost() || NET.seats.length >= 6) return;
     const used = NET.seats.map(s => s.name);
     const nm = AI_NAMES.concat(['준서', '유나']).find(x => !used.includes(x)) || ('AI' + NET.seats.length);
-    NET.seats.push({ name: nm, kind: 'ai', connected: true }); Sound.play('pop'); renderLobby(); bcLobby();
+    NET.seats.push({ name: nm, kind: 'ai', connected: true, lv: 1 }); Sound.play('pop'); renderLobby(); bcLobby();
   };
   $('#lobbyStart').onclick = () => {
     if (!isHost()) return;
@@ -1577,7 +1605,7 @@ const Sound = (() => {
   function applyMode() {
     document.querySelectorAll('.mode').forEach(x => x.classList.toggle('on', x.dataset.mode === cfg.mode));
     const net = cfg.mode === 'qr';
-    $('#countRow').classList.toggle('hidden', net);
+    $('#countRow').classList.toggle('hidden', net); $('#aiLvRows').classList.toggle('hidden', net);
     $('#netPanel').classList.toggle('hidden', !net);
     $('#startBtn').classList.toggle('hidden', net);
   }
@@ -1665,18 +1693,20 @@ const Sound = (() => {
     render();
   }
   function startGame() {
-    let names, ctrls;
+    let names, ctrls, lvs;
     if (isHost()) {
       NET.seats.forEach(s => { if (s.kind === 'remote' && !s.connected) s.kind = 'ai'; });
       names = NET.seats.map(s => s.name);
       ctrls = NET.seats.map((s, i) => (i === 0 ? 'human' : s.kind === 'ai' ? 'ai' : 'remote'));
+      lvs = NET.seats.map(s => (s.lv == null ? 1 : s.lv));
     } else {
       cfg.name = readName();
       names = [cfg.name, ...AI_NAMES.slice(0, cfg.count - 1)];
       ctrls = names.map((_, i) => (i === 0 ? 'human' : 'ai'));
+      lvs = [1, ...cfg.lv.slice(0, cfg.count - 1)];
     }
     ME = 0;
-    initBoard(DH.create({ names, ctrls }), true);
+    initBoard(DH.create({ names, ctrls, lvs }), true);
     if (isHost()) {
       NET.inGame = true;
       NET.seats.forEach((s, pid) => { if (s.kind === 'remote' && s.connected) safeSend(s.conn, { t: 'start', pid, time: cfg.time, v: viewFor(pid) }); });

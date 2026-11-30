@@ -223,6 +223,13 @@ body.ingame .mback{padding-bottom:86px}
 .ss-rbody ul{margin:2px 0;padding-left:18px}
 .sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
 .noanim,.noanim *{animation:none!important}
+.ss-lv{display:inline-flex;flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-left:4px}
+.ss-lv button,.ss-lv span{border:0;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:6px 9px;cursor:pointer;opacity:.55;line-height:1.1}
+.ss-lv button+button{border-left:1px solid rgba(255,255,255,.18)}
+.ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
+.ss-lv span{cursor:default}
+.lobby .ss-lv,.room .ss-lv{border-color:#cbd5e1}.lobby .ss-lv button,.room .ss-lv button{background:#f1f5f9;color:#475569}.lobby .ss-lv button.on,.room .ss-lv button.on,.lobby .ss-lv span,.room .ss-lv span{background:#2563eb;color:#fff}.lobby .ss-lv button+button,.room .ss-lv button+button{border-left-color:#cbd5e1}
+.ailv{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:#f1f5f9;margin-top:6px;font-size:14px;font-weight:700}
 
 :root{--ss-acc:var(--accent)}
 .sndb button{background:#fff;border:1px solid var(--line);box-shadow:0 2px 0 #c7d7ea}
@@ -1748,7 +1755,10 @@ document.addEventListener('click',e=>{
   else{const on=store('cel_vib')==='0';store('cel_vib',on?'1':'0');if(on)buzz(60)}
   paintSnd();
 });
-let LOBBY={mode:store('cel_mode')==='qr'?'qr':'ai',nai:+(store('cel_nai')||3),rules:false};
+let LOBBY={mode:store('cel_mode')==='qr'?'qr':'ai',nai:+(store('cel_nai')||3),rules:false,lv:(()=>{try{const v=JSON.parse(store('cel_lv')||'null');if(Array.isArray(v)&&v.length===5)return v}catch(e){}return [1,1,1,1,1]})()};
+/* AI 난이도 고르기 (하·중·상) */
+const LVN=['하','중','상'];
+function lvHTML(v,attr,ro){v=v==null?1:v;return ro?`<span class="ss-lv"><span>${LVN[v]}</span></span>`:`<span class="ss-lv" title="AI 난이도">${LVN.map((t,k)=>`<button ${attr} data-v="${k}" class="${v===k?'on':''}">${t}</button>`).join('')}</span>`}
 function renderLobby(){
   closeAllModals();
   const keep=(app.querySelector('.lobby')||{}).scrollTop||0;
@@ -1766,7 +1776,8 @@ function renderLobby(){
       <label class="field" style="background:#f1f5f9">내 이름 <input id="myname" maxlength="8" value="${esc(myName)}"></label>
       ${qr?`<div class="field" style="background:#f1f5f9">방 코드 <input id="jcode" maxlength="4" placeholder="받은 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="small-btn" id="jgo">입장</button></div>
         <p class="muted" style="margin:0;font-size:12.5px">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 찍거나 방 코드로 들어와요. AI는 방에서 추가할 수 있어요.</p>`
-       :`<div><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">AI 플레이어 수 <span style="font-weight:400">(나 포함 ${LOBBY.nai+1}명)</span></div><div class="seg">${[1,2,3,4,5].map(k=>`<button data-nai="${k}" class="${LOBBY.nai===k?'on':''}">${k}</button>`).join('')}</div></div>`}
+       :`<div><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">AI 플레이어 수 <span style="font-weight:400">(나 포함 ${LOBBY.nai+1}명)</span></div><div class="seg">${[1,2,3,4,5].map(k=>`<button data-nai="${k}" class="${LOBBY.nai===k?'on':''}">${k}</button>`).join('')}</div>
+         ${Array.from({length:LOBBY.nai},(_,k)=>`<div class="ailv">🤖 <span style="flex:1">AI ${AI_NAMES[k]}</span>${lvHTML(LOBBY.lv[k],`data-lvi="${k}"`)}</div>`).join('')}</div>`}
       <div class="toggle-row" style="background:#f1f5f9;padding:10px 12px"><span>확장팩 · 작은 도움</span><button class="switch ${expOn?'on':''}" id="expT" aria-label="확장팩"></button></div>
     </div>
     <button class="big primary" id="mk">${qr?'🔳 방 만들기 (QR 생성)':'🎈 출발하기'}</button>
@@ -1777,12 +1788,13 @@ function renderLobby(){
   $('#rTog').onclick=()=>{LOBBY.rules=!LOBBY.rules;renderLobby()};
   app.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{LOBBY.mode=b.dataset.lm;store('cel_mode',LOBBY.mode);renderLobby()});
   app.querySelectorAll('[data-nai]').forEach(b=>b.onclick=()=>{LOBBY.nai=+b.dataset.nai;store('cel_nai',String(LOBBY.nai));renderLobby()});
+  app.querySelectorAll('[data-lvi]').forEach(b=>b.onclick=()=>{LOBBY.lv[+b.dataset.lvi]=+b.dataset.v;store('cel_lv',JSON.stringify(LOBBY.lv));renderLobby()});
   const jg=$('#jgo');if(jg)jg.onclick=()=>{const c=($('#jcode').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){toast&&toast('방 코드 4글자를 입력해 주세요');return}renderJoin(c)};
   $('#mk').onclick=()=>{
     const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
     if(!qr){
       const pl=[{id:'me',name:myName,isAI:false,host:true}];
-      for(let k=0;k<LOBBY.nai;k++)pl.push({id:'ai'+k+Math.random().toString(36).slice(2,6),name:'AI '+AI_NAMES[k%AI_NAMES.length],isAI:true});
+      for(let k=0;k<LOBBY.nai;k++)pl.push({id:'ai'+k+Math.random().toString(36).slice(2,6),name:'AI '+AI_NAMES[k%AI_NAMES.length],isAI:true,lv:LOBBY.lv[k]});
       ROOM={code,exp:expOn,players:pl};startGame();return;
     }
     ROOM={code,exp:expOn,players:[{id:'me',name:myName,isAI:false,host:true}]};
@@ -1812,7 +1824,7 @@ function renderRoom(){
       <div class="sec-title"><span>플레이어 (${R.players.length}/6) · 위에서부터 차례</span><button class="small-btn" id="addai" ${R.players.length>=6?'disabled':''}>＋ AI 추가</button></div>
       <div class="plist">${R.players.map((p,i)=>`<div class="pitem">
         <span class="num">${i+1}</span>
-        <span class="nm">${esc(p.name)}${p.host?'<span class="badge">방장</span>':''}${p.isAI?'<span class="badge ai">AI</span>':''}${p.remote?'<span class="badge ph">📱</span>':''}</span>
+        <span class="nm">${esc(p.name)}${p.host?'<span class="badge">방장</span>':''}${p.remote?'<span class="badge ph">📱</span>':''}</span>${p.isAI?lvHTML(p.lv,`data-lvr="${i}"`):''}
         <span class="ord"><button data-up="${i}" ${i===0?'disabled':''}>▲</button><button data-dn="${i}" ${i===R.players.length-1?'disabled':''}>▼</button>${p.isAI||p.remote?`<button data-rm="${i}">✕</button>`:''}</span>
       </div>`).join('')}</div>
       <p class="muted" style="margin:10px 0 0">목록 순서가 곧 플레이 순서예요. 맨 위 사람이 첫 선장입니다.</p>
@@ -1825,8 +1837,9 @@ function renderRoom(){
   $('#addai').onclick=()=>{
     const used=R.players.map(p=>p.name);
     const nm='AI '+(AI_NAMES.find(n=>!used.includes('AI '+n))||R.players.length);
-    R.players.push({id:'ai'+uid(),name:nm,isAI:true});renderRoom();sendRoom();
+    R.players.push({id:'ai'+uid(),name:nm,isAI:true,lv:1});renderRoom();sendRoom();
   };
+  app.querySelectorAll('[data-lvr]').forEach(b=>b.onclick=()=>{const p=R.players[+b.dataset.lvr];if(p&&p.isAI){p.lv=+b.dataset.v;renderRoom();sendRoom()}});
   app.querySelectorAll('[data-up]').forEach(b=>b.onclick=()=>{const i=+b.dataset.up;[R.players[i-1],R.players[i]]=[R.players[i],R.players[i-1]];renderRoom();sendRoom()});
   app.querySelectorAll('[data-dn]').forEach(b=>b.onclick=()=>{const i=+b.dataset.dn;[R.players[i+1],R.players[i]]=[R.players[i],R.players[i+1]];renderRoom();sendRoom()});
   app.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const p=R.players[+b.dataset.rm];if(p.remote)kick(p.id);R.players.splice(+b.dataset.rm,1);renderRoom();sendRoom()});
@@ -1885,7 +1898,7 @@ function buildDeck(exp){
 function startGame(){
   GEN++; pending=null; rejectRemoteAsks(); closeAllModals(); endModal=null; colorModal=null;
   const R=ROOM;
-  const players=R.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,remote:!!p.remote,color:null,hand:[],tr:[],status:'on',risk:p.isAI?0.8+Math.random()*0.45:1,trust:Math.random()*0.6,charUsed:false,lastDrawn:null}));
+  const players=R.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,remote:!!p.remote,color:null,hand:[],tr:[],status:'on',lv:p.lv==null?1:p.lv,risk:!p.isAI?1:p.lv===0?0.6+Math.random()*0.9:p.lv===2?0.95+Math.random()*0.1:0.8+Math.random()*0.45,trust:p.lv===0?0.6+Math.random()*0.4:p.lv===2?0.25:Math.random()*0.6,charUsed:false,lastDrawn:null}));
   const all=buildDeck(R.exp);
   G={players,exp:R.exp,allCards:all.slice(),deck:shuffle(all.slice()),discard:[],
     cities:CITIES.map((c,i)=>({pile:shuffle(c.cards.map(v=>v==='S'?{id:uid(),t:'spy',city:i}:{id:uid(),t:'tr',city:i,v}))})),
@@ -2305,15 +2318,18 @@ function selfRollCover(i,nd){
   for(let t=0;t<T;t++){const d=Array.from({length:nd},rollFace);const r=coverWith(P(i).hand,needOf(d));if(r.deficit<=r.turbo)ok++}
   return ok/T;
 }
+// 난이도: 0=하, 1=중, 2=상
+const LVc=i=>{const v=P(i).lv;return v==null?1:v};
 function aiShouldLeave(i,alone){
   const p=P(i),cur=G.ship,nxt=nextCity(cur);
   if(nxt==null)return true;
+  if(LVc(i)===0&&Math.random()<0.3)return Math.random()<0.5; // 하: 가끔 감으로
   const now=cityAvg(cur),next=cityAvg(nxt);
   if(score(p)+now>=50)return true;
   let pr;
   if(alone)pr=selfRollCover(i,Math.max(0,CITIES[nxt].dice));
   else{
-    pr=sampleCover(i,G.captain,G.dice,160);
+    pr=sampleCover(i,G.captain,G.dice,LVc(i)===2?320:LVc(i)===0?40:160);
     if(G.bubble&&G.bubble.pid===G.captain)pr+=(G.bubble.kind==='yes'?0.12:-0.12)*p.trust;
   }
   pr=Math.max(0,Math.min(1,pr));
@@ -2323,7 +2339,7 @@ function aiShouldLeave(i,alone){
 function aiCaptainTalk(){
   if(!G.dice.some(d=>d in SYM)){setBubble(G.captain,'yes');return}
   const ev=evaluate();const can=ev.deficit<=ev.turbo;
-  const honest=Math.random()<0.65;
+  const honest=Math.random()<[0.85,0.65,0.55][LVc(G.captain)];
   setBubble(G.captain,(can===honest)?'yes':'no');
 }
 function aiRerollChoice(){
@@ -2342,6 +2358,7 @@ function aiDecide(i,kind,info){
 }
 function aiWindow(i,kind,opts){
   const p=P(i),on=p.status==='on';
+  if(LVc(i)===0&&Math.random()<0.5)return null; // 하: 카드를 자주 잊음
   const pick=f=>opts.find(f);
   const pw=k=>o=>o.type==='card'&&o.card.p===k;
   if(kind==='preroll'){
@@ -2770,7 +2787,7 @@ function hostOpen(code){
 }
 function sendRoom(){
   if(NET.role!=='host'||!ROOM)return;
-  const m={t:'room',code:ROOM.code,exp:ROOM.exp,players:ROOM.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,host:!!p.host,remote:!!p.remote}))};
+  const m={t:'room',code:ROOM.code,exp:ROOM.exp,players:ROOM.players.map(p=>({id:p.id,name:p.name,isAI:p.isAI,lv:p.lv,host:!!p.host,remote:!!p.remote}))};
   for(const c of NET.conns.values()){try{c.send(m)}catch(e){}}
 }
 function kick(pid){const c=NET.conns.get(pid);if(c){try{c.send({t:'reject',msg:'방장이 내보냈어요'})}catch(e){}NET.conns.delete(pid);setTimeout(()=>{try{c.close()}catch(e){}},300)}}
@@ -2925,12 +2942,12 @@ function clientLeave(){
 }
 function renderClientRoom(){
   const R=ROOM;
-  app.innerHTML=`<div class="room">
+  app.innerHTML=`<div class="room"><div class="ss-top"><a class="hubback" href="index.html">‹ 게임 목록</a><span class="sp"></span>${celSnd()}</div>
     <div class="panel"><div class="muted">방 코드</div><div class="code">${esc(R.code)}</div>
     <div class="netline on">✅ 방에 들어왔어요. 방장이 게임을 시작하길 기다리는 중…</div></div>
     <div class="toggle-row"><span>확장팩 · 작은 도움</span><span>${R.exp?'켜짐':'꺼짐'}</span></div>
     <div class="panel"><div class="sec-title"><span>플레이어 (${R.players.length}/6) · 위에서부터 차례</span></div>
-      <div class="plist">${R.players.map((p,i)=>`<div class="pitem"><span class="num">${i+1}</span><span class="nm">${esc(p.name)}${p.host?'<span class="badge">방장</span>':''}${p.isAI?'<span class="badge ai">AI</span>':''}${p.id===NET.myId?'<span class="badge ph">나</span>':''}</span></div>`).join('')}</div></div>
+      <div class="plist">${R.players.map((p,i)=>`<div class="pitem"><span class="num">${i+1}</span><span class="nm">${esc(p.name)}${p.host?'<span class="badge">방장</span>':''}${p.id===NET.myId?'<span class="badge ph">나</span>':''}</span>${p.isAI?lvHTML(p.lv,'',true):''}</div>`).join('')}</div></div>
     <button class="big" id="leave">나가기</button></div>`;
   $('#leave').onclick=()=>clientLeave();
 }

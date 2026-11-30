@@ -347,6 +347,12 @@ table.ref .cname{font-weight:700;white-space:nowrap}
 .ss-rbody ul{margin:2px 0;padding-left:18px}
 .sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
 .noanim,.noanim *{animation:none!important}
+.ss-lv{display:inline-flex;flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-left:4px}
+.ss-lv button,.ss-lv span{border:0;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:6px 9px;cursor:pointer;opacity:.55;line-height:1.1}
+.ss-lv button+button{border-left:1px solid rgba(255,255,255,.18)}
+.ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
+.ss-lv span{cursor:default}
+.panel .ss-lv{border-color:var(--line)}.panel .ss-lv button{background:#fff8ea;color:var(--muted)}.panel .ss-lv button+button{border-left-color:var(--line)}.panel .ss-lv button.on,.panel .ss-lv span{background:var(--rose);color:#fff}
 :root{--ss-acc:#ffd38a}
 .panel .ss-mode{background:#fffaf0;border:2px solid var(--line);color:var(--ink)}
 .panel .ss-mode.on{border-color:#a02c45;background:#fbe7ea}
@@ -434,6 +440,10 @@ const dispName=(n,bot)=>(bot?'🤖':'')+esc(bareName(n));
 const nm=i=>G.players[i]?dispName(G.players[i].name,G.players[i].bot):'?';
 const P=(i,a,b)=>G.players[i]?(G.players[i].bot?'🤖':'')+jo(bareName(G.players[i].name),a,b):'?';
 const MEDIEVAL=['에드먼드','로잘린','기욤','이졸데','퍼시벌','엘레노어','가웨인','베아트리체','롤랑','마틸다','알라릭','세실리아','오스윈','로웨나','트리스탄','이베트','고드프리','브리짓','레지널드','아델라','휴버트','엘로이즈','볼드윈','이사벨','세드릭','오필리아','레오폴드','길리언'];
+/* AI 난이도 (0=하, 1=중, 2=상) */
+const LVN=['하','중','상'];
+function lvHTML(v,act,key,ro){v=v==null?1:v;return ro?`<span class="ss-lv"><span>${LVN[v]}</span></span>`:`<span class="ss-lv" title="AI 난이도">${LVN.map((t,k)=>`<button data-a="${act}" data-v="${key}|${k}" class="${v===k?'on':''}">${t}</button>`).join('')}</span>`}
+let SLV=(()=>{try{const v=JSON.parse(localStorage.getItem('ll-lv')||'null');if(Array.isArray(v))return v}catch(e){}return []})();
 function botName(exceptPid){
   const used=new Set(Object.entries(O.names||{}).filter(([p])=>p!==exceptPid).map(([,n])=>bareName(n)));
   const free=MEDIEVAL.filter(n=>!used.has(n));
@@ -804,7 +814,9 @@ function rematch(){G.players.forEach(p=>p.tokens=0);G.roundNo=0;G.starter=0;newR
 
 /* ---------- AI 플레이어 ---------- */
 const pickR=a=>a[Math.floor(rnd()*a.length)];
-function learn(s,about,c){const R=G.R;if(!G.players[s]||!G.players[s].bot)return;R.known=R.known||{};(R.known[s]=R.known[s]||{})[about]={c,d:R.discards[about].length}}
+const LVb=s=>{const p=G.players[s];return p&&p.lv!=null?p.lv:1};
+function learn(s,about,c){const R=G.R;if(!G.players[s]||!G.players[s].bot)return;if(LVb(s)===0&&rnd()<0.6)return; // 하: 본 패를 자주 잊음
+R.known=R.known||{};(R.known[s]=R.known[s]||{})[about]={c,d:R.discards[about].length}}
 function botKnown(s,j){const k=G.R.known&&G.R.known[s]&&G.R.known[s][j];return k&&G.R.alive[j]&&G.R.discards[j].length===k.d?k.c:null}
 function unseenCounts(s){const c={...ED().counts},R=G.R;[...R.discards.flat(),...R.faceUp,...R.hands[s]].forEach(t=>{if(c[t]>0)c[t]--});return c}
 function botChoosePlay(s){
@@ -820,24 +832,24 @@ function botChoosePlay(s){
     if(t==='guard'&&G.players.some((_,j)=>j!==s&&!G.R.prot[j]&&botKnown(s,j)&&botKnown(s,j)!=='guard'))sc-=5;
     if(t==='guard'&&G.players.some((_,j)=>j!==s&&!G.R.prot[j]&&countessTell(j)))sc-=2;
     if(t==='spy')sc-=1;
-    sc+=rnd()*0.6;
+    sc+=rnd()*[5,0.6,0.15][LVb(s)];
     if(sc<bs){bs=sc;best=k}
   });
   return best;
 }
-function botLeader(list){if(rnd()<0.5)return pickR(list);const m=Math.max(...list.map(j=>G.players[j].tokens));return pickR(list.filter(j=>G.players[j].tokens===m))}
+function botLeader(list,s){if(rnd()<[0.9,0.5,0.15][s==null?1:LVb(s)])return pickR(list);const m=Math.max(...list.map(j=>G.players[j].tokens));return pickR(list.filter(j=>G.players[j].tokens===m))}
 function botTarget(s,c){
   const tg=validTargets(c),others=tg.filter(j=>j!==s);
   if(!others.length)return tg[0];
   const known=others.filter(j=>botKnown(s,j));
   const mine=G.R.hands[s][0];
   if(c==='guard'){const k=known.filter(j=>botKnown(s,j)!=='guard');if(k.length)return pickR(k);
-    const tell=others.filter(countessTell);if(tell.length&&rnd()<0.8)return pickR(tell)}
+    const tell=others.filter(countessTell);if(tell.length&&LVb(s)>0&&rnd()<(LVb(s)===2?1:0.8))return pickR(tell)}
   if(c==='baron'&&mine){const k=known.filter(j=>V(botKnown(s,j))<V(mine));if(k.length)return pickR(k)}
   if(c==='prince'){const k=known.filter(j=>botKnown(s,j)==='princess');if(k.length)return k[0]}
-  if(c==='priest'){const u=others.filter(j=>!botKnown(s,j));if(u.length)return botLeader(u)}
+  if(c==='priest'){const u=others.filter(j=>!botKnown(s,j));if(u.length)return botLeader(u,s)}
   if(c==='king'&&mine){const k=known.filter(j=>V(botKnown(s,j))>V(mine));if(k.length)return k[0]}
-  return botLeader(others);
+  return botLeader(others,s);
 }
 /* 상대가 백작부인을 마지막으로 냈고, 그 뒤 손 카드가 바뀌지 않았으면 → 왕/왕자일 가능성 높음 */
 function countessTell(j){const R=G.R,d=R.discards[j],ex=exOf(j);return R.alive[j]&&d.length&&d[d.length-1]==='countess'&&!(R.taint&&R.taint[j])&&!(ex.includes('king')&&ex.includes('prince'))}
@@ -854,8 +866,9 @@ function guessWeights(s,j){
 }
 function botGuess(s,j){
   const k=botKnown(s,j);if(k&&k!=='guard')return k;
-  const w=guessWeights(s,j);let best=null,bs=-1;
-  for(const t in w){const sc=w[t]*(0.85+0.3*rnd());if(sc>bs){bs=sc;best=t}}
+  if(LVb(s)===0){const u=unseenCounts(s),c=Object.keys(u).filter(t=>t!=='guard'&&u[t]>0);return c.length?pickR(c):pickR(Object.keys(ED().counts).filter(t=>t!=='guard'))} // 하: 남은 카드 중 아무거나
+  const w=guessWeights(s,j);if(LVb(s)===2&&countessTell(j)){if(w.king)w.king*=2;if(w.prince)w.prince*=2}let best=null,bs=-1;
+  const nz=[0.3,0.3,0.1][LVb(s)];for(const t in w){const sc=w[t]*(1-nz/2+nz*rnd());if(sc>bs){bs=sc;best=t}}
   return best||pickR(Object.keys(ED().counts).filter(t=>t!=='guard'));
 }
 function botAction(){
@@ -1052,7 +1065,8 @@ function renderModeSelect(){
       <p class="hint">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 찍거나 방 코드로 들어와요. AI는 방에서 추가할 수 있어요.</p>`
      :`<h2>AI 상대 수</h2>
       <div class="stepper"><button data-a="nbots" data-v="-1" ${O.nbots<=1?'disabled':''}>−</button><div><b>${O.nbots}</b>명</div><button data-a="nbots" data-v="1" ${O.nbots>=ed.max-1?'disabled':''}>+</button></div>
-      <p class="hint">나 포함 ${O.nbots+1}명 · 토큰 ${ed.tokens[O.nbots+1]}개를 먼저 모으면 승리</p>`}
+      <p class="hint">나 포함 ${O.nbots+1}명 · 토큰 ${ed.tokens[O.nbots+1]}개를 먼저 모으면 승리</p>
+      ${Array.from({length:O.nbots},(_,k)=>`<div class="namerow"><span class="seat">🤖</span><span style="flex:1;font-weight:700">AI ${k+1}</span>${lvHTML(SLV[k],'slv',k)}</div>`).join('')}`}
   </div>
   ${resume}
   <button class="btn big rose" style="width:calc(100% - 32px);margin:12px 16px 0" data-a="${qr?'go-qr':'go-ai'}" ${O.busy?'disabled':''}>${qr?(O.busy?'연결 중…':'🔳 방 만들기 (QR 생성)'):'💌 게임 시작'}</button>`;
@@ -1149,7 +1163,7 @@ function saveOnline(){
 }
 function loadOnline(){try{const s=localStorage.getItem(OKEY);return s?JSON.parse(s):null}catch(e){return null}}
 function clearOnline(){try{localStorage.removeItem(OKEY)}catch(e){}}
-function lobbyList(){return [{pid:O.pid,name:O.name},...O.order.map(pid=>({pid,name:O.names[pid]||'?'}))]}
+function lobbyList(){O.lv=O.lv||{};return [{pid:O.pid,name:O.name},...O.order.map(pid=>({pid,name:O.names[pid]||'?',lv:O.lv[pid]}))]}
 const isBotPid=p=>typeof p==='string'&&p.startsWith('bot-');
 const connectedPids=()=>{const s=new Set([O.pid]);Object.values(O.conns||{}).forEach(e=>{if(e.pid)s.add(e.pid)});O.order.filter(isBotPid).forEach(p=>s.add(p));if(G)G.players.forEach(p=>{if(p.bot)s.add(p.pid)});return s};
 
@@ -1171,7 +1185,7 @@ function viewFor(s){
 function sendTo(entry){
   if(!entry||!entry.pid||!entry.conn.open)return;
   try{
-    if(O.phase==='lobby')entry.conn.send({t:'lobby',ed:O.ed,tl:O.tl||0,list:lobbyList().map(p=>[p.pid,p.name])});
+    if(O.phase==='lobby')entry.conn.send({t:'lobby',ed:O.ed,tl:O.tl||0,list:lobbyList().map(p=>[p.pid,p.name,p.lv])});
     else if(G)entry.conn.send({t:'st',sv:O.seq,st:viewFor(G.players.findIndex(p=>p.pid===entry.pid))});
   }catch(e){}
 }
@@ -1329,7 +1343,7 @@ async function hostResume(st){
 function hostStart(){
   const list=lobbyList(),ed=EDITIONS[O.ed];
   if(list.length<ed.min||list.length>ed.max)return;
-  G={mode:'online',ed:O.ed,tl:O.tl||0,players:list.map(p=>({pid:p.pid,name:p.name,tokens:0,bot:isBotPid(p.pid)})),target:ed.tokens[list.length],roundNo:0,starter:0};
+  G={mode:'online',ed:O.ed,tl:O.tl||0,players:list.map(p=>({pid:p.pid,name:p.name,tokens:0,bot:isBotPid(p.pid),lv:p.lv==null?1:p.lv})),target:ed.tokens[list.length],roundNo:0,starter:0};
   newRound();O.phase='game';O.me=0;
   broadcast();saveOnline();
 }
@@ -1392,7 +1406,7 @@ function guestOnData(d){
   if(!d||typeof d!=='object')return;
   if(d.t==='lobby'){
     O.ed=EDITIONS[d.ed]?d.ed:'classic';O.tl=+d.tl||0;
-    O.lobby=(Array.isArray(d.list)?d.list:[]).slice(0,12).map(x=>({pid:String(x[0]),name:String(x[1]).slice(0,8)}));
+    O.lobby=(Array.isArray(d.list)?d.list:[]).slice(0,12).map(x=>({pid:String(x[0]),name:String(x[1]).slice(0,8),lv:[0,1,2].includes(x[2])?x[2]:1}));
     O.phase='lobby';G=null;O.pending=false;
   }else if(d.t==='st'){
     const st=sanitizeState(d.st);
@@ -1493,7 +1507,7 @@ function renderLobby(){
   const host=O.role==='host';
   const list=host?lobbyList():O.lobby;
   const ed=EDITIONS[O.ed],n=list.length;
-  const rows=list.map((p,k)=>`<div class="namerow"><span class="seat">${k+1}</span><span style="flex:1;font-weight:700">${host&&isBotPid(p.pid)?`<button class="rnb" data-a="rnbot" data-v="${esc(p.pid)}">${dispName(p.name,true)} <small>✏️</small></button>`:dispName(p.name,isBotPid(p.pid))}${k===0?'<span class="tag">방장</span>':''}${p.pid===O.pid?'<span class="tag" style="background:#c39437">나</span>':''}${isBotPid(p.pid)?'<span class="tag" style="background:#5b6170">AI</span>':''}</span>${host&&isBotPid(p.pid)?`<button class="ib" style="width:34px;height:34px;font-size:15px;background:#eadcc1;color:#6b2335" data-a="o-rmbot" data-v="${esc(p.pid)}" aria-label="AI 빼기">✕</button>`:''}</div>`).join('');
+  const rows=list.map((p,k)=>`<div class="namerow"><span class="seat">${k+1}</span><span style="flex:1;font-weight:700">${host&&isBotPid(p.pid)?`<button class="rnb" data-a="rnbot" data-v="${esc(p.pid)}">${dispName(p.name,true)} <small>✏️</small></button>`:dispName(p.name,isBotPid(p.pid))}${k===0?'<span class="tag">방장</span>':''}${p.pid===O.pid?'<span class="tag" style="background:#c39437">나</span>':''}</span>${isBotPid(p.pid)?lvHTML(p.lv,'o-lv',esc(p.pid),!host):''}${host&&isBotPid(p.pid)?`<button class="ib" style="width:34px;height:34px;font-size:15px;background:#eadcc1;color:#6b2335" data-a="o-rmbot" data-v="${esc(p.pid)}" aria-label="AI 빼기">✕</button>`:''}</div>`).join('');
   const conn=(!O.connected&&host)?'<div class="conn">연결 서버와 끊겼어요. 다시 연결하는 중…</div>':'';
   if(host){
     const tlSeg=`<h2 style="margin-top:14px">시간제한 <small>(한 차례당)</small></h2><div class="seg">${[0,15,30,60].map(x=>`<button class="segb ${(O.tl||0)===x?'on':''}" data-a="o-tl" data-v="${x}"><b>${x?x+'초':'없음'}</b></button>`).join('')}</div>
@@ -1659,7 +1673,7 @@ function renderSoloSetup(){
 }
 function soloStart(){
   Object.assign(O,{role:'host',pid:'me',name:O.name.trim().slice(0,8)||'나',code:'',phase:'lobby',order:[],names:{},conns:{},lastN:{},seq:0,peer:null,mq:null});
-  for(let k=1;k<=O.nbots;k++){const pid='bot-'+k;O.order.push(pid);O.names[pid]=botName()}
+  O.lv={};for(let k=1;k<=O.nbots;k++){const pid='bot-'+k;O.order.push(pid);O.names[pid]=botName();O.lv[pid]=SLV[k-1]==null?1:SLV[k-1]}
   hostStart();
 }
 function renderOnline(){
@@ -1869,10 +1883,12 @@ function act(a,v){
     case 'o-resume':{const st=loadOnline();if(st&&st.role==='host')hostResume(st);return}
     case 'o-tl':O.tl=+v;if(O.role==='host'&&O.phase==='lobby'){broadcast();saveOnline()}break;
     case 'nbots':O.nbots=(O.nbots||2)+(+v);break;
+    case 'slv':{const [i,k]=String(v).split('|');SLV[+i]=+k;try{localStorage.setItem('ll-lv',JSON.stringify(SLV))}catch(e){}break}
+    case 'o-lv':{const i=String(v).lastIndexOf('|'),pid=String(v).slice(0,i),k=+String(v).slice(i+1);if(O.role==='host'&&O.phase==='lobby'&&isBotPid(pid)){O.lv=O.lv||{};O.lv[pid]=k;broadcast();saveOnline()}break}
     case 'solostart':soloStart();break;
     case 'soloresume':{const sv=loadSolo();if(sv&&sv.G){MODE='solo';G=sv.G;Object.assign(O,{role:'host',pid:'me',name:sv.name||'나',ed:sv.ed||G.ed,phase:'game',conns:{},order:[],names:{},peer:null,mq:null,me:0});scheduleBot()}break}
     case 'o-addbot':if(O.role==='host'&&O.phase==='lobby'&&lobbyList().length<EDITIONS[O.ed].max){
-      const pid='bot-'+rid().slice(0,8);O.names[pid]=botName();O.order.push(pid);broadcast();saveOnline()}break;
+      const pid='bot-'+rid().slice(0,8);O.names[pid]=botName();O.lv=O.lv||{};O.lv[pid]=1;O.order.push(pid);broadcast();saveOnline()}break;
     case 'rnbot':if(O.role==='host'&&O.phase==='lobby'&&isBotPid(v)){UI.rnPid=v;UI.rnDraft=bareName(O.names[v]);UI.sheet='rename';UI.rnFocus=true}break;
     case 'rnrand':UI.rnDraft=botName(UI.rnPid);UI.rnFocus=false;break;
     case 'rnsave':{const n=bareName(UI.rnDraft).trim().slice(0,8);if(n&&UI.rnPid&&O.names[UI.rnPid]!=null){O.names[UI.rnPid]=n;broadcast();saveOnline()}UI.sheet=null;UI.rnFocus=false;break}

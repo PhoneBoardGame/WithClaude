@@ -216,6 +216,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ss-rbody ul{margin:2px 0;padding-left:18px}
 .sx{position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(127,127,127,.35);background:rgba(127,127,127,.15);color:inherit;font-size:16px;line-height:1;cursor:pointer;z-index:2}
 .noanim,.noanim *{animation:none!important}
+.ss-lv{display:inline-flex;flex:0 0 auto;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.25);margin-left:4px}
+.ss-lv button,.ss-lv span{border:0;background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:12.5px;font-weight:800;padding:6px 9px;cursor:pointer;opacity:.55;line-height:1.1}
+.ss-lv button+button{border-left:1px solid rgba(255,255,255,.18)}
+.ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
+.ss-lv span{cursor:default}
 </style>
 </head>
 <body>
@@ -232,11 +237,11 @@ const COLORS=['#e5484d','#3b82f6','#f5b927','#2fb36d'];
 const CNAME=['빨강','파랑','노랑','초록'];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 
-function newGame(names,ais,opts){
+function newGame(names,ais,opts,lvs){
   const n=names.length;
   const G={v:1,n,opts:{tl:opts.tl|0,jt:opts.jt==null?8:opts.jt|0},players:[],cur:Math.floor(Math.random()*n),phase:'roll',
     die:null,claim:null,resp:{},order:[],arrivals:0,podium:[],last:null,seq:0,log:[],hist:[],winner:null,winners:null,endWhy:'',turnNo:1,deadline:null,jdl:null};
-  for(let i=0;i<n;i++)G.players.push({name:names[i],ai:!!ais[i],color:i,pos:1,left:PAWNS-1,fell:0});
+  for(let i=0;i<n;i++)G.players.push({name:names[i],ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,color:i,pos:1,left:PAWNS-1,fell:0});
   addLog(G,{k:'start',p:G.cur});
   return G;
 }
@@ -334,32 +339,51 @@ function act(G,p,a,x){
 function judgeTimeout(G){if(G.phase!=='judge')return false;for(const p of G.order)if(!G.resp[p]){G.resp[p]='b';addLog(G,{k:'judge',p,r:'b',auto:true})}tryResolve(G);return true}
 
 /* ===================== AI ===================== */
+// 난이도: 0=하, 1=중, 2=상
+const LV=(G,p)=>{const v=G.players[p].lv;return v==null?1:v};
 function botClaim(G,p){
-  const P=G.players[p],d=G.die,need=PLANKS+1-P.pos;
+  const P=G.players[p],d=G.die,need=PLANKS+1-P.pos,L=LV(G,p);
   const pick=w=>{let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<4;i++){r-=w[i];if(r<0)return i+1}return 4};
+  if(L===0){
+    // 하: 거짓말이 서툼 - 아무 숫자나, 큰 숫자를 자주
+    if(d==='X')return pick([.1,.2,.3,.4]);
+    if(d<4&&Math.random()<.2)return 4;
+    return d;
+  }
   if(d==='X'){
+    if(L===2){
+      // 상: 건널 수 있으면 건너는 숫자, 아니면 가장 덜 의심받는 2·3을 주로
+      if(need<=4&&Math.random()<.45)return Math.max(need,2);
+      return pick([.2,.4,.3,.1]);
+    }
     // 반드시 거짓말: 그럴듯한 숫자, 건널 수 있으면 건너는 최소 숫자를 자주
     if(need<=4&&Math.random()<.55)return Math.max(need,2);
     return pick([.12,.33,.35,.2]);
   }
   // 숫자가 나왔을 때: 대개 정직, 한 칸 모자라 못 건너면 가끔 부풀리기
-  if(need<=4&&d<need&&Math.random()<.3)return need;
-  if(d<4&&Math.random()<.1)return d+1;
+  if(need<=4&&d<need&&Math.random()<(L===2?.2:.3))return need;
+  if(L!==2&&d<4&&Math.random()<.1)return d+1;
   return d;
 }
 function lieRate(G,p){const h=G.hist.filter(x=>x.p===p&&x.res!=='believed');if(!h.length)return null;return h.filter(x=>x.res==='lie').length/h.length}
 function botJudge(G,p){
-  const k=G.claim,R=G.players[G.cur],me=G.players[p];
-  let s=[0,.12,.2,.3,.42][k];
+  const k=G.claim,R=G.players[G.cur],me=G.players[p],L=LV(G,p);
+  const m=G.order.length;
+  if(L===0){
+    // 하: 거의 감으로 - 큰 숫자만 조금 더 의심
+    const s=.12+.06*k+Math.random()*.1;
+    return Math.random()<1-Math.pow(1-s,1/Math.max(1,m*.8))?'d':'b';
+  }
+  let s=L===2?[0,.18,.38,.4,.36][k]:[0,.12,.2,.3,.42][k];
   if(R.pos+k>PLANKS)s+=.15;                 // 건너는 선언은 의심 더
   if(R.pos>=6)s+=.05;
-  const lr=lieRate(G,G.cur);if(lr!=null)s+=(lr-.35)*.3;
+  const lr=lieRate(G,G.cur);if(lr!=null)s+=(lr-.35)*(L===2?.5:.3);
   if(me.pos!=null&&me.pos>=6)s-=.12;          // 내 말이 앞에 있으면 잃기 아까움
   if(me.pos==null)s-=.18;                      // 시상대 말을 잃을 수 있음
   if(me.pos!=null&&me.pos+k>PLANKS)s+=.08;    // 맞히면 내가 건넘
   s=Math.max(.03,Math.min(.75,s));
   // 여러 명이 함께 고르므로 한 사람당 의심은 조금 덜
-  const m=G.order.length;s=1-Math.pow(1-s,1/Math.max(1,m*.8));
+  s=1-Math.pow(1-s,1/Math.max(1,m*.8));
   return Math.random()<s?'d':'b';
 }
 function botAction(G,p){
@@ -379,6 +403,10 @@ let G=null,UI={pick:null,sheet:null,shakeUntil:0,splash:[]};
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
+if(!Array.isArray(CFG.lv))CFG.lv=[];while(CFG.lv.length<CFG.ais.length)CFG.lv.push(1);CFG.lv.length=CFG.ais.length;
+/* AI 난이도 고르기 (하·중·상) */
+const LVN=['하','중','상'];
+function lvHTML(v,act,i,ro){v=v==null?1:v;if(ro)return `<span class="ss-lv"><span>${LVN[v]}</span></span>`;return `<span class="ss-lv" title="AI 난이도">${LVN.map((t,k)=>`<button data-a="${act}" data-i="${i}" data-v="${k}" class="${v===k?'on':''}">${t}</button>`).join('')}</span>`}
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end')G=s}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage.setItem(SKEY,JSON.stringify(G));else localStorage.removeItem(SKEY)}catch(e){}};
@@ -437,7 +465,7 @@ function renderSetup(){
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 QR을 찍거나 방 코드로 들어와요.</p></div>`
     :`<div class="card"><h3>참가자 <small>${n}명 · 2~4명</small></h3>
     <div class="prow"><span class="av" style="background:${COLORS[0]}">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
-    ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av" style="background:${COLORS[i+1]}">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
+    ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av" style="background:${COLORS[i+1]}">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}">${lvHTML(CFG.lv[i],'lv',i)}<button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
     <button class="addai" data-a="addai" ${n>=4?'disabled':''}>＋ AI 플레이어 추가</button></div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
@@ -690,8 +718,9 @@ document.addEventListener('click',e=>{
   sfx('tap');
   if(NET&&netClick(a,b))return;
   switch(a){
-  case 'addai':{if(CFG.ais.length>=3)return;const used=new Set(CFG.ais);const pool=AINAMES.filter(n=>!used.has(n));CFG.ais.push(pool[Math.floor(Math.random()*pool.length)]||'AI');saveCfg();renderSetup();break}
-  case 'rmai':{if(CFG.ais.length<=1){toast('최소 2명이 필요해요');return}CFG.ais.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
+  case 'addai':{if(CFG.ais.length>=3)return;const used=new Set(CFG.ais);const pool=AINAMES.filter(n=>!used.has(n));CFG.ais.push(pool[Math.floor(Math.random()*pool.length)]||'AI');CFG.lv.push(1);saveCfg();renderSetup();break}
+  case 'rmai':{if(CFG.ais.length<=1){toast('최소 2명이 필요해요');return}CFG.ais.splice(+b.dataset.i,1);CFG.lv.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
+  case 'lv':CFG.lv[+b.dataset.i]=+b.dataset.v;saveCfg();renderSetup();break;
   case 'opt':CFG[b.dataset.k]=+b.dataset.s;saveCfg();renderSetup();break;
   case 'mode':if(b.dataset.m==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있어요');return}CFG.mode=b.dataset.m;saveCfg();renderSetup();break;
   case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;renderSetup();break;
@@ -728,7 +757,7 @@ function startGame(opts){
   if(NET){netStart(opts);return}
   opts=opts||{tl:CFG.tl,jt:CFG.jt};
   botT.forEach(clearTimeout);UI={pick:null,sheet:null,shakeUntil:0,splash:[]};ME=0;
-  G=newGame([CFG.name||'나',...CFG.ais],[false,...CFG.ais.map(()=>true)],opts);saveG();
+  G=newGame([CFG.name||'나',...CFG.ais],[false,...CFG.ais.map(()=>true)],opts,[1,...CFG.lv]);saveG();
   setDeadline();fxFrom(0);render();schedule();
 }
 window.addEventListener('resize',()=>{if(G)render()});
@@ -766,7 +795,7 @@ const dec=p=>{try{return JSON.parse(typeof p==='string'?p:new TextDecoder().deco
 function mpub(topic,obj){if(!NET||!NET.mq)return;try{NET.mq.publish(NETP+NET.code+'/'+topic,JSON.stringify(obj),{qos:1})}catch(e){}}
 
 /* ---------- 방장 ---------- */
-const roomPub=()=>({code:NET.code,players:NET.room.players.map(p=>({pid:p.pid,name:p.name,ai:!!p.ai,host:!!p.host,on:p.ai||p.host?true:p.on!==false})),opts:NET.room.opts,phase:G?'game':'room'});
+const roomPub=()=>({code:NET.code,players:NET.room.players.map(p=>({pid:p.pid,name:p.name,ai:!!p.ai,lv:p.lv,host:!!p.host,on:p.ai||p.host?true:p.on!==false})),opts:NET.room.opts,phase:G?'game':'room'});
 function seatOf(pid){return G?G.players.findIndex(p=>p.pid===pid):-1}
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G)),end=G.phase==='end';
@@ -838,7 +867,7 @@ function netStart(opts){
   if(off.length){toast('연결이 끊긴 사람이 있어요: '+off.map(p=>p.name).join(', '));return}
   opts=opts||NET.room.opts;NET.room.opts=opts;
   botT.forEach(clearTimeout);UI={pick:null,sheet:null,shakeUntil:0,splash:[]};
-  G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts);G.gid=rid(6);
+  G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.lv==null?1:p.lv));G.gid=rid(6);
   G.players.forEach((P,i)=>{P.pid=ps[i].pid;P.color=i});
   ME=seatOf(NET.pid);
   setTimeout(()=>sfx('draw'),50);
@@ -917,7 +946,7 @@ function renderRoom(){
       const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':'';
       const nameEl=host&&p.ai?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
       const x=host&&!p.host?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
-      return `<div class="prow"><span class="av" style="background:${COLORS[i]}">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}<span class="tag">${tag}</span>${x}</div>`}).join('');
+      return `<div class="prow"><span class="av" style="background:${COLORS[i]}">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}${p.ai?lvHTML(p.lv,'rlv',i,!host):`<span class="tag">${tag}</span>`}${x}</div>`}).join('');
     body=`
     ${host?`<div class="card" style="text-align:center"><h3 style="justify-content:center">친구 초대 · 방 코드 <span style="color:var(--gold);font-size:20px;letter-spacing:3px;margin-left:6px">${esc(NET.code)}</span></h3>
       ${qrSvg(link)}<p style="color:var(--mute);font-size:12px;margin:8px 0 4px;word-break:break-all">${esc(link)}</p>
@@ -947,7 +976,8 @@ function netClick(a,b){
   switch(a){
   case 'copy':{const link=pageURL()+'#room-'+NET.code;try{navigator.clipboard.writeText(link).then(()=>toast('링크를 복사했어요'),()=>toast('링크를 길게 눌러 복사해 주세요'))}catch(e){toast('링크를 길게 눌러 복사해 주세요')}return true}
   case 'raddai':{if(!host||NET.room.players.length>=4)return true;const used=new Set(NET.room.players.map(p=>p.name));const pool=AINAMES.filter(n=>!used.has(n));
-    NET.room.players.push({pid:'ai_'+rid(5),name:pool[Math.floor(Math.random()*pool.length)]||'AI',ai:true});render();netSave();netBroadcast();return true}
+    NET.room.players.push({pid:'ai_'+rid(5),name:pool[Math.floor(Math.random()*pool.length)]||'AI',ai:true,lv:1});render();netSave();netBroadcast();return true}
+  case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
     if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
