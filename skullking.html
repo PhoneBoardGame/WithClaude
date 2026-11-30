@@ -225,8 +225,8 @@ button{font:inherit;color:inherit;cursor:pointer}
   box-shadow:0 2px 0 rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.3);border:2px solid rgba(255,255,255,.85);color:#fff;font-weight:900;transition:transform .12s,filter .12s;font-family:Georgia,"Times New Roman",serif}
 .cd .v{position:absolute;top:3px;left:5px;font-size:calc(var(--cw)*.31);line-height:1}
 .cd .v2{position:absolute;bottom:3px;right:5px;font-size:calc(var(--cw)*.22);line-height:1;opacity:.75;transform:rotate(180deg)}
-.cd .ic{font-size:calc(var(--cw)*.4);line-height:1;margin-top:calc(var(--cw)*.1)}
-.cd .ic.big{font-size:calc(var(--cw)*.5);margin-top:0}
+.cd .cic{font-size:calc(var(--cw)*.4);line-height:1;margin-top:calc(var(--cw)*.1)}
+.cd .cic.cbig{font-size:calc(var(--cw)*.5);margin-top:0}
 .cd .nm{font-size:calc(var(--cw)*.19);margin-top:3px;letter-spacing:-.5px;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;white-space:nowrap}
 .cd .as{position:absolute;bottom:0;left:0;right:0;font-size:9.5px;background:rgba(0,0,0,.65);color:#fff;border-radius:0 0 7px 7px;text-align:center;font-family:sans-serif;padding:1px 0}
 .s-g{background:linear-gradient(160deg,#3cbf6b,#1b7340)}
@@ -269,6 +269,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rr .pt{text-align:right;font-weight:800}.rr .pt small{display:block;font-size:10px;color:var(--gold);font-weight:600}
 .rr b{text-align:right;color:var(--gold)}
 .rank span{font-variant-numeric:tabular-nums}
+.cd svg.pirate{width:100%;height:100%;display:block}
+.sp-pir{padding:0;overflow:hidden}
+.pc{position:relative}
+.pc.lead,.me-h.lead{border-color:#f2c14e}
+.leadb{position:absolute;top:-8px;right:-4px;z-index:2;padding:2px 7px;border-radius:99px;background:linear-gradient(#ffe08a,#e3a92b);color:#3a2200;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.45);border:1px solid #fff3c4;white-space:nowrap}
+.me-h{position:relative}.me-h .leadb{top:-9px;right:8px}
+.leadline{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(242,193,78,.16);border:1px solid rgba(242,193,78,.5)}
+
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -971,13 +979,38 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 /* ---------- 카드 그리기 ---------- */
 const SUIT_IC={g:'🦜',y:'💰',p:'🗺️',k:'🏴‍☠️'};
 const SP_IC={esc:'🏳️',pir:'⚔️',tig:'🐯',sk:'💀',mer:'🧜‍♀️'};
+/* 해적 초상화(띠 두름) — 다섯 해적은 모자·수염 색이 달라요 */
+function pirateSVG(n){
+  n=(n||0)%5;
+  const hat=['#1c1c22','#5a1f22','#1f3150','#2f4020','#3d2a52'][n],beard=['#5b3a1e','#2a2a2a','#8b5a2b','#a83c1c','#6b6b6b'][n],skin=['#f1c49a','#d9a273','#f4cfa8','#c98e60','#ecb98d'][n];
+  return `<svg class="pirate" viewBox="0 0 60 74" aria-hidden="true">
+    <ellipse cx="30" cy="36" rx="22" ry="25" fill="rgba(0,0,0,.22)"/>
+    <path d="M14 40 Q14 62 30 64 Q46 62 46 40 Z" fill="${beard}"/>
+    <ellipse cx="30" cy="35" rx="13" ry="14.5" fill="${skin}"/>
+    <path d="M17 40 Q30 58 43 40 Q40 50 30 52 Q20 50 17 40Z" fill="${beard}"/>
+    <path d="M23 43 Q30 39 37 43 Q30 41.5 23 43Z" fill="${beard}" stroke="${beard}" stroke-width="1.6" stroke-linecap="round"/>
+    <path d="M27 46 Q30 48 33 46" stroke="#5a2a1a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+    <circle cx="35" cy="33" r="1.7" fill="#222"/>
+    <path d="M18 27 L42 35" stroke="#111" stroke-width="1.3"/>
+    <ellipse cx="25" cy="33" rx="4.2" ry="3.6" fill="#111"/>
+    <circle cx="43.5" cy="40" r="1.8" fill="none" stroke="#f2c14e" stroke-width="1.2"/>
+    <path d="M6 24 Q30 2 54 24 Q42 19 30 21 Q18 19 6 24Z" fill="${hat}" stroke="#000" stroke-opacity=".35"/>
+    <path d="M12 24 Q30 16 48 24 L46 27 Q30 21 14 27Z" fill="${hat}" stroke="#f2c14e" stroke-width="1"/>
+    <circle cx="30" cy="13" r="3.3" fill="#f4f1e8"/><rect x="28.2" y="15" width="3.6" height="2" rx=".6" fill="#f4f1e8"/>
+    <circle cx="28.9" cy="12.6" r=".8" fill="#111"/><circle cx="31.1" cy="12.6" r=".8" fill="#111"/>
+    <path d="M2 56 L10 52 L50 52 L58 56 L52 59 L58 62 L50 66 L10 66 L2 62 L8 59Z" fill="#f2c14e" stroke="#7a5a10" stroke-width="1"/>
+    <path d="M10 52 L10 66 M50 52 L50 66" stroke="#b8901f" stroke-width="1"/>
+    <text x="30" y="62.6" text-anchor="middle" font-size="10" font-weight="900" fill="#3a1e05" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif">해적</text>
+  </svg>`;
+}
 function cardHTML(c,o){o=o||{};
   if(!c)return `<div class="cd back ${o.cls||''}" ${o.attr||''}></div>`;
   const cls=['cd',c.k==='n'?'s-'+c.s:'sp-'+c.k];
   if(o.sel)cls.push('sel');if(o.dim)cls.push('dim');if(o.win)cls.push('win');if(o.pick)cls.push('pick');if(o.cls)cls.push(o.cls);
   let inner;
-  if(c.k==='n')inner=`<b class="v">${c.v}</b><span class="ic">${SUIT_IC[c.s]}</span><b class="v2">${c.v}</b>`;
-  else{const as=o.as?`<small class="as">${o.as==='pir'?'해적으로':'탈출로'}</small>`:'';inner=`<span class="ic big">${SP_IC[c.k]}</span><small class="nm">${SP_NAME[c.k]}</small>${as}`}
+  if(c.k==='n')inner=`<b class="v">${c.v}</b><span class="cic">${SUIT_IC[c.s]}</span><b class="v2">${c.v}</b>`;
+  else if(c.k==='pir')inner=pirateSVG(c.n);
+  else{const as=o.as?`<small class="as">${o.as==='pir'?'해적으로':'탈출로'}</small>`:'';inner=`<span class="cic cbig">${SP_IC[c.k]}</span><small class="nm">${SP_NAME[c.k]}</small>${as}`}
   return `<div class="${cls.join(' ')}" ${o.attr||''}>${inner}</div>`;
 }
 const cname=c=>c.k==='n'?SUIT_IC[c.s]+' '+SUIT_NAME[c.s]+' '+c.v:SP_IC[c.k]+' '+SP_NAME[c.k];
@@ -1027,14 +1060,15 @@ function render(){
     const P=G.players[p],cur=(ph==='play'&&G.cur===p);
     const st=ph==='bid'?(P.bid!=null?'<span class="ok">✓ 예측 완료</span>':'생각 중<span class="think"></span>'):`🎯<b>${P.bid}</b> · 🏆<b>${P.won}</b>`;
     const off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
-    return `<div class="pc ${cur?'cur':''} ${ph!=='bid'&&P.bid===P.won?'hit':''}" data-px="${esc(P.pid||'')}"><div class="pn">${P.ai?'🤖':'🙂'} ${esc(P.name)}${off?' <span style="color:var(--bad)">📴</span>':''}</div><div class="pb">${st}</div><div class="ps">${P.score}점 · 🂠${P.hand.length}</div></div>`;
+    const lead=p===G.lead&&(ph==='bid'||ph==='play'&&!G.trick.length||ph==='play'&&G.trick[0]&&G.trick[0].p===p);
+    return `<div class="pc ${cur?'cur':''} ${lead?'lead':''} ${ph!=='bid'&&P.bid===P.won?'hit':''}" data-px="${esc(P.pid||'')}">${lead?'<span class="leadb">⚓ 선</span>':''}<div class="pn">${P.ai?'🤖':'🙂'} ${esc(P.name)}${off?' <span style="color:var(--bad)">📴</span>':''}</div><div class="pb">${st}</div><div class="ps">${P.score}점 · 🂠${P.hand.length}</div></div>`;
   }).join('');
   // 가운데: 이번 판
   const tr=G.trick,ls=ledSuit(tr);
   const twi=ph==='trick'&&G.tw?G.tw.i:-1;
   const trickCards=tr.map((e,i)=>`<div class="tc ${i===twi?'won':''}">${cardHTML(e.c,{as:e.as,win:i===twi,cls:'mid'})}<span>${esc(pname(e.p))}</span></div>`).join('');
   let tinfo='';
-  if(ph==='bid')tinfo=`<b>${G.round}라운드</b> · 카드 ${G.h}장 · 몇 판 이길지 예측하세요`;
+  if(ph==='bid')tinfo=`<b>${G.round}라운드</b> · 카드 ${G.h}장 · 몇 판 이길지 예측하세요<br><span class="leadline">⚓ 선 플레이어: <b>${esc(pname(G.lead))}</b></span>`;
   else if(ph==='trick'&&G.tw)tinfo=`🏆 <b>${esc(pname(G.tw.p))}</b> 승리${G.tw.bonus?` · <span class="gold">보너스 +${G.tw.bonus}</span>`:''}`;
   else if(ph==='play')tinfo=tr.length?(ls?`이끈 무늬 ${SUIT_IC[ls]} <b>${SUIT_NAME[ls]}</b>`:tr.some(e=>ek(e)!=='esc')?'특수 카드로 시작 · 아무 카드나 내요':'탈출만 나옴 · 다음 숫자 카드가 무늬를 정해요'):`<b>${esc(pname(G.cur))}</b> ${G.cur===ME?'차례 — 먼저 내요':'님이 먼저 내요'}`;
   else if(ph==='round')tinfo=`${G.round}라운드 끝!`;
@@ -1059,13 +1093,14 @@ function render(){
       :`<div class="acts"><button class="sec" data-a="unsel">다시 고르기</button><button class="pri" data-a="playsel">${esc(SP_NAME[c.k]||SUIT_NAME[c.s]+' '+c.v)} 내기</button></div>`;
   }
   const help=helpText(my);
+  const meLead=ME===G.lead&&(ph==='bid'||ph==='play'&&(!G.trick.length||G.trick[0].p===ME));
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl">${G.round}/${G.opts.rounds} 라운드</span>${hgHTML}<button class="ib" data-a="score">📋 점수표</button></div>
    <div class="opps n${others.length}">${opp}</div>
    ${trick}
    <div class="mine">
-     <div class="me-h ${my?'cur':''}" data-px="${esc(M.pid||'')}">🙂 <b>${esc(M.name)}</b>${ph==='bid'?(M.bid!=null?` · 🎯 <b>${M.bid}</b>`:''):` · 🎯 <b>${M.bid}</b> · 🏆 <b>${M.won}</b>`} · ${M.score}점${my&&ph==='play'?'<span class="myturn">내 차례</span>':''}</div>
+     <div class="me-h ${my?'cur':''} ${meLead?'lead':''}" data-px="${esc(M.pid||'')}">${meLead?'<span class="leadb">⚓ 선</span>':''}🙂 <b>${esc(M.name)}</b>${ph==='bid'?(M.bid!=null?` · 🎯 <b>${M.bid}</b>`:''):` · 🎯 <b>${M.bid}</b> · 🏆 <b>${M.won}</b>`} · ${M.score}점${my&&ph==='play'?'<span class="myturn">내 차례</span>':''}</div>
      <div class="hand">${hand}</div>
      ${acts}
      ${CFG.help?`<div class="help">${help}</div>`:''}
