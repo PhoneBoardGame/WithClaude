@@ -228,7 +228,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cd .cic{font-size:calc(var(--cw)*.4);line-height:1;margin-top:calc(var(--cw)*.1)}
 .cd .cic.cbig{font-size:calc(var(--cw)*.5);margin-top:0}
 .cd .nm{font-size:calc(var(--cw)*.19);margin-top:3px;letter-spacing:-.5px;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;white-space:nowrap}
-.cd .as{position:absolute;bottom:0;left:0;right:0;font-size:9.5px;background:rgba(0,0,0,.65);color:#fff;border-radius:0 0 7px 7px;text-align:center;font-family:sans-serif;padding:1px 0}
+.cd .as{position:absolute;top:0;left:0;right:0;font-size:9.5px;background:rgba(0,0,0,.7);color:#fff;border-radius:0;text-align:center;font-family:sans-serif;padding:1px 0}
 .s-g{background:linear-gradient(160deg,#3cbf6b,#1b7340)}
 .s-y{background:linear-gradient(160deg,#f7cc4f,#c18609);color:#3a2600}
 .s-p{background:linear-gradient(160deg,#9d6fe3,#55299b)}
@@ -239,7 +239,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sp-sk{background:linear-gradient(160deg,#2d2d33,#000);border-color:#f2c14e;color:#f2c14e}
 .sp-mer{background:linear-gradient(160deg,#3fcad3,#11717f)}
 .cd.back{background:repeating-linear-gradient(45deg,#16384c 0 6px,#0f2a3a 6px 12px);border-color:#4f7d93}
-.cd.mini{--cw:42px}.cd.mid{--cw:48px}
+.cd.cmini{--cw:42px}.cd.cmid{--cw:48px}
 .cd.pick{cursor:pointer}
 .cd.sel{transform:translateY(-16px);box-shadow:0 0 0 3px var(--gold),0 10px 20px rgba(0,0,0,.5);z-index:2}
 .cd.dim{filter:grayscale(.75) brightness(.5)}
@@ -269,8 +269,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rr .pt{text-align:right;font-weight:800}.rr .pt small{display:block;font-size:10px;color:var(--gold);font-weight:600}
 .rr b{text-align:right;color:var(--gold)}
 .rank span{font-variant-numeric:tabular-nums}
-.cd svg.pirate{width:100%;height:100%;display:block}
-.sp-pir{padding:0;overflow:hidden}
+.cd svg.art{width:100%;height:100%;display:block}
+.cd[class*=" sp-"]{overflow:hidden}
+.cd svg.suit{width:66%;height:auto;margin-top:calc(var(--cw)*.12);filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.tsuit svg{width:18px;height:20px;vertical-align:-5px}
 .pc{position:relative}
 .pc.lead,.me-h.lead{border-color:#f2c14e}
 .leadb{position:absolute;top:-8px;right:-4px;z-index:2;padding:2px 7px;border-radius:99px;background:linear-gradient(#ffe08a,#e3a92b);color:#3a2200;font-size:11px;font-weight:900;box-shadow:0 2px 6px rgba(0,0,0,.45);border:1px solid #fff3c4;white-space:nowrap}
@@ -785,7 +787,7 @@ function act(G,p,a,x){
     if(p!==G.cur)return '내 차례가 아니에요';
     const i=x&&x.i,P=G.players[p],c=P.hand[i];
     if(!c)return '카드를 골라요';
-    if(!canPlay(G,p,i))return '이끈 무늬('+SUIT_NAME[ledSuit(G.trick)]+')가 있으면 그 무늬를 내야 해요';
+    if(!canPlay(G,p,i))return '내야 하는 카드 종류('+SUIT_NAME[ledSuit(G.trick)]+')가 있으면 그 카드를 내야 해요';
     const e={p,c};if(c.k==='tig')e.as=x.as==='esc'?'esc':'pir';
     const ls=ledSuit(G.trick);if(G.voids&&ls&&c.k==='n'&&c.s!==ls&&!G.voids[p].includes(ls))G.voids[p].push(ls); // 무늬가 없다는 게 드러남
     if(G.seenR)G.seenR.push(c.id);
@@ -979,38 +981,124 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 /* ---------- 카드 그리기 ---------- */
 const SUIT_IC={g:'🦜',y:'💰',p:'🗺️',k:'🏴‍☠️'};
 const SP_IC={esc:'🏳️',pir:'⚔️',tig:'🐯',sk:'💀',mer:'🧜‍♀️'};
-/* 해적 초상화(띠 두름) — 다섯 해적은 모자·수염 색이 달라요 */
+/* ---------- 카드 그림 (직접 그린 SVG) ---------- */
+const FONT="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif";
+function ribbon(t,o){o=o||{};const f=o.fill||'#f2c14e',st=o.stroke||'#7a5a10',col=o.color||'#3a1e05',y=o.y||68,fs=t.length>3?8.2:10;
+  return `<path d="M2 ${y+4} L10 ${y} L50 ${y} L58 ${y+4} L52 ${y+7} L58 ${y+10} L50 ${y+14} L10 ${y+14} L2 ${y+10} L8 ${y+7}Z" fill="${f}" stroke="${st}" stroke-width="1"/>
+    <path d="M10 ${y} L10 ${y+14} M50 ${y} L50 ${y+14}" stroke="${st}" stroke-opacity=".5" stroke-width="1"/>
+    <text x="30" y="${y+10.6}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="${col}" font-family="${FONT}">${t}</text>`}
+const svgW=(body,cls)=>`<svg class="art ${cls||''}" viewBox="0 0 60 86" aria-hidden="true">${body}</svg>`;
 function pirateSVG(n){
   n=(n||0)%5;
   const hat=['#1c1c22','#5a1f22','#1f3150','#2f4020','#3d2a52'][n],beard=['#5b3a1e','#2a2a2a','#8b5a2b','#a83c1c','#6b6b6b'][n],skin=['#f1c49a','#d9a273','#f4cfa8','#c98e60','#ecb98d'][n];
-  return `<svg class="pirate" viewBox="0 0 60 74" aria-hidden="true">
-    <ellipse cx="30" cy="36" rx="22" ry="25" fill="rgba(0,0,0,.22)"/>
+  return svgW(`<g transform="translate(0,4)">
+    <ellipse cx="30" cy="36" rx="23" ry="26" fill="rgba(0,0,0,.22)"/>
     <path d="M14 40 Q14 62 30 64 Q46 62 46 40 Z" fill="${beard}"/>
     <ellipse cx="30" cy="35" rx="13" ry="14.5" fill="${skin}"/>
     <path d="M17 40 Q30 58 43 40 Q40 50 30 52 Q20 50 17 40Z" fill="${beard}"/>
     <path d="M23 43 Q30 39 37 43 Q30 41.5 23 43Z" fill="${beard}" stroke="${beard}" stroke-width="1.6" stroke-linecap="round"/>
     <path d="M27 46 Q30 48 33 46" stroke="#5a2a1a" stroke-width="1.2" fill="none" stroke-linecap="round"/>
-    <circle cx="35" cy="33" r="1.7" fill="#222"/>
-    <path d="M18 27 L42 35" stroke="#111" stroke-width="1.3"/>
+    <circle cx="35" cy="33" r="1.7" fill="#222"/><path d="M18 27 L42 35" stroke="#111" stroke-width="1.3"/>
     <ellipse cx="25" cy="33" rx="4.2" ry="3.6" fill="#111"/>
     <circle cx="43.5" cy="40" r="1.8" fill="none" stroke="#f2c14e" stroke-width="1.2"/>
     <path d="M6 24 Q30 2 54 24 Q42 19 30 21 Q18 19 6 24Z" fill="${hat}" stroke="#000" stroke-opacity=".35"/>
     <path d="M12 24 Q30 16 48 24 L46 27 Q30 21 14 27Z" fill="${hat}" stroke="#f2c14e" stroke-width="1"/>
     <circle cx="30" cy="13" r="3.3" fill="#f4f1e8"/><rect x="28.2" y="15" width="3.6" height="2" rx=".6" fill="#f4f1e8"/>
-    <circle cx="28.9" cy="12.6" r=".8" fill="#111"/><circle cx="31.1" cy="12.6" r=".8" fill="#111"/>
-    <path d="M2 56 L10 52 L50 52 L58 56 L52 59 L58 62 L50 66 L10 66 L2 62 L8 59Z" fill="#f2c14e" stroke="#7a5a10" stroke-width="1"/>
-    <path d="M10 52 L10 66 M50 52 L50 66" stroke="#b8901f" stroke-width="1"/>
-    <text x="30" y="62.6" text-anchor="middle" font-size="10" font-weight="900" fill="#3a1e05" font-family="-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif">해적</text>
-  </svg>`;
+    <circle cx="28.9" cy="12.6" r=".8" fill="#111"/><circle cx="31.1" cy="12.6" r=".8" fill="#111"/></g>
+    ${ribbon('해적')}`);
 }
+function skullKingSVG(){
+  return svgW(`<circle cx="30" cy="38" r="26" fill="rgba(242,193,78,.16)"/>
+    <g stroke-linecap="round"><path d="M9 64 L50 17" stroke="#cfd8de" stroke-width="3.2"/><path d="M51 64 L10 17" stroke="#cfd8de" stroke-width="3.2"/>
+      <path d="M12 56 L18 62 M48 56 L42 62" stroke="#c9962a" stroke-width="3"/><circle cx="8" cy="66" r="2.4" fill="#c9962a"/><circle cx="52" cy="66" r="2.4" fill="#c9962a"/></g>
+    <ellipse cx="30" cy="40" rx="13.5" ry="12.5" fill="#f4f1e8" stroke="#bdb6a3" stroke-width=".8"/>
+    <rect x="22.5" y="47" width="15" height="9" rx="3" fill="#f4f1e8" stroke="#bdb6a3" stroke-width=".8"/>
+    <ellipse cx="24.8" cy="40.5" rx="3.8" ry="4.3" fill="#151515"/><ellipse cx="35.2" cy="40.5" rx="3.8" ry="4.3" fill="#151515"/>
+    <circle cx="25.6" cy="39.4" r=".9" fill="#ff5a3a"/><circle cx="36" cy="39.4" r=".9" fill="#ff5a3a"/>
+    <path d="M30 44 L28 48 L32 48Z" fill="#151515"/>
+    <path d="M25.5 51 V56 M28.5 51 V56 M31.5 51 V56 M34.5 51 V56" stroke="#8a8576" stroke-width=".9"/>
+    <path d="M15.5 31 L17.5 16 L24 24 L30 11 L36 24 L42.5 16 L44.5 31 Z" fill="#f2c14e" stroke="#8a6510" stroke-width="1"/>
+    <rect x="15.5" y="29" width="29" height="4" rx="1" fill="#e0a62a" stroke="#8a6510" stroke-width=".8"/>
+    <circle cx="30" cy="21" r="2" fill="#d6283a"/><circle cx="21" cy="25" r="1.4" fill="#2f8ee0"/><circle cx="39" cy="25" r="1.4" fill="#2f8ee0"/>
+    ${ribbon('스컬킹')}`);
+}
+function mermaidSVG(n){
+  const hair=n?'#7a3fc2':'#e0583a';
+  return svgW(`<path d="M0 60 Q10 54 20 60 T40 60 T60 60 V86 H0Z" fill="rgba(255,255,255,.12)"/>
+    <path d="M${n?44:16} 20 Q${n?50:10} 40 ${n?46:14} 52 Q${n?40:20} 44 ${n?38:22} 30Z" fill="${hair}"/>
+    <path d="M30 44 Q22 54 30 60 Q40 66 46 58 Q42 66 34 66 Q22 64 22 54 Q22 46 30 44Z" fill="#2bb39a" stroke="#0e6f60" stroke-width=".8"/>
+    <path d="M46 58 Q52 50 56 54 Q52 58 54 64 Q48 60 46 58Z" fill="#40d1b6" stroke="#0e6f60" stroke-width=".8"/>
+    <path d="M26 52 Q28 51 30 52 M28 56 Q30 55 32 56 M32 60 Q34 59 36 60" stroke="#0e6f60" stroke-width=".7" fill="none"/>
+    <path d="M24 34 Q30 30 36 34 L35 46 Q30 48 25 46Z" fill="#f6c9a6"/>
+    <circle cx="27" cy="38" r="2.4" fill="#9a5cd6"/><circle cx="33" cy="38" r="2.4" fill="#9a5cd6"/>
+    <circle cx="30" cy="25" r="6.5" fill="#f6c9a6"/>
+    <path d="M23.5 25 Q24 16 30 17 Q37 16 37 24 Q34 20 30 20.5 Q26 20 23.5 25Z" fill="${hair}"/>
+    <path d="M23.5 24 Q20 34 22 42 Q25 36 25.5 27Z" fill="${hair}"/>
+    <circle cx="27.8" cy="25.5" r=".8" fill="#222"/><circle cx="32.2" cy="25.5" r=".8" fill="#222"/>
+    <path d="M28.5 28.5 Q30 29.6 31.5 28.5" stroke="#b5513a" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <circle cx="12" cy="14" r="1.6" fill="rgba(255,255,255,.5)"/><circle cx="48" cy="10" r="1.2" fill="rgba(255,255,255,.5)"/><circle cx="51" cy="18" r=".9" fill="rgba(255,255,255,.5)"/>
+    ${ribbon('인어',{fill:'#bff3ea',stroke:'#0e6f60',color:'#064a40'})}`);
+}
+function escapeSVG(){
+  return svgW(`<circle cx="30" cy="38" r="24" fill="rgba(0,0,0,.05)"/>
+    <rect x="16" y="10" width="2.8" height="54" rx="1.2" fill="#8b5a2b"/><circle cx="17.4" cy="9.5" r="2.6" fill="#c9962a"/>
+    <path d="M19 13 Q28 9 36 14 Q44 19 50 14 L50 38 Q44 43 36 38 Q28 33 19 37Z" fill="#fff" stroke="#97a6b0" stroke-width="1"/>
+    <path d="M24 18 Q30 16 34 19 M24 24 Q31 22 38 26 M24 30 Q30 28 35 31" stroke="#d5dde2" stroke-width="1" fill="none"/>
+    <path d="M8 64 Q30 58 52 64 L52 66 Q30 61 8 66Z" fill="#9db7c6"/>
+    ${ribbon('탈출',{fill:'#e7edf1',stroke:'#7d8f9b',color:'#2c3e50'})}`);
+}
+function tigressSVG(){
+  return svgW(`<circle cx="30" cy="38" r="24" fill="rgba(0,0,0,.14)"/>
+    <path d="M15 26 L18 13 L26 22Z M45 26 L42 13 L34 22Z" fill="#f08a1c" stroke="#3a1a00" stroke-width="1"/>
+    <path d="M17.5 23 L19 16 L23 21Z M42.5 23 L41 16 L37 21Z" fill="#ffd7b0"/>
+    <ellipse cx="30" cy="39" rx="16" ry="15" fill="#f39a2b" stroke="#3a1a00" stroke-width="1"/>
+    <path d="M16 36 L22 37 M15 41 L21 41 M44 36 L38 37 M45 41 L39 41 M30 25 L30 31 M25 26 L26.5 31 M35 26 L33.5 31" stroke="#2a1400" stroke-width="1.6" stroke-linecap="round"/>
+    <ellipse cx="30" cy="46" rx="9" ry="7" fill="#fff3e3"/>
+    <ellipse cx="24" cy="37" rx="3" ry="2.6" fill="#fff"/><ellipse cx="36" cy="37" rx="3" ry="2.6" fill="#fff"/>
+    <ellipse cx="24.3" cy="37.2" rx="1.6" ry="2" fill="#3c9a3c"/><ellipse cx="35.7" cy="37.2" rx="1.6" ry="2" fill="#3c9a3c"/>
+    <circle cx="24.3" cy="37.2" r=".7" fill="#111"/><circle cx="35.7" cy="37.2" r=".7" fill="#111"/>
+    <path d="M27.5 42 L32.5 42 L30 45Z" fill="#e46b84"/><path d="M30 45 L30 47 M30 47 Q27.5 49.5 25.5 48 M30 47 Q32.5 49.5 34.5 48" stroke="#3a1a00" stroke-width=".9" fill="none" stroke-linecap="round"/>
+    <path d="M14 29 Q30 18 46 29 L45 25 Q30 13 15 25Z" fill="#c8202c" stroke="#5a0a10" stroke-width=".8"/>
+    <circle cx="20" cy="24" r="1" fill="#fff"/><circle cx="27" cy="20" r="1" fill="#fff"/><circle cx="35" cy="20" r="1" fill="#fff"/><circle cx="41" cy="24" r="1" fill="#fff"/>
+    <path d="M46 28 L53 25 L51 31Z M46 28 L54 31 L49 34Z" fill="#c8202c" stroke="#5a0a10" stroke-width=".8"/>
+    ${ribbon('티그레스')}`);
+}
+/* 무늬 그림 (숫자 카드 가운데) */
+function suitSVG(s){
+  let b='';
+  if(s==='g')b=`<path d="M23 31 Q30 38 26 44 L22 42 Q24 37 19 33Z" fill="#d6283a"/><path d="M21 32 Q24 40 19 45 L16 42 Q19 38 17 33Z" fill="#2f8ee0"/>
+    <ellipse cx="21" cy="23" rx="8" ry="11" transform="rotate(20 21 23)" fill="#3ccf62" stroke="#0e5a24" stroke-width="1"/>
+    <path d="M16 20 Q14 30 22 33 Q18 26 21 19Z" fill="#1f9440"/>
+    <circle cx="26" cy="11" r="6.5" fill="#3ccf62" stroke="#0e5a24" stroke-width="1"/>
+    <path d="M31 9 Q37 11 34 17 Q33 13 30.5 13Z" fill="#f2b12e" stroke="#7a4a00" stroke-width=".8"/>
+    <circle cx="27.5" cy="9.5" r="2" fill="#fff"/><circle cx="28" cy="9.6" r="1" fill="#111"/>
+    <path d="M14 34 L24 34" stroke="#6b3a12" stroke-width="2" stroke-linecap="round"/>`;
+  else if(s==='y')b=`<circle cx="14" cy="13" r="4" fill="#ffd34d" stroke="#8a6510"/><circle cx="21" cy="10" r="4" fill="#ffe27a" stroke="#8a6510"/><circle cx="27" cy="13" r="4" fill="#ffd34d" stroke="#8a6510"/>
+    <path d="M7 17 Q20 6 33 17 L33 20 L7 20Z" fill="#a0632a" stroke="#4a2a0c" stroke-width="1"/>
+    <rect x="7" y="20" width="26" height="15" rx="1.5" fill="#8b5a2b" stroke="#4a2a0c" stroke-width="1"/>
+    <rect x="7" y="19" width="26" height="3" fill="#e0a62a" stroke="#7a5a10" stroke-width=".6"/>
+    <rect x="11" y="19" width="3" height="16" fill="#e0a62a" stroke="#7a5a10" stroke-width=".5"/><rect x="26" y="19" width="3" height="16" fill="#e0a62a" stroke="#7a5a10" stroke-width=".5"/>
+    <rect x="18" y="21" width="4" height="5" rx="1" fill="#ffd34d" stroke="#7a5a10" stroke-width=".6"/><circle cx="20" cy="23.5" r=".8" fill="#4a2a0c"/>`;
+  else if(s==='p')b=`<path d="M6 9 Q20 5 34 9 L34 33 Q20 29 6 33Z" fill="#f3e1b4" stroke="#8a6a3a" stroke-width="1"/>
+    <path d="M6 9 Q3 21 6 33 M34 9 Q37 21 34 33" stroke="#c9a96a" stroke-width="2.2" fill="none"/>
+    <path d="M11 27 Q14 18 19 21 Q24 24 25 15" stroke="#b33a2a" stroke-width="1.4" fill="none" stroke-dasharray="2 2"/>
+    <path d="M24 12 L29 17 M29 12 L24 17" stroke="#c8202c" stroke-width="2" stroke-linecap="round"/>
+    <path d="M10 13 Q12 11 14 13 M28 26 Q30 24 32 26" stroke="#5a8a3a" stroke-width="1.2" fill="none"/>`;
+  else b=`<rect x="7" y="5" width="2.4" height="32" rx="1" fill="#c9962a"/>
+    <path d="M9.4 6 L34 6 Q31 15 34 25 L9.4 25Z" fill="#111" stroke="#666" stroke-width=".8"/>
+    <circle cx="21" cy="13.5" r="4.6" fill="#f4f1e8"/><rect x="18.6" y="16.5" width="4.8" height="3" rx="1" fill="#f4f1e8"/>
+    <circle cx="19.4" cy="13.4" r="1.2" fill="#111"/><circle cx="22.6" cy="13.4" r="1.2" fill="#111"/>
+    <path d="M14 18 L28 23 M28 18 L14 23" stroke="#f4f1e8" stroke-width="2" stroke-linecap="round"/>`;
+  return `<svg class="suit" viewBox="0 0 40 44" aria-hidden="true">${b}</svg>`;
+}
+const SP_ART={pir:c=>pirateSVG(c.n),sk:skullKingSVG,mer:c=>mermaidSVG(c.n),esc:escapeSVG,tig:tigressSVG};
 function cardHTML(c,o){o=o||{};
   if(!c)return `<div class="cd back ${o.cls||''}" ${o.attr||''}></div>`;
   const cls=['cd',c.k==='n'?'s-'+c.s:'sp-'+c.k];
   if(o.sel)cls.push('sel');if(o.dim)cls.push('dim');if(o.win)cls.push('win');if(o.pick)cls.push('pick');if(o.cls)cls.push(o.cls);
   let inner;
-  if(c.k==='n')inner=`<b class="v">${c.v}</b><span class="cic">${SUIT_IC[c.s]}</span><b class="v2">${c.v}</b>`;
-  else if(c.k==='pir')inner=pirateSVG(c.n);
-  else{const as=o.as?`<small class="as">${o.as==='pir'?'해적으로':'탈출로'}</small>`:'';inner=`<span class="cic cbig">${SP_IC[c.k]}</span><small class="nm">${SP_NAME[c.k]}</small>${as}`}
+  if(c.k==='n')inner=`<b class="v">${c.v}</b>${suitSVG(c.s)}<b class="v2">${c.v}</b>`;
+  else{const as=o.as?`<small class="as">${o.as==='pir'?'해적으로':'탈출로'}</small>`:'';inner=SP_ART[c.k](c)+as}
   return `<div class="${cls.join(' ')}" ${o.attr||''}>${inner}</div>`;
 }
 const cname=c=>c.k==='n'?SUIT_IC[c.s]+' '+SUIT_NAME[c.s]+' '+c.v:SP_IC[c.k]+' '+SP_NAME[c.k];
@@ -1027,7 +1115,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const logo=[{k:'n',s:'g',v:7},{k:'pir'},{k:'sk'},{k:'mer'},{k:'n',s:'k',v:14}].map((c,i)=>`<div style="--r:${(i-2)*7}deg">${cardHTML(c,{cls:'mini'})}</div>`).join('');
+  const logo=[{k:'n',s:'g',v:7},{k:'pir'},{k:'sk'},{k:'mer'},{k:'n',s:'k',v:14}].map((c,i)=>`<div style="--r:${(i-2)*7}deg">${cardHTML(c,{cls:'cmini'})}</div>`).join('');
   const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있어요</small>':''}</h3>${tlRow(CFG.tl,'tl')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
@@ -1066,11 +1154,11 @@ function render(){
   // 가운데: 이번 판
   const tr=G.trick,ls=ledSuit(tr);
   const twi=ph==='trick'&&G.tw?G.tw.i:-1;
-  const trickCards=tr.map((e,i)=>`<div class="tc ${i===twi?'won':''}">${cardHTML(e.c,{as:e.as,win:i===twi,cls:'mid'})}<span>${esc(pname(e.p))}</span></div>`).join('');
+  const trickCards=tr.map((e,i)=>`<div class="tc ${i===twi?'won':''}">${cardHTML(e.c,{as:e.as,win:i===twi,cls:'cmid'})}<span>${esc(pname(e.p))}</span></div>`).join('');
   let tinfo='';
   if(ph==='bid')tinfo=`<b>${G.round}라운드</b> · 카드 ${G.h}장 · 몇 판 이길지 예측하세요<br><span class="leadline">⚓ 선 플레이어: <b>${esc(pname(G.lead))}</b></span>`;
   else if(ph==='trick'&&G.tw)tinfo=`🏆 <b>${esc(pname(G.tw.p))}</b> 승리${G.tw.bonus?` · <span class="gold">보너스 +${G.tw.bonus}</span>`:''}`;
-  else if(ph==='play')tinfo=tr.length?(ls?`이끈 무늬 ${SUIT_IC[ls]} <b>${SUIT_NAME[ls]}</b>`:tr.some(e=>ek(e)!=='esc')?'특수 카드로 시작 · 아무 카드나 내요':'탈출만 나옴 · 다음 숫자 카드가 무늬를 정해요'):`<b>${esc(pname(G.cur))}</b> ${G.cur===ME?'차례 — 먼저 내요':'님이 먼저 내요'}`;
+  else if(ph==='play')tinfo=tr.length?(ls?`내야 하는 카드 종류 <span class="tsuit">${suitSVG(ls)}</span> <b>${SUIT_NAME[ls]}</b>`:tr.some(e=>ek(e)!=='esc')?'특수 카드로 시작 · 아무 카드나 내요':'탈출만 나옴 · 다음 숫자 카드가 내야 하는 종류를 정해요'):`<b>${esc(pname(G.cur))}</b> ${G.cur===ME?'차례 — 먼저 내요':'님이 먼저 내요'}`;
   else if(ph==='round')tinfo=`${G.round}라운드 끝!`;
   else if(ph==='end')tinfo='게임 끝';
   const trick=`<div class="trick ${ph==='trick'?'done':''}"><div class="tinfo">${tinfo}</div><div class="tcs">${trickCards||(ph==='bid'?'<div class="yo">🏴‍☠️ 요호호!</div>':'')}</div>${G.last&&ph==='play'&&!tr.length?`<div class="lastt" data-a="lastt">직전 판: ${esc(pname(G.last.w))} 승리 ›</div>`:''}</div>`;
@@ -1124,9 +1212,9 @@ function rulesHTML(){
     <h4>진행</h4><ul><li>라운드 1에는 1장, 2에는 2장 … 10라운드에는 10장을 받아요. (인원이 많으면 70장 안에서 최대)</li>
     <li>카드를 보고 모두 <b>동시에</b> 이길 판 수를 예측해요 (요호호!).</li>
     <li>한 사람씩 시계 방향으로 한 장씩 내고, 가장 센 카드를 낸 사람이 그 판을 가져가요. 이긴 사람이 다음 판을 먼저 시작해요.</li>
-    <li>처음 나온 숫자 카드의 무늬가 <b>이끈 무늬</b>예요. 그 무늬가 있으면 꼭 내야 해요. 특수 카드는 언제든 낼 수 있어요.</li></ul>
-    <h4>카드의 세기</h4><ul><li>🦜 앵무새 · 💰 보물상자 · 🗺️ 보물지도: 1~14, 이끈 무늬 중 높은 숫자가 이겨요.</li>
-    <li>🏴‍☠️ 해적 깃발(검정) 1~14: <b>으뜸패</b>. 다른 무늬 숫자를 모두 이겨요.</li>
+    <li>처음 나온 숫자 카드의 종류가 <b>내야 하는 카드 종류</b>가 돼요. 그 종류가 있으면 꼭 내야 해요. 특수 카드는 언제든 낼 수 있어요.</li></ul>
+    <h4>카드의 세기</h4><ul><li>🦜 앵무새 · 💰 보물상자 · 🗺️ 보물지도: 1~14, 내야 하는 카드 종류 중 높은 숫자가 이겨요.</li>
+    <li>🏴‍☠️ 해적 깃발(검정) 1~14: <b>으뜸패</b>. 다른 종류의 숫자 카드를 모두 이겨요.</li>
     <li>🏳️ 탈출(5장): 항상 져요. 모두 탈출이면 처음 낸 사람이 이겨요.</li>
     <li>🧜‍♀️ 인어(2장): 숫자 카드를 모두 이기지만 해적에게 져요.</li>
     <li>⚔️ 해적(5장): 숫자와 인어를 이겨요. 해적끼리는 먼저 낸 쪽이 이겨요.</li>
@@ -1159,7 +1247,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><h2>📋 점수표</h2>${scoreTable()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='last'){
     const L=G.last;if(!L){closeSheet();return}
-    h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">직전 판</h2><div class="tcs" style="justify-content:center;margin:8px 0 10px">${L.trick.map(e=>`<div class="tc ${e.p===L.w?'won':''}">${cardHTML(e.c,{as:e.as,win:e.p===L.w,cls:'mid'})}<span>${esc(pname(e.p))}</span></div>`).join('')}</div>
+    h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">직전 판</h2><div class="tcs" style="justify-content:center;margin:8px 0 10px">${L.trick.map(e=>`<div class="tc ${e.p===L.w?'won':''}">${cardHTML(e.c,{as:e.as,win:e.p===L.w,cls:'cmid'})}<span>${esc(pname(e.p))}</span></div>`).join('')}</div>
       <p class="sh-sub">🏆 ${esc(pname(L.w))} 승리${L.bonus?' · 보너스 +'+L.bonus:''}</p><button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='round'){
     center=true;
