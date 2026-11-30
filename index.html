@@ -147,6 +147,20 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .list.grid .game .reqs .s{display:inline}
 .list.grid .game .reqs span{font-size:10.5px;padding:2px 6px}
 </style>
+<!--BGMUTE--><script>
+/* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시 */
+(function(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC||AC.__pxw)return;var all=[];
+  function W(a){var c=a===undefined?new AC():new AC(a);all.push(c);if(document.hidden){try{c.suspend()}catch(e){}c.__pxWas=true}return c}
+  W.prototype=AC.prototype;W.__pxw=true;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;
+  function hide(){all.forEach(function(c){if(c.state==='running'){c.__pxWas=true;c.suspend().catch(function(){})}});
+    document.querySelectorAll('audio,video').forEach(function(a){if(!('__pxM' in a)){a.__pxM=a.muted;a.muted=true}})}
+  function show(){all.forEach(function(c){if(c.__pxWas){c.__pxWas=false;c.resume().catch(function(){})}});
+    document.querySelectorAll('audio,video').forEach(function(a){if('__pxM' in a){a.muted=a.__pxM;delete a.__pxM}})}
+  document.addEventListener('visibilitychange',function(){document.hidden?hide():show()});
+  addEventListener('pagehide',hide);addEventListener('pageshow',function(){if(!document.hidden)show()});
+})();
+</script><!--/BGMUTE-->
 </head>
 <body>
 <div class="app">

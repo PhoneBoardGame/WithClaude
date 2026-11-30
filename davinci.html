@@ -249,6 +249,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pxpulse{0%{box-shadow:0 0 0 0 rgba(229,57,53,.6)}100%{box-shadow:0 0 0 12px rgba(229,57,53,0)}}
 .px-bar{position:fixed;left:8px;right:8px;display:none;align-items:center;gap:6px;padding:6px;border-radius:16px;background:rgba(18,18,26,.94);border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 24px rgba(0,0,0,.5);z-index:950;max-width:520px;margin:0 auto}
 .px-bar.on{display:flex}
+.px-bar.pre{opacity:0;pointer-events:none}
 .px-in{flex:1;min-width:0;height:38px;border-radius:11px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px;padding:0 10px;outline:none}
 .px-cnt{font-size:11px;font-weight:700;color:rgba(255,255,255,.6);min-width:34px;text-align:right}
 .px-cnt.full{color:#ff8a80}
@@ -269,8 +270,48 @@ button{font:inherit;color:inherit;cursor:pointer}
 .px-tip{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:960;display:none;padding:9px 14px;border-radius:12px;background:rgba(0,0,0,.85);color:#fff;font-size:13px;font-weight:700;max-width:86vw;text-align:center}
 .px-tip.on{display:block}
 .px-aud{display:none}
+
+/* ===== PXM: 게임 내 메뉴 ===== */
+.pxm-back{position:fixed;inset:0;z-index:980;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:pxfade .15s}
+@keyframes pxfade{from{opacity:0}to{opacity:1}}
+.pxm-sheet{position:relative;width:100%;max-width:520px;max-height:88%;overflow:auto;background:#1d1f2b;color:#f2f2f6;border-radius:22px 22px 0 0;padding:18px 16px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.14);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;text-align:left;box-sizing:border-box}
+.pxm-sheet h2{margin:0 0 8px;font-size:19px;text-align:center}
+.pxm-x{position:absolute;top:12px;right:12px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer}
+.pxm-info{margin:0 0 6px;text-align:center;font-size:12.5px;color:#b9bccb;line-height:1.5}
+.pxm-h{margin:14px 2px 7px;font-size:12px;font-weight:800;color:#ffd166;letter-spacing:.02em}
+.pxm-sndrow{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pxm-snd{display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px;border-radius:13px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#c9cbd6;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;opacity:.75}
+.pxm-snd span{font-size:20px}.pxm-snd b{font-size:10.5px;color:#8f93a6}
+.pxm-snd.on{opacity:1;border-color:#ffd166;background:rgba(255,209,102,.12);color:#fff}.pxm-snd.on b{color:#ffd166}
+.pxm-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:13px;background:rgba(255,255,255,.05);margin-bottom:6px;cursor:pointer;font-size:14.5px;font-weight:700}
+.pxm-l small{display:block;font-size:11.5px;font-weight:500;color:#a6a9b9;margin-top:2px;line-height:1.4}
+.pxm-tog{flex:0 0 auto;width:46px;height:27px;border-radius:99px;background:#4a4d5e;position:relative;transition:background .15s}
+.pxm-tog::after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;border-radius:50%;background:#fff;transition:left .15s}
+.pxm-tog.on{background:#3cba74}.pxm-tog.on::after{left:22px}
+.pxm-seg{flex:0 0 auto;display:flex;border-radius:10px;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+.pxm-seg button{border:0;background:transparent;color:#c9cbd6;font:inherit;font-size:12.5px;font-weight:700;padding:7px 11px;cursor:pointer}
+.pxm-seg button+button{border-left:1px solid rgba(255,255,255,.2)}
+.pxm-seg button.on{background:#ffd166;color:#222}
+.pxm-item{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px;padding:13px 12px;border-radius:13px;border:0;background:rgba(255,255,255,.05);color:#f2f2f6;font:inherit;font-size:14.5px;font-weight:700;margin-bottom:6px;cursor:pointer;text-align:left}
+.pxm-item small{display:block;font-size:11.5px;font-weight:500;color:#a6a9b9;margin-top:2px}
+.pxm-item i{font-style:normal;color:#8f93a6}
+.pxm-item.danger{color:#ff8a80}
+.pxm-close{display:block;width:100%;margin-top:10px;padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.pxm-cpy{margin:12px 4px 0;font-size:10.5px;color:#8a8d9e;text-align:center;line-height:1.5}
 </style>
 <script>
+/* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시 */
+(function(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC||AC.__pxw)return;var all=[];
+  function W(a){var c=a===undefined?new AC():new AC(a);all.push(c);if(document.hidden){try{c.suspend()}catch(e){}c.__pxWas=true}return c}
+  W.prototype=AC.prototype;W.__pxw=true;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;
+  function hide(){all.forEach(function(c){if(c.state==='running'){c.__pxWas=true;c.suspend().catch(function(){})}});
+    document.querySelectorAll('audio,video').forEach(function(a){if(!('__pxM' in a)){a.__pxM=a.muted;a.muted=true}})}
+  function show(){all.forEach(function(c){if(c.__pxWas){c.__pxWas=false;c.resume().catch(function(){})}});
+    document.querySelectorAll('audio,video').forEach(function(a){if('__pxM' in a){a.muted=a.__pxM;delete a.__pxM}})}
+  document.addEventListener('visibilitychange',function(){document.hidden?hide():show()});
+  addEventListener('pagehide',hide);addEventListener('pageshow',function(){if(!document.hidden)show()});
+})();
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통, 각자 휴대폰 모드에서만) =====
    게임마다 PX.init(어댑터)로 연결한다.
    어댑터: active()  지금 여러 휴대폰으로 하는 중인가
@@ -348,18 +389,18 @@ const PX=(()=>{
   /* ---------- 채팅 입력창: 키보드가 올라와도 게임 화면은 그대로, 입력창만 키보드 위로 ---------- */
   function openBar(){
     if(!ok())return;
-    bar.classList.add('on');
+    bar.classList.add('on','pre');clearTimeout(bar._pre);bar._pre=setTimeout(()=>{place();bar.classList.remove('pre')},650);
     // 처음엔 화면 위쪽(키보드에 가리지 않는 곳)에 두고 포커스 → 브라우저가 화면을 밀어 올리지 않음
     const vv=window.visualViewport;bar.style.top=((vv?vv.offsetTop:0)+64)+'px';
     inp.focus({preventScroll:true});
     setTimeout(place,60);setTimeout(place,350);setTimeout(place,700);
   }
-  function closeBar(){if(!bar)return;bar.classList.remove('on');if(document.activeElement===inp)inp.blur()}
+  function closeBar(){if(!bar)return;bar.classList.remove('on','pre');if(document.activeElement===inp)inp.blur()}
   function place(){
     if(!bar||!bar.classList.contains('on'))return;
     if(scrollY||document.documentElement.scrollTop)scrollTo(0,0);
     const vv=window.visualViewport,H=innerHeight,bh=bar.offsetHeight||52;
-    if(vv&&vv.height<H*0.86)bar.style.top=Math.max(4,vv.offsetTop+vv.height-bh-6)+'px'; // 키보드 바로 위
+    if(vv&&vv.height<H*0.86){bar.style.top=Math.max(4,vv.offsetTop+vv.height-bh-6)+'px';bar.classList.remove('pre')} // 키보드 바로 위
     else bar.style.top=(H-bh-12)+'px';
   }
   function sendChat(){
@@ -487,6 +528,7 @@ const PX=(()=>{
     S.latched=false;S.talking=false;S.talkers={};if(built)paint();
   }
 
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.stream&&(S.talking||S.latched)){S.latched=false;talk(false)}});
   function tick(){
     const on=ok();
     if(on&&!was){build();dock.classList.add('on');loadPos();pillPos();paint();send({k:'vc',t:'who'})}
@@ -499,6 +541,69 @@ const PX=(()=>{
     leave(id){pcClose('o'+id);pcClose('i'+id);delete S.talkers[id];if(built)paint()},
     MAX
   };
+})();
+
+/* ===== PXM: 게임 내 메뉴 (모든 게임 같은 모양) =====
+   PXM.open({
+     info:'한 줄 정보', sound:{get:()=>({bgm,sfx,vib}), set:(k,on)=>{}},
+     settings:[{label,sub,type:'toggle',get:()=>bool,set:on=>{}} | {label,sub,type:'seg',options:[[값,글자]],get:()=>값,set:v=>{}}],
+     rules:()=>{}, room:[{icon,label,sub,danger,fn}], hub:()=>{} }) */
+const PXM=(()=>{
+  let el=null,opts=null,hist=false,skip=0,ask=null; // ask: 확인을 묻는 중인 항목
+  const CPY='이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.';
+  const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  function html(){
+    const o=opts,sd=o.sound?o.sound.get():null;
+    if(ask)return `<div class="pxm-sheet pxm-ask" role="dialog"><h2>${ask.confirm}</h2>${ask.confirmSub?`<p class="pxm-info">${ask.confirmSub}</p>`:''}
+      <button class="pxm-item ${ask.danger?'danger':''}" data-pxm="yes" style="justify-content:center">${ask.yes||ask.label}</button><button class="pxm-close" data-pxm="no">취소</button></div>`;
+    const chip=(k,ic,l)=>`<button class="pxm-snd ${sd[k]?'on':''}" data-pxm="snd" data-k="${k}"><span>${ic}</span>${l}<b>${sd[k]?'ON':'OFF'}</b></button>`;
+    const sets=(o.settings||[]).map((st,i)=>{
+      const lab=`<span class="pxm-l">${st.label}${st.sub?`<small>${st.sub}</small>`:''}</span>`;
+      if(st.type==='seg'){const v=st.get();return `<div class="pxm-row">${lab}<span class="pxm-seg">${st.options.map(([val,t])=>`<button data-pxm="seg" data-i="${i}" data-v="${esc(val)}" class="${String(v)===String(val)?'on':''}">${t}</button>`).join('')}</span></div>`}
+      return `<div class="pxm-row" data-pxm="tog" data-i="${i}">${lab}<span class="pxm-tog ${st.get()?'on':''}"></span></div>`;
+    }).join('');
+    const room=(o.room||[]).map((r,i)=>`<button class="pxm-item ${r.danger?'danger':''}" data-pxm="room" data-i="${i}"><span>${r.icon||''} ${r.label}${r.sub?`<small>${r.sub}</small>`:''}</span><i>›</i></button>`).join('');
+    return `<div class="pxm-sheet" role="dialog" aria-label="메뉴"><button class="pxm-x" data-pxm="close" aria-label="닫기">✕</button><h2>메뉴</h2>
+      ${o.info?`<p class="pxm-info">${o.info}</p>`:''}
+      ${sd?`<div class="pxm-h">소리</div><div class="pxm-sndrow">${chip('bgm','🎵','배경음악')}${chip('sfx','🔊','효과음')}${chip('vib','📳','진동')}</div>`:''}
+      ${sets?`<div class="pxm-h">게임 설정</div>${sets}`:''}
+      <div class="pxm-h">게임</div>
+      ${o.rules?`<button class="pxm-item" data-pxm="rules"><span>📖 규칙 보기</span><i>›</i></button>`:''}
+      ${room}
+      ${o.hub?`<button class="pxm-item" data-pxm="hub"><span>🏠 게임 목록으로 나가기${o.hubSub?`<small>${o.hubSub}</small>`:''}</span><i>›</i></button>`:''}
+      <button class="pxm-close" data-pxm="close">닫기</button><p class="pxm-cpy">${CPY}</p></div>`;
+  }
+  function draw(){if(!el)return;const sc=el.querySelector('.pxm-sheet');const t=sc?sc.scrollTop:0;el.innerHTML=html();el.querySelector('.pxm-sheet').scrollTop=t}
+  function open(o){
+    opts=o;ask=null;
+    if(!el){el=document.createElement('div');el.className='pxm-back';document.body.appendChild(el);
+      el.addEventListener('click',onClick);
+      try{history.pushState({pxm:1},'');hist=true}catch(e){hist=false}}
+    draw();
+  }
+  function close(fromPop){
+    if(!el)return;el.remove();el=null;
+    if(hist&&!fromPop){hist=false;skip++;window.__pxPop=true;history.back()}hist=false;
+  }
+  addEventListener('popstate',()=>{
+    if(skip){skip--;return}
+    if(el){window.__pxPop=true;close(true)}
+  });
+  function onClick(e){
+    if(e.target===el){close();return}
+    const b=e.target.closest('[data-pxm]');if(!b)return;
+    const a=b.dataset.pxm,o=opts,i=+b.dataset.i;
+    if(a==='close'){close();return}
+    if(a==='no'){ask=null;draw();return}
+    if(a==='yes'){const r=ask;ask=null;close();setTimeout(()=>r.fn(),30);return}
+    if(a==='snd'){const k=b.dataset.k,cur=o.sound.get()[k];o.sound.set(k,!cur);draw();return}
+    if(a==='tog'){const st=o.settings[i];st.set(!st.get());draw();return}
+    if(a==='seg'){const st=o.settings[i];st.set(b.dataset.v);draw();return}
+    if(a==='rules'){close();setTimeout(()=>o.rules(),30);return}
+    if(a==='room'){const r=o.room[i];if(r.confirm){ask=r;draw();return}close();setTimeout(()=>r.fn(),30);return}
+    if(a==='hub'){if(o.hubConfirm){ask={confirm:o.hubConfirm,confirmSub:o.hubSub,yes:'게임 목록으로',fn:o.hub};draw();return}close();setTimeout(()=>o.hub(),30);return}
+  }
+  return {open,close,isOpen:()=>!!el,redraw:draw};
 })();
 </script>
 <!--PX-END-->
@@ -1082,7 +1187,7 @@ document.addEventListener('click',e=>{
   case 'peekall':{UI.peek=UI.peek||{};const all=G.players.some(P=>P.hand.some(t=>!t.up&&!UI.peek[t.id]));G.players.forEach(P=>P.hand.forEach(t=>{if(!t.up)UI.peek[t.id]=all}));sfx('flip');render();break}
   case 'result':openSheet('end');break;
   case 'poolview':openSheet('pool');break;
-  case 'menu':openSheet('menu');break;
+  case 'menu':pxMenu();break;
   case 'tohub':location.href='index.html';break;
   case 'count':openSheet('count');break;
   case 'help':CFG.help=!CFG.help;saveCfg();render();break;
@@ -1119,6 +1224,21 @@ function startGame(opts){
   setDeadline();fxFrom(0);render();schedule();
 }
 window.addEventListener('resize',()=>{if(G)render()});
+const MENU_INFO=()=>`카운팅 ${G.opts.count?'켜짐':'꺼짐'} · 조커 ${G.opts.joker?'있음':'없음'} · 시간 제한 ${G.opts.tl?G.opts.tl+'초':'없음'}`;
+
+/* ---------- 게임 내 메뉴 (공통 모양 PXM) ---------- */
+function fireA(a){const b=document.createElement('button');b.dataset.a=a;b.style.display='none';document.body.appendChild(b);b.click();b.remove()}
+function pxMenu(){
+  const host=NET&&NET.role==='host',room=[];
+  if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 가요',fn:()=>fireA('quit')})}
+  else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아가요',fn:()=>fireA('toroom')});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 돼요',danger:true,fn:()=>fireA('leave')})}
+  else room.push({icon:'🚪',label:'방에서 나가기',danger:true,fn:()=>fireA('leave')});
+  PXM.open({info:MENU_INFO(),
+    sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();if(G)render()}},
+    settings:[{label:'💬 부연설명',sub:'화면 아래에 지금 할 일을 자세히 알려 줘요',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
+    rules:()=>openSheet('rules'),room,
+    hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubSub:host?'방장이 나가면 방이 닫혀요':''});
+}
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
