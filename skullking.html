@@ -1352,13 +1352,13 @@ function hostStep(f){const prev=G.seq;if(f(G))afterChange(prev)}
 function fxFrom(prev){
   if(prev==null||prev<0)return;
   G.log.filter(e=>e.n>prev).forEach(e=>{
-    if(e.k==='round'){sfx('deal');if(UI.sheet&&UI.sheet.k==='round')closeSheet()}
+    if(e.k==='round'){sfx('deal');setTimeout(()=>vib([150,80,150]),300);if(UI.sheet&&UI.sheet.k==='round')closeSheet()} // 예측할 차례(모두 동시)
     else if(e.k==='bids'){sfx('yo');vib(40)}
     else if(e.k==='play'){sfx(e.c.k==='sk'?'skull':'place')}
     else if(e.k==='trickwin'){setTimeout(()=>{sfx(e.p===ME?'ok':'flip');if(e.p===ME)vib([60,40,60])},250)}
     else if(e.k==='roundend'){setTimeout(()=>{if(G&&G.phase==='round')openSheet('round')},350)}
     else if(e.k==='end'){setTimeout(()=>{sfx('win');openSheet('end')},300)}
-    else if(e.k==='turn'&&e.p===ME){setTimeout(()=>{sfx('turn');vib(40)},200)}
+    else if(e.k==='turn'&&e.p===ME){setTimeout(()=>{sfx('turn');vib([150,80,150])},200)} // 내 차례: 확실한 두 번 진동
   });
 }
 /* 시간 제한 */
