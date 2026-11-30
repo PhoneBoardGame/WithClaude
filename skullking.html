@@ -292,7 +292,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .legend .lg.cg{opacity:.25}.legend .lg.cm{box-shadow:0 0 0 2px #6ab7ff}
 .sheet{position:relative}
 .tc{position:relative}
-.extseg button{font-size:13px;padding:9px 0}.extseg button[disabled]{opacity:.7}
+.extseg button{font-size:13px;padding:9px 0}
+.exttip{margin-top:8px;padding:8px 10px;border-radius:11px;background:rgba(242,193,78,.1);border:1px solid rgba(242,193,78,.35);font-size:12.5px;line-height:1.5;color:#e3edf2}.exttip b{color:var(--gold)}.extseg button[disabled]{opacity:.7}
 .sp-kra{background:linear-gradient(160deg,#4a2a6e,#1b0c2e)}.sp-wha{background:linear-gradient(160deg,#3a7ab0,#123a5e)}.sp-loot{background:linear-gradient(160deg,#e8c37a,#9a6a20);color:#3a2200}
 .tc.best .cd{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(242,193,78,.45)}
 .bestb{position:absolute;top:-17px;left:50%;transform:translateX(-50%);font-style:normal;white-space:nowrap;font-size:10px;font-weight:900;color:#3a2200;background:var(--gold);border-radius:99px;padding:1px 6px;z-index:2}
@@ -1257,7 +1258,7 @@ function renderSetup(){
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 function extRow(ext,act,dis){ext=ext||{};
-  return `<div class="opt" style="display:block"><div class="ol"><b>확장 카드</b></div><div class="segs extseg">${[['kra','🐙 크라켄'],['wha','🐋 흰고래'],['loot','💰 전리품']].map(([k,t])=>`<button ${dis?'disabled':`data-a="${act}" data-k="${k}"`} class="${ext[k]?'on':''}">${t}</button>`).join('')}</div></div>`}
+  return `<div class="opt" style="display:block"><div class="ol"><b>확장 카드</b></div><div class="segs extseg">${[['kra','🐙 크라켄'],['wha','🐋 흰고래'],['loot','💰 전리품']].map(([k,t])=>`<button ${dis?'disabled':`data-a="${act}" data-k="${k}"`} class="${ext[k]?'on':''}">${t}</button>`).join('')}</div>${UI.extTip&&ext[UI.extTip]?`<div class="exttip"><b>${SP_IC[UI.extTip]} ${SP_NAME[UI.extTip]}</b> · ${SP_DESC[UI.extTip].slice(0,2).join(' ')}</div>`:''}</div>`}
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>시간 제한 <span style="display:inline;color:var(--mute);font-weight:600">(예측·카드 낼 때마다)</span></b><span>시간이 지나면 AI가 대신 골라요.</span></div>
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
@@ -1523,7 +1524,7 @@ document.addEventListener('click',e=>{
   case 'rmai':{if(CFG.ais.length<=1){toast('최소 2명이 필요해요');return}CFG.ais.splice(+b.dataset.i,1);CFG.lv.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
   case 'lv':CFG.lv[+b.dataset.i]=+b.dataset.v;saveCfg();renderSetup();break;
   case 'tl':CFG.tl=+b.dataset.s;saveCfg();renderSetup();break;
-  case 'ext':CFG.ext[b.dataset.k]=!CFG.ext[b.dataset.k];saveCfg();renderSetup();break;
+  case 'ext':{const k=b.dataset.k;CFG.ext[k]=!CFG.ext[k];UI.extTip=CFG.ext[k]?k:(UI.extTip===k?null:UI.extTip);saveCfg();renderSetup();break}
   case 'mode':if(b.dataset.m==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있어요');return}CFG.mode=b.dataset.m;saveCfg();renderSetup();break;
   case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;renderSetup();break;
   case 'tsfx':CFG.sfx=!CFG.sfx;CFG.bgm=CFG.sfx;saveCfg();if(G)render();else renderSetup();break;
@@ -1803,7 +1804,7 @@ function netClick(a,b){
     if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rtl':if(host){NET.room.opts.tl=+b.dataset.s;CFG.tl=NET.room.opts.tl;saveCfg();render();netSave();netBroadcast()}return true;
-  case 'rext':if(host){const o=NET.room.opts;o.ext=o.ext||{};o.ext[b.dataset.k]=!o.ext[b.dataset.k];CFG.ext=Object.assign({},o.ext);saveCfg();render();netSave();netBroadcast()}return true;
+  case 'rext':if(host){const o=NET.room.opts;o.ext=o.ext||{};o.ext[b.dataset.k]=!o.ext[b.dataset.k];UI.extTip=o.ext[b.dataset.k]?b.dataset.k:(UI.extTip===b.dataset.k?null:UI.extTip);CFG.ext=Object.assign({},o.ext);saveCfg();render();netSave();netBroadcast()}return true;
   case 'start':if(host)netStart();return true;
   case 'restart':closeSheet();if(host)netStart(G&&G.opts);return true;
   case 'toroom':if(!host)return true;if(G&&G.phase!=='end'){openSheet('confirm',{t:'모두 대기실로 갈까요?',s:'지금 판은 사라져요.',y:'대기실로',f:toRoom});return true}toRoom();return true;
