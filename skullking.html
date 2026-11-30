@@ -273,6 +273,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rr .pt{text-align:right;font-weight:800}.rr .pt small{display:block;font-size:10px;color:var(--gold);font-weight:600}
 .rr b{text-align:right;color:var(--gold)}
 .rank span{font-variant-numeric:tabular-nums}
+.top .ib[data-a=score],.top .ib[data-a=count]{padding:0 7px;font-size:13px}
+.count h2 small{font-size:13px;color:var(--mute);font-weight:700}.count .sh-sub b{color:var(--gold)}
+.crow{display:grid;grid-template-columns:22px repeat(14,1fr);gap:2px;align-items:center;margin-bottom:4px}
+.crow .cl svg{width:20px;height:22px;display:block}
+.cc{display:flex;align-items:center;justify-content:center;aspect-ratio:1/1.3;border-radius:4px;font:900 11px Georgia,serif;color:#fff;border:1px solid rgba(255,255,255,.35)}
+.cc.s-y{color:#3a2600}
+.cc.cg{opacity:.18;filter:grayscale(.6)}
+.cc.cm{box-shadow:0 0 0 2px #6ab7ff;border-color:#fff}
+.spbox{margin:8px 0 4px;padding:8px;border-radius:12px;background:rgba(0,0,0,.2)}
+.sprow{display:flex;align-items:center;gap:6px;padding:3px 0;font-size:12.5px}
+.sprow .sl{width:58px;font-weight:800}.sprow .sps{display:flex;gap:3px;flex:1}
+.cc.sp{width:24px;aspect-ratio:1/1.25;background:rgba(255,255,255,.12);font-size:13px}
+.sprow .sn{color:var(--mute);font-size:11.5px;white-space:nowrap}.sprow .sn b{color:var(--gold)}
+.legend .lg{display:inline-block;width:11px;height:13px;border-radius:3px;vertical-align:-2px;margin-right:4px;background:#5a8aa0}
+.legend .lg.cg{opacity:.25}.legend .lg.cm{box-shadow:0 0 0 2px #6ab7ff}
+.sheet{position:relative}
 .tc.info{cursor:pointer}.tc.info .cd{outline:1.5px dashed rgba(255,255,255,.45);outline-offset:2px}
 .tinfo small.mute{color:var(--mute);font-size:11.5px}
 .cinfo{text-align:center;position:relative}.cinfo .cbig{display:flex;justify-content:center;margin:6px 0 10px}.cinfo .cbig .cd{--cw:92px}
@@ -1205,7 +1221,7 @@ function render(){
   const meLead=ME===G.lead&&(ph==='bid'||ph==='play'&&(!G.trick.length||G.trick[0].p===ME));
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl">${G.round}/${G.opts.rounds} 라운드</span>${hgHTML}<button class="ib" data-a="score">📋 점수표</button></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl">${G.round}/${G.opts.rounds}R</span>${hgHTML}<button class="ib" data-a="score">📋 점수표</button><button class="ib" data-a="count">📊 카운팅</button></div>
    <div class="opps ${wide?'wide':'narrow'}">${opp}</div>
    ${trick}
    <div class="mine">
@@ -1214,7 +1230,7 @@ function render(){
      ${acts}
      ${CFG.help?`<div class="help">${help}</div>`:''}
    </div></div>`;
-  if(UI.sheet&&['score','round','end','last'].includes(UI.sheet.k))drawSheet(true);
+  if(UI.sheet&&['score','round','end','last','count'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
 }
 function helpText(my){
@@ -1278,6 +1294,19 @@ function drawSheet(keep){
       <div class="rr">${rr.map(({P,i,x})=>`<div class="${i===ME?'me':''}"><span class="n">${P.ai?'🤖':'🙂'} ${esc(i===ME?'나':P.name)}</span><span class="${x.bid===x.won?'ok':'no'}">🎯${x.bid} 🏆${x.won}</span><span class="pt">${x.total>0?'+':''}${x.total}${x.bonus?`<small>보너스 ${x.bonus}</small>`:''}</span><b>${x.sum}</b></div>`).join('')}</div>
       ${isHost()?`<button class="pri wide" data-a="next">${last?'🏆 최종 결과 보기':'▶ '+(G.round+1)+'라운드 시작'}</button>`:'<p class="sh-sub" style="text-align:center">방장이 다음 라운드를 시작해요.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
+  }else if(k==='count'){
+    const seen=new Set(G.seenR||[]),mine=new Set(G.players[ME].hand.map(c=>c.id)),deck=makeDeck();
+    const st=c=>mine.has(c.id)?'cm':seen.has(c.id)?'cg':'cu';
+    const rowS=sc=>`<div class="crow"><span class="cl">${suitSVG(sc)}</span>${deck.filter(c=>c.k==='n'&&c.s===sc).map(c=>`<span class="cc s-${sc} ${st(c)}">${c.v}</span>`).join('')}</div>`;
+    const spRow=(k,lab)=>{const cs=deck.filter(c=>c.k===k),left=cs.filter(c=>st(c)==='cu').length;
+      return `<div class="sprow"><span class="sl">${lab}</span><span class="sps">${cs.map(c=>`<span class="cc sp ${st(c)}">${SP_IC[k]}</span>`).join('')}</span><span class="sn">${left?'안 나옴 <b>'+left+'</b>':'모두 나옴'}</span></div>`};
+    const dealt=G.h*G.n,undealt=70-dealt;
+    h=`<div class="sheet count"><h2>📊 카운팅 <small>${G.round}라운드</small></h2>
+      <p class="sh-sub">이번 라운드에 나온 카드는 흐리게, 내 손의 카드는 파란 테두리로 보여요.${undealt?` 70장 중 <b>${dealt}장</b>만 나눠서, 안 나온 카드 중 ${undealt}장은 이번 라운드에 아무도 갖고 있지 않아요.`:''}</p>
+      ${rowS('k')}${rowS('p')}${rowS('y')}${rowS('g')}
+      <div class="spbox">${spRow('sk','스컬킹')}${spRow('pir','해적')}${spRow('tig','티그레스')}${spRow('mer','인어')}${spRow('esc','탈출')}</div>
+      <div class="legend"><span><i class="lg"></i>아직 안 나옴</span><span><i class="lg cg"></i>이번 라운드에 나옴</span><span><i class="lg cm"></i>내 손</span></div>
+      <button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='cinfo'){
     center=true;const e=UI.sheet.d,c=e.c;
     const asLine=c.k==='tig'&&e.as?`<p class="asline">이 판에서는 <b>${e.as==='pir'?'⚔️ 해적':'🏳️ 탈출'}</b>으로 냈어요.</p>`:'';
@@ -1383,6 +1412,7 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'score':openSheet('score');break;
+  case 'count':openSheet('count');break;
   case 'lastt':openSheet('last');break;
   case 'cinfo':{let e=null,back=false;if(b.dataset.t!=null)e=G.trick[+b.dataset.t];else if(b.dataset.l!=null&&G.last){e=G.last.trick[+b.dataset.l];back=true}
     if(e)openSheet('cinfo',{c:e.c,as:e.as,p:e.p,back});break}
