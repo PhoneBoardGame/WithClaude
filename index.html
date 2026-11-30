@@ -13,6 +13,7 @@
   })();
 </script>
 <style>
+/*PX-BG*/html{background:#081a30}html,body{overscroll-behavior:none}
 .cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
 
 :root{
@@ -149,7 +150,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 </head>
 <body>
 <div class="app">
-  <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기">🎵</button><button id="bSfx" aria-label="효과음 켜기/끄기">🔊</button></div>
+  <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button></div>
   <header>
     <div class="dice">🎲</div>
     <h1>휴대폰에서 즐기는 보드게임</h1>
@@ -281,7 +282,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
     document.addEventListener('pointerdown',unlock,{passive:true});
     document.addEventListener('keydown',unlock);
     document.getElementById('bBgm').addEventListener('click',function(){S.bgm=!S.bgm;save();paint();if(S.bgm){unlock();sfx('on')}else{stopBGM();sfx('off')}});
-    document.getElementById('bSfx').addEventListener('click',function(){S.sfx=!S.sfx;save();paint();unlock();if(S.sfx)sfx('on')});
+    document.getElementById('bSfx').addEventListener('click',function(){S.sfx=!S.sfx;S.bgm=S.sfx;save();paint();unlock();if(S.sfx)sfx('on');else stopBGM()}); // 소리 버튼 하나로 배경음악·효과음 함께
     var d=document.querySelector('.dice');
     if(d)d.addEventListener('click',function(){unlock();d.classList.remove('spin');void d.offsetWidth;d.classList.add('spin');setTimeout(function(){sfx('dice')},30)});
     window.HubSound={sfx:sfx,unlock:unlock,stopBGM:stopBGM,on:function(){return S.sfx}};

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>다크호스</title>
 <style>
+/*PX-BG*/html{background:#0b1d12}html,body{overscroll-behavior:none}
 .cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
 
 .hubback{align-self:flex-start;width:auto;display:inline-flex;align-items:center;gap:4px;padding:7px 13px;border-radius:99px;background:rgba(127,127,127,.18);border:1px solid rgba(127,127,127,.35);color:inherit;text-decoration:none;font-size:13px;font-weight:800;margin:0 0 4px;position:relative;z-index:2}
@@ -76,7 +77,8 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 .gtop{display:flex;align-items:center;gap:6px;padding:8px 10px 4px}
 .gtop .ttl{font-weight:800;font-size:15px;white-space:nowrap}
 .gtop .turninfo{font-size:11.5px;color:var(--mute);margin-left:4px;white-space:nowrap}
-.gtop .tbtns{margin-left:auto;display:flex;gap:4px}
+.gtop .tbtns{display:flex;gap:4px}
+.gtop #usedBtn{margin-left:auto}
 .tbtn{height:32px;padding:0 9px;border-radius:9px;background:rgba(255,255,255,.08);font-size:12px;font-weight:700;white-space:nowrap}
 .pstrip{display:grid;gap:5px;padding:4px 10px 6px;overflow:hidden}
 .pstrip::-webkit-scrollbar{display:none}
@@ -306,6 +308,7 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
 .px-dock{position:fixed;right:6px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:8px;z-index:900}
 .px-dock.on{display:flex}
+.px-dock.drag .px-b{transform:scale(1.12);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .px-b{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,28,.62);color:#fff;font-size:19px;line-height:1;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .px-mic.none{opacity:.75}
 .px-mic.latched{background:#d63b3b;border-color:#ffb3b3}
@@ -346,7 +349,8 @@ const PX=(()=>{
   const MAX=30;
   const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
   let A=null,was=false,built=false;
-  const S={stream:null,latched:false,talking:false,pcs:{},pend:{},auds:{},talkers:{},last:0,bubs:{}};
+  const S={stream:null,latched:false,talking:false,pcs:{},pend:{},auds:{},talkers:{},last:0,bubs:{},dragged:0};
+  const M={pressed:false,down:0,wasOn:false}; // 마이크 버튼 누름 상태
   let dock,chatB,micB,bar,inp,cnt,pill,stack,tip;
   const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -363,7 +367,8 @@ const PX=(()=>{
     bar=h('div','px-bar',`<input class="px-in" maxlength="${MAX}" enterkeyhint="send" autocomplete="off" placeholder="메시지 (최대 ${MAX}자)"><span class="px-cnt">0/${MAX}</span><button class="px-send" aria-label="보내기">➤</button><button class="px-x" aria-label="닫기">✕</button>`);
     inp=bar.querySelector('.px-in');cnt=bar.querySelector('.px-cnt');
     document.body.append(dock,pill,stack,tip,bar);
-    chatB.onclick=openBar;
+    chatB.onclick=()=>{if(Date.now()-S.dragged<400)return;openBar()};
+    dragEvents();
     inp.oninput=()=>{if(inp.value.length>MAX)inp.value=inp.value.slice(0,MAX);cnt.textContent=inp.value.length+'/'+MAX;cnt.classList.toggle('full',inp.value.length>=MAX)};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}};
     inp.onblur=()=>setTimeout(()=>{if(document.activeElement!==inp)closeBar()},180);
@@ -376,6 +381,35 @@ const PX=(()=>{
     addEventListener('resize',place);
     // 소리 재생이 막혔으면 아무 데나 눌렀을 때 다시 재생
     document.addEventListener('pointerdown',()=>{for(const k in S.auds){const a=S.auds[k];if(a.paused)a.play().catch(()=>{})}},true);
+  }
+
+  /* ---------- 버튼 묶음 끌어서 옮기기 (자리는 게임마다 기억) ---------- */
+  const PKEY='px-pos:'+location.pathname;
+  function setPos(l,t,save){
+    const w=dock.offsetWidth||42,hh=dock.offsetHeight||92;
+    l=Math.max(2,Math.min(innerWidth-w-2,l));t=Math.max(46,Math.min(innerHeight-hh-4,t));
+    dock.style.left=l+'px';dock.style.top=t+'px';dock.style.right='auto';dock.style.transform='none';
+    if(save)try{localStorage.setItem(PKEY,JSON.stringify({x:l/innerWidth,y:t/innerHeight}))}catch(e){}
+    pillPos();
+  }
+  function pillPos(){
+    if(!dock.classList.contains('on'))return;
+    const r=dock.getBoundingClientRect();pill.style.transform='none';pill.style.top=(r.top+r.height/2-12)+'px';
+    if(r.left>innerWidth/2){pill.style.right=(innerWidth-r.left+6)+'px';pill.style.left='auto'}else{pill.style.left=(r.right+6)+'px';pill.style.right='auto'}
+  }
+  function loadPos(){try{const v=JSON.parse(localStorage.getItem(PKEY)||'null');if(v)setPos(v.x*innerWidth,v.y*innerHeight)}catch(e){}}
+  function dragEvents(){
+    let d=null;
+    dock.addEventListener('pointerdown',e=>{const r=dock.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,on:false};try{e.target.closest('button').setPointerCapture(e.pointerId)}catch(_){}},true);
+    dock.addEventListener('pointermove',e=>{
+      if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
+      if(!d.on&&Math.hypot(dx,dy)>10){d.on=true;dock.classList.add('drag');
+        if(M.pressed){M.cancel=true;if(!M.wasOn&&S.talking)talk(false)}} // 마이크를 끌면 말하기 취소
+      if(d.on)setPos(d.l+dx,d.t+dy);
+    },true);
+    const end=()=>{if(d&&d.on){S.dragged=Date.now();setPos(parseFloat(dock.style.left),parseFloat(dock.style.top),true);dock.classList.remove('drag')}d=null};
+    dock.addEventListener('pointerup',end,true);dock.addEventListener('pointercancel',end,true);
+    addEventListener('resize',()=>{if(dock.style.left)loadPos()});
   }
 
   /* ---------- 채팅 입력창: 키보드가 올라와도 게임 화면은 그대로, 입력창만 키보드 위로 ---------- */
@@ -406,17 +440,17 @@ const PX=(()=>{
   function bubble(from,html,ms,key){
     key=key||('c'+from);
     const old=S.bubs[key];if(old){old.el.remove();clearTimeout(old.t)}
-    const anc=document.querySelector('[data-px="'+CSS.escape(String(from))+'"]');
-    const r=anc&&anc.getBoundingClientRect();
+    let r=null; // 숨은 화면의 같은 자리는 건너뛰고 보이는 것만
+    for(const a of document.querySelectorAll('[data-px="'+CSS.escape(String(from))+'"]')){const q=a.getBoundingClientRect();if(q.width>0&&q.height>0){r=q;break}}
     const vis=r&&r.width>0&&r.bottom>40&&r.top<innerHeight-40;
     let el;
     if(vis){
       el=h('div','px-bub',html);document.body.append(el);
       const w=el.offsetWidth,bh=el.offsetHeight;
-      let x=r.left+Math.min(r.width,160)/2-w/2;x=Math.max(6,Math.min(innerWidth-w-6,x));
+      const cx=r.left+r.width/2;let x=cx-w/2;x=Math.max(6,Math.min(innerWidth-w-6,x));
       let y=r.top-bh-8,down=false;if(y<46){y=r.bottom+8;down=true}
       el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('dn',down);
-      el.style.setProperty('--tx',Math.max(10,Math.min(w-10,r.left+Math.min(r.width,160)/2-x))+'px');
+      el.style.setProperty('--tx',Math.max(10,Math.min(w-10,cx-x))+'px');
     }else{el=h('div','px-bub px-flat',html);stack.append(el)}
     const t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);if(S.bubs[key]&&S.bubs[key].el===el)delete S.bubs[key]},ms);
     S.bubs[key]={el,t};
@@ -440,20 +474,19 @@ const PX=(()=>{
   /* ---------- 음성 채팅 ---------- */
   const say=x=>{tip.textContent=x;tip.classList.add('on');clearTimeout(tip._t);tip._t=setTimeout(()=>tip.classList.remove('on'),2600)};
   function micEvents(){
-    let down=0,wasOn=false,pressed=false;
     micB.addEventListener('contextmenu',e=>e.preventDefault());
     micB.addEventListener('pointerdown',async e=>{
       e.preventDefault();if(!ok())return;
-      pressed=true;down=Date.now();wasOn=S.latched;
+      M.pressed=true;M.down=Date.now();M.wasOn=S.latched;M.cancel=false;
       try{micB.setPointerCapture(e.pointerId)}catch(_){}
-      if(!S.stream){const g=await getMic();if(!g){pressed=false;return}
-        if(!pressed){S.latched=true;talk(true);say('🎤 마이크 켜짐 · 다시 누르면 꺼져요');return}} // 권한 묻는 사이 손을 뗐으면 '켜기'로
-      if(!wasOn&&pressed)talk(true);
+      if(!S.stream){const g=await getMic();if(!g){M.pressed=false;return}
+        if(!M.pressed){if(!M.cancel){S.latched=true;talk(true);say('🎤 마이크 켜짐 · 다시 누르면 꺼져요')}return}} // 권한 묻는 사이 손을 뗐으면 '켜기'로
+      if(!M.wasOn&&M.pressed&&!M.cancel)talk(true);
     });
     const up=()=>{
-      if(!pressed)return;pressed=false;const held=Date.now()-down;
-      if(!S.stream)return;
-      if(!wasOn){if(held<350){S.latched=true;say('🎤 마이크 켜짐 · 다시 누르면 꺼져요')}else talk(false)}
+      if(!M.pressed)return;M.pressed=false;const held=Date.now()-M.down;
+      if(!S.stream||M.cancel)return;
+      if(!M.wasOn){if(held<350){S.latched=true;say('🎤 마이크 켜짐 · 다시 누르면 꺼져요')}else talk(false)}
       else{S.latched=false;talk(false);say('마이크 꺼짐')}
       paint();
     };
@@ -523,7 +556,7 @@ const PX=(()=>{
 
   function tick(){
     const on=ok();
-    if(on&&!was){build();dock.classList.add('on');paint();send({k:'vc',t:'who'})}
+    if(on&&!was){build();dock.classList.add('on');loadPos();pillPos();paint();send({k:'vc',t:'who'})}
     if(!on&&was&&built){dock.classList.remove('on');closeBar();stopVoice();stack.innerHTML=''}
     was=on;
   }
@@ -612,12 +645,12 @@ const PX=(()=>{
 <!-- 게임 화면 -->
 <section id="game" class="hidden">
   <header class="gtop">
-    <button class="tbtn" id="usedBtn">🃏 남은 카드</button><span class="turninfo" id="turnInfo"></span>
     <div class="tbtns">
-      <div class="sndb" data-auto></div>
-      <button class="tbtn" id="rulesBtn" aria-label="규칙 보기" style="font-weight:900;min-width:32px">?</button>
       <button class="tbtn" id="menuBtn" aria-label="메뉴" style="min-width:32px">☰</button>
+      <button class="tbtn" id="rulesBtn" aria-label="규칙 보기" style="font-weight:900;min-width:32px">?</button>
+      <div class="sndb" data-auto></div>
     </div>
+    <span class="turninfo" id="turnInfo"></span><button class="tbtn" id="usedBtn">🃏 남은 카드</button>
   </header>
   <div class="pstrip" id="pstrip"></div>
   <main class="board" id="board">
@@ -1902,14 +1935,15 @@ const Sound = (() => {
   $('#rulesTog').onclick = () => { Sound.play('tap'); const o = $('#rulesStart').classList.toggle('hidden'); $('#rulesTog').classList.toggle('open', !o); };
   function paintSnd() {
     document.querySelectorAll('.sndb[data-auto]').forEach(el => {
-      el.innerHTML = [['bgm', '🎵', '배경음악'], ['sfx', '🔊', '효과음'], ['vib', '📳', '진동']].map(([k, i, l]) => `<button class="${Sound.st[k] ? '' : 'off'}" data-snd="${k}" aria-label="${l}" title="${l}">${i}</button>`).join('');
+      el.innerHTML = [['sfx', Sound.st.sfx ? '🔊' : '🔇', '소리(배경음악·효과음)'], ['vib', '📳', '진동']].map(([k, i, l]) => `<button class="${Sound.st[k] ? '' : 'off'}" data-snd="${k}" aria-label="${l}" title="${l}">${i}</button>`).join('');
     });
   }
   window.paintSnd = paintSnd;
   document.addEventListener('click', e => {
     const b = e.target.closest('.sndb [data-snd]'); if (!b) return;
     const k = b.dataset.snd, on = Sound.toggle(k);
-    if (k === 'bgm') Sound.bgm(true); if (k === 'vib' && on) Sound.vib(60); Sound.play('tap'); paintSnd();
+    if (k === 'sfx') { if (Sound.st.bgm !== on) Sound.toggle('bgm'); if (on) Sound.bgm(true); } // 소리 버튼 하나로 배경음악·효과음 함께
+    if (k === 'vib' && on) Sound.vib(60); Sound.play('tap'); paintSnd();
   });
   paintSnd();
 
