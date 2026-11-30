@@ -298,6 +298,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pxm-item.danger{color:#ff8a80}
 .pxm-close{display:block;width:100%;margin-top:10px;padding:13px;border-radius:13px;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}
 .pxm-cpy{margin:12px 4px 0;font-size:10.5px;color:#8a8d9e;text-align:center;line-height:1.5}
+
+/* 긴 이름 흘러가기 */
+.pxmq{display:inline-block;will-change:transform;animation:pxmq 6s linear infinite}
+@keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
 <script>
 /* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시 */
@@ -604,6 +608,31 @@ const PXM=(()=>{
     if(a==='hub'){if(o.hubConfirm){ask={confirm:o.hubConfirm,confirmSub:o.hubSub,yes:'게임 목록으로',fn:o.hub};draw();return}close();setTimeout(()=>o.hub(),30);return}
   }
   return {open,close,isOpen:()=>!!el,redraw:draw};
+})();
+
+/* ===== 긴 이름: 칸보다 길어 "…"으로 잘린 글자는 천천히 흘러가며 전체를 보여 줌 (모든 게임 공통) ===== */
+(function(){
+  let t=null;
+  function marquee(el,over){
+    const txt=el.textContent;el.__pxmq=txt;
+    const dur=(4+over/18).toFixed(1);
+    el.innerHTML='<span class="pxmq" style="--d:-'+(over+6)+'px;animation-duration:'+dur+'s"></span>';
+    el.firstChild.textContent=txt;el.style.textOverflow='clip';
+  }
+  function scan(){
+    t=null;
+    const all=document.body?document.body.getElementsByTagName('*'):[];
+    for(let i=0;i<all.length;i++){
+      const el=all[i];
+      if(el.childElementCount||el.__pxmq===el.textContent||!el.textContent.trim()||el.closest('.pxm-back,.px-bar'))continue;
+      if(el.scrollWidth-el.clientWidth<=2)continue;
+      const cs=getComputedStyle(el);if(cs.whiteSpace!=='nowrap'||(cs.textOverflow!=='ellipsis'&&cs.overflowX!=='hidden'))continue;
+      marquee(el,el.scrollWidth-el.clientWidth);
+    }
+  }
+  const go=()=>{if(!t)t=setTimeout(scan,160)};
+  const start=()=>{new MutationObserver(go).observe(document.body,{childList:true,subtree:true,characterData:true});go();addEventListener('resize',go)};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
 </script>
 <!--PX-END-->
