@@ -510,7 +510,7 @@ function mudHTML(){
   const tot=G.players.reduce((a,P)=>a+P.fell,0);
   if(order.length<tot){order=[];G.players.forEach((P,p)=>{for(let k=0;k<P.fell;k++)order.push(p)})}
   const pw=order.map((p,k)=>`<span class="sunk" style="--c:${col(p)};--r:${((k*47)%50)-25}deg;--y:${(k*13)%9}px"><span class="pawn" style="--c:${col(p)}"></span></span>`).join('');
-  return `<div class="mud"><div class="mudlbl">🫧 늪에 빠진 말 <b>${tot}</b>${G.players.map((P,p)=>P.fell?` <span class="dot" style="background:${col(p)}"></span>${P.fell}`:'').join('')}</div><div class="sunkrow">${pw||'<span class="mudempty">아직 아무도 빠지지 않았어요</span>'}</div></div>`;
+  return `<div class="mud"><div class="sunkrow">${pw}</div></div>`;
 }
 function bannerHTML(){
   const L=G.last;let h='';
