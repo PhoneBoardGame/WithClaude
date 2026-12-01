@@ -199,7 +199,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .focus .ft{flex:1;min-width:0}
 .focus .fh{font-weight:800;font-size:13px;line-height:1.4}.focus .fh b{color:var(--gold)}
 .focus .fd{font-size:12px;color:var(--mute);margin-top:2px}
-.ringc .focus{flex-direction:column;text-align:center}.ringc .focus .q{justify-content:center}
+.ringc .focus{gap:7px}.ringc .focus .fh{font-size:12px}.ringc .focus .fd{font-size:11px}.ringc .focus .q{font-size:11.5px;margin-top:2px}.focus [data-a=rinfo]{cursor:pointer}
 .hv{font-size:12.5px;font-weight:800;margin:0 0 8px}.hv.ok{color:var(--ok)}.hv.no{color:#ffb070}
 .big2{display:flex;justify-content:center;margin:6px 0 8px}
 .tgts button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
@@ -215,6 +215,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .nrow button.on.y{background:rgba(95,227,154,.3);border-color:var(--ok)}
 .nrow button.on.n{background:rgba(255,122,122,.28);border-color:var(--bad)}
 .pt[data-a=note]{cursor:pointer}
+
+.ringc .evp{text-align:center;padding:7px 9px;min-height:0}
+.ringc .evp .feed div,.ringc .evp .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ringc .evp.hot{text-align:left}
+/* 아래 영역 높이 고정 */
+.game .mine{flex:0 0 auto;height:calc(var(--mineH,206px) + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+.game .mine .help{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1048,7 +1055,7 @@ function render(){
   const ring=G.n>=4,f0=G.first!=null?G.first:0;
   const orderOf={};for(let k=0;k<G.n;k++)orderOf[(f0+k)%G.n]=k+1;
   const seats=ring?[...Array(G.n).keys()].map(k=>(ME+k)%G.n):[...Array(G.n).keys()].map(k=>(f0+k)%G.n);
-  const cw=ring?(G.n<=4?44:G.n===5?40:36):(G.n===2?56:46);
+  const cw=(ring?(G.n<=4?44:G.n===5?40:36):(G.n===2?56:46))-(ring&&innerHeight<780?4:0);
   const tgtable=UI.pick&&ACT[UI.pick].target;
   const tileOf=(p,style)=>{
     const P=G.players[p],me=p===ME,cur=(ph==='act'||ph==='resp')&&G.cur===p&&!P.out;
@@ -1075,7 +1082,7 @@ function render(){
   if(D&&(ph==='resp'||ph==='lose')&&D.a){
     const showR=D.stage==='bchal'&&D.bclaim?D.bclaim:D.claim,who=D.stage==='bchal'?D.blocker:D.p;
     const head=D.stage==='bchal'?`<b>${esc(pname(D.blocker))}</b> 🛡 ${esc(pname(D.p))}의 ${ACT[D.a].n} 막기`:`<b>${esc(pname(D.p))}</b>${D.t!=null?` → <b>${esc(pname(D.t))}</b>`:''} · ${AI2[D.a]} ${ACT[D.a].n}`;
-    focus=`<div class="focus">${showR?roleCard(showR,{attr:'style="--cw:46px"'}):`<div class="fi">${AI2[D.a]}</div>`}<div class="ft"><div class="fh">${head}</div><div class="fd">${showR?`${RN[showR]} 능력이라고 주장해요`:ACT_DESC[D.a]}</div>${q?`<div class="q">⏳ <span>${q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div></div>`;
+    focus=`<div class="focus">${showR?roleCard(showR,{attr:`style="--cw:${ring?34:46}px" data-a="rinfo" data-r="${showR}"`}):`<div class="fi">${AI2[D.a]}</div>`}<div class="ft"><div class="fh">${head}</div>${ring?'':`<div class="fd">${showR?`${RN[showR]} 능력이라고 주장해요`:ACT_DESC[D.a]}</div>`}${q?`<div class="q">⏳ <span>${ring?q.replace(/^.*\? /,''):q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div></div>`;
   }
   const evp=focus?`<div class="evp hot">${focus}</div>`:`<div class="evp ${ph==='resp'||ph==='lose'?'hot':''}"><div class="feed">${evs.slice(0,-1).map(t=>`<div>${t}</div>`).join('')}</div><div class="now">${evs.length?evs[evs.length-1]:`<b>${esc(pname(G.cur))}</b>${josa(G.cur,'부터','님부터')} 시작해요`}</div>${q?`<div class="q">⏳ <span>${q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div>`;
   // 내 영역
