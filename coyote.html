@@ -213,6 +213,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .game .mine{flex:0 0 auto;height:calc(var(--mineH,214px) + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
 .game .mine .help{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ring .lives{font-size:9.5px;white-space:nowrap}
+
+/* 선언 판: 가운데 정렬, 최신 선언이 오른쪽 끝에 남도록 */
+.bidbar{flex-direction:column;text-align:center;gap:3px;padding:9px 10px}
+.bidbar .bw{width:100%}
+.bidbar .bn{font-size:34px}
+.bidbar .hist{display:flex;justify-content:center;overflow:visible;margin-top:4px}
+.bidbar .hist .hi{display:flex;flex-direction:row-reverse;gap:4px;overflow:hidden;max-width:100%}
+.ringc .bidbar .hist{flex-wrap:nowrap}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -918,8 +926,8 @@ function render(){
   if(ph==='bid'&&G.opts.count!==false){const vis=G.players.filter((P,i)=>i!==ME&&!P.out&&P.card).map(P=>P.card);
     const sum=vis.filter(c=>c.k==='n').reduce((a,c)=>a+c.v,0),sp=vis.filter(c=>c.k!=='n').map(c=>c.k==='x2'?'👑×2':c.k==='max0'?'MAX→0':c.k==='q'?'🎁?':'🌙');
     seeH=`<div class="see">👀 보이는 합 <b>${sum}</b>${sp.length?` <span>+ ${sp.join(' ')}</span>`:''}</div>`}
-  const hist=G.bids.slice(ring?-6:-12).map(o=>`<span>${esc(pname(o.p))} ${o.b}</span>`).join('');
-  const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${hist?`<div class="hist">${hist}</div>`:''}${seeH}</div></div>`;
+  const hist=G.bids.slice(-12).reverse().map(o=>`<span>${esc(pname(o.p))} ${o.b}</span>`).join('');
+  const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${hist?`<div class="hist"><div class="hi">${hist}</div></div>`:''}${seeH}</div></div>`;
   let ctl='';
   if(ph==='end')ctl=`<div class="acts"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='reveal')ctl=`<div class="acts"><button class="pri" data-a="showrv">🐺 결과 보기</button></div>`;
