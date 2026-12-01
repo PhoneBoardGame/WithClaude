@@ -195,6 +195,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ringc .bidbar .bn{font-size:38px}
 .ringc .bidbar .hist{justify-content:center;flex-wrap:wrap;overflow:visible}
 .pt{padding-top:12px}.ring .pt{padding-top:11px}
+
+.bidbar .see{font-size:12px;color:var(--mute);margin-top:2px}.bidbar .see b{color:#7ee3ff;font-size:14px}.bidbar .see span{color:#ffe0a0}
+.pt [data-a=cinfo],.rv [data-a=cinfo]{cursor:pointer}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -830,6 +833,7 @@ function cardHTML(c,o){o=o||{};
   else inner=`<span class="yt">🎁</span><span class="yv">?</span>`;
   return `<div class="yc t-${t} ${o.cls||''}" ${o.attr||''}>${inner}</div>`;
 }
+const SP_DESC={x2:'모든 카드의 합계를 두 배로 해요.',max0:'가장 큰 숫자 카드 1장을 0으로 쳐요.',q:'공개할 때 덱에서 숫자 카드 1장을 뽑아 더해요.',night:'0으로 쳐요. 이번 라운드가 끝나면 모든 카드를 다시 섞어요.'};
 const cardTxt=c=>c.k==='n'?String(c.v):CNAME[c.k];
 function livesHTML(P){const L=G.opts.lives||3;let h='';for(let k=0;k<L;k++)h+=`<span class="${k<P.life?'':'lost'}">🪶</span>`;return `<div class="lives">${h}</div>`}
 function pname(p){return p===ME?'나':G.players[p].name}
@@ -886,7 +890,7 @@ function render(){
   const lastBy={};G.bids.forEach(o=>lastBy[o.p]=o.b);
   const tileOf=(p,style)=>{
     const P=G.players[p],cur=ph==='bid'&&G.cur===p,me=p===ME,off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
-    const card=P.out?'':cardHTML(ph==='bid'&&!me?P.card:null,{attr:`style="--cw:${cw}px"`});
+    const vc=ph==='bid'&&!me?P.card:null,card=P.out?'':cardHTML(vc,{attr:`style="--cw:${cw}px" ${vc&&vc.k!=='n'?`data-a="cinfo" data-k="${vc.k}"`:''}`});
     return `<div class="pt ${cur?'cur':''} ${P.out?'out':''} ${me?'me':''}" data-px="${esc(P.pid||'')}" ${style||''}>${!P.out?`<span class="ordn ${orderOf[p]===1?'first':''}">${orderOf[p]}</span>`:''}${lastBy[p]!=null?`<span class="bb ${G.bidder===p?'last':''}">${lastBy[p]}</span>`:''}
       <div class="nm">${P.ai?'🤖':''}${me?'나':esc(P.name)}${off?'📴':''}</div>${livesHTML(P)}${P.out?'<div style="font-size:12px;color:var(--mute);padding:10px 0">탈락</div>':card}</div>`;
   };
@@ -895,8 +899,12 @@ function render(){
     const th=Math.PI/2+k*2*Math.PI/G.n,cx=Math.cos(th).toFixed(3),cy=Math.sin(th).toFixed(3),tw=cw+18,thh=cw*1.45+50;
     return tileOf(p,`style="position:absolute;left:calc(50% + ${cx} * (50% - ${tw/2+2}px));top:calc(50% + ${cy} * (50% - ${thh/2+8}px));transform:translate(-50%,-50%);width:${tw}px"`);
   }).join('');
+  let seeH='';
+  if(ph==='bid'&&G.opts.count!==false){const vis=G.players.filter((P,i)=>i!==ME&&!P.out&&P.card).map(P=>P.card);
+    const sum=vis.filter(c=>c.k==='n').reduce((a,c)=>a+c.v,0),sp=vis.filter(c=>c.k!=='n').map(c=>c.k==='x2'?'👑×2':c.k==='max0'?'MAX→0':c.k==='q'?'🎁?':'🌙');
+    seeH=`<div class="see">👀 보이는 합 <b>${sum}</b>${sp.length?` <span>+ ${sp.join(' ')}</span>`:''}</div>`}
   const hist=G.bids.slice(ring?-6:-12).map(o=>`<span>${esc(pname(o.p))} ${o.b}</span>`).join('');
-  const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${hist?`<div class="hist">${hist}</div>`:''}</div></div>`;
+  const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${seeH}${hist?`<div class="hist">${hist}</div>`:''}</div></div>`;
   let ctl='';
   if(ph==='end')ctl=`<div class="acts"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='reveal')ctl=`<div class="acts"><button class="pri" data-a="showrv">🐺 결과 보기</button></div>`;
@@ -937,7 +945,7 @@ function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function rvHTML(R){
   const cards=R.ids.map((p,k)=>{const c=R.cards[k];const z=R.maxCard&&R.maxCard.i===k&&!R.maxCard.q;
-    return `<div class="one">${cardHTML(c,{cls:(z?'zeroed ':'')+(p===R.loser?'lose':'')})}<small>${esc(pname(p))}</small></div>`}).join('')+
+    return `<div class="one">${cardHTML(c,{cls:(z?'zeroed ':'')+(p===R.loser?'lose':''),attr:c.k!=='n'?`data-a="cinfo" data-k="${c.k}"`:''})}<small>${esc(pname(p))}</small></div>`}).join('')+
     (R.q?`<div class="one">${cardHTML(R.q,{cls:R.maxCard&&R.maxCard.q?'zeroed':''})}<small>🎁 ?에서</small></div>`:'');
   const parts=[];R.ids.forEach((p,k)=>{const c=R.cards[k];if(c.k==='n'){const z=R.maxCard&&R.maxCard.i===k&&!R.maxCard.q;parts.push(z?`<s>${c.v}</s>`:`${c.v}`)}else if(c.k==='q')parts.push(R.maxCard&&R.maxCard.q?`<s>${R.q.v}</s>`:`${R.q.v}`)});
   const sumTxt=parts.join(' + ').replace(/\+ -/g,'− ').replace(/\+ <s>-/g,'− <s>');
@@ -966,6 +974,9 @@ function drawSheet(keep){
     const host=isHost(),left=G.nextAt?Math.max(0,Math.ceil((G.nextAt-Date.now())/1000)):0;
     h=`<div class="sheet rv" style="text-align:center"><h2 style="justify-content:center">🐺 코요테!</h2>${rvHTML(R)}
       ${G.phase==='end'?'<div class="acts"><button class="pri" data-a="showend">🏆 최종 결과</button></div>':host?`<div class="acts"><button class="pri" data-a="next">다음 라운드 <small id="nxl">${left?left+'초':''}</small></button></div>`:'<p class="sh-sub">곧 다음 라운드가 시작돼요.</p>'}</div>`;
+  }else if(k==='cinfo'){
+    center=true;const ck=UI.sheet.d.k;
+    h=`<div class="sheet" style="text-align:center"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><div style="display:flex;justify-content:center;margin:6px 0 10px">${cardHTML({k:ck,v:0},{attr:'style="--cw:84px"'})}</div><h2 style="justify-content:center">${CNAME[ck]}</h2><p class="sh-sub">${SP_DESC[ck]}</p><button class="sub" data-a="${UI.sheet.d.back?'cback':'sheetx'}">닫기</button></div>`;
   }else if(k==='confirm'){
     center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
@@ -980,7 +991,7 @@ function drawSheet(keep){
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
   }
-  if(k!=='confirm'&&k!=='end'&&k!=='rv')h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
+  if(!['confirm','end','rv','cinfo'].includes(k))h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
   if(keep&&oldSc){const sh=s.querySelector('.sheet');if(sh)sh.scrollTop=oldSc}
 }
@@ -1057,6 +1068,8 @@ document.addEventListener('click',e=>{
   case 'count':openSheet('count');break;
   case 'showend':openSheet('end');break;
   case 'showrv':openSheet('rv');break;
+  case 'cinfo':{const back=UI.sheet&&UI.sheet.k==='rv';openSheet('cinfo',{k:b.dataset.k,back});break}
+  case 'cback':openSheet('rv');break;
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
   case 'next':if(isHost())doAct(ME,'next');break;
