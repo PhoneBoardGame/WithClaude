@@ -57,6 +57,8 @@ header p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .davinci{--c1:#3b3470;--c2:#1f1b3e}
 .ciao{--c1:#2b6a45;--c2:#163826}
 .skullking{--c1:#2a3f63;--c2:#141f33}
+.coyote{--c1:#6a3a4f;--c2:#2a1420}
+.coup{--c1:#6b2233;--c2:#2a0c14}
 .soon{--c1:#2a3646;--c2:#1e2733;opacity:.55;pointer-events:none;box-shadow:none}
 .soon .go{background:rgba(255,255,255,.15);color:var(--mute)}
 .howto{margin-top:20px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;line-height:1.65;color:#cfe0ec}
@@ -229,6 +231,22 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <span class="tx"><b>스컬킹</b><span class="desc">몇 판 이길지, 정확히 맞혀라!</span>
         <span class="meta"><span class="mr"><span>👥 2~8명</span><span>⏱ 30분</span></span><span class="mr"><span class="tag">트릭테이킹</span><span class="tag">예측</span><span class="tag">눈치</span></span></span></span></a>
       <div class="acts"><a class="go" href="skullking.html">플레이</a><a class="tut" href="tutorial.html#skullking">튜토리얼</a></div>
+      <div class="reqs"></div>
+    </div>
+    <div class="game coyote" data-game="coyote">
+      <a class="main" href="coyote.html">
+      <span class="ic">🐺</span>
+      <span class="tx"><b>코요테</b><span class="desc">내 카드만 안 보여! 합계를 넘기지 말고 불러라</span>
+        <span class="meta"><span class="mr"><span>👥 2~10명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">눈치</span><span class="tag">암산</span></span></span></span></a>
+      <div class="acts"><a class="go" href="coyote.html">플레이</a><a class="tut" href="tutorial.html#coyote">튜토리얼</a></div>
+      <div class="reqs"></div>
+    </div>
+    <div class="game coup" data-game="coup">
+      <a class="main" href="coup.html">
+      <span class="ic">⚜️</span>
+      <span class="tx"><b>쿠</b><span class="desc">역할을 사칭하고, 의심하고, 살아남아라</span>
+        <span class="meta"><span class="mr"><span>👥 2~6명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">심리전</span><span class="tag">탈락전</span></span></span></span></a>
+      <div class="acts"><a class="go" href="coup.html">플레이</a><a class="tut" href="tutorial.html#coup">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
   </nav>
@@ -1578,7 +1596,7 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
    연결: MQTT 중계 서버(공개). 방장이 방 상태를 보관(retain)해서 늦게 온 사람도 바로 받음.
    게임 이동: 방장은 game.html?pbg=host&code=XXXX&name=…, 참가자는 ?pbg=join&code=XXXX&name=… */
 (function(){
-  var GAMES={kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'}};
+  var GAMES={kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'}};
   var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
   var TOP='pbg-hub-v1/',SKEY='pbg-hub-session',NKEY='pbg-name',STALE=15000,LATE=12000;
   var L={role:null,code:null,id:null,name:'',ready:false,req:[],mq:null,members:[],hostName:'',stateAt:0,joinedAt:0,goSeen:null,closed:false,conn:'',readySince:0};
