@@ -179,6 +179,22 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
 .rank2 div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:14px}
 .rank2 div.w{background:rgba(242,193,78,.18);border:1px solid var(--gold)}
+
+.pt .ordn{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:4;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:rgba(255,255,255,.88);color:#3a1d10;font:900 11.5px/19px -apple-system,sans-serif;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.pt .ordn.first{background:var(--gold);color:#2a1d00}
+.pt.cur .ordn{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(242,193,78,.8)}
+.pt.me{background:rgba(126,227,255,.08);border-color:rgba(126,227,255,.45)}
+.pt.me.cur{border-color:var(--gold)}
+.pt .bb{top:auto;bottom:-8px;right:-4px}
+.board.row1{align-content:center;padding-top:14px}
+.ring{flex:1 1 auto;min-height:0;position:relative;margin:12px 8px 2px}
+.ring .pt{padding:5px 3px 6px}
+.ring .pt .nm{font-size:11.5px}
+.ringc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(56%,230px)}
+.ringc .bidbar{margin:0;flex-direction:column;text-align:center;gap:4px;padding:10px 8px;background:rgba(0,0,0,.35)}
+.ringc .bidbar .bn{font-size:38px}
+.ringc .bidbar .hist{justify-content:center;flex-wrap:wrap;overflow:visible}
+.pt{padding-top:12px}.ring .pt{padding-top:11px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -861,16 +877,25 @@ function render(){
   const lo=G.bid==null?1:G.bid+1;
   if(!my)UI.bv=null;else if(UI.bv==null||UI.bv<lo)UI.bv=lo;
   // 다른 사람: 내 다음 사람부터 차례 순서
-  const ord=[...Array(G.n-1).keys()].map(k=>(ME+1+k)%G.n);
-  const cols=gridCols(ord.length),cw=Math.min(78,Math.floor((Math.min(innerWidth,480)-20-(cols-1)*7)/cols)-18);
+  // 자리: 원(5명 이상)은 나를 맨 아래에 두고 시계 방향, 한 줄(4명 이하)은 이번 라운드 순서대로
+  const ring=G.n>=5;
+  const al=G.players.map((P,i)=>i).filter(i=>!G.players[i].out);
+  const orderOf={};{let q=G.starter!=null?G.starter:G.cur,k=1;if(G.players[q].out)q=nextAlive(G,q);for(let c=0;c<al.length;c++){orderOf[q]=k++;q=nextAlive(G,q)}}
+  const seats=ring?[...Array(G.n).keys()].map(k=>(ME+k)%G.n):al.slice().sort((x,y)=>orderOf[x]-orderOf[y]).concat(G.players.map((P,i)=>i).filter(i=>G.players[i].out));
+  const cw=ring?(G.n<=6?50:G.n<=8?42:36):Math.min(78,Math.floor((Math.min(innerWidth,480)-20-(G.n-1)*7)/G.n)-18);
   const lastBy={};G.bids.forEach(o=>lastBy[o.p]=o.b);
-  const tiles=ord.map(p=>{
-    const P=G.players[p],cur=ph==='bid'&&G.cur===p,off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
-    const card=P.out?'':cardHTML(ph==='bid'?P.card:null,{attr:`style="--cw:${cw}px"`});
-    return `<div class="pt ${cur?'cur':''} ${P.out?'out':''}" data-px="${esc(P.pid||'')}">${cur?'<span class="turnb">차례</span>':''}${lastBy[p]!=null?`<span class="bb ${G.bidder===p?'last':''}">${lastBy[p]}</span>`:''}
-      <div class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</div>${livesHTML(P)}${P.out?'<div style="font-size:12px;color:var(--mute);padding:14px 0">탈락</div>':card}</div>`;
+  const tileOf=(p,style)=>{
+    const P=G.players[p],cur=ph==='bid'&&G.cur===p,me=p===ME,off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
+    const card=P.out?'':cardHTML(ph==='bid'&&!me?P.card:null,{attr:`style="--cw:${cw}px"`});
+    return `<div class="pt ${cur?'cur':''} ${P.out?'out':''} ${me?'me':''}" data-px="${esc(P.pid||'')}" ${style||''}>${!P.out?`<span class="ordn ${orderOf[p]===1?'first':''}">${orderOf[p]}</span>`:''}${lastBy[p]!=null?`<span class="bb ${G.bidder===p?'last':''}">${lastBy[p]}</span>`:''}
+      <div class="nm">${P.ai?'🤖':''}${me?'나':esc(P.name)}${off?'📴':''}</div>${livesHTML(P)}${P.out?'<div style="font-size:12px;color:var(--mute);padding:10px 0">탈락</div>':card}</div>`;
+  };
+  const tiles=seats.map((p,k)=>{
+    if(!ring)return tileOf(p);
+    const th=Math.PI/2+k*2*Math.PI/G.n,cx=Math.cos(th).toFixed(3),cy=Math.sin(th).toFixed(3),tw=cw+18,thh=cw*1.45+50;
+    return tileOf(p,`style="position:absolute;left:calc(50% + ${cx} * (50% - ${tw/2+2}px));top:calc(50% + ${cy} * (50% - ${thh/2+8}px));transform:translate(-50%,-50%);width:${tw}px"`);
   }).join('');
-  const hist=G.bids.slice(-12).map(o=>`<span>${esc(pname(o.p))} ${o.b}</span>`).join('');
+  const hist=G.bids.slice(ring?-6:-12).map(o=>`<span>${esc(pname(o.p))} ${o.b}</span>`).join('');
   const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${hist?`<div class="hist">${hist}</div>`:''}</div></div>`;
   let ctl='';
   if(ph==='end')ctl=`<div class="acts"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
@@ -885,10 +910,8 @@ function render(){
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>라운드 ${G.round}</b></span>${hgHTML}${G.opts.count!==false?'<button class="ib" data-a="count" style="padding:0 7px;font-size:13px">📊 카운팅</button>':''}</div>
-   <div class="board" style="grid-template-columns:repeat(${cols},1fr)">${tiles}</div>
-   ${bidbar}
+   ${ring?`<div class="ring">${tiles}<div class="ringc" style="${G.n%4===0?`width:calc(100% - ${2*(cw+18)+14}px)`:''}">${bidbar}</div></div>`:`<div class="board row1" style="grid-template-columns:repeat(${G.n},1fr)">${tiles}</div>${bidbar}`}
    <div class="mine">
-     <div class="myrow2 ${my?'cur':''}" data-px="${esc(M.pid||'')}">${cardHTML(ph==='bid'||!M.card?null:M.card)}<div class="mi"><b>${esc(M.name)}</b>${livesHTML(M)}</div>${lastBy[ME]!=null?`<span class="bb" style="position:static;background:#fff;color:#3a1d10;border-radius:10px;padding:2px 8px;font-weight:900">${lastBy[ME]}</span>`:''}${my?'<span class="myturn">내 차례</span>':''}</div>
      ${ctl}
      ${help?`<div class="help">${help}</div>`:''}
    </div></div>`;

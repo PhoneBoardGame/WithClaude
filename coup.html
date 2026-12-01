@@ -178,6 +178,43 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bang{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;font:900 38px/1.1 -apple-system,sans-serif;color:#fff;text-align:center;text-shadow:0 4px 0 #8a2414,0 0 30px rgba(255,120,80,.8);animation:howl 1.1s ease forwards;white-space:nowrap}
 .bang.ok{text-shadow:0 4px 0 #1f6a44,0 0 30px rgba(95,227,154,.8)}
 @keyframes howl{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}25%{transform:translate(-50%,-50%) scale(1.12);opacity:1}75%{opacity:1}100%{transform:translate(-50%,-60%) scale(1);opacity:0}}
+
+.pt{padding-top:12px}
+.pt .ordn{position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:4;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:rgba(255,255,255,.88);color:#3a1d10;font:900 11.5px/19px -apple-system,sans-serif;text-align:center;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.pt .ordn.now{background:var(--gold);color:#2a1d00;box-shadow:0 0 0 2px rgba(242,193,78,.5),0 0 10px rgba(242,193,78,.8)}
+.pt .st{top:auto;bottom:-8px;right:-4px}
+.pt.me{background:rgba(126,227,255,.08);border-color:rgba(126,227,255,.45)}
+.pt.me.cur{border-color:var(--gold)}
+.board.row1{align-content:center;padding-top:14px}
+.ring{flex:1 1 auto;min-height:0;position:relative;margin:12px 6px 4px}
+.ring .pt{padding:11px 4px 6px}
+.ring .pt .nm{font-size:11.5px}
+.ringc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(58%,240px)}
+.ringc .evp{margin:0;font-size:12px;background:rgba(0,0,0,.4)}
+.ringc .evp .feed{font-size:11px}
+.ringc .evp .feed div,.ringc .evp .now{white-space:normal}
+
+.focus{display:flex;gap:10px;align-items:center;text-align:left}
+.focus .fi{font-size:38px;width:46px;text-align:center}
+.focus .ft{flex:1;min-width:0}
+.focus .fh{font-weight:800;font-size:13px;line-height:1.4}.focus .fh b{color:var(--gold)}
+.focus .fd{font-size:12px;color:var(--mute);margin-top:2px}
+.ringc .focus{flex-direction:column;text-align:center}.ringc .focus .q{justify-content:center}
+.hv{font-size:12.5px;font-weight:800;margin:0 0 8px}.hv.ok{color:var(--ok)}.hv.no{color:#ffb070}
+.big2{display:flex;justify-content:center;margin:6px 0 8px}
+.tgts button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.pt .nt{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;font-size:12px;line-height:1}
+.pt .nt .ny{padding:1px 2px;border-radius:5px;background:rgba(95,227,154,.25);box-shadow:inset 0 0 0 1px rgba(95,227,154,.7)}
+.pt .nt .nn{padding:1px 2px;opacity:.55;position:relative;filter:grayscale(.6)}
+.pt .nt .nn::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:#ff7a7a;transform:rotate(-20deg)}
+.nrows{display:flex;flex-direction:column;gap:6px;margin:6px 0 4px}
+.nrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.05)}
+.nrow .rc .rn{display:none}.nrow .rc{border-width:1.5px}
+.nrow .sp{flex:1}
+.nrow button{padding:7px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:800;font-size:13px}
+.nrow button.on.y{background:rgba(95,227,154,.3);border-color:var(--ok)}
+.nrow button.on.n{background:rgba(255,122,122,.28);border-color:var(--bad)}
+.pt[data-a=note]{cursor:pointer}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -641,7 +678,7 @@ function newGame(names,ais,opts,lvs){
   const n=names.length,deck=[];ROLES.forEach(r=>{for(let k=0;k<3;k++)deck.push(r)});shuffle(deck);
   const G={n,opts:Object.assign({tl:0,rt:12,count:true},opts||{}),players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,coins:2,cards:[{c:deck.pop(),dead:false},{c:deck.pop(),dead:false}],out:false,claims:{}})),
     deck,cur:Math.floor(Math.random()*n),phase:'act',pend:null,lose:null,exch:null,turn:1,seq:0,log:[],startAt:nowMs(),outs:[]};
-  if(n===2)G.players[G.cur].coins=1;
+  G.first=G.cur;if(n===2)G.players[G.cur].coins=1;
   addLog(G,{k:'start'});addLog(G,{k:'turn',p:G.cur});
   return G;
 }
@@ -917,6 +954,13 @@ function roleCard(r,o){o=o||{};
   return `<div class="rc r-${r} ${o.cls||''}" ${o.attr||''}><span class="ri">${RI[r]}</span><span class="rn">${RN[r]}</span></div>`;
 }
 const rl=r=>`${RI[r]}${RN[r]}`;
+const ROLE_DESC={duke:'👑 세금: 코인 +3<br>🛡 해외 원조를 막아요',assassin:'🗡️ 암살: 코인 3개를 내고 한 명의 카드 1장을 없애요',captain:'⚓ 강탈: 한 명에게서 코인 2개를 빼앗아요<br>🛡 강탈을 막아요',ambassador:'🕊️ 교환: 덱에서 2장을 보고 내 카드와 바꿔요<br>🛡 강탈을 막아요',contessa:'🛡 암살을 막아요'};
+const ACT_DESC={income:'코인 1개를 받아요. 막을 수 없어요.',aid:'코인 2개를 받아요. 공작으로 막을 수 있어요.',coup:'코인 7개를 내고 한 명의 카드 1장을 없애요. 막을 수 없어요.',
+  tax:'코인 3개를 받아요.',assassinate:'코인 3개를 내고 한 명의 카드 1장을 없애요. 백작부인으로 막을 수 있어요.',steal:'한 명에게서 코인 2개를 빼앗아요. 사령관·대사로 막을 수 있어요.',exchange:'덱에서 2장을 보고 내 카드와 바꿀 수 있어요.'};
+/* 플레이어 메모 (러브레터처럼 예상·제외) */
+function notesAll(){try{return JSON.parse(localStorage.getItem('coup-notes')||'{}')}catch(e){return {}}}
+function notesOf(p){const A=notesAll(),g=A[G.startAt]||{};return g[p]||{}}
+function setNote(p,r,v){const A=notesAll();Object.keys(A).forEach(k=>{if(+k!==G.startAt)delete A[k]});const g=A[G.startAt]=A[G.startAt]||{};const o=g[p]=g[p]||{};if(o[r]===v)delete o[r];else o[r]=v;try{localStorage.setItem('coup-notes',JSON.stringify(A))}catch(e){}}
 function pname(p){return p===ME?'나':G.players[p].name}
 const josa=(p,a,b)=>p===ME?a:b;
 
@@ -1000,25 +1044,41 @@ function render(){
   const myResp=ph==='resp'&&D&&D.wait.includes(ME);
   const myLose=ph==='lose'&&G.lose.p===ME,myEx=ph==='exch'&&G.exch&&G.exch.p===ME&&G.exch.cards;
   if(!myEx)UI.keep=[];
-  const ord=[...Array(G.n-1).keys()].map(k=>(ME+1+k)%G.n);
-  const cols=gridCols(ord.length),cw=ord.length<=2?60:ord.length<=3?52:ord.length<=4?50:42;
+  // 자리: 4명 이상은 원(나는 맨 아래, 시계 방향), 3명 이하는 차례 순서대로 한 줄. 머리 위 숫자 = 차례 순서
+  const ring=G.n>=4,f0=G.first!=null?G.first:0;
+  const orderOf={};for(let k=0;k<G.n;k++)orderOf[(f0+k)%G.n]=k+1;
+  const seats=ring?[...Array(G.n).keys()].map(k=>(ME+k)%G.n):[...Array(G.n).keys()].map(k=>(f0+k)%G.n);
+  const cw=ring?(G.n<=4?44:G.n===5?40:36):(G.n===2?56:46);
   const tgtable=UI.pick&&ACT[UI.pick].target;
-  const tiles=ord.map(p=>{
-    const P=G.players[p],cur=(ph==='act'||ph==='resp')&&G.cur===p&&!P.out;
+  const tileOf=(p,style)=>{
+    const P=G.players[p],me=p===ME,cur=(ph==='act'||ph==='resp')&&G.cur===p&&!P.out;
     let st='';
-    if(ph==='resp'&&D){if(D.passed.includes(p))st='<span class="st pass">통과</span>';else if(D.wait.includes(p))st='<span class="st wait">…</span>'}
+    if(ph==='resp'&&D){if(D.passed.includes(p))st='<span class="st pass">통과</span>';else if(D.wait.includes(p))st=`<span class="st wait">${me?'응답!':'…'}</span>`}
     if(D&&D.blocker===p&&(ph==='resp'&&D.stage==='bchal'))st='<span class="st blk">막기</span>';
-    if(ph==='lose'&&G.lose.p===p)st='<span class="st chal">카드 고르는 중</span>';
-    const tg=tgtable&&!P.out;
-    return `<div class="pt ${cur?'cur':''} ${P.out?'out':''} ${tg?'tg':''}" ${tg?`data-a="tgt" data-p="${p}"`:''} data-px="${esc(P.pid||'')}">${cur?'<span class="turnb">차례</span>':''}${st}
-      <div class="nm">${P.ai?'🤖':''}${esc(P.name)}</div><div class="cs">${P.cards.map(c=>roleCard(c.dead||ph==='end'?c.c:null,{cls:c.dead?'dead':'',attr:`style="--cw:${cw}px"`})).join('')}</div><div class="co">🪙 ${P.coins}</div></div>`;
+    if(ph==='lose'&&G.lose.p===p)st='<span class="st chal">카드 고르기</span>';
+    const tg=false,nt=me?{}:notesOf(p);
+    const ntH=ROLES.filter(r=>nt[r]).map(r=>`<span class="${nt[r]==='y'?'ny':'nn'}">${RI[r]}</span>`).join('');
+    const ccw=me?cw+8:cw;
+    const cards=P.cards.map((c,i)=>{const show=me||c.dead||ph==='end',pk=me&&myLose&&!c.dead;return roleCard(show?c.c:null,{cls:(c.dead?'dead ':'')+(pk?'pick':''),attr:`style="--cw:${ccw}px" ${pk?`data-a="lose" data-i="${i}"`:me&&!c.dead?`data-a="rinfo" data-r="${c.c}"`:''}`})}).join('');
+    return `<div class="pt ${cur?'cur':''} ${P.out?'out':''} ${tg?'tg':''} ${me?'me':''}" ${!me&&!P.out?`data-a="note" data-p="${p}"`:''} data-px="${esc(P.pid||'')}" ${style||''}><span class="ordn ${cur?'now':''}">${orderOf[p]}</span>${st}
+      <div class="nm">${P.ai?'🤖':''}${me?'나':esc(P.name)}</div><div class="cs">${cards}</div><div class="co">🪙 ${P.coins}</div>${ntH?`<div class="nt">${ntH}</div>`:''}</div>`;
+  };
+  const tiles=seats.map((p,k)=>{
+    if(!ring)return tileOf(p);
+    const th=Math.PI/2+k*2*Math.PI/G.n,cx=Math.cos(th).toFixed(3),cy=Math.sin(th).toFixed(3),me=p===ME,tw=(me?cw+8:cw)*2+20,thh=(me?cw+8:cw)*1.42+56;
+    return tileOf(p,`style="position:absolute;left:calc(50% + ${cx} * (50% - ${tw/2+2}px));top:calc(50% + ${cy} * (50% - ${thh/2+6}px));transform:translate(-50%,-50%);width:${tw}px"`);
   }).join('');
   // 이벤트 판
   const evs=G.log.filter(e=>['do','chal','block','blocked','lost','out','fail','done','exdone','end'].includes(e.k)&&!(e.k==='done'&&(e.a==='tax'||e.a==='aid'||e.a==='exchange'))).slice(-3).map(evText);
   const q=curQ(),left=G.respAt&&ph==='resp'?Math.max(0,Math.ceil((G.respAt-Date.now())/1000)):null;
-  const evp=`<div class="evp ${ph==='resp'||ph==='lose'?'hot':''}"><div class="feed">${evs.slice(0,-1).map(t=>`<div>${t}</div>`).join('')}</div><div class="now">${evs.length?evs[evs.length-1]:`<b>${esc(pname(G.cur))}</b>${josa(G.cur,'부터','님부터')} 시작해요`}</div>${q?`<div class="q">⏳ <span>${q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div>`;
+  let focus='';
+  if(D&&(ph==='resp'||ph==='lose')&&D.a){
+    const showR=D.stage==='bchal'&&D.bclaim?D.bclaim:D.claim,who=D.stage==='bchal'?D.blocker:D.p;
+    const head=D.stage==='bchal'?`<b>${esc(pname(D.blocker))}</b> 🛡 ${esc(pname(D.p))}의 ${ACT[D.a].n} 막기`:`<b>${esc(pname(D.p))}</b>${D.t!=null?` → <b>${esc(pname(D.t))}</b>`:''} · ${AI2[D.a]} ${ACT[D.a].n}`;
+    focus=`<div class="focus">${showR?roleCard(showR,{attr:'style="--cw:46px"'}):`<div class="fi">${AI2[D.a]}</div>`}<div class="ft"><div class="fh">${head}</div><div class="fd">${showR?`${RN[showR]} 능력이라고 주장해요`:ACT_DESC[D.a]}</div>${q?`<div class="q">⏳ <span>${q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div></div>`;
+  }
+  const evp=focus?`<div class="evp hot">${focus}</div>`:`<div class="evp ${ph==='resp'||ph==='lose'?'hot':''}"><div class="feed">${evs.slice(0,-1).map(t=>`<div>${t}</div>`).join('')}</div><div class="now">${evs.length?evs[evs.length-1]:`<b>${esc(pname(G.cur))}</b>${josa(G.cur,'부터','님부터')} 시작해요`}</div>${q?`<div class="q">⏳ <span>${q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div>`;
   // 내 영역
-  const myCards=M.cards.map((c,i)=>roleCard(c.c,{cls:(c.dead?'dead ':'')+(myLose&&!c.dead?'pick':''),attr:myLose&&!c.dead?`data-a="lose" data-i="${i}"`:''})).join('');
   let ctl='';
   if(ph==='end')ctl=`<div class="acts"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(M.out)ctl=`<div class="waitp">탈락했어요 · 끝까지 지켜봐요</div>`;
@@ -1040,7 +1100,7 @@ function render(){
     const must=M.coins>=10,have=M.cards.filter(c=>!c.dead).map(c=>c.c);
     const B=(a,lab,sub)=>{const A=ACT[a],dis=(must&&a!=='coup')||(A.cost&&M.coins<A.cost);return `<button class="${a==='coup'?'coup':''} ${A.claim&&have.includes(A.claim)?'has':''} ${UI.pick===a?'on':''}" data-a="pick" data-x="${a}" ${dis?'disabled':''}><span class="ai2">${AI2[a]}</span>${lab}<small>${sub}</small></button>`};
     ctl=`<div class="agrid">${B('income','수입','+1')}${B('aid','해외 원조','+2')}${B('tax','세금','+3 · 공작')}${B('steal','강탈','2 · 사령관')}${B('assassinate','암살','🪙3 · 암살자')}${B('exchange','교환','대사')}${B('coup','쿠','🪙7')}<button data-a="rules" style="opacity:.75"><span class="ai2">📜</span>규칙<small>역할 보기</small></button></div>
-      ${UI.pick&&ACT[UI.pick].target?`<div class="tgts"><div class="tl">${AI2[UI.pick]} ${ACT[UI.pick].n} — 누구에게?</div>${ord.filter(p=>!G.players[p].out).map(p=>`<button data-a="tgt" data-p="${p}">${esc(G.players[p].name)} <small>🪙${G.players[p].coins}</small></button>`).join('')}</div>`:''}`;
+      ${false?`<div class="tgts"><div class="tl">${AI2[UI.pick]} ${ACT[UI.pick].n} — 누구에게?</div>${ord.filter(p=>!G.players[p].out).map(p=>`<button data-a="tgt" data-p="${p}">${esc(G.players[p].name)} <small>🪙${G.players[p].coins}</small></button>`).join('')}</div>`:''}`;
   }else{
     let w=`${esc(pname(G.cur))}님 차례…`;
     if(ph==='resp')w=D.wait.length?`${D.wait.map(p=>esc(pname(p))).join(', ')}의 응답을 기다리는 중…`:'…';
@@ -1051,10 +1111,8 @@ function render(){
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>⚜️ ${G.turn}턴</b></span>${hgHTML}${G.opts.count!==false?'<button class="ib" data-a="count" style="padding:0 7px;font-size:13px">📊 카운팅</button>':''}</div>
-   <div class="board" style="grid-template-columns:repeat(${cols},1fr)">${tiles}</div>
-   ${evp}
+   ${ring?`<div class="ring">${tiles}<div class="ringc" style="width:calc(100% - ${2*(cw*2+20)+14}px)">${evp}</div></div>`:`<div class="board row1" style="grid-template-columns:repeat(${G.n},1fr)">${tiles}</div>${evp}`}
    <div class="mine">
-     <div class="myrow3 ${myAct||myResp||myLose||myEx?'cur':''}" data-px="${esc(M.pid||'')}">${myCards}<div class="mi"><b>${esc(M.name)}</b><div class="co2">🪙 ${M.coins}</div></div>${myAct?'<span class="myturn">내 차례</span>':myResp?'<span class="myturn">응답!</span>':''}</div>
      ${ctl}
      ${help?`<div class="help">${help}</div>`:''}
    </div></div>`;
@@ -1093,6 +1151,26 @@ function drawSheet(keep){
     const cl=G.players.map((P,p)=>{const xs=ROLES.filter(r=>P.claims[r]).map(r=>`${RI[r]}${P.claims[r]>1?'×'+P.claims[r]:''}`);return p===ME||P.out||!xs.length?'':`<div><b>${esc(P.name)}</b><span>${xs.join(' ')}</span></div>`}).join('');
     h=`<div class="sheet count"><h2>📊 카운팅</h2><div class="lg2"><span><i style="background:var(--gold)"></i>모름</span><span><i style="background:#7ee3ff"></i>내 카드</span><span><i style="border:1.5px solid rgba(255,255,255,.35)"></i>공개됨</span></div>
       <table class="cgrid3">${rows}</table>${cl?`<div class="sh-sub" style="margin:6px 0 4px">주장한 역할</div><div class="claims">${cl}</div>`:''}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  }else if(k==='act'){
+    center=true;const d=UI.sheet.d,A=ACT[d.a],M=G.players[ME],have=M.cards.some(c=>!c.dead&&c.c===A.claim);
+    const tg=A.target?`<div class="tgts" style="margin-top:4px"><div class="tl">누구에게?</div>${aliveIds(G).filter(p=>p!==ME).map(p=>`<button class="${d.t===p?'on':''}" data-a="atgt" data-p="${p}">${esc(G.players[p].name)} <small>🪙${G.players[p].coins}</small></button>`).join('')}</div>`:'';
+    h=`<div class="sheet" style="text-align:center"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button>
+      <div class="big2">${A.claim?roleCard(A.claim,{attr:'style="--cw:72px"'}):`<div style="font-size:52px">${AI2[d.a]}</div>`}</div>
+      <h2 style="justify-content:center">${AI2[d.a]} ${A.n}${A.claim?` <small style="color:var(--mute);font-size:13px">${RN[A.claim]}</small>`:''}</h2>
+      <p class="sh-sub" style="margin:0 0 6px">${ACT_DESC[d.a]}</p>
+      ${A.claim?(have?'<p class="hv ok">✓ 진짜 가진 역할이에요</p>':'<p class="hv no">⚠️ 없는 역할이에요 · 허세! 의심받으면 카드를 잃어요</p>'):''}
+      ${tg}<div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="ago" ${A.target&&d.t==null?'disabled':''}>실행</button></div></div>`;
+  }else if(k==='role'){
+    center=true;const r=UI.sheet.d.r;
+    h=`<div class="sheet" style="text-align:center"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><div class="big2">${roleCard(r,{attr:'style="--cw:84px"'})}</div><h2 style="justify-content:center">${RN[r]}</h2><p class="sh-sub" style="line-height:1.7">${ROLE_DESC[r]}</p><button class="sub" data-a="sheetx">닫기</button></div>`;
+  }else if(k==='note'){
+    center=true;const p=UI.sheet.d.p,P=G.players[p],nt=notesOf(p);
+    const known=P.cards.filter(c=>c.dead).map(c=>roleCard(c.c,{cls:'dead',attr:'style="--cw:28px"'})).join('');
+    const cl=ROLES.filter(r=>P.claims[r]).map(r=>`${RI[r]}${P.claims[r]>1?'×'+P.claims[r]:''}`).join(' ');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📝 ${esc(P.name)} <small style="color:var(--mute);font-size:13px">🪙${P.coins}</small></h2>
+      ${known||cl?`<p class="sh-sub" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 6px">${known?`잃은 카드 ${known}`:''}${cl&&G.opts.count!==false?` <span>주장 ${cl}</span>`:''}</p>`:''}
+      <div class="nrows">${ROLES.map(r=>`<div class="nrow">${roleCard(r,{attr:'style="--cw:30px"'})}<b>${RN[r]}</b><span class="sp"></span><button class="${nt[r]==='y'?'on y':''}" data-a="nset" data-r="${r}" data-v="y">예상</button><button class="${nt[r]==='n'?'on n':''}" data-a="nset" data-r="${r}" data-v="n">제외</button></div>`).join('')}</div>
+      <div class="acts"><button class="sec" data-a="nclr">지우기</button><button class="pri" data-a="sheetx">확인</button></div></div>`;
   }else if(k==='confirm'){
     center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
@@ -1107,7 +1185,7 @@ function drawSheet(keep){
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
   }
-  if(k!=='confirm'&&k!=='end')h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
+  if(!['confirm','end','act','role','note'].includes(k))h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
   if(keep&&oldSc){const sh=s.querySelector('.sheet');if(sh)sh.scrollTop=oldSc}
 }
@@ -1209,7 +1287,13 @@ document.addEventListener('click',e=>{
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라져요.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
-  case 'pick':{if(!my)break;const x=b.dataset.x;if(ACT[x].target){UI.pick=UI.pick===x?null:x;render()}else doAct(ME,'do',{a:x});break}
+  case 'pick':{if(!my)break;openSheet('act',{a:b.dataset.x,t:null});break}
+  case 'atgt':if(UI.sheet&&UI.sheet.k==='act'){UI.sheet.d.t=+b.dataset.p;drawSheet(true)}break;
+  case 'ago':if(my&&UI.sheet&&UI.sheet.k==='act'){const d=UI.sheet.d;if(ACT[d.a].target&&d.t==null){toast('대상을 골라요');break}closeSheet();doAct(ME,'do',{a:d.a,t:d.t})}break;
+  case 'rinfo':openSheet('role',{r:b.dataset.r});break;
+  case 'note':openSheet('note',{p:+b.dataset.p});break;
+  case 'nset':setNote(UI.sheet.d.p,b.dataset.r,b.dataset.v);drawSheet(true);render();break;
+  case 'nclr':{const A=notesAll();if(A[G.startAt])delete A[G.startAt][UI.sheet.d.p];try{localStorage.setItem('coup-notes',JSON.stringify(A))}catch(e){}drawSheet(true);render();break}
   case 'tgt':if(my&&UI.pick){const t=+b.dataset.p;doAct(ME,'do',{a:UI.pick,t})}break;
   case 'pass':doAct(ME,'pass');break;
   case 'chal':doAct(ME,'chal');break;
