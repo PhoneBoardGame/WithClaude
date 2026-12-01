@@ -198,6 +198,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .bidbar .see{font-size:12px;color:var(--mute);margin-top:2px}.bidbar .see b{color:#7ee3ff;font-size:14px}.bidbar .see span{color:#ffe0a0}
 .pt [data-a=cinfo],.rv [data-a=cinfo]{cursor:pointer}
+
+.rv .verdict .vl{margin-top:4px;font-size:15px}
+.rv .verdict .vl.ok{color:var(--ok)}.rv .verdict .vl.no{color:var(--bad)}
+.rv .verdict .vl b{color:#fff}.rv .verdict .hit{color:#fff;background:rgba(255,90,90,.35);border-radius:8px;padding:1px 7px;font-size:13px;margin-left:4px}
+.cgrid4{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 6px;margin:4px 0 10px}
+.cc4{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:10px;background:rgba(255,255,255,.05)}
+.cc4 .yc{--cw:26px;border-width:1.5px}
+.cc4 .pips{display:flex;gap:3px;flex-wrap:wrap}
+.cc4 .pips i{width:9px;height:13px;border-radius:3px;background:var(--gold);display:inline-block}
+.cc4 .pips i.u{background:transparent;border:1.5px solid rgba(255,255,255,.3)}
+.cc4 .pips i.v{background:#7ee3ff}
+/* 아래 영역 높이 고정 (원 모양이 바뀌지 않게) */
+.game .mine{flex:0 0 auto;height:calc(var(--mineH,214px) + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
+.game .mine .help{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ring .lives{font-size:9.5px;white-space:nowrap}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -886,7 +901,7 @@ function render(){
   const al=G.players.map((P,i)=>i).filter(i=>!G.players[i].out);
   const orderOf={};{let q=G.starter!=null?G.starter:G.cur,k=1;if(G.players[q].out)q=nextAlive(G,q);for(let c=0;c<al.length;c++){orderOf[q]=k++;q=nextAlive(G,q)}}
   const seats=ring?[...Array(G.n).keys()].map(k=>(ME+k)%G.n):al.slice().sort((x,y)=>orderOf[x]-orderOf[y]).concat(G.players.map((P,i)=>i).filter(i=>G.players[i].out));
-  const cw=ring?(G.n<=6?50:G.n<=8?42:36):Math.min(78,Math.floor((Math.min(innerWidth,480)-20-(G.n-1)*7)/G.n)-18);
+  const cw=ring?(G.n<=6?50:G.n<=8?42:36)-(innerHeight<780?(G.n>=9?8:5):0):Math.min(78,Math.floor((Math.min(innerWidth,480)-20-(G.n-1)*7)/G.n)-18);
   const lastBy={};G.bids.forEach(o=>lastBy[o.p]=o.b);
   const tileOf=(p,style)=>{
     const P=G.players[p],cur=ph==='bid'&&G.cur===p,me=p===ME,off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
@@ -904,7 +919,7 @@ function render(){
     const sum=vis.filter(c=>c.k==='n').reduce((a,c)=>a+c.v,0),sp=vis.filter(c=>c.k!=='n').map(c=>c.k==='x2'?'👑×2':c.k==='max0'?'MAX→0':c.k==='q'?'🎁?':'🌙');
     seeH=`<div class="see">👀 보이는 합 <b>${sum}</b>${sp.length?` <span>+ ${sp.join(' ')}</span>`:''}</div>`}
   const hist=G.bids.slice(ring?-6:-12).map(o=>`<span>${esc(pname(o.p))} ${o.b}</span>`).join('');
-  const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${seeH}${hist?`<div class="hist">${hist}</div>`:''}</div></div>`;
+  const bidbar=`<div class="bidbar ${G.seq===UI.popSeq?'':'pop'}"><div class="bn">${G.bid!=null?G.bid:'–'}</div><div class="bw">${G.bid!=null?`<b>${esc(pname(G.bidder))}</b>${G.bidder===ME?'가':'님이'} 불렀어요`:`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'부터':'님부터'} 시작해요`}${hist?`<div class="hist">${hist}</div>`:''}${seeH}</div></div>`;
   let ctl='';
   if(ph==='end')ctl=`<div class="acts"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='reveal')ctl=`<div class="acts"><button class="pri" data-a="showrv">🐺 결과 보기</button></div>`;
@@ -951,8 +966,8 @@ function rvHTML(R){
   const sumTxt=parts.join(' + ').replace(/\+ -/g,'− ').replace(/\+ <s>-/g,'− <s>');
   const notes=[R.max0?'MAX→0: 가장 큰 숫자를 0으로':'',R.x2?'👑 ×2: 합계 두 배':'',R.night?'🌙 밤: 모든 카드를 다시 섞어요':''].filter(Boolean).join('<br>');
   const L=pname(R.loser),ok=R.ok;
-  const verdict=ok?`합계 <b>${R.total}</b> ≥ 부른 수 <b>${R.bid}</b> → <span class="ok">선언 성공</span><br>🐺 <b>${esc(pname(R.caller))}</b> 🪶−1${R.out?` · <span class="no">탈락!</span>`:''}`
-    :`합계 <b>${R.total}</b> &lt; 부른 수 <b>${R.bid}</b> → <span class="no">선언 실패</span><br>📢 <b>${esc(pname(R.bidder))}</b> 🪶−1${R.out?` · <span class="no">탈락!</span>`:''}`;
+  const B=esc(pname(R.bidder)),Cc=esc(pname(R.caller)),hit=`🪶−1${R.out?' · 탈락!':''}`;
+  const verdict=`합계 <b>${R.total}</b> ${ok?'≥':'&lt;'} 부른 수 <b>${R.bid}</b><div class="vl ${ok?'ok':'no'}">📢 <b>${B}</b> 선언 ${ok?'성공':'실패'}${ok?'':` <span class="hit">${hit}</span>`}</div><div class="vl ${ok?'no':'ok'}">🐺 <b>${Cc}</b> 코요테 ${ok?'실패':'성공'}${ok?` <span class="hit">${hit}</span>`:''}</div>`;
   return `<div class="cards">${cards}</div><div class="calc">${sumTxt||'0'}${R.x2?' → ×2':''}${notes?`<br><small>${notes}</small>`:''}</div><div class="tot">= ${R.total}</div><div class="verdict">${verdict}</div>`;
 }
 function drawSheet(keep){
@@ -965,10 +980,10 @@ function drawSheet(keep){
     const used={},vis={};G.disc.forEach(c=>used[c.id]=1);
     if(G.phase==='bid')G.players.forEach((P,p)=>{if(p!==ME&&!P.out&&P.card)vis[P.card.id]=1});
     const groups=[];NUMS.forEach(([v])=>groups.push(FULL.filter(c=>c.k==='n'&&c.v===v)));SPECIALS.forEach(sk=>groups.push(FULL.filter(c=>c.k===sk)));
-    const rows=groups.map(g=>`<tr><td style="width:34px">${cardHTML(g[0])}</td><td><div class="pips">${g.map(c=>`<i class="${used[c.id]?'u':vis[c.id]?'v':''}"></i>`).join('')}</div></td></tr>`).join('');
+    const rows=groups.map(g=>`<div class="cc4">${cardHTML(g[0])}<div class="pips">${g.map(c=>`<i class="${used[c.id]?'u':vis[c.id]?'v':''}"></i>`).join('')}</div></div>`).join('');
     h=`<div class="sheet count"><h2>📊 카운팅 <small style="color:var(--mute);font-size:12.5px">덱 ${deckN(G)}장</small></h2>
       <div class="lg2"><span><i style="background:var(--gold)"></i>아직 안 나옴</span><span><i style="background:#7ee3ff"></i>지금 보이는 카드</span><span><i style="border:1.5px solid rgba(255,255,255,.3)"></i>지난 라운드에 나옴</span></div>
-      <table class="cgrid2">${rows}</table><button class="sub" data-a="sheetx">닫기</button></div>`;
+      <div class="cgrid4">${rows}</div><button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='rv'){
     center=true;const R=G.res;if(!R){closeSheet();return}
     const host=isHost(),left=G.nextAt?Math.max(0,Math.ceil((G.nextAt-Date.now())/1000)):0;
