@@ -199,7 +199,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .focus .ft{flex:1;min-width:0}
 .focus .fh{font-weight:800;font-size:13px;line-height:1.4}.focus .fh b{color:var(--gold)}
 .focus .fd{font-size:12px;color:var(--mute);margin-top:2px}
-.ringc .focus{gap:7px}.ringc .focus .fh{font-size:12px}.ringc .focus .fd{font-size:11px}.ringc .focus .q{font-size:11.5px;margin-top:2px}.focus [data-a=rinfo]{cursor:pointer}
+.ringc .focus{gap:4px;flex-direction:column;text-align:center}.ringc .focus .ft{width:100%}.ringc .focus .fh{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ringc .focus .q{justify-content:center;gap:6px}.ringc .focus .q #rtl{margin-left:0!important}.ringc .focus .fh{font-size:12px}.ringc .focus .fd{font-size:11px}.ringc .focus .q{font-size:11.5px;margin-top:2px}.focus [data-a=rinfo]{cursor:pointer}
 .hv{font-size:12.5px;font-weight:800;margin:0 0 8px}.hv.ok{color:var(--ok)}.hv.no{color:#ffb070}
 .big2{display:flex;justify-content:center;margin:6px 0 8px}
 .tgts button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
@@ -218,10 +218,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 
 .ringc .evp{text-align:center;padding:7px 9px;min-height:0}
 .ringc .evp .feed div,.ringc .evp .now{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ringc .evp.hot{text-align:left}
+.ringc .evp.hot{text-align:center}
 /* 아래 영역 높이 고정 */
 .game .mine{flex:0 0 auto;height:calc(var(--mineH,206px) + env(safe-area-inset-bottom));box-sizing:border-box;display:flex;flex-direction:column;justify-content:center}
 .game .mine .help{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ringc .focus .q span:first-of-type{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1019,7 +1021,7 @@ function evText(e){
     if(e.a==='steal')return `${P(e.p)} → ${P(e.t)} ⚓ 강탈 <small>(사령관)</small>`;
     if(e.a==='exchange')return `${P(e.p)} 🕊️ 교환 <small>(대사)</small>`;return A.n}
   case 'chal':return `${P(e.p)}${josa(e.p,'가','님이')} ${P(e.q)} 의심! → ${e.ok?`<span style="color:var(--ok)">진짜 ${rl(e.c)}</span>`:`<span style="color:var(--bad)">거짓!</span>`}`;
-  case 'block':return `${P(e.p)} ${rl(e.c)}(으)로 막기`;
+  case 'block':return `${P(e.p)} ${rl(e.c)} 막기`;
   case 'blocked':return `🛡 ${ACT[e.a].n} 막힘`;
   case 'lost':return `${P(e.p)} ${rl(e.c)} 잃음`;
   case 'out':return `☠️ ${P(e.p)} 탈락`;
@@ -1030,6 +1032,8 @@ function evText(e){
   }
   return '';
 }
+const ro=w=>{const c=w.charCodeAt(w.length-1)-0xAC00,j=c%28;return w+(j===0||j===8?'로':'으로')};
+function shortQ(){const D=G.pend;if(G.phase==='lose')return '카드 잃는 중';if(!D||G.phase!=='resp')return '';if(D.stage==='block'){const b=ACT[D.a].block;return b.length>1?'막기':ro(RN[b[0]])+' 막기'}return '의심하기'}
 function curQ(){ // 지금 무엇을 기다리는지
   const D=G.pend;
   if(G.phase==='lose')return `${esc(pname(G.lose.p))}${josa(G.lose.p,'가','님이')} 잃을 카드를 고르는 중…`;
@@ -1082,7 +1086,7 @@ function render(){
   if(D&&(ph==='resp'||ph==='lose')&&D.a){
     const showR=D.stage==='bchal'&&D.bclaim?D.bclaim:D.claim,who=D.stage==='bchal'?D.blocker:D.p;
     const head=D.stage==='bchal'?`<b>${esc(pname(D.blocker))}</b> 🛡 ${esc(pname(D.p))}의 ${ACT[D.a].n} 막기`:`<b>${esc(pname(D.p))}</b>${D.t!=null?` → <b>${esc(pname(D.t))}</b>`:''} · ${AI2[D.a]} ${ACT[D.a].n}`;
-    focus=`<div class="focus">${showR?roleCard(showR,{attr:`style="--cw:${ring?34:46}px" data-a="rinfo" data-r="${showR}"`}):`<div class="fi">${AI2[D.a]}</div>`}<div class="ft"><div class="fh">${head}</div>${ring?'':`<div class="fd">${showR?`${RN[showR]} 능력이라고 주장해요`:ACT_DESC[D.a]}</div>`}${q?`<div class="q">⏳ <span>${ring?q.replace(/^.*\? /,''):q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div></div>`;
+    focus=`<div class="focus">${showR?roleCard(showR,{attr:`style="--cw:${ring?34:46}px" data-a="rinfo" data-r="${showR}"`}):`<div class="fi">${AI2[D.a]}</div>`}<div class="ft"><div class="fh">${head}</div>${ring?'':`<div class="fd">${showR?`${RN[showR]} 능력이라고 주장해요`:ACT_DESC[D.a]}</div>`}${q?`<div class="q">⏳ <span>${ring?shortQ():q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div></div>`;
   }
   const evp=focus?`<div class="evp hot">${focus}</div>`:`<div class="evp ${ph==='resp'||ph==='lose'?'hot':''}"><div class="feed">${evs.slice(0,-1).map(t=>`<div>${t}</div>`).join('')}</div><div class="now">${evs.length?evs[evs.length-1]:`<b>${esc(pname(G.cur))}</b>${josa(G.cur,'부터','님부터')} 시작해요`}</div>${q?`<div class="q">⏳ <span>${q}</span>${left!=null?`<span id="rtl" style="margin-left:auto;color:var(--gold)">${left}</span>`:''}</div>`:''}</div>`;
   // 내 영역
@@ -1097,7 +1101,7 @@ function render(){
     if(D.stage==='block'){
       const bl=ACT[D.a].block;
       ctl=`<div class="rq">${D.a==='aid'?`${esc(pname(D.p))}님의 해외 원조를 막을까요?`:D.a==='assassinate'?'🗡️ 나를 암살하려 해요!':'⚓ 내 코인을 강탈하려 해요!'} <span class="tm" id="rtl2">${left!=null?left+'초':''}</span></div>
-        <div class="acts">${bl.map(c=>`<button class="blu" data-a="block" data-c="${c}">${RI[c]} ${RN[c]}(으)로 막기</button>`).join('')}<button class="sec" data-a="pass">통과</button></div>`;
+        <div class="acts">${bl.map(c=>`<button class="blu" data-a="block" data-c="${c}">${RI[c]} ${ro(RN[c])} 막기</button>`).join('')}<button class="sec" data-a="pass">통과</button></div>`;
     }else{
       const who=D.stage==='chal'?D.p:D.blocker,card=D.stage==='chal'?D.claim:D.bclaim;
       ctl=`<div class="rq">${esc(pname(who))}님이 정말 ${RI[card]}<b>${RN[card]}</b>일까? <span class="tm" id="rtl2">${left!=null?left+'초':''}</span></div>
@@ -1114,7 +1118,7 @@ function render(){
     if(ph==='lose'||ph==='exch')w=curQ();
     ctl=`<div class="waitp">${w}</div>`;
   }
-  const help=CFG.help&&myAct&&!UI.pick?'✓ 표시는 내가 진짜 가진 역할이에요. 없는 역할도 <b>허세</b>로 쓸 수 있어요.':CFG.help&&myAct&&UI.pick?'대상을 눌러요':'';
+  const help=CFG.help&&myAct&&!UI.pick?'✓ 표시는 내가 진짜 가진 역할이에요. 없는 역할도 <b>블러핑</b>로 쓸 수 있어요.':CFG.help&&myAct&&UI.pick?'대상을 눌러요':'';
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>⚜️ ${G.turn}턴</b></span>${hgHTML}${G.opts.count!==false?'<button class="ib" data-a="count" style="padding:0 7px;font-size:13px">📊 카운팅</button>':''}</div>
@@ -1136,7 +1140,7 @@ function rulesHTML(){
     <li>⚓ <b>사령관</b>: 한 명에게서 🪙2를 빼앗아요 · 강탈을 막아요</li>
     <li>🕊️ <b>대사</b>: 덱에서 2장을 보고 원하는 카드로 바꿔요 · 강탈을 막아요</li>
     <li>🌹 <b>백작부인</b>: 암살을 막아요</li></ul>
-    역할은 <b>가지고 있지 않아도</b> 쓸 수 있어요 (허세).
+    역할은 <b>가지고 있지 않아도</b> 쓸 수 있어요 (블러핑).
     <h4>의심하기</h4>누군가 역할을 쓰면 누구든 의심할 수 있어요.<ul><li>진짜였으면: 의심한 사람이 카드 1장을 잃어요. (들킨 카드는 덱에 섞고 새로 받아요)</li><li>거짓이었으면: 거짓말한 사람이 카드 1장을 잃고, 행동은 취소돼요.</li></ul>
     카드를 모두 잃으면 탈락해요.`;
 }
@@ -1165,7 +1169,7 @@ function drawSheet(keep){
       <div class="big2">${A.claim?roleCard(A.claim,{attr:'style="--cw:72px"'}):`<div style="font-size:52px">${AI2[d.a]}</div>`}</div>
       <h2 style="justify-content:center">${AI2[d.a]} ${A.n}${A.claim?` <small style="color:var(--mute);font-size:13px">${RN[A.claim]}</small>`:''}</h2>
       <p class="sh-sub" style="margin:0 0 6px">${ACT_DESC[d.a]}</p>
-      ${A.claim?(have?'<p class="hv ok">✓ 진짜 가진 역할이에요</p>':'<p class="hv no">⚠️ 없는 역할이에요 · 허세! 의심받으면 카드를 잃어요</p>'):''}
+      ${A.claim?(have?'<p class="hv ok">✓ 진짜 가진 역할이에요</p>':'<p class="hv no">⚠️ 없는 역할이에요 · 블러핑! 의심받으면 카드를 잃어요</p>'):''}
       ${tg}<div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="ago" ${A.target&&d.t==null?'disabled':''}>실행</button></div></div>`;
   }else if(k==='role'){
     center=true;const r=UI.sheet.d.r;
