@@ -61,6 +61,7 @@ header p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .coup{--c1:#6b2233;--c2:#2a0c14}
 .lasvegas{--c1:#3b2a78;--c2:#140c30}
 .flip7{--c1:#16557a;--c2:#06131f}
+.mahe{--c1:#0f6b78;--c2:#05222b}
 .soon{--c1:#2a3646;--c2:#1e2733;opacity:.55;pointer-events:none;box-shadow:none}
 .soon .go{background:rgba(255,255,255,.15);color:var(--mute)}
 .howto{margin-top:20px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;line-height:1.65;color:#cfe0ec}
@@ -269,6 +270,14 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <span class="tx"><b>플립 7</b><span class="desc">같은 숫자를 두 번 뒤집지 마라</span>
         <span class="meta"><span class="mr"><span>👥 2~8명</span><span>⏱ 20분</span></span><span class="mr"><span class="tag">배짱</span><span class="tag">확률</span><span class="tag">견제</span></span></span></span></a>
       <div class="acts"><a class="go" href="flip7.html">플레이</a><a class="tut" href="tutorial.html#flip7">튜토리얼</a></div>
+      <div class="reqs"></div>
+    </div>
+    <div class="game mahe" data-game="mahe">
+      <a class="main" href="mahe.html">
+      <span class="ic">🐢</span>
+      <span class="tx"><b>마헤</b><span class="desc">주사위 합이 7을 넘지 않게, 해변까지 헤엄쳐라</span>
+        <span class="meta"><span class="mr"><span>👥 2~7명</span><span>⏱ 20분</span></span><span class="mr"><span class="tag">주사위</span><span class="tag">배짱</span><span class="tag">업기</span></span></span></span></a>
+      <div class="acts"><a class="go" href="mahe.html">플레이</a><a class="tut" href="tutorial.html#mahe">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
   </nav>
@@ -1618,7 +1627,7 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
    연결: MQTT 중계 서버(공개). 방장이 방 상태를 보관(retain)해서 늦게 온 사람도 바로 받음.
    게임 이동: 방장은 game.html?pbg=host&code=XXXX&name=…, 참가자는 ?pbg=join&code=XXXX&name=… */
 (function(){
-  var GAMES={kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'},lasvegas:{file:'lasvegas.html',name:'라스베가스'},flip7:{file:'flip7.html',name:'플립 7'}};
+  var GAMES={kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'},lasvegas:{file:'lasvegas.html',name:'라스베가스'},flip7:{file:'flip7.html',name:'플립 7'},mahe:{file:'mahe.html',name:'마헤'}};
   var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
   var TOP='pbg-hub-v1/',SKEY='pbg-hub-session',NKEY='pbg-name',STALE=15000,LATE=12000;
   var L={role:null,code:null,id:null,name:'',ready:false,req:[],mq:null,members:[],hostName:'',stateAt:0,joinedAt:0,goSeen:null,closed:false,conn:'',readySince:0};
@@ -1868,7 +1877,7 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
 (function(){
   var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
   var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
-  var EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi'};
+  var EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi',mahe:'Mahé'};
   var games=Array.prototype.slice.call(list.querySelectorAll('.game'));games.forEach(function(g,i){g.dataset.ord=i});
   function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
   function mins(g){var m=(g.querySelector('.meta')||g).textContent.match(/⏱\s*(\d+)/);return m?+m[1]:999}
