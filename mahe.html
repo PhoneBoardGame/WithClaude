@@ -130,7 +130,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes tpk{50%{transform:scale(1.25)}}
 .isl .tt.mv .tsh{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 7px var(--gold))}
 #egg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);pointer-events:none}
-.eggc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border-radius:12px;background:#fff6dc;color:#5a3d00;box-shadow:0 4px 0 #c9a55a,0 6px 14px rgba(0,0,0,.3);font-weight:900;min-width:62px;text-align:center}
+.eggstk{position:relative;width:74px;height:92px}
+.eggstk i{position:absolute;left:0;bottom:0;width:74px;height:92px;border-radius:12px;background:#f3e3b5;border:1.5px solid #c9a55a;box-shadow:-1px 1px 2px rgba(0,0,0,.25)}
+.eggstk .eggc{position:absolute;left:0;bottom:0;width:74px;height:92px;justify-content:center}
+.eggc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border-radius:12px;background:#fff6dc;color:#5a3d00;box-shadow:-1px 1px 3px rgba(0,0,0,.35);border:1.5px solid #c9a55a;font-weight:900;min-width:62px;box-sizing:border-box;text-align:center}
 .eggc .ec{font-size:14px;line-height:1.1}
 .eggc b{font-size:14px}
 .eggc small{font-size:10px;font-weight:800;opacity:.7}
@@ -921,10 +924,13 @@ function boardHTML(){
 }
 function eggHTML(){
   const n=G.deckN!=null?G.deckN:G.deck.length,top=G.top!=null?G.top:G.deck[0];
-  if(!n)return `<div class="eggc beach"><b>🏖️</b><span>해변 +7</span><small>다음에 해변을 지나면 끝</small></div>`;
-  return `<div class="eggc"><span class="ec">${'🥚'.repeat(Math.min(3,top))}${top>3?`<br>${'🥚'.repeat(top-3)}`:''}</span><b>${top}알</b><small>알 카드 ${n}장</small></div>`;
+  if(!n)return `<div class="eggstk"><div class="eggc beach"><b>🏖️</b><span>해변 +7</span><small>다음에 해변을 지나면 끝</small></div></div>`;
+  // 알 카드 더미: 장수만큼 겹쳐 보이고, 줄어들수록 낮아짐(5장 이하는 한 장씩 셀 수 있게)
+  const few=n<=5,layers=few?n:Math.min(n,20),off=few?4:1.4,ext=Math.round((layers-1)*off);let under='';
+  for(let k=0;k<layers-1;k++)under+=`<i style="transform:translate(${(k*off).toFixed(1)}px,${(-k*off).toFixed(1)}px)"></i>`;
+  const T=(layers-1)*off;
+  return `<div class="eggstk" style="width:${74+ext}px;height:${92+ext}px">${under}<div class="eggc" style="transform:translate(${T.toFixed(1)}px,${(-T).toFixed(1)}px)"><span class="ec">${'🥚'.repeat(Math.min(3,top))}${top>3?`<br>${'🥚'.repeat(top-3)}`:''}</span><b>${top}알</b><small>${n}장 남음</small></div></div>`;
 }
-
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
   if(NET){renderRoom();return}

@@ -200,6 +200,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctr .sd .now .fc7{--w:52px}
 .ctr .sd .now{min-height:72px}
 .deck .fc7{--w:54px}
+.stk{position:relative}
+.stk .fc7.back{box-shadow:inset 0 0 0 2px #ffd23f,-1px 1px 2px rgba(0,0,0,.35)}
+.stk.empty{border:2px dashed rgba(255,210,63,.5);border-radius:9px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -998,6 +1001,13 @@ const ACTQ={freeze:'프리즈를 쓰시겠습니까?',flip3:'플립 3을 쓰시�
 
 function jong(w){w=String(w).replace(/[!?)\s]+$/,'');const ch=w.slice(-1);if(/\d/.test(ch))return '013678'.includes(ch)||(/10$/.test(w));const c=ch.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return (c-0xAC00)%28!==0;return false}
 const josa=(w,a,b)=>w+(jong(w)?a:b);
+/* 덱 그림: 여러 장이 겹친 더미. 5장 이하는 한 장씩 셀 수 있게 */
+function deckStack(n){
+  const w=54,h=Math.round(w*1.38);if(!n)return `<div class="stk empty" style="width:${w}px;height:${h}px"></div>`;
+  const few=n<=5,layers=few?n:Math.min(n,14),off=few?5:1.3,ext=Math.round((layers-1)*off);let s='';
+  for(let k=0;k<layers;k++)s+=`<span class="fc7 back" style="--w:${w}px;position:absolute;left:0;bottom:0;transform:translate(${(k*off).toFixed(1)}px,${(-k*off).toFixed(1)}px)"></span>`;
+  return `<div class="stk" style="width:${w+ext}px;height:${h+ext}px">${s}</div>`;
+}
 /* ---------- 계산 ---------- */
 function compKey(c){return c.k==='n'?'n'+c.v+(c.sp?':'+c.sp:''):c.k==='m'?'m'+c.m:'a'+c.a}
 function compCounts(G){const o={};G.deck.forEach(c=>{const k=compKey(c);o[k]=(o[k]||0)+1});return o}
@@ -1098,7 +1108,7 @@ function render(){
   if(G.pend&&G.pend.p!==ME){nl=cardHTML(G.pend.c);cl=`<b>${esc(pname(G.pend.p))}</b>님이 ${esc(cardName(G.pend.c))} 대상을 고르는 중…`}
   else if(UI.lastL){nl=UI.lastL.c?cardHTML(UI.lastL.c):'';cl=UI.lastL.t}
   else if(ph==='turn'&&G.cur!==ME)cl=`<b>${esc(pname(G.cur))}</b>님 차례`;
-  const ctr=`<div class="ctr"><div class="sd L"><div class="now">${nl}</div><div class="cap">${cl}</div></div><div class="deck">${cardHTML(null)}<span class="dn">${deckLen()}장</span></div><div class="sd R"><div class="now">${nr}</div><div class="cap">${cr}</div></div></div>`;
+  const ctr=`<div class="ctr"><div class="sd L"><div class="now">${nl}</div><div class="cap">${cl}</div></div><div class="deck">${deckStack(deckLen())}<span class="dn">${deckLen()}장</span></div><div class="sd R"><div class="now">${nr}</div><div class="cap">${cr}</div></div></div>`;
   // 나
   const mtg=vt.includes(ME),rs=ph==='rend'||ph==='end'?(G.res?G.res.sc[ME]:0):liveScore(ME);
   let ctl;

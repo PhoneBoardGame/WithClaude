@@ -123,7 +123,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .stack{position:relative;border:0;padding:0;background:none;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:800;color:var(--mute)}
 .stack .t{--tw:30px}
 .stack .t::after{content:none}
-.stack .cnt{position:absolute;top:3px;left:0;right:0;text-align:center;font:900 15px/1.6 -apple-system,sans-serif}
+.tstk{--tw:30px;position:relative;width:var(--tw,30px);height:calc(var(--tw,30px)*1.45);box-sizing:content-box}
+.tstk .t{box-shadow:-1px 1px 2px rgba(0,0,0,.4)}
+.stack .cnt{z-index:2;position:absolute;top:3px;left:0;right:0;text-align:center;font:900 15px/1.6 -apple-system,sans-serif}
 .stack.b .cnt{color:#fff}.stack.w .cnt{color:#222}
 .stack.can .t{animation:breathe 1.4s ease-in-out infinite}
 .stack[disabled]{opacity:.35}
@@ -976,7 +978,8 @@ function render(){
   }).join('');
   // 더미
   const nb=G.pool.filter(t=>t.c==='b').length,nw=G.pool.length-nb,canDraw=my&&ph==='draw';
-  const stack=c=>{const k=c==='b'?nb:nw;const endv=ph==='end'&&k;return `<button class="stack ${c} ${canDraw&&k?'can':''}" data-a="${endv?'poolview':'draw'}" data-c="${c}" ${canDraw&&k||endv?'':'disabled'}><div class="t ${c} back"></div><span class="cnt">${k}</span>${COL[c]}</button>`};
+  const tileStack=(c,k)=>{if(!k)return `<div class="tstk"><div class="t ${c} back" style="opacity:.25"></div><span class="cnt">0</span></div>`;const few=k<=5,L=few?k:Math.min(k,10),off=few?3.5:1.5,ext=Math.round((L-1)*off);let h='';for(let j=0;j<L;j++)h+=`<div class="t ${c} back" style="position:absolute;left:0;bottom:0;transform:translate(${(j*off).toFixed(1)}px,${(-j*off).toFixed(1)}px)"></div>`;return `<div class="tstk" style="padding:${ext}px ${ext}px 0 0">${h}<span class="cnt" style="left:${ext}px;right:auto;width:var(--tw)">${k}</span></div>`};
+  const stack=c=>{const k=c==='b'?nb:nw;const endv=ph==='end'&&k;return `<button class="stack ${c} ${canDraw&&k?'can':''}" data-a="${endv?'poolview':'draw'}" data-c="${c}" ${canDraw&&k||endv?'':'disabled'}>${tileStack(c,k)}${COL[c]}</button>`};
   // 판 위에 깔린 패: 눌러서 그 색을 가져와요
   const ptw=Math.max(18,Math.min(32,Math.floor((Math.min(innerWidth,520)-44)/Math.max(8,Math.ceil(G.pool.length/2)))-4));
   const poolTiles=G.pool.slice().sort((a,b)=>(a.id*7919)%101-(b.id*7919)%101).map((t,i)=>{const can=canDraw;const endv=ph==='end';
