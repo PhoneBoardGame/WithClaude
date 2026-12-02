@@ -813,11 +813,12 @@ function faceNormals(){
   if(FACEN.some(n=>!n))FACEN=[[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,-1,0],[0,1,0]];
   return FACEN;
 }
+var PW_A=.05,PW_B=.8,TOPE=.95;
 function simRoll(n,W,H,s,seed){
   const R=mulberry(seed),rad=s*.62,g=1500,D=[],frames=[],hits=[];
   for(let i=0;i<n;i++){
-    const x=W*(.25+.6*R()),y=H+s*(.8+R()*1.8);
-    D.push({x,y,h:s*(1.5+R()*2.2),vx:(R()-.6)*W*1.6,vy:-H*(1.0+R()*.75),vh:s*(5+R()*9),R:randRot(R),w:[(R()-.5)*30,(R()-.5)*30,(R()-.5)*30],inb:false,st:0})}
+    const x=W*(.2+.6*R()),y=H-s*(.7+R()*.6),pw=PW_A+R()*PW_B;
+    D.push({x,y,h:s*(2+R()*2.5),vx:(R()-.55)*W*1.4*pw,vy:-H*pw,vh:s*(5+R()*9),R:randRot(R),w:[(R()-.5)*30,(R()-.5)*30,(R()-.5)*30],inb:true,st:0})}
   const dt=1/60;
   for(let f=0;f<420;f++){
     let all=true;
@@ -830,7 +831,7 @@ function simRoll(n,W,H,s,seed){
       const sp=Math.hypot(d.vx,d.vy);
       if(d.x<rad){d.x=rad;d.vx=Math.abs(d.vx)*.55;hits.push([f,sp/1600])}
       if(d.x>W-rad){d.x=W-rad;d.vx=-Math.abs(d.vx)*.55;hits.push([f,sp/1600])}
-      if(d.y<rad){d.y=rad;d.vy=Math.abs(d.vy)*.55;hits.push([f,sp/1600])}
+      if(d.y<rad){d.y=rad;d.vy=Math.abs(d.vy)*TOPE;hits.push([f,sp/1600])}
       if(d.inb&&d.y>H-rad){d.y=H-rad;d.vy=-Math.abs(d.vy)*.55;hits.push([f,sp/1600])}
       if(d.h>.5){const m=Math.hypot(d.w[0],d.w[1],d.w[2]);if(m>1e-4)d.R=mmul(rotM(d.w[0]/m,d.w[1]/m,d.w[2]/m,m*dt),d.R)}
       else if(d.st===0){
