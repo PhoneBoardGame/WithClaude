@@ -186,6 +186,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes pmp{0%{transform:scale(1)}40%{transform:scale(1.3);color:#fff6c2;text-shadow:0 0 10px var(--gold)}100%{transform:scale(1)}}
 .pc .pm{display:inline-block;transform-origin:left center}
 .pc .crn{font-size:11px;flex:0 0 auto;margin-left:-1px}
+@keyframes billin{0%{transform:translateX(-160px) scale(.8);opacity:0}70%{opacity:1}100%{transform:none;opacity:1}}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -975,9 +976,10 @@ function render(){
     return `<div class="pc ${G.cur===i&&(ph==='roll'||ph==='place')?'cur':''}" data-px="${esc(P.pid||'')}"><span class="ord">${order[i]}</span><div class="pn"><i class="sw" style="background:${PCOL[i]}"></i><span>${P.ai?'🤖':''}${esc(pname(i))}${off?'📴':''}</span>${TOP>0&&MON[i]===TOP?'<b class="crn">👑</b>':''}</div>
       <div class="pm" id="pm${i}">${won(UI.pa&&UI.pa.seq===G.seq?UI.pa.shown[i]:P.money)}</div><div class="pd">🎲${P.dice}${P.neu?` <span style="opacity:.8">⚪${P.neu}</span>`:''}</div></div>`}).join('');
   // 카지노
+  let dealIdx=0;const dealEl=UI.deal?(performance.now()-UI.deal.t0)/1000:99,dealOn=UI.deal&&UI.deal.round===G.round&&dealEl<UI.deal.dur;
   const cas=G.cas.map((C,i)=>{const f=i+1,ents=casRank(C),fx=faces[f];
     const win={};ents.forEach(e=>{if(e.bill!=null&&e.rank)win[e.rank]=e.o});
-    const bills=C.bills.map((b,k)=>{const w=win[k+1];const gone=UI.pa&&UI.pa.seq===G.seq&&UI.pa.gone[i+'-'+k];return `<span class="bn ${w!=null?'w':''}" data-bk="${i}-${k}" style="${w!=null?`--wc:${ownerCol(w)};`:''}${gone?'visibility:hidden':''}">${b}<small>만</small></span>`}).join('');
+    const bills=C.bills.map((b,k)=>{const w=win[k+1];const gone=UI.pa&&UI.pa.seq===G.seq&&UI.pa.gone[i+'-'+k],di=dealIdx++,dl=dealOn?`animation:billin .38s cubic-bezier(.2,.8,.3,1.2) ${(DEAL_GAP*di-dealEl).toFixed(3)}s both;`:'';return `<span class="bn ${w!=null?'w':''}" data-bk="${i}-${k}" style="${w!=null?`--wc:${ownerCol(w)};`:''}${gone?'visibility:hidden':''}${dl}">${b}<small>만</small></span>`}).join('');
     const dice=ents.filter(e=>e.rank).concat(ents.filter(e=>!e.rank)).map(e=>{const col=ownerCol(e.o),dk=darkPip(col);return `<span class="dc ${e.rank===0?'tie':e.bill?'win':''}" style="background:${col};color:${dk?'#2a2233':'#fff'}">${e.c}${e.rank&&e.bill?`<span class="rk">${e.rank}등</span>`:''}</span>`}).join('');
     const pv=canPlace&&fx?`<span class="dc pv" style="--pc:${PCOL[ME]}">+${fx.own}${fx.neu?`<small>+⚪${fx.neu}</small>`:''}</span>`:'';
     const cls=canPlace&&fx?(UI.sel===f?'sel':'can'):'';
@@ -1062,6 +1064,15 @@ function drawSheet(keep){
   if(keep&&oldSc){const sh=s.querySelector('.sheet');if(sh)sh.scrollTop=oldSc}
 }
 
+/* ---------- 지폐 깔기 연출 ---------- */
+const DEAL_GAP=.13;
+function dealAnim(){
+  if(!G)return;const n=G.cas.reduce((s,C)=>s+C.bills.length,0);
+  UI.deal={round:G.round,t0:performance.now()+250,dur:n*DEAL_GAP+.5};
+  for(let k=0;k<n;k++)setTimeout(()=>sfx('whoosh'),250+k*DEAL_GAP*1000);
+  setTimeout(()=>{if(UI.deal&&G&&UI.deal.round===G.round){UI.deal=null}},250+UI.deal.dur*1000+100);
+}
+
 /* ---------- 정산 연출: 지폐가 주인에게 날아감 ---------- */
 function payAnim(){
   if(!G||!G.res||(G.phase!=='pay'&&G.phase!=='end'))return;
@@ -1111,7 +1122,7 @@ function fxFrom(prev){
   if(prev==null||prev<0)return;
   G.log.filter(e=>e.n>prev).forEach(e=>{
     if(e.k==='place'){sfx('place');UI.justSeq=G.seq}
-    else if(e.k==='round'&&e.r>1)trayClear();
+    else if(e.k==='round'){if(e.r>1)trayClear();dealAnim()}
     else if(e.k==='pay'){setTimeout(()=>payAnim(),700)}
     else if(e.k==='end'){setTimeout(()=>{const rk=G&&(G.rank||rankOf(G));if(rk&&rk[0]===ME)sfx('win')},1000)}
     else if(e.k==='turn'&&e.p===ME&&prev>0&&!G.players[ME].ai){setTimeout(()=>{sfx('turn');vib([150,80,150])},250)}
@@ -1211,7 +1222,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);UI={sheet:null,sel:null};ME=0;trayClear();
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.lv]);saveG();
-  setDeadline();render();schedule();
+  dealAnim();setDeadline();render();schedule();
   if(G.cur===ME)setTimeout(()=>{sfx('turn');vib([150,80,150])},300);
 }
 let rzT=null;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if(G){const k=TRAY.key,pl=TRAY.placed;if(G.roll&&k===G.roll.seed&&!TRAY.busy){trayThrow(G.roll,false)}render()}},200)});
@@ -1335,7 +1346,7 @@ function netStart(opts){
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.lv==null?1:p.lv));
   G.players.forEach((P,i)=>P.pid=ps[i].pid);
   ME=seatOf(NET.pid);
-  setDeadline();saveG();render();schedule();netBroadcast();
+  dealAnim();setDeadline();saveG();render();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();G=null;UI={sheet:null,sel:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -1382,6 +1393,7 @@ function guestOnMsg(d){
     const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
     const same=G&&G.gid===d.v.gid,prev=same?G.seq:null,first=!same;
     if(first){UI={sheet:null,sel:null};closeSheet();trayClear()}
+    if(first&&d.v.round===1&&d.v.log.some(e=>e.k==='round')&&Date.now()-d.v.startAt<4000){G=d.v;dealAnim()}
     G=d.v;ME=d.seat;
     if(G.phase!=='pay'&&G.phase!=='end'&&UI.sheet&&UI.sheet.k==='pay')closeSheet();
     if(!first)fxFrom(prev);
