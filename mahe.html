@@ -641,8 +641,8 @@ function newGame(names,ais,opts,lvs){
 const stackAt=(G,pos)=>G.st[pos]||(G.st[pos]=[]);
 function groupOf(G,t){const T=G.tur[t];if(T.pos===0)return [t];const s=stackAt(G,T.pos),i=s.indexOf(t);return s.slice(i)}
 function reqName(r){return r==='stop'?'멈추고 이동':r==='roll'?'굴리기':r.slice(4)+'개 한꺼번에 굴리기'}
-function actor(G){if(G.phase==='end')return -1;if(G.phase==='pick')return G.cur;const d=decider(G);if(G.dice.length&&d!==G.cur&&G.req)return G.cur;return d}
-function decider(G){if(G.dice.length===0)return G.cur;const g=groupOf(G,G.mv);return G.tur[g[g.length-1]].o}
+function actor(G){if(G.phase==='end')return -1;if(G.phase==='pick')return G.cur;const d=decider(G);if(d!==G.cur&&G.req)return G.cur;return d}
+function decider(G){const g=groupOf(G,G.mv);return G.tur[g[g.length-1]].o}
 function startTurn(G){
   G.todo=G.players[G.cur].tur.slice();G.mv=null;G.dice=[];
   addLog(G,{k:'turn',p:G.cur});
@@ -662,8 +662,8 @@ function act(G,p,a,x){
   }
   if(G.phase!=='roll')return '지금은 할 수 없습니다';
   const d=decider(G),k=a==='roll'?Math.max(1,Math.min(3-G.dice.length,+x||1)):0,code=a==='roll'?'roll'+(k>1?k:''):a;
-  if(G.dice.length&&d!==G.cur){ // 맨 위 거북이 주인이 고르고, 움직이는 거북이 주인이 그 버튼을 누름
-    if(!G.req){if(p!==d)return '맨 위 거북이 주인이 고르는 중입니다';if(a!=='roll'&&a!=='stop')return '알 수 없는 행동';if(a==='roll'&&G.dice.length>=3)return '주사위는 3개까지입니다';G.req=code;addLog(G,{k:'order',p:d,a:code,to:G.cur});return true}
+  if(d!==G.cur){ // 맨 위 거북이 주인이 고르고, 움직이는 거북이 주인이 그 버튼을 누름
+    if(!G.req){if(p!==d)return '맨 위 거북이 주인이 고르는 중입니다';if(a!=='roll'&&a!=='stop')return '알 수 없는 행동';if(a==='roll'&&G.dice.length>=3)return '주사위는 3개까지입니다';if(a==='stop'&&!G.dice.length)return '주사위를 먼저 굴려야 합니다';G.req=code;addLog(G,{k:'order',p:d,a:code,to:G.cur});return true}
     if(p!==G.cur)return '움직이는 거북이 주인이 누를 차례입니다';
     if(code!==G.req)return reqName(G.req)+'만 누를 수 있습니다';
     G.req=null;
@@ -689,17 +689,24 @@ function bust(G){
   G.todo=G.todo.filter(i=>i!==G.mv);nextSub(G);
 }
 function move(G){
-  const sum=G.dice.reduce((s,x)=>s+x,0),steps=sum*G.dice.length,T=G.tur[G.mv],from=T.pos,raw=from+steps;
-  const cross=Math.floor(raw/21)>Math.floor(from/21)&&!(from===21&&raw<42),to=((raw-1)%21)+1;
-  const g=lift(G,G.mv);
-  const s=stackAt(G,to);g.forEach(i=>{G.tur[i].pos=to;s.push(i)});
-  const top=G.tur[g[g.length-1]].o;
-  addLog(G,{k:'move',t:G.mv,g,from,to,steps,dice:G.dice.slice(),cross});
+  const sum=G.dice.reduce((s,x)=>s+x,0),steps=sum*G.dice.length,T=G.tur[G.mv],from=T.pos;
+  const d21=from===21?21:21-from;
   G.todo=G.todo.filter(i=>i!==G.mv);
-  if(cross){
-    if(G.deck.length){const v=G.deck.shift();G.players[top].cards.push(v);G.players[top].eggs+=v;addLog(G,{k:'egg',p:top,v,left:G.deck.length});if(!G.deck.length){G.beach=true;addLog(G,{k:'beach'})}}
-    else{G.players[top].eggs+=7;G.players[top].cards.push(7);G.ender=top;addLog(G,{k:'egg',p:top,v:7,final:1});endGame(G);return}
+  const g=lift(G,G.mv);
+  if(steps<d21){
+    const to=from+steps,s=stackAt(G,to);g.forEach(i=>{G.tur[i].pos=to;s.push(i)});
+    addLog(G,{k:'move',t:G.mv,g,from,to,steps,dice:G.dice.slice(),cross:false});
+    nextSub(G);return;
   }
+  // 해변 도착: 맨 위 거북이가 알 카드를 받고 뗏목으로, 아래 거북이들은 남은 칸만큼 더 감
+  const topT=g[g.length-1],top=G.tur[topT].o,rest=g.slice(0,-1),rem=steps-d21;
+  g.forEach(i=>G.tur[i].pos=21);
+  addLog(G,{k:'move',t:G.mv,g,from,to:21,steps:d21,dice:G.dice.slice(),cross:true});
+  if(G.deck.length){const v=G.deck.shift();G.players[top].cards.push(v);G.players[top].eggs+=v;addLog(G,{k:'egg',p:top,v,left:G.deck.length});if(!G.deck.length){G.beach=true;addLog(G,{k:'beach'})}}
+  else{G.players[top].eggs+=7;G.players[top].cards.push(7);G.ender=top;addLog(G,{k:'egg',p:top,v:7,final:1});
+    const s=stackAt(G,21);g.forEach(i=>s.push(i));endGame(G);return}
+  G.tur[topT].pos=0;addLog(G,{k:'home',t:topT});
+  if(rest.length){const to=rem?rem:21,s=stackAt(G,to);rest.forEach(i=>{G.tur[i].pos=to;s.push(i)});if(rem)addLog(G,{k:'move',t:rest[0],g:rest,from:21,to,steps:rem,cross:false,rest:1})}
   nextSub(G);
 }
 function endGame(G){G.phase='end';G.rank=rankOf(G);addLog(G,{k:'end'})}
@@ -709,6 +716,7 @@ if(typeof window==='undefined')var window={};
 /* ---------- AI ---------- */
 /* 주사위가 운이 커서 단순한 기준이 잘 통함: 합이 k 이하면 계속, 지금 멈춰도 해변을 지나면 멈춤 */
 function landOf(G,dice){const T=G.tur[G.mv],sum=dice.reduce((a,b)=>a+b,0),raw=T.pos+sum*dice.length;return {to:((raw-1)%21)+1,cross:Math.floor(raw/21)>Math.floor(T.pos/21)&&!(T.pos===21&&raw<42)}}
+function lv0first(G,p){return ['roll']}
 function botAction(G,p){
   const lv=G.players[p].lv==null?1:G.players[p].lv;
   if(G.phase==='pick'&&G.cur===p){
@@ -717,9 +725,9 @@ function botAction(G,p){
   }
   if(G.phase!=='roll')return null;
   const d=decider(G);
-  if(G.dice.length&&d!==G.cur&&G.req){return p===G.cur?(G.req==='stop'?['stop']:['roll',+(G.req.slice(4))||1]):null}
+  if(d!==G.cur&&G.req){return p===G.cur?(G.req==='stop'?['stop']:['roll',+(G.req.slice(4))||1]):null}
   if(d!==p)return null;
-  if(!G.dice.length)return ['roll'];
+  if(!G.dice.length)return lv0first(G,p);
   const sum=G.dice.reduce((s,x)=>s+x,0),L=landOf(G,G.dice);
   if(lv===0){const k=[1,2,3,5][Math.floor(Math.random()*4)];return [sum<=k?'roll':'stop']}
   if(L.cross)return ['stop'];
@@ -776,7 +784,9 @@ function sfx(n,arg){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')r
   else if(n==='hop'){tone(mf(79),t,.09,{vol:.05,type:'sine',to:mf(86)})}
   else if(n==='splash'){noise(t,.5,700,.6);noise(t+.08,.4,1500,.3);tone(300,t,.4,{type:'sine',to:90,vol:.06})}
   else if(n==='egg'){[84,88,91].forEach((m,k)=>tone(mf(m),t+k*.06,.3,{vol:.07,type:'sine'}))}
-  else if(n==='win'){[72,76,79,84,88].forEach((m,k)=>tone(mf(m),t+k*.1,.6,{vol:.1}))}
+  else if(n==='fin'){[67,72,76,79].forEach((m,k)=>tone(mf(m),t+k*.12,.5,{vol:.09}));tone(mf(84),t+.5,.9,{vol:.1})}
+  else if(n==='fanfare'){[[67,71,74],[67,71,74],[72,76,79]].forEach((ch,k)=>ch.forEach(m=>tone(mf(m),t+k*.18,k===2?.9:.16,{vol:.07,type:'square'})));noise(t,.4,200,.3)}
+  else if(n==='win'){[60,64,67].forEach((m,k)=>tone(mf(m),t+k*.07,.3,{vol:.06,type:'square'}));[72,76,79,84,88].forEach((m,k)=>tone(mf(m),t+k*.1,.6,{vol:.1}))}
 }
 /* 배경음악: 섬 우쿨렐레풍 */
 const BGM=[[60,64,67,72],[65,69,72,77],[67,71,74,79],[60,64,67,72]];
@@ -1013,10 +1023,10 @@ function ctlHTML(){
   const btns=(lab1,lab2,on1,on2,only)=>`<div class="acts2"><button class="roll" data-a="roll" data-k="1" ${on1&&(!only||only==='roll')?'':'disabled'}>${lab1}</button>${left>=2?[2,3].filter(k=>k<=left).map(k=>`<button class="roll rk" data-a="roll" data-k="${k}" ${on1&&(!only||only==='roll'+k)?'':'disabled'}>${'🎲'.repeat(k)}<small>${k}개 한꺼번에</small></button>`).join(''):''}<button class="stop" data-a="stop" ${on2&&(!only||only==='stop')?'':'disabled'}>${lab2}</button></div>`;
   const rl='🎲 '+(n?['','두','세'][n]+' 번째 굴리기':'굴리기'),sl=`✋ 멈추고 ${n?sum*n+'칸 ':''}이동`;
   const prob=G.opts.prob!==false&&n&&n<3?`<div class="bp">다음 주사위 실패 확률 <b>${Math.round(Math.max(0,sum-1)/6*100)}%</b></div>`:'';
-  const ctrl=ph==='roll'&&n&&dec!==G.cur;
+  const ctrl=ph==='roll'&&dec!==G.cur;
   if(ph==='end')c=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='pick'&&G.cur===ME&&!watch)c=`<div class="pick"><span>움직일 거북이</span>${G.todo.map(t=>{const T=G.tur[t];return `<button data-a="pickt" data-t="${t}"><svg viewBox="-16 -20 32 36">${turtleSVG(TCOL[T.col])}<text x="0" y="3.6" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width=".7" paint-order="stroke">${T.k+1}</text></svg><small>${T.pos?T.pos+'번 칸':'뗏목'}</small></button>`}).join('')}</div>`;
-  else if(ctrl&&!watch&&dec===ME&&!G.req)c=`<div class="note">내 거북이가 맨 위에 있습니다. <b>${esc(pname(G.cur))}</b>님이 누를 버튼을 고르세요</div>${btns(rl,sl,n<3,true)}${prob}`;
+  else if(ctrl&&!watch&&dec===ME&&!G.req)c=`<div class="note">내 거북이가 맨 위에 있습니다. <b>${esc(pname(G.cur))}</b>님이 누를 버튼을 고르세요</div>${btns(rl,sl,n<3,n>0)}${prob}`;
   else if(ctrl&&!watch&&dec===ME&&G.req)c=`<div class="waitp">${reqName(G.req)}를 골랐습니다 · ${esc(pname(G.cur))}님이 누르기를 기다리는 중…</div>`;
   else if(ctrl&&!watch&&G.cur===ME&&G.req)c=`<div class="note">맨 위 거북이 주인 <b>${esc(pname(dec))}</b>님이 <b>${reqName(G.req)}</b>를 골랐습니다</div>${btns(rl,sl,true,true,G.req)}`;
   else if(ctrl&&!watch&&G.cur===ME)c=`<div class="note">맨 위 거북이 주인 <b>${esc(pname(dec))}</b>님이 고르는 중…</div>${btns(rl,sl,false,false)}`;
@@ -1078,21 +1088,35 @@ function drawSheet(keep){
 /* ---------- 연출 ---------- */
 function svgEl(t){return document.querySelector(`#isl .tt[data-t="${t}"]`)}
 function ptOf(pos){const g=geom();return pos===0?g.raft:g.sp[pos]}
+/* 거북이마다 구간(이동·실패·귀환)을 모아 하나의 애니메이션으로 */
+let SEGS={};
+function seg(t,start,dur,kf){(SEGS[t]=SEGS[t]||[]).push({start,dur,kf})}
 function animMove(e,delay){
   const pts=[];let p=e.from;pts.push(ptOf(p));for(let k=0;k<e.steps;k++){p=p%21+1;pts.push(ptOf(p))}
   const dur=Math.min(3200,140*e.steps+200);
-  e.g.forEach(t=>{const el=svgEl(t);if(!el)return;const fin=spotOf(t),lvOff=fin.y-ptOf(fin.lv>=0?G.tur[t].pos:0)[1];
-    const kf=pts.map((q,i)=>({transform:`translate(${q[0]}px,${q[1]+lvOff-(i%1?0:0)}px) scale(${i===0||i===pts.length-1?1:1.08})`,offset:i/(pts.length-1)}));
-    el.animate(kf,{duration:dur,delay,easing:'linear',fill:'backwards'})});
+  e.g.forEach((t,j)=>seg(t,delay,dur,pts.map((q,i)=>({x:q[0],y:q[1]-j*8,s:i===0||i===pts.length-1?1:1.08}))));
   for(let k=1;k<=e.steps;k++)setTimeout(()=>sfx('hop'),delay+k*(dur-200)/e.steps);
   return delay+dur;
 }
 function animBust(e,delay){
   const a=ptOf(e.from),r=geom().raft;
-  e.g.forEach((t,i)=>{const el=svgEl(t);if(!el)return;const fin=spotOf(t);
-    el.animate([{transform:`translate(${a[0]}px,${a[1]-i*8}px) scale(1)`,opacity:1},{transform:`translate(${(a[0]+r[0])/2}px,${Math.min(a[1],r[1])-40}px) scale(1.3) rotate(180deg)`,opacity:1,offset:.45},{transform:`translate(${fin.x}px,${fin.y}px) scale(1)`,opacity:1}],{duration:900,delay,easing:'ease-in-out',fill:'backwards'})});
+  e.g.forEach((t,i)=>{const fin=spotOf(t);seg(t,delay,900,[{x:a[0],y:a[1]-i*8,s:1,r:0},{x:(a[0]+r[0])/2,y:Math.min(a[1],r[1])-40,s:1.3,r:180},{x:fin.x,y:fin.y,s:1,r:360}])});
   setTimeout(()=>{sfx('splash');const d=document.createElement('div');d.className='splashfx';document.body.appendChild(d);setTimeout(()=>d.remove(),700)},delay+500);
   return delay+900;
+}
+function animHome(e,delay){
+  const a=ptOf(21),fin=spotOf(e.t);
+  seg(e.t,delay,800,[{x:a[0],y:a[1]-8*(e.lv||0),s:1},{x:(a[0]+fin.x)/2,y:Math.min(a[1],fin.y)-30,s:1.25},{x:fin.x,y:fin.y,s:1}]);
+  setTimeout(()=>sfx('whoosh'),delay+50);
+  return delay+800;
+}
+function runSegs(){
+  Object.keys(SEGS).forEach(t=>{const el=svgEl(+t);const L=SEGS[t];if(!el||!L.length)return;
+    const t0=L[0].start,t1=L[L.length-1].start+L[L.length-1].dur,tot=Math.max(1,t1-t0),kf=[];
+    L.forEach(S=>S.kf.forEach((k,i)=>{const tm=S.start+S.dur*(S.kf.length>1?i/(S.kf.length-1):0);kf.push({transform:`translate(${k.x}px,${k.y}px) scale(${k.s||1}) rotate(${k.r||0}deg)`,offset:Math.min(1,Math.max(0,(tm-t0)/tot))})}));
+    for(let i=1;i<kf.length;i++)if(kf[i].offset<kf[i-1].offset)kf[i].offset=kf[i-1].offset;
+    el.animate(kf,{duration:tot,delay:t0,easing:'linear',fill:'backwards'})});
+  SEGS={};
 }
 function flyEgg(p,v,delay){
   setTimeout(()=>{UI.eggPile=UI.eggPileQ&&UI.eggPileQ.shift()||null;const eg=$('#egg');if(eg)eg.innerHTML=eggHTML();const src=$('#egg .eggc'),dst=$('#pc'+p);if(!src||!dst){sfx('egg');return}
@@ -1109,12 +1133,14 @@ function fxFrom(prev){
     UI.eggPile={n:n0,top:eggs[0].final?7:eggs[0].v}}
   const wait=()=>TRAY.busy?1400:0;
   evs.forEach(e=>{
-    if(e.k==='move'){t=animMove(e,Math.max(t,wait()+(e.dice.length===3?250:0)))}
+    if(e.k==='move'){t=animMove(e,Math.max(t,e.rest?t:wait()+(e.dice&&e.dice.length===3?250:0)))}
+    else if(e.k==='home'){const lv=0;t=animHome(Object.assign({lv},e),t+250)}
     else if(e.k==='bust'){t=animBust(e,Math.max(t,wait()+350));if(G.tur[e.t].o===ME||e.g.some(x=>G.tur[x].o===ME))setTimeout(()=>vib(200),t)}
-    else if(e.k==='egg'){flyEgg(e.p,e.v,t+100);t+=750}
+    else if(e.k==='egg'){flyEgg(e.p,e.v,t+100);t+=e.final?750:300}
     else if(e.k==='turn'&&e.p===ME&&prev>0&&!G.players[ME].ai)setTimeout(()=>{sfx('turn');vib([150,80,150])},t+200);
-    else if(e.k==='end')setTimeout(()=>{if(G&&G.phase==='end'){openSheet('end');const rk=G.rank||rankOf(G);if(rk[0]===ME)sfx('win')}},t+900);
+    else if(e.k==='end')setTimeout(()=>{if(G&&G.phase==='end'){openSheet('end');const rk=G.rank||rankOf(G);sfx(rk[0]===ME?'win':'fin')}},t+900);
   });
+  runSegs();
   UI.animEnd=performance.now()+t;
   setTimeout(()=>{if(!G)return;if(performance.now()>=(UI.animEnd||0)-20){UI.eggShow=null;UI.cardShow=null;UI.eggPile=null;render()}},t+60);
 }
