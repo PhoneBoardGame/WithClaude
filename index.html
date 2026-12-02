@@ -136,6 +136,9 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .seg button{font:inherit;font-size:12.5px;font-weight:800;padding:6px 11px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
 .seg button.on{background:#fff;color:#14233a}
 .game .reqs .s{display:none}
+.vbr{display:flex;align-items:center;gap:6px}
+.sortb{font:inherit;font-size:12.5px;font-weight:900;min-width:52px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;line-height:1}
+.sortb:active{transform:scale(.95)}
 .list.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
 .list.grid.inroom{gap:14px 9px}
 .list.grid .game{flex-direction:column;align-items:stretch;gap:7px;padding:11px 7px 8px;border-radius:16px}
@@ -176,7 +179,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
   </header>
   <section id="lobby"></section>
 
-  <div class="viewbar"><span class="cnt" id="gcnt"></span><div class="seg" role="group" aria-label="게임 목록 보기 방식"><button data-v="list" aria-label="리스트로 보기" title="리스트">☰</button><button data-v="grid" aria-label="요약으로 보기" title="요약">▦</button></div></div>
+  <div class="viewbar"><span class="cnt" id="gcnt"></span><div class="vbr"><button class="sortb" id="sortb" aria-label="정렬" title="정렬">ㄱㄴㄷ</button><div class="seg" role="group" aria-label="게임 목록 보기 방식"><button data-v="list" aria-label="리스트로 보기" title="리스트">☰</button><button data-v="grid" aria-label="요약으로 보기" title="요약">▦</button></div></div></div>
   <nav class="list">
     <div class="game kraken" data-game="kraken">
       <a class="main" href="kraken.html">
@@ -1848,6 +1851,34 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
   var v='list';try{v=localStorage.getItem(K)||'list'}catch(e){}
   set(v);
   btns.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.v,true);try{HubSound.sfx('on')}catch(e){}})});
+})();
+</script>
+<script>
+/* 게임 목록 정렬: ㄱㄴㄷ(가나다) → ⏱(플레이 시간 짧은 순) → ★(최근 플레이 순) — 휴대폰에 기억 */
+(function(){
+  var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
+  var MODES=[['abc','ㄱㄴㄷ','가나다순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
+  var games=Array.prototype.slice.call(list.querySelectorAll('.game'));games.forEach(function(g,i){g.dataset.ord=i});
+  function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
+  function mins(g){var m=(g.querySelector('.meta')||g).textContent.match(/⏱\s*(\d+)/);return m?+m[1]:999}
+  function rec(){try{return JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){return {}}}
+  function apply(m){
+    var R=rec(),arr=games.slice();
+    arr.sort(function(a,b){
+      if(m==='time'){var d=mins(a)-mins(b);if(d)return d}
+      if(m==='recent'){var d2=(R[b.dataset.game]||0)-(R[a.dataset.game]||0);if(d2)return d2}
+      return name(a).localeCompare(name(b),'ko')});
+    arr.forEach(function(g){list.appendChild(g)});
+    var x=MODES.filter(function(z){return z[0]===m})[0]||MODES[0];btn.textContent=x[1];btn.title=x[2];btn.setAttribute('aria-label','정렬: '+x[2]);
+  }
+  var cur='abc';try{cur=localStorage.getItem(K)||'abc'}catch(e){}
+  apply(cur);
+  btn.addEventListener('click',function(){var i=MODES.findIndex(function(z){return z[0]===cur});cur=MODES[(i+1)%MODES.length][0];try{localStorage.setItem(K,cur)}catch(e){}apply(cur);
+    try{HubSound.sfx('on')}catch(e){}
+    var t=document.createElement('div');t.className='toast';t.textContent=(MODES.filter(function(z){return z[0]===cur})[0][2]);document.body.appendChild(t);setTimeout(function(){t.remove()},1300)});
+  /* 플레이를 누르면 최근 플레이 시각 기록 */
+  list.addEventListener('click',function(e){var a=e.target.closest('.go,.main');if(!a)return;var g=e.target.closest('.game');if(!g||!g.dataset.game)return;
+    var R=rec();R[g.dataset.game]=Date.now();try{localStorage.setItem(RK,JSON.stringify(R))}catch(e2){}},true);
 })();
 </script>
 </body>
