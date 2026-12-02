@@ -132,9 +132,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 #egg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);pointer-events:none}
 .eggstk{position:relative;width:74px;height:92px}
 .eggstk i{position:absolute;left:0;bottom:0;width:74px;height:92px;border-radius:12px;background:#f3e3b5;border:1.5px solid #c9a55a;box-shadow:-1px 1px 2px rgba(0,0,0,.25)}
-.eggstk .eggc{position:absolute;left:0;bottom:0;width:74px;height:92px;justify-content:center}
+.eggstk .eggc{position:absolute;left:0;bottom:0;width:74px;height:92px;justify-content:center;padding:6px 4px}
 .eggc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 12px;border-radius:12px;background:#fff6dc;color:#5a3d00;box-shadow:-1px 1px 3px rgba(0,0,0,.35);border:1.5px solid #c9a55a;font-weight:900;min-width:62px;box-sizing:border-box;text-align:center}
-.eggc .ec{font-size:14px;line-height:1.1}
+.eggc .ec{font-size:12.5px;line-height:1.15;white-space:nowrap;letter-spacing:-1px}
 .eggc b{font-size:14px}
 .eggc small{font-size:10px;font-weight:800;opacity:.7}
 .eggc.beach{background:#ffe37a}
@@ -632,6 +632,7 @@ function newGame(names,ais,opts,lvs){
 }
 const stackAt=(G,pos)=>G.st[pos]||(G.st[pos]=[]);
 function groupOf(G,t){const T=G.tur[t];if(T.pos===0)return [t];const s=stackAt(G,T.pos),i=s.indexOf(t);return s.slice(i)}
+function actor(G){if(G.phase==='end')return -1;if(G.phase==='pick')return G.cur;const d=decider(G);if(G.dice.length&&d!==G.cur&&G.req)return G.cur;return d}
 function decider(G){if(G.dice.length===0)return G.cur;const g=groupOf(G,G.mv);return G.tur[g[g.length-1]].o}
 function startTurn(G){
   G.todo=G.players[G.cur].tur.slice();G.mv=null;G.dice=[];
@@ -640,7 +641,7 @@ function startTurn(G){
 }
 function nextSub(G){
   if(!G.todo.length){G.cur=(G.cur+1)%G.n;startTurn(G);return}
-  G.dice=[];G.mvKey=(G.mvKey||0)+1;
+  G.dice=[];G.req=null;G.mvKey=(G.mvKey||0)+1;
   if(G.todo.length===1){G.mv=G.todo[0];G.phase='roll'}else{G.mv=null;G.phase='pick'}
 }
 function act(G,p,a,x){
@@ -651,7 +652,13 @@ function act(G,p,a,x){
     G.mv=t;G.phase='roll';G.dice=[];addLog(G,{k:'pick',p,t});return true;
   }
   if(G.phase!=='roll')return '지금은 할 수 없습니다';
-  if(p!==decider(G))return '내 차례가 아닙니다';
+  const d=decider(G);
+  if(G.dice.length&&d!==G.cur){ // 맨 위 거북이 주인이 고르고, 움직이는 거북이 주인이 그 버튼을 누름
+    if(!G.req){if(p!==d)return '맨 위 거북이 주인이 고르는 중입니다';if(a!=='roll'&&a!=='stop')return '알 수 없는 행동';G.req=a;addLog(G,{k:'order',p:d,a,to:G.cur});return true}
+    if(p!==G.cur)return '움직이는 거북이 주인이 누를 차례입니다';
+    if(a!==G.req)return (G.req==='roll'?'굴리기':'멈추고 이동')+'만 누를 수 있습니다';
+    G.req=null;
+  }else if(p!==d)return '내 차례가 아닙니다';
   if(a==='roll'){
     if(G.dice.length>=3)return '주사위는 3개까지입니다';
     const v=1+Math.floor(Math.random()*6);G.dice.push(v);
@@ -699,7 +706,10 @@ function botAction(G,p){
     const c=G.todo.slice();if(lv===0)return ['pick',c[Math.floor(Math.random()*c.length)]];
     c.sort((a,b)=>G.tur[b].pos-G.tur[a].pos);return ['pick',c[0]];
   }
-  if(G.phase!=='roll'||decider(G)!==p)return null;
+  if(G.phase!=='roll')return null;
+  const d=decider(G);
+  if(G.dice.length&&d!==G.cur&&G.req){return p===G.cur?[G.req]:null}
+  if(d!==p)return null;
   if(!G.dice.length)return ['roll'];
   const sum=G.dice.reduce((s,x)=>s+x,0),L=landOf(G,G.dice);
   if(lv===0){const k=[1,2,3,5][Math.floor(Math.random()*4)];return [sum<=k?'roll':'stop']}
@@ -711,7 +721,7 @@ function botAction(G,p){
   }
   return [sum<=3?'roll':'stop'];
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,rankOf,decider};
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,rankOf,decider,actor};
 
 /* ===================== 화면 ===================== */
 const SKEY='mahe-solo-v1',CKEY='mahe-cfg-v1';
@@ -923,7 +933,7 @@ function boardHTML(){
     ${spaces}${tt}</svg>`;
 }
 function eggHTML(){
-  const n=G.deckN!=null?G.deckN:G.deck.length,top=G.top!=null?G.top:G.deck[0];
+  let n=G.deckN!=null?G.deckN:G.deck.length,top=G.top!=null?G.top:G.deck[0];if(UI.eggPile){n=UI.eggPile.n;top=UI.eggPile.top}
   if(!n)return `<div class="eggstk"><div class="eggc beach"><b>🏖️</b><span>해변 +7</span><small>다음에 해변을 지나면 끝</small></div></div>`;
   // 알 카드 더미: 장수만큼 겹쳐 보이고, 줄어들수록 낮아짐(5장 이하는 한 장씩 셀 수 있게)
   const few=n<=5,layers=few?n:Math.min(n,20),off=few?4:1.4,ext=Math.round((layers-1)*off);let under='';
@@ -967,27 +977,34 @@ function _renderSetup(){
 
 /* ---------- 게임 화면 ---------- */
 let SIG=null;
+function animBusy(){return !!(UI.fxBusy||TRAY.busy||performance.now()<(UI.animEnd||0))}
 function stripHTML(){
-  const top=Math.max(...G.players.map(P=>P.eggs)),o={};let q=G.first!=null?G.first:0;
+  const EG=G.players.map((P,i)=>UI.eggShow?UI.eggShow[i]:P.eggs),top=Math.max(...EG),o={};let q=G.first!=null?G.first:0;
   return G.players.map((P,i)=>{const off=NET&&P.pid&&NET.room&&NET.room.players.some(x=>x.pid===P.pid&&!x.ai&&x.on===false);
-    return `<div class="pc ${G.cur===i&&G.phase!=='end'?'cur':''}" id="pc${i}" data-px="${esc(P.pid||'')}"><div class="pn">${P.tur.map(t=>`<i class="sw" style="background:${TCOL[G.tur[t].col]}"></i>`).join('')}<span>${P.ai&&G.n<6?'🤖':''}${esc(pname(i))}${off?'📴':''}</span>${top>0&&P.eggs===top?'<b class="crn">👑</b>':''}</div>
-      <div class="pm">🥚 ${P.eggs}</div><div class="pd">🃏 ${P.cards.length}장</div></div>`}).join('');
+    return `<div class="pc ${G.cur===i&&G.phase!=='end'?'cur':''}" id="pc${i}" data-px="${esc(P.pid||'')}"><div class="pn">${P.tur.map(t=>`<i class="sw" style="background:${TCOL[G.tur[t].col]}"></i>`).join('')}<span>${P.ai&&G.n<6?'🤖':''}${esc(pname(i))}${off?'📴':''}</span>${top>0&&EG[i]===top?'<b class="crn">👑</b>':''}</div>
+      <div class="pm">🥚 ${UI.eggShow?UI.eggShow[i]:P.eggs}</div><div class="pd">🃏 ${UI.cardShow?UI.cardShow[i]:P.cards.length}장</div></div>`}).join('');
 }
 function ctlHTML(){
-  const ph=G.phase,watch=NET&&NET.watch,dec=ph==='roll'?decider(G):-1,M=G.players[ME];
+  const ph=G.phase,watch=NET&&NET.watch,M=G.players[ME];
+  if(animBusy())return `<div class="waitp">${TRAY.busy?'🎲 굴리는 중…':'🐢 …'}</div>`;
+  const dec=ph==='roll'?decider(G):-1,who=actor(G);
   const ds=G.dice||[],sum=ds.reduce((a,b)=>a+b,0),n=ds.length;
   let info='';
   if(ph==='roll'&&n)info=`<div class="dsum">${n>1?`${ds.join(' + ')} = <b>${sum}</b> × ${n}`:`<b>${sum}</b>`} → <b class="go">${sum*n}칸</b></div>`;
   else if(G.show&&G.show.bust&&ph!=='end')info=`<div class="dsum bx">💥 ${G.show.dice.join(' + ')} = ${G.show.dice.reduce((a,b)=>a+b,0)} · 7을 넘어 뗏목으로</div>`;
   let c='';
+  const btns=(lab1,lab2,on1,on2)=>`<div class="acts2"><button class="roll" data-a="roll" ${on1?'':'disabled'}>${lab1}</button><button class="stop" data-a="stop" ${on2?'':'disabled'}>${lab2}</button></div>`;
+  const rl='🎲 '+(n?['','두','세'][n]+' 번째 굴리기':'굴리기'),sl=`✋ 멈추고 ${n?sum*n+'칸 ':''}이동`;
+  const prob=G.opts.prob!==false&&n&&n<3?`<div class="bp">다음 주사위 실패 확률 <b>${Math.round(Math.max(0,sum-1)/6*100)}%</b></div>`:'';
+  const ctrl=ph==='roll'&&n&&dec!==G.cur;
   if(ph==='end')c=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(TRAY.busy)c=`<div class="waitp">🎲 굴리는 중…</div>`;
   else if(ph==='pick'&&G.cur===ME&&!watch)c=`<div class="pick"><span>움직일 거북이</span>${G.todo.map(t=>{const T=G.tur[t];return `<button data-a="pickt" data-t="${t}"><svg viewBox="-16 -20 32 36">${turtleSVG(TCOL[T.col])}<text x="0" y="3.6" text-anchor="middle" font-size="9" font-weight="900" fill="#fff" stroke="rgba(0,0,0,.55)" stroke-width=".7" paint-order="stroke">${T.k+1}</text></svg><small>${T.pos?T.pos+'번 칸':'뗏목'}</small></button>`}).join('')}</div>`;
-  else if(ph==='roll'&&dec===ME&&!watch){
-    const p=Math.max(0,sum-1)/6,mov=G.tur[G.mv],own=mov.o===ME;
-    c=`${!own||G.cur!==ME?`<div class="note">${G.cur===ME?'':`<b>${esc(pname(G.cur))}</b>님 거북이를 `}맨 위 거북이 주인으로서 정합니다</div>`:''}<div class="acts2"><button class="roll" data-a="roll" ${n>=3?'disabled':''}>🎲 ${n?['','두','세'][n]+' 번째 굴리기':'굴리기'}</button><button class="stop" data-a="stop" ${n?'':'disabled'}>✋ 멈추고 ${n?sum*n+'칸 ':''}이동</button></div>
-      ${G.opts.prob!==false&&n&&n<3?`<div class="bp">다음 주사위 실패 확률 <b>${Math.round(p*100)}%</b></div>`:''}`;
-  }else{const who=ph==='pick'?G.cur:dec;c=`<div class="waitp">${esc(pname(who))}님${ph==='roll'&&who!==G.cur?`(맨 위 거북이)`:''} 차례…</div>`}
+  else if(ctrl&&!watch&&dec===ME&&!G.req)c=`<div class="note">내 거북이가 맨 위에 있습니다. <b>${esc(pname(G.cur))}</b>님이 누를 버튼을 고르세요</div>${btns(rl,sl,n<3,true)}${prob}`;
+  else if(ctrl&&!watch&&dec===ME&&G.req)c=`<div class="waitp">${G.req==='roll'?'🎲 굴리기':'✋ 멈추고 이동'}를 골랐습니다 · ${esc(pname(G.cur))}님이 누르기를 기다리는 중…</div>`;
+  else if(ctrl&&!watch&&G.cur===ME&&G.req)c=`<div class="note">맨 위 거북이 주인 <b>${esc(pname(dec))}</b>님이 <b>${G.req==='roll'?'굴리기':'멈추고 이동'}</b>를 골랐습니다</div>${btns(rl,sl,G.req==='roll',G.req==='stop')}`;
+  else if(ctrl&&!watch&&G.cur===ME)c=`<div class="note">맨 위 거북이 주인 <b>${esc(pname(dec))}</b>님이 고르는 중…</div>${btns(rl,sl,false,false)}`;
+  else if(ph==='roll'&&who===ME&&!watch)c=`${btns(rl,sl,n<3,n>0)}${prob}`;
+  else c=`<div class="waitp">${esc(pname(who))}님${ctrl&&!G.req?'(맨 위 거북이)이 고르는':''} 차례…</div>`;
   return info+c;
 }
 function render(){
@@ -1010,7 +1027,7 @@ function render(){
   if(UI.sheet&&['end'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
 }
-function onDieSettled(){render();schedule()}
+function onDieSettled(){render();schedule();const r=()=>{if(!G)return;if(animBusy()){setTimeout(r,120);return}render()};setTimeout(r,120)}
 function rulesHTML(){
   return `<h4>목표</h4>해변(🥚 21번 칸)에 멈추거나 지나갈 때마다 알 카드를 받습니다. 게임이 끝났을 때 <b>알이 가장 많은 플레이어</b>가 승리합니다(같으면 카드가 많은 쪽).
     <h4>내 차례</h4><ul><li>주사위를 <b>하나씩</b> 굴립니다. 최대 3개까지.</li><li>멈추면 <b>합 × 굴린 개수</b>만큼 이동합니다. (예: 4+2 → 6×2 = 12칸)</li><li>합이 <b>7을 넘으면</b> 그 거북이는 뗏목으로 돌아갑니다.</li></ul>
@@ -1061,14 +1078,18 @@ function animBust(e,delay){
   return delay+900;
 }
 function flyEgg(p,v,delay){
-  setTimeout(()=>{const src=$('#egg .eggc'),dst=$('#pc'+p);if(!src||!dst){sfx('egg');return}
+  setTimeout(()=>{UI.eggPile=UI.eggPileQ&&UI.eggPileQ.shift()||null;const eg=$('#egg');if(eg)eg.innerHTML=eggHTML();const src=$('#egg .eggc'),dst=$('#pc'+p);if(!src||!dst){sfx('egg');return}
     const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),d=document.createElement('div');d.className='eggfly';d.textContent='🥚'+v;
     d.style.left=(a.left+a.width/2)+'px';d.style.top=(a.top+a.height/2)+'px';document.body.appendChild(d);
-    d.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${(b.left+b.width/2)-(a.left+a.width/2)}px),calc(-50% + ${(b.top+b.height/2)-(a.top+a.height/2)}px)) scale(.7)`}],{duration:650,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{d.remove();sfx('egg');const el=$('#pc'+p);if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}},delay);
+    d.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:`translate(calc(-50% + ${(b.left+b.width/2)-(a.left+a.width/2)}px),calc(-50% + ${(b.top+b.height/2)-(a.top+a.height/2)}px)) scale(.7)`}],{duration:650,easing:'cubic-bezier(.4,0,.6,1)'}).onfinish=()=>{d.remove();sfx('egg');if(UI.eggShow){UI.eggShow[p]+=v;UI.cardShow[p]++;$('#ps').innerHTML=stripHTML()}const el=$('#pc'+p);if(el){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}}},delay);
 }
 function fxFrom(prev){
   if(prev==null||prev<0)return;
   const evs=G.log.filter(e=>e.n>prev);let t=0;
+  const eggs=evs.filter(e=>e.k==='egg');
+  if(eggs.length){UI.eggShow=G.players.map(P=>P.eggs);UI.cardShow=G.players.map(P=>P.cards.length);eggs.forEach(e=>{UI.eggShow[e.p]-=e.v;UI.cardShow[e.p]--});
+    const n0=(G.deckN!=null?G.deckN:G.deck.length)+eggs.filter(e=>!e.final).length;UI.eggPileQ=[];let k=n0;eggs.forEach(e=>{if(!e.final){UI.eggPileQ.push({n:k-1,top:(G.deckN!=null?G.top:G.deck[0])});k--}});
+    UI.eggPile={n:n0,top:eggs[0].final?7:eggs[0].v}}
   const wait=()=>TRAY.busy?1400:0;
   evs.forEach(e=>{
     if(e.k==='move'){t=animMove(e,Math.max(t,wait()+(e.dice.length===3?250:0)))}
@@ -1078,6 +1099,7 @@ function fxFrom(prev){
     else if(e.k==='end')setTimeout(()=>{if(G&&G.phase==='end'){openSheet('end');const rk=G.rank||rankOf(G);if(rk[0]===ME)sfx('win')}},t+900);
   });
   UI.animEnd=performance.now()+t;
+  setTimeout(()=>{if(!G)return;if(performance.now()>=(UI.animEnd||0)-20){UI.eggShow=null;UI.cardShow=null;UI.eggPile=null;render()}},t+60);
 }
 /* ---------- 진행 ---------- */
 let botT=[],hgT=null;
@@ -1089,10 +1111,10 @@ function doAct(p,a,x){
   afterChange(prev);return true;
 }
 function afterChange(prev){
-  setDeadline();saveG();render();fxFrom(prev);schedule();
+  setDeadline();saveG();UI.fxBusy=true;render();fxFrom(prev);UI.fxBusy=false;render();schedule();
   if(NET)netBroadcast();
 }
-function whoActs(){if(!G||G.phase==='end')return -1;return G.phase==='pick'?G.cur:decider(G)}
+function whoActs(){if(!G)return -1;return actor(G)}
 function setDeadline(){
   if(!G||!isHost())return;
   const w=whoActs();
@@ -1123,7 +1145,7 @@ document.addEventListener('click',e=>{
   if(a==='dimx'){if(e.target===b&&UI.sheet&&!['end'].includes(UI.sheet.k))closeSheet();return}
   if(a!=='traytap')sfx('tap');
   if(NET&&netClick(a,b))return;
-  const watch=NET&&NET.watch,dec=G&&G.phase==='roll'&&decider(G)===ME&&!watch&&!TRAY.busy;
+  const watch=NET&&NET.watch,dec=G&&G.phase==='roll'&&actor(G)===ME&&!watch&&!animBusy();
   switch(a){
   case 'addai':{if(1+CFG.ais.length>=MAXP)return;const used=new Set(CFG.ais);const pool=AINAMES.filter(n=>!used.has(n));CFG.ais.push(pool[Math.floor(Math.random()*pool.length)]||('AI'+(CFG.ais.length+1)));CFG.lv.push(1);saveCfg();renderSetup();break}
   case 'rmai':{if(CFG.ais.length<=1){toast('최소 2명이 필요합니다');return}CFG.ais.splice(+b.dataset.i,1);CFG.lv.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
@@ -1143,8 +1165,8 @@ document.addEventListener('click',e=>{
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'pickt':if(G&&G.phase==='pick'&&G.cur===ME&&!watch)doAct(ME,'pick',+b.dataset.t);break;
-  case 'roll':case 'traytap':if(dec&&G.dice.length<3){unlock();doAct(ME,'roll')}break;
-  case 'stop':if(dec&&G.dice.length)doAct(ME,'stop');break;
+  case 'roll':case 'traytap':if(dec&&G.dice.length<3&&(!G.req||G.req==='roll')){unlock();doAct(ME,'roll')}break;
+  case 'stop':if(dec&&G.dice.length&&(!G.req||G.req==='stop'))doAct(ME,'stop');break;
   }
 });
 document.addEventListener('input',e=>{
@@ -1332,7 +1354,7 @@ function guestOnMsg(d){
     if(first){UI={sheet:null};closeSheet();trayClear();$('#app').innerHTML=''}
     G=d.v;ME=d.seat;
     
-    render();if(!first)fxFrom(prev);
+    UI.fxBusy=!first;render();if(!first)fxFrom(prev);UI.fxBusy=false;render();
   }
 }
 function setHash(){try{history.replaceState(null,'',location.pathname+'#room-'+NET.code)}catch(e){}}
