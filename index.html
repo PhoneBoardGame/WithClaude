@@ -138,6 +138,15 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .seg button{font:inherit;font-size:12.5px;font-weight:800;padding:6px 11px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
 .seg button.on{background:#fff;color:#14233a}
 .game .reqs .s{display:none}
+.game.nofit{box-shadow:inset 0 0 0 999px rgba(0,0,0,.45)}
+.game.nofit .ic,.game.nofit .tx>b,.game.nofit .desc,.game.nofit .tag,.game.nofit .np~span,.game.nofit .acts{opacity:.4;filter:grayscale(1)}
+.game.nofit .np{background:#c53030!important;color:#fff}
+.game .np.bad{background:#c53030!important;color:#fff}
+.game [disabled]{opacity:.45;pointer-events:none}
+.game .lvl{display:block;text-align:center;font-size:10.5px;font-weight:900;letter-spacing:.2px;padding:2px 0;border-radius:8px;white-space:nowrap}
+.game .lvl.lv0{color:#9ff3c8}.game .lvl.lv1{color:#c8f39f}.game .lvl.lv2{color:#ffe08a}.game .lvl.lv3{color:#ffb07a}.game .lvl.lv4{color:#ff8a8a}
+.list.grid .game .lvl{display:none}
+
 .vbr{display:flex;align-items:center;gap:6px}
 .sortb{font:inherit;font-size:12.5px;font-weight:900;min-width:52px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;line-height:1}
 .sortb:active{transform:scale(.95)}
@@ -188,7 +197,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="kraken.html">
       <span class="ic">🐙</span>
       <span class="tx"><b>노 터치 크라켄</b><span class="desc">보물은 찾고, 크라켄은 피하라!</span>
-        <span class="meta"><span class="mr"><span>👥 4~8명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">마피아</span><span class="tag">블러핑</span><span class="tag">팀전</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 4~8명</span><span>⏱ 10~20분</span></span><span class="mr"><span class="tag">마피아</span><span class="tag">블러핑</span><span class="tag">팀전</span></span></span></span></a>
       <div class="acts"><a class="go" href="kraken.html">플레이</a><a class="tut" href="tutorial.html#kraken">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -196,7 +205,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="loveletter.html">
       <span class="ic">💌</span>
       <span class="tx"><b>러브레터</b><span class="desc">공주의 편지를 받을 사람은 누구?</span>
-        <span class="meta"><span class="mr"><span>👥 2~6명</span><span>⏱ 20분</span></span><span class="mr"><span class="tag">추리</span><span class="tag">견제</span><span class="tag">탈락전</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~6명</span><span>⏱ 15~30분</span></span><span class="mr"><span class="tag">추리</span><span class="tag">견제</span><span class="tag">탈락전</span></span></span></span></a>
       <div class="acts"><a class="go" href="loveletter.html">플레이</a><a class="tut" href="tutorial.html#loveletter">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -204,7 +213,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="celestia.html">
       <span class="ic">🎈</span>
       <span class="tx"><b>셀레스티아</b><span class="desc">끝까지 비행선에 남을 용기는?</span>
-        <span class="meta"><span class="mr"><span>👥 2~6명</span><span>⏱ 30분</span></span><span class="mr"><span class="tag">배짱</span><span class="tag">눈치</span><span class="tag">모험</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~6명</span><span>⏱ 20~40분</span></span><span class="mr"><span class="tag">배짱</span><span class="tag">눈치</span><span class="tag">모험</span></span></span></span></a>
       <div class="acts"><a class="go" href="celestia.html">플레이</a><a class="tut" href="tutorial.html#celestia">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -212,7 +221,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="darkhorse.html">
       <span class="ic">🏇</span>
       <span class="tx"><b>다크호스</b><span class="desc">몰래 쥔 마권, 내 말을 1등으로!</span>
-        <span class="meta"><span class="mr"><span>👥 2~6명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">경주</span><span class="tag">베팅</span><span class="tag">견제</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span><span class="mr"><span class="tag">경주</span><span class="tag">베팅</span><span class="tag">견제</span></span></span></span></a>
       <div class="acts"><a class="go" href="darkhorse.html">플레이</a><a class="tut" href="tutorial.html#darkhorse">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -220,7 +229,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="davinci.html">
       <span class="ic">🔢</span>
       <span class="tx"><b>다빈치 코드</b><span class="desc">숨겨진 숫자를 추리해 코드를 깨라!</span>
-        <span class="meta"><span class="mr"><span>👥 2~4명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">추리</span><span class="tag">숫자</span><span class="tag">기억력</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~4명</span><span>⏱ 10~20분</span></span><span class="mr"><span class="tag">추리</span><span class="tag">숫자</span><span class="tag">기억력</span></span></span></span></a>
       <div class="acts"><a class="go" href="davinci.html">플레이</a><a class="tut" href="tutorial.html#davinci">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -228,7 +237,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="ciao.html">
       <span class="ic">🌉</span>
       <span class="tx"><b>챠오챠오</b><span class="desc">나만 본 주사위, 믿을까 말까?</span>
-        <span class="meta"><span class="mr"><span>👥 2~4명</span><span>⏱ 20분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">경주</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~4명</span><span>⏱ 15~25분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">경주</span></span></span></span></a>
       <div class="acts"><a class="go" href="ciao.html">플레이</a><a class="tut" href="tutorial.html#ciao">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -236,7 +245,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="skullking.html">
       <span class="ic">🏴‍☠️</span>
       <span class="tx"><b>스컬킹</b><span class="desc">몇 판 이길지, 정확히 맞혀라!</span>
-        <span class="meta"><span class="mr"><span>👥 2~8명</span><span>⏱ 30분</span></span><span class="mr"><span class="tag">트릭테이킹</span><span class="tag">예측</span><span class="tag">눈치</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~8명</span><span>⏱ 30~60분</span></span><span class="mr"><span class="tag">트릭테이킹</span><span class="tag">예측</span><span class="tag">눈치</span></span></span></span></a>
       <div class="acts"><a class="go" href="skullking.html">플레이</a><a class="tut" href="tutorial.html#skullking">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -244,7 +253,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="coyote.html">
       <span class="ic">🐺</span>
       <span class="tx"><b>코요테</b><span class="desc">내 카드만 안 보여! 합계를 넘기지 말고 불러라</span>
-        <span class="meta"><span class="mr"><span>👥 2~10명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">눈치</span><span class="tag">암산</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~10명</span><span>⏱ 10~25분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">눈치</span><span class="tag">암산</span></span></span></span></a>
       <div class="acts"><a class="go" href="coyote.html">플레이</a><a class="tut" href="tutorial.html#coyote">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -252,7 +261,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="coup.html">
       <span class="ic">⚜️</span>
       <span class="tx"><b>쿠</b><span class="desc">역할을 사칭하고, 의심하고, 살아남아라</span>
-        <span class="meta"><span class="mr"><span>👥 2~6명</span><span>⏱ 15분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">심리전</span><span class="tag">탈락전</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">심리전</span><span class="tag">탈락전</span></span></span></span></a>
       <div class="acts"><a class="go" href="coup.html">플레이</a><a class="tut" href="tutorial.html#coup">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -260,7 +269,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="lasvegas.html">
       <span class="ic">🎰</span>
       <span class="tx"><b>라스베가스</b><span class="desc">주사위를 던지고, 카지노의 돈을 차지하라</span>
-        <span class="meta"><span class="mr"><span>👥 2~5명</span><span>⏱ 30분</span></span><span class="mr"><span class="tag">주사위</span><span class="tag">베팅</span><span class="tag">견제</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~5명</span><span>⏱ 20~40분</span></span><span class="mr"><span class="tag">주사위</span><span class="tag">베팅</span><span class="tag">견제</span></span></span></span></a>
       <div class="acts"><a class="go" href="lasvegas.html">플레이</a><a class="tut" href="tutorial.html#lasvegas">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -268,7 +277,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="flip7.html">
       <span class="ic">🃏</span>
       <span class="tx"><b>플립 7</b><span class="desc">같은 숫자를 두 번 뒤집지 마라</span>
-        <span class="meta"><span class="mr"><span>👥 2~8명</span><span>⏱ 20분</span></span><span class="mr"><span class="tag">배짱</span><span class="tag">확률</span><span class="tag">견제</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~8명</span><span>⏱ 15~30분</span></span><span class="mr"><span class="tag">배짱</span><span class="tag">확률</span><span class="tag">견제</span></span></span></span></a>
       <div class="acts"><a class="go" href="flip7.html">플레이</a><a class="tut" href="tutorial.html#flip7">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -276,7 +285,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <a class="main" href="mahe.html">
       <span class="ic">🐢</span>
       <span class="tx"><b>마헤</b><span class="desc">주사위 합이 7을 넘지 않게, 해변까지 헤엄쳐라</span>
-        <span class="meta"><span class="mr"><span>👥 2~7명</span><span>⏱ 20분</span></span><span class="mr"><span class="tag">주사위</span><span class="tag">배짱</span><span class="tag">업기</span></span></span></span></a>
+        <span class="meta"><span class="mr"><span class="np">👥 2~7명</span><span>⏱ 15~30분</span></span><span class="mr"><span class="tag">주사위</span><span class="tag">배짱</span><span class="tag">업기</span></span></span></span></a>
       <div class="acts"><a class="go" href="mahe.html">플레이</a><a class="tut" href="tutorial.html#mahe">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -1623,6 +1632,11 @@ module.exports = QRCode;
 };
 return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
 </script>
+<script>window.GMETA={"kraken": {"min": 4, "max": 8, "t1": 10, "t2": 20, "d": 1}, "loveletter": {"min": 2, "max": 6, "t1": 15, "t2": 30, "d": 1}, "celestia": {"min": 2, "max": 6, "t1": 20, "t2": 40, "d": 1}, "darkhorse": {"min": 2, "max": 6, "t1": 10, "t2": 20, "d": 2}, "davinci": {"min": 2, "max": 4, "t1": 10, "t2": 20, "d": 1}, "ciao": {"min": 2, "max": 4, "t1": 15, "t2": 25, "d": 0}, "skullking": {"min": 2, "max": 8, "t1": 30, "t2": 60, "d": 3}, "coyote": {"min": 2, "max": 10, "t1": 10, "t2": 25, "d": 0}, "coup": {"min": 2, "max": 6, "t1": 10, "t2": 20, "d": 2}, "lasvegas": {"min": 2, "max": 5, "t1": 20, "t2": 40, "d": 0}, "flip7": {"min": 2, "max": 8, "t1": 15, "t2": 30, "d": 0}, "mahe": {"min": 2, "max": 7, "t1": 15, "t2": 30, "d": 1}};
+window.LVN=['very easy','easy','medium','hard','very hard'];
+/* 인원에 따른 한 판 시간(최소 인원 → 최소 시간, 최대 인원 → 최대 시간) */
+window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t2)/2;n=Math.max(m.min,Math.min(m.max,n));return m.max>m.min?m.t1+(m.t2-m.t1)*(n-m.min)/(m.max-m.min):m.t1};
+</script>
 <script>/* ================= 로비: 초대·준비·요청·함께 이동 =================
    연결: MQTT 중계 서버(공개). 방장이 방 상태를 보관(retain)해서 늦게 온 사람도 바로 받음.
    게임 이동: 방장은 game.html?pbg=host&code=XXXX&name=…, 참가자는 ?pbg=join&code=XXXX&name=… */
@@ -1789,6 +1803,7 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
   window.addEventListener('message',function(e){if(e.data==='pbg-close-tutorial')closeTut()});
 
   function setH(el,h){if(el&&el.__h!==h){el.__h=h;el.innerHTML=h}}
+  window.pbgRoomN=function(){return L.role?L.members.length:0};
   function render(){
     var box=$('#lobby'),inRoom=!!L.role,now=Date.now();
     document.querySelector('.list').classList.toggle('inroom',inRoom);
@@ -1815,16 +1830,23 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
         if(L.role==='host')h+='<button class="go" data-a="play" data-g="'+g+'">플레이</button>';
         h+='<button class="req'+(mine?' on':'')+'" data-a="req" data-g="'+g+'">'+(mine?'<span class="e">🙋 </span>요청함':'요청')+'</button>';
       }
+      var M=GMETA[g]||{},nN=inRoom?L.members.length:0,bad=inRoom&&M.min&&(nN<M.min||nN>M.max);
+      if(bad)h=h.replace(/<(button|a) class="(go|req[^"]*)"/g,'<$1 disabled class="$2"').replace(/href="[^"]*\.html" data-a="play"/,'data-a="play"');
       h+='<a class="tut" href="tutorial.html#'+g+'" data-a="tut" data-g="'+g+'">튜토리얼</a>';
+      if(M.d!=null)h+='<span class="lvl lv'+M.d+'">'+LVN[M.d]+'</span>';
       setH(acts,h);
+      card.classList.toggle('nofit',!!bad);
+      var np=card.querySelector('.np');if(np){np.classList.toggle('bad',!!bad);np.title=bad?'지금 '+nN+'명이라 할 수 없어요':''}
       var who=inRoom?L.members.filter(function(m){return (m.req||[]).indexOf(g)>=0}).map(function(m){return m.name}):[];
       reqs.classList.toggle('on',who.length>0);setH(reqs,who.length?'<span class="l">🙋 '+who.length+'명 · '+esc(who.join(', '))+'</span><span class="s" title="'+esc(who.join(', '))+'">🙋'+who.length+'</span>':'');
       card.querySelector('.main').setAttribute('data-a','main');card.querySelector('.main').setAttribute('data-g',g);
     });
+    var rn=inRoom?L.members.length:0;if(render._n!==rn){render._n=rn;if(window.pbgResort)setTimeout(window.pbgResort,0)}
   }
   document.addEventListener('click',function(e){
     var b=e.target.closest('[data-a]');if(!b)return;
     var a=b.dataset.a,g=b.dataset.g;
+    if((a==='play'||a==='req'||a==='main')&&b.closest('.game.nofit')){e.preventDefault();var M0=GMETA[g]||{};toast('이 게임은 '+M0.min+'~'+M0.max+'명만 할 수 있어요 (지금 '+L.members.length+'명)');return}
     try{HubSound.unlock()}catch(x){}
     if(a==='invite'){e.preventDefault();askName('내 닉네임','방 만들기',function(n){L.name=n;L.req=[];startHost(code4());setTimeout(showInvite,300)});return}
     if(a==='qr'){showInvite();return}
@@ -1876,16 +1898,17 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
 /* 게임 목록 정렬: ㄱㄴㄷ(가나다) → ⏱(플레이 시간 짧은 순) → ★(최근 플레이 순) — 휴대폰에 기억 */
 (function(){
   var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
-  var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
+  var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['lv','Lv','난이도순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
   var EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi',mahe:'Mahé'};
   var games=Array.prototype.slice.call(list.querySelectorAll('.game'));games.forEach(function(g,i){g.dataset.ord=i});
   function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
-  function mins(g){var m=(g.querySelector('.meta')||g).textContent.match(/⏱\s*(\d+)/);return m?+m[1]:999}
+  function mins(g){var n=0;try{n=(window.pbgRoomN&&window.pbgRoomN())||0}catch(e){}return gTime(g.dataset.game,n)}
   function rec(){try{return JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){return {}}}
   function apply(m){
     var R=rec(),arr=games.slice();
     arr.sort(function(a,b){
       if(m==='time'){var d=mins(a)-mins(b);if(d)return d}
+      if(m==='lv'){var dl=((GMETA[a.dataset.game]||{}).d||0)-((GMETA[b.dataset.game]||{}).d||0);if(dl)return dl}
       if(m==='recent'){var d2=(R[b.dataset.game]||0)-(R[a.dataset.game]||0);if(d2)return d2}
       if(m==='eng'){var ea=EN[a.dataset.game]||name(a),eb=EN[b.dataset.game]||name(b);return ea.localeCompare(eb,'en')}
       return name(a).localeCompare(name(b),'ko')});
@@ -1893,7 +1916,7 @@ return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
     var x=MODES.filter(function(z){return z[0]===m})[0]||MODES[0];btn.innerHTML=x[1]+'<i>↓</i>';btn.title=x[2];btn.setAttribute('aria-label','정렬: '+x[2]);
   }
   var cur='abc';try{cur=localStorage.getItem(K)||'abc'}catch(e){}
-  apply(cur);
+  apply(cur);window.pbgResort=function(){if(cur==='time')apply(cur)};
   btn.addEventListener('click',function(){var i=MODES.findIndex(function(z){return z[0]===cur});cur=MODES[(i+1)%MODES.length][0];try{localStorage.setItem(K,cur)}catch(e){}apply(cur);
     try{HubSound.sfx('on')}catch(e){}
     var t=document.createElement('div');t.className='toast';t.textContent=(MODES.filter(function(z){return z[0]===cur})[0][2]);document.body.appendChild(t);setTimeout(function(){t.remove()},1300)});
