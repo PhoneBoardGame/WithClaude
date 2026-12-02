@@ -887,7 +887,7 @@ function traySync(fresh){
     nw.forEach(D=>placeDie(D,D.F[0],s));
     TRAY.raf=requestAnimationFrame(step);
   }
-  t.classList.toggle('bust',!!S.bust);
+  t.classList.toggle('bust',!!S.bust&&!TRAY.busy);
 }
 /* ---------- 섬 판 ---------- */
 const BW=360,BH=390;
