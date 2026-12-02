@@ -185,6 +185,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pc .pm.pop{animation:pmp .45s ease}
 @keyframes pmp{0%{transform:scale(1)}40%{transform:scale(1.3);color:#fff6c2;text-shadow:0 0 10px var(--gold)}100%{transform:scale(1)}}
 .pc .pm{display:inline-block;transform-origin:left center}
+.pc .crn{font-size:11px;flex:0 0 auto;margin-left:-1px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -968,9 +969,10 @@ function render(){
   if(!canPlace)UI.sel=null;
   const faces={};if(G.roll)G.roll.vals.forEach(d=>{const o=faces[d.v]||(faces[d.v]={own:0,neu:0});d.o===NEU?o.neu++:o.own++});
   // 플레이어
+  const MON=G.players.map((P,i)=>UI.pa&&UI.pa.seq===G.seq?UI.pa.shown[i]:P.money),TOP=Math.max(...MON);
   const order={};{let q=G.starter;for(let k=1;k<=G.n;k++){order[q]=k;q=(q+1)%G.n}}
   const ps=G.players.map((P,i)=>{const off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
-    return `<div class="pc ${G.cur===i&&(ph==='roll'||ph==='place')?'cur':''}" data-px="${esc(P.pid||'')}"><span class="ord">${order[i]}</span><div class="pn"><i class="sw" style="background:${PCOL[i]}"></i><span>${P.ai?'🤖':''}${esc(pname(i))}${off?'📴':''}</span></div>
+    return `<div class="pc ${G.cur===i&&(ph==='roll'||ph==='place')?'cur':''}" data-px="${esc(P.pid||'')}"><span class="ord">${order[i]}</span><div class="pn"><i class="sw" style="background:${PCOL[i]}"></i><span>${P.ai?'🤖':''}${esc(pname(i))}${off?'📴':''}</span>${TOP>0&&MON[i]===TOP?'<b class="crn">👑</b>':''}</div>
       <div class="pm" id="pm${i}">${won(UI.pa&&UI.pa.seq===G.seq?UI.pa.shown[i]:P.money)}</div><div class="pd">🎲${P.dice}${P.neu?` <span style="opacity:.8">⚪${P.neu}</span>`:''}</div></div>`}).join('');
   // 카지노
   const cas=G.cas.map((C,i)=>{const f=i+1,ents=casRank(C),fx=faces[f];
@@ -982,8 +984,8 @@ function render(){
     const just=G.last&&G.last.f===f&&UI.justSeq===G.seq?'just':'';
     return `<div class="cs ${cls} ${just}" data-cas="${f}" ${canPlace&&fx?'data-a="cas"':''}><div class="cn">${casIcon(f)}</div><div class="cr"><div class="bl ${C.bills.length>3?'many':''}">${bills}</div><div class="dg">${dice}${pv}</div></div></div>`}).join('');
   // 아래
-  const rk=rankNow(),myRank=rk.indexOf(ME)+1;
-  const info=`<div class="myinfo">💰 내 돈 <b>${won(M.money)}</b><span>·</span><span>${myRank}등</span><span>·</span><span>🎲 ${M.dice}${M.neu?` ⚪${M.neu}`:''}</span></div>`;
+  const myRank=1+MON.filter(v=>v>MON[ME]).length;
+  const info=`<div class="myinfo">💰 내 돈 <b>${won(MON[ME])}</b>${TOP>0?`<span>·</span><span>${myRank===1?'👑 ':''}${myRank}등</span>`:''}<span>·</span><span>🎲 ${M.dice}${M.neu?` ⚪${M.neu}`:''}</span></div>`;
   let ctl;
   if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='pay')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showpay">💰 정산 보기</button></div>`;
@@ -1081,7 +1083,7 @@ function payAnim(){
       const t=document.getElementById('pm'+st.o),tr=t?t.getBoundingClientRect():{left:r.left,top:0,width:0,height:0};
       const dx=tr.left+tr.width/2-(r.left+r.width/2),dy=tr.top+tr.height/2-(r.top+r.height/2);
       const an=fl.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx*.5}px,${dy*.5-30}px) scale(1.35)`,offset:.45},{transform:`translate(${dx}px,${dy}px) scale(.7)`,opacity:.9}],{duration:520,easing:'cubic-bezier(.4,0,.6,1)'});
-      an.onfinish=()=>{fl.remove();if(!UI.pa||G.seq!==seq)return;UI.pa.shown[st.o]+=st.b;const m=document.getElementById('pm'+st.o);if(m){m.textContent=won(UI.pa.shown[st.o]);m.classList.remove('pop');void m.offsetWidth;m.classList.add('pop')}sfx('coin')};
+      an.onfinish=()=>{fl.remove();if(!UI.pa||G.seq!==seq)return;UI.pa.shown[st.o]+=st.b;render();const m=document.getElementById('pm'+st.o);if(m){m.classList.add('pop')}sfx('coin')};
     }else{
       const an=fl.animate([{transform:'translateX(0)',opacity:1},{transform:'translateX(-90px)',opacity:0}],{duration:420,easing:'ease-in'});
       an.onfinish=()=>fl.remove();
