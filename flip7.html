@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fc7.pk{cursor:pointer;outline:2px dashed rgba(255,255,255,.6);outline-offset:2px}
 .fc7.pk.on{outline:3px solid var(--gold)}
 /* 다른 플레이어 */
-.opps{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:2px 8px 4px}
+.opps{flex:0 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:2px 8px 4px}
 .op{border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:4px 8px 5px;position:relative;transition:border-color .15s}
 .op.cur{border-color:var(--gold);background:rgba(255,210,63,.12);box-shadow:0 0 10px rgba(255,210,63,.3)}
 .op.bust{opacity:.55}
@@ -137,13 +137,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .op .cl .fc7{--w:21px}
 .op .cl .emp{font-size:11px;color:var(--mute)}
 /* 가운데 */
-.ctr{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:6px 12px;margin:0 8px;border-radius:14px;background:rgba(0,0,0,.25);min-height:96px}
+.ctr{flex:0 0 auto;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:8px 8px 10px;margin:0 8px;border-radius:14px;background:rgba(0,0,0,.25);min-height:128px}
+.ctr .sd{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.ctr .sd .now{min-height:61px;display:flex;align-items:center}
+.ctr .sd .now .fc7{--w:44px}
+.ctr .sd.R .cap b{color:#7ef0ff}
 .deck{position:relative;flex:0 0 auto}
 .deck .fc7{--w:46px}
 .deck .dn{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:10.5px;font-weight:900;background:#06131f;border:1px solid var(--line);border-radius:7px;padding:0 5px;white-space:nowrap}
-.now{flex:0 0 auto;min-width:50px;display:flex;justify-content:center}
-.now .fc7{--w:50px}
-.cap{flex:1;min-width:0;font-size:13px;font-weight:800;line-height:1.45;text-align:center}
+.cap{min-width:0;font-size:12.5px;font-weight:800;line-height:1.45;text-align:center}
 .cap small{display:block;color:var(--mute);font-weight:700;font-size:11.5px}
 .cap b{color:var(--gold)}
 .cap .bx{color:#ff8080}
@@ -193,6 +195,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opps.cmp .op .cl{flex:1;margin-top:0;min-height:26px}
 .opps.cmp .op .cl .fc7{--w:19px}
 .opps.cmp .op .nm{max-width:none;flex:1 1 auto;min-width:0}
+.midw{flex:1 0 auto;display:flex;align-items:center;min-height:140px}
+.midw .ctr{flex:1}
+.ctr .sd .now .fc7{--w:52px}
+.ctr .sd .now{min-height:72px}
+.deck .fc7{--w:54px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1083,13 +1090,15 @@ function render(){
       <div class="oh"><span class="ord">${ord[i]}</span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span>${top>0&&P.total===top?'👑':''}${stHTML(i,G.n>=6)}<span class="tt">${P.total}점</span><span class="rs">+${rs}</span></div>
       <div class="cl">${lineHTML(i)}</div></div>`}).join('');
   // 가운데
-  const ev=UI.last;let now='',cap='';
-  if(pm){const k=G.pend.k,c=G.pend.c;now=cardHTML(c);
-    cap=k==='mod'?`<b>${esc(cardName(c))}</b>${jong(cardName(c))?'을':'를'} 줄 플레이어를 고르세요`:k==='giveSC'?'<b>세컨드 찬스</b>를 줄 플레이어를 고르세요':k==='swap'?(UI.pick&&UI.pick.a!=null?'바꿀 <b>두 번째 카드</b>를 고르세요<small>다른 플레이어의 카드</small>':'바꿀 <b>첫 번째 카드</b>를 고르세요'):k==='steal'?(UI.pick&&UI.pick.c!=null?'카드를 <b>받을 플레이어</b>를 고르세요':'옮길 <b>카드</b>를 고르세요'):k==='discard'?'버릴 <b>카드</b>를 고르세요':`<b>${ACTN[k]}</b> 대상을 고르세요`}
-  else if(G.pend){now=cardHTML(G.pend.c);cap=`<b>${esc(pname(G.pend.p))}</b>${G.pend.p===ME?'':'님이'} ${esc(cardName(G.pend.c))} 대상을 고르는 중…`}
-  else if(ev){now=ev.c?cardHTML(ev.c):'';cap=ev.t}
-  else cap=ph==='turn'?`<b>${esc(pname(G.cur))}</b>${G.cur===ME?'':'님'} 차례`:'';
-  const ctr=`<div class="ctr"><div class="deck">${cardHTML(null)}<span class="dn">${deckLen()}장</span></div><div class="now">${now}</div><div class="cap">${cap}</div></div>`;
+  let nl='',cl='',nr='',cr='';
+  if(pm){const k=G.pend.k,c=G.pend.c;nr=cardHTML(c);
+    cr=k==='mod'?`<b>${esc(cardName(c))}</b>${jong(cardName(c))?'을':'를'} 줄 플레이어를 고르세요`:k==='giveSC'?'<b>세컨드 찬스</b>를 줄 플레이어를 고르세요':k==='swap'?(UI.pick&&UI.pick.a!=null?'바꿀 <b>두 번째 카드</b>를 고르세요<small>다른 플레이어의 카드</small>':'바꿀 <b>첫 번째 카드</b>를 고르세요'):k==='steal'?(UI.pick&&UI.pick.c!=null?'카드를 <b>받을 플레이어</b>를 고르세요':'옮길 <b>카드</b>를 고르세요'):k==='discard'?'버릴 <b>카드</b>를 고르세요':`<b>${ACTN[k]}</b> 대상을 고르세요`}
+  else if(UI.lastR){nr=UI.lastR.c?cardHTML(UI.lastR.c):'';cr=UI.lastR.t}
+  else if(myTurn)cr='<b>내</b> 차례';
+  if(G.pend&&G.pend.p!==ME){nl=cardHTML(G.pend.c);cl=`<b>${esc(pname(G.pend.p))}</b>님이 ${esc(cardName(G.pend.c))} 대상을 고르는 중…`}
+  else if(UI.lastL){nl=UI.lastL.c?cardHTML(UI.lastL.c):'';cl=UI.lastL.t}
+  else if(ph==='turn'&&G.cur!==ME)cl=`<b>${esc(pname(G.cur))}</b>님 차례`;
+  const ctr=`<div class="ctr"><div class="sd L"><div class="now">${nl}</div><div class="cap">${cl}</div></div><div class="deck">${cardHTML(null)}<span class="dn">${deckLen()}장</span></div><div class="sd R"><div class="now">${nr}</div><div class="cap">${cr}</div></div></div>`;
   // 나
   const mtg=vt.includes(ME),rs=ph==='rend'||ph==='end'?(G.res?G.res.sc[ME]:0):liveScore(ME);
   let ctl;
@@ -1106,7 +1115,7 @@ function render(){
   $('#app').innerHTML=`<div class="game ${G.opts.spicy?'spicy':''}">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>라운드 ${G.round}</b> · 🎯${G.opts.goal}${G.opts.spicy?' 🌶':''}</span>${hgHTML}${G.opts.count!==false?'<button class="ib cnt" data-a="count" aria-label="카운팅">📊</button>':''}</div>
    <div class="opps ${G.n>=6?'cmp':''}">${opps}</div>
-   ${ctr}
+   <div class="midw">${ctr}</div>
    <div class="mine ${mtg?'tgt':''}" style="padding-top:6px"><div class="myc ${(ph==='turn'&&G.cur===ME&&!G.pend)||(G.pend&&G.pend.p===ME)?'cur':''}" ${mtg?`data-a="tgt" data-p="${ME}"`:''}>
      <div class="myh"><span>나</span>${top>0&&M.total===top?'👑':''}${stHTML(ME)}<span class="tt">${M.total}점</span><span class="rs">+${rs}</span></div>
      <div class="myl">${lineHTML(ME,1)}</div></div>${ctl}${bp}${help}</div></div>`;
@@ -1235,11 +1244,11 @@ function evText(e){
 let FEED=[];
 function feedNext(){
   if(!FEED.length){feedT=null;return}
-  const x=FEED.shift();UI.last=x;
+  const x=FEED.shift();if(x.side==='R')UI.lastR=x;else UI.lastL=x;
   if(x.snd)sfx(x.snd);if(x.fx==='bust'){const d=document.createElement('div');d.className='bustfx';document.body.appendChild(d);setTimeout(()=>d.remove(),650);if(x.me)vib(250)}
   if(x.fx==='f7'){const d=document.createElement('div');d.className='f7fx';d.textContent='FLIP 7!';document.body.appendChild(d);setTimeout(()=>d.remove(),1650)}
-  const cap=$('.ctr .cap'),nw=$('.ctr .now');
-  if(cap&&!pendMode()&&!G.pend){cap.innerHTML=x.t;if(nw)nw.innerHTML=x.c?cardHTML(x.c,{cls:'new'}):''}
+  const sd=$('.ctr .sd.'+(x.side==='R'?'R':'L')),busy=x.side==='R'?pendMode():(G.pend&&G.pend.p!==ME);
+  if(sd&&!busy){sd.querySelector('.cap').innerHTML=x.t;sd.querySelector('.now').innerHTML=x.c?cardHTML(x.c,{cls:'new'}):''}
   feedT=setTimeout(feedNext,x.dur||420);
 }
 function fxFrom(prev){
@@ -1252,9 +1261,11 @@ function fxFrom(prev){
     if(t&&!(e.k==='card'&&e.quiet)){const x=Object.assign({dur:e.k==='card'?430:650},t);
       x.snd=e.k==='card'?'flip':e.k==='bust'?'bust':e.k==='stay'?(e.why==='freeze'?'ice':'stay'):e.k==='f7'?'f7':e.k==='act'||e.k==='swap'||e.k==='steal'||e.k==='discard'?'zap':null;
       if(e.k==='bust'){x.fx='bust';x.me=e.p===ME}if(e.k==='f7'){x.fx='f7';x.dur=1300}
+      x.side=e.p===ME?'R':'L';
       FEED.push(x)}
-    if(e.k==='rend')FEED.push({t:`<b>${e.r}라운드</b> 끝`,dur:900,open:1});
-    else if(e.k==='turn'&&e.p===ME&&prev>0&&!G.players[ME].ai){FEED.push({t:'<b>내</b> 차례',snd:'turn',dur:300});setTimeout(()=>vib([150,80,150]),400)}
+    if(e.k==='rend')FEED.push({t:`<b>${e.r}라운드</b> 끝`,dur:900,open:1,side:'L'});
+    else if(e.k==='round'){UI.lastL=null;UI.lastR=null}
+    else if(e.k==='turn'&&e.p===ME&&prev>0&&!G.players[ME].ai){FEED.push({t:'<b>내</b> 차례',snd:'turn',dur:300,side:'R'});setTimeout(()=>vib([150,80,150]),400)}
   });
   if(G.pend&&G.pend.p===ME)setTimeout(()=>{sfx('turn');vib(100)},300);
   if(!feedT)feedNext();
