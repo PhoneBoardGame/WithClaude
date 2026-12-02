@@ -119,18 +119,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cases{display:flex;flex-direction:column;gap:4px;min-height:0}
 .cs{flex:1;min-height:0;display:grid;grid-template-columns:28px 1fr;column-gap:5px;align-items:center;padding:3px 5px 3px 4px;border-radius:10px;background:rgba(255,255,255,.06);border:1.5px solid rgba(255,255,255,.08);position:relative;transition:border-color .15s,background .15s}
 .cs .cn svg{width:28px;height:28px;display:block}
-.cs .cr{min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.cs .cr{min-width:0;height:100%;display:grid;grid-template-columns:auto 1fr;column-gap:6px;align-items:center}
 .cs.can{border-color:rgba(255,255,255,.35);border-style:dashed}
 .cs.sel,.cs.drop{border-color:var(--gold);border-style:solid;background:rgba(242,193,78,.16);box-shadow:0 0 12px rgba(242,193,78,.35)}
 .cs.just{animation:jst .9s ease}
 @keyframes jst{0%{background:rgba(255,255,255,.3)}100%{}}
-.bl{display:flex;gap:3px;flex-wrap:wrap}
+.bl{display:flex;flex-direction:column;gap:2px;align-items:stretch;justify-content:center}
+.bl .bn{text-align:center}
+.bl.many{display:grid;grid-template-columns:repeat(2,auto);gap:2px}
+.bl.many .bn{font-size:10.5px;padding:1px 3px}
 .bn{position:relative;font-size:12px;font-weight:900;padding:1px 5px;border-radius:4px;background:linear-gradient(#3aa56b,#1f6b42);color:#eafff1;border:1px solid rgba(255,255,255,.25);line-height:1.35;white-space:nowrap}
 .bn small{font-size:8.5px;opacity:.8;margin-left:1px}
 .bn.w{outline:2px solid var(--wc);outline-offset:0}
 .bn.w::after{content:"";position:absolute;right:-3px;top:-3px;width:7px;height:7px;border-radius:50%;background:var(--wc);border:1px solid #0b0920}
-.dg{display:flex;gap:5px;flex-wrap:wrap;min-height:21px}
-.dc{position:relative;min-width:21px;height:21px;padding:0 4px;border-radius:6px;font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.dg{display:grid;grid-template-columns:repeat(2,max-content);gap:4px;align-content:center;justify-content:start;justify-items:start}
+.dc{position:relative;justify-content:flex-start!important;min-width:21px;height:21px;padding:0 4px;border-radius:6px;font-size:12.5px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
 .dc.tie{opacity:.35;text-decoration:line-through}
 .dc.win{box-shadow:0 0 0 1.5px #fff,0 0 8px var(--gold)}
 .dc .rk{margin-left:4px;font-size:9.5px;font-weight:900;background:rgba(0,0,0,.32);color:#ffe9a6;border-radius:4px;padding:0 3px;line-height:1.4;white-space:nowrap}
@@ -969,11 +972,11 @@ function render(){
   const cas=G.cas.map((C,i)=>{const f=i+1,ents=casRank(C),fx=faces[f];
     const win={};ents.forEach(e=>{if(e.bill!=null&&e.rank)win[e.rank]=e.o});
     const bills=C.bills.map((b,k)=>{const w=win[k+1];return `<span class="bn ${w!=null?'w':''}" ${w!=null?`style="--wc:${ownerCol(w)}"`:''}>${b}<small>만</small></span>`}).join('');
-    const dice=ents.map(e=>{const col=ownerCol(e.o),dk=darkPip(col);return `<span class="dc ${e.rank===0?'tie':e.bill?'win':''}" style="background:${col};color:${dk?'#2a2233':'#fff'}">${e.c}${e.rank&&e.bill?`<span class="rk">${e.rank}등</span>`:''}</span>`}).join('');
+    const dice=ents.filter(e=>e.rank).concat(ents.filter(e=>!e.rank)).map(e=>{const col=ownerCol(e.o),dk=darkPip(col);return `<span class="dc ${e.rank===0?'tie':e.bill?'win':''}" style="background:${col};color:${dk?'#2a2233':'#fff'}">${e.c}${e.rank&&e.bill?`<span class="rk">${e.rank}등</span>`:''}</span>`}).join('');
     const pv=canPlace&&fx?`<span class="dc pv" style="--pc:${PCOL[ME]}">+${fx.own}${fx.neu?`<small>+⚪${fx.neu}</small>`:''}</span>`:'';
     const cls=canPlace&&fx?(UI.sel===f?'sel':'can'):'';
     const just=G.last&&G.last.f===f&&UI.justSeq===G.seq?'just':'';
-    return `<div class="cs ${cls} ${just}" data-cas="${f}" ${canPlace&&fx?'data-a="cas"':''}><div class="cn">${casIcon(f)}</div><div class="cr"><div class="bl">${bills}</div><div class="dg">${dice}${pv}</div></div></div>`}).join('');
+    return `<div class="cs ${cls} ${just}" data-cas="${f}" ${canPlace&&fx?'data-a="cas"':''}><div class="cn">${casIcon(f)}</div><div class="cr"><div class="bl ${C.bills.length>3?'many':''}">${bills}</div><div class="dg">${dice}${pv}</div></div></div>`}).join('');
   // 아래
   const rk=rankNow(),myRank=rk.indexOf(ME)+1;
   const info=`<div class="myinfo">💰 내 돈 <b>${won(M.money)}</b><span>·</span><span>${myRank}등</span><span>·</span><span>🎲 ${M.dice}${M.neu?` ⚪${M.neu}`:''}</span></div>`;
