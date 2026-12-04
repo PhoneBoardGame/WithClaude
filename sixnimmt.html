@@ -926,7 +926,7 @@ function render(){
   else if(myChoose){ctl=`<div class="waitp" style="color:var(--gold);font-weight:800">가져갈 줄을 누르세요</div>`;help=`<b>${V.choose.c}</b>이 모든 줄보다 낮습니다. 가져간 줄 자리에 이 카드가 놓입니다.`}
   else{let t='';
     if(ph==='pick'&&(M.sel!=null||UI.sent!=null))t=`다른 플레이어를 기다리는 중… (${V.players.filter(P=>P.sel!=null).length}/${V.n})`;
-    else if(ph==='choose'&&V.choose)t=`${esc(pname(V.choose.p))}님이 가져갈 줄을 고르는 중…`;
+    else if(ph==='choose'&&V.choose&&V.choose.p!==ME)t=`${esc(pname(V.choose.p))}님이 가져갈 줄을 고르는 중…`;
     else if(watch)t='관전 중';
     ctl=`<div class="waitp">${t}</div>`}
   const mpb=pileB(M);
