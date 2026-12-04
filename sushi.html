@@ -894,7 +894,7 @@ function render(){
   // 위: 이름·점수·손패(카운팅)
   const head=seats.map((i,k)=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const hn=Array.isArray(P.hand)?P.hand.length:P.handN||0;
-    let hand='';if(cnt){if(i===ME)hand=`<span class="hn">손패 ${hn}장</span>`;else if(Array.isArray(P.hand))hand=P.hand.slice().sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(c=>mini(c)).join('');else hand=`<span class="hn">🂠 ${hn}장</span>`}
+    let hand='';if(cnt){if(i===ME)hand=`<span class="hn">손패 ${hn}장</span>`;else if(Array.isArray(P.hand)&&(P.seen||[]).includes(ME))hand=P.hand.slice().sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(c=>mini(c)).join('');else hand=`<span class="hn">🂠 ${hn}장</span>`}
     return `<div class="hd ${i===ME?'me':''} ${ph==='pick'&&P.pick?'done':''}" data-pl="${i}">${k<V.n-1?'<span class="arw">▶</span>':''}<div class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''} </div><div class="scr">${P.score}점${P.pud?` · 🍮${P.pud}`:''}</div>${cnt?`<div class="hh ${UI.passNew?'slide':''}">${hand}</div>`:''}</div>`}).join('');
   // 표
   const rows=ROWS.map(([key,lab,f])=>`<div class="tr"><span class="lab">${lab}</span><div class="cells" style="${cols}">${seats.map(i=>{const P=V.players[i];const xs=P.played.filter(f);
