@@ -140,7 +140,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dc .co{background:rgba(0,0,0,.35);border-radius:6px;padding:0 4px;font-size:10.5px}
 .dc.new{animation:cin .45s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes cin{0%{transform:scale(.4);opacity:0}100%{transform:none;opacity:1}}
-.bub{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:20;padding:12px 18px;border-radius:16px;font-size:15.5px;font-weight:900;color:#fff;background:rgba(18,12,4,.94);box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 2px rgba(255,210,120,.5);text-align:center;line-height:1.5;animation:bub .4s cubic-bezier(.2,.9,.3,1.3) both;pointer-events:none;max-width:88%}
+.bub{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:20;padding:12px 18px;border-radius:16px;font-size:15.5px;font-weight:900;color:#fff;background:rgba(18,12,4,.94);box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 2px rgba(255,210,120,.5);text-align:center;line-height:1.5;animation:bub .4s cubic-bezier(.2,.9,.3,1.3) both;pointer-events:none;max-width:88%;width:max-content}
 .bub.red{background:linear-gradient(160deg,#b0342a,#5a120c)}
 @keyframes bub{0%{transform:translate(-50%,-50%) scale(.4);opacity:0}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
 .mine{display:flex;flex-direction:column;gap:6px}
@@ -707,7 +707,7 @@ function nextCall(G){
     const p=G.players.findIndex(P=>P.char===G.call);
     if(p<0){addLog(G,{k:'nobody',c:G.call});continue}
     G.revealed.push(G.call);
-    if(G.killed===G.call){addLog(G,{k:'skip',p,c:G.call});if(G.call===4)G.crown=p;continue}
+    if(G.killed===G.call){addLog(G,{k:'call',p,c:G.call});addLog(G,{k:'skip',p,c:G.call});if(G.call===4)G.crown=p;continue}
     const P=G.players[p];
     addLog(G,{k:'call',p,c:G.call});
     if(G.robbed===G.call&&P.gold>0){const g=P.gold;G.players[G.thief].gold+=g;P.gold=0;addLog(G,{k:'stolen',p,q:G.thief,g})}
@@ -1002,7 +1002,7 @@ function evText(e){const N=p=>esc(pname(p));
     case 'round':return [`라운드 ${e.round}<br><small>${N(e.crown)}님부터 인물을 고릅니다</small>`,'',1100];
     case 'call':return [`${CH[e.c].i} ${e.c}. ${CH[e.c].n}<br><small>${N(e.p)}</small>`,'',1000];
     case 'nobody':return [`${CH[e.c].i} ${CH[e.c].n}<br><small>아무도 고르지 않았습니다</small>`,'',650];
-    case 'skip':return [`☠️ ${CH[e.c].n}(${N(e.p)})는 암살당했습니다`,'red',1300];
+    case 'skip':return [`☠️ ${e.p===ME?'내 인물이':N(e.p)+'님은'} 암살되었습니다<br><small>${CH[e.c].i} ${CH[e.c].n}의 차례를 건너뜁니다</small>`,'red',1600];
     case 'stolen':return [`🦹 ${N(e.q)}가 ${N(e.p)}의 금화 ${e.g}개를 훔쳤습니다`,'red',1300];
     case 'crown':return null;
     case 'hidden':return e.cs&&e.cs.length?[`라운드 끝<br><small>제외되었던 인물: ${e.cs.map(c=>CH[c].i+' '+CH[c].n).join(', ')}</small>`,'',1500]:null;
@@ -1029,6 +1029,9 @@ function step(){
   if(!e){ANIM=null;render();afterAnim();return}
   if(e.k==='build'&&e.p===ME)UI.newD=e.d.id;
   const t=evText(e);
+  if(['call','skip','nobody'].includes(e.k)){document.querySelectorAll('.rc.now').forEach(x=>x.classList.remove('now'));const rc=document.querySelector(`.rc[data-c="${e.c}"]`);if(rc){rc.classList.remove('rd');rc.classList.add('now')}
+    const bn=document.querySelector('.ban');if(bn)bn.innerHTML=`<span class="bi">${CH[e.c].i}</span><div>${e.c}. ${CH[e.c].n}${e.k==='nobody'?'':' · '+esc(pname(e.p))}${e.k==='skip'?' ☠️':''}<small>${e.k==='nobody'?'아무도 고르지 않았습니다':e.k==='skip'?'암살되어 차례를 건너뜁니다':CHD[e.c]}</small></div>`;
+    document.querySelectorAll('.pl.cur').forEach(x=>x.classList.remove('cur'));if(e.k!=='nobody'){const pl=document.querySelector(`.pl[data-pl="${e.p}"]`);if(pl)pl.classList.add('cur')}}
   if(t){if(e.k==='build'||e.k==='gold'||e.k==='cards')sfx('gem');else if(['kill','skip','stolen','destroy','rob'].includes(e.k)){sfx('dis');if(e.p===ME||e.q===ME)vib(120)}else sfx('flip');
     if(e.p!=null)flash(e.p);bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+100)*F())}
   else setTimeout(step,0);
