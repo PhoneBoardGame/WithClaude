@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#081a30">
+<title>패치노트 · 휴대폰에서 즐기는 보드게임</title>
+<style>
+:root{--bg1:#081a30;--bg2:#0e2d4d;--ink:#eef4fa;--mute:#93adc4;--line:rgba(255,255,255,.1);--gold:#ffd23f}
+html{background:#081a30;overscroll-behavior:none}
+html,body{margin:0;min-height:100%;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+body{background:radial-gradient(130% 70% at 50% 0%,#17436b 0%,var(--bg2) 38%,var(--bg1) 100%) fixed}
+.wrap{max-width:520px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.back{display:inline-flex;align-items:center;gap:4px;padding:7px 12px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:800}
+h1{font-size:24px;margin:14px 0 4px;letter-spacing:-.5px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 18px}
+.day{margin:0 0 14px;padding:14px 14px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.day h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:8px}
+.day h2 small{font-size:12px;color:var(--mute);font-weight:700}
+.sec{margin:0 0 8px}
+.sec h3{margin:0 0 4px;font-size:12.5px;font-weight:900;display:inline-block;padding:2px 9px;border-radius:999px}
+.sec.g h3{background:rgba(255,210,63,.18);color:var(--gold)}
+.sec.s h3{background:rgba(126,200,255,.16);color:#9fd6ff}
+.sec.u h3{background:rgba(180,140,255,.18);color:#d3c0ff}
+.sec ul{margin:4px 0 0;padding-left:18px}
+.sec li{font-size:13.5px;line-height:1.6;margin:1px 0}
+.sec li i{font-style:normal;color:var(--mute);font-size:12px}
+.cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;word-break:keep-all}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="top"><a class="back" href="index.html">‹ 게임 목록</a></div>
+<h1>📝 패치노트</h1>
+<p class="sub">날짜별로 추가된 게임과 바뀐 시스템·화면입니다. 게임별 세부 수정은 빼고 정리했습니다.</p>
+
+<section class="day"><h2>12월 4일 <small>금</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>하나비</b> 정식 등록 (다시 만듦)</li><li><b>노 땡스!</b> <i>(테스트 중 · 로비 미등록)</i></li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>협동 게임은 AI 난이도 없이, AI가 항상 가장 논리적으로 행동</li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>로비: 게임 수 자리를 <b>검색 창</b>으로 (이름·영어·초성·장르 태그·인원수)</li></ul></div>
+</section>
+
+<section class="day"><h2>12월 3일 <small>목</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>라스베가스</b></li><li><b>플립 7</b> (기본·매운맛)</li><li><b>마헤</b></li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>방 인원에 맞지 않는 게임은 어둡게 표시하고 플레이할 수 없게</li><li>게임별 난이도 표시 (very easy ~ very hard)</li><li>한 판 시간을 인원수에 따라 최소~최대로 표시</li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>로비 정렬 버튼: ㄱㄴㄷ · ABC · 난이도 · 플레이 시간 · 최근 플레이</li><li>카드·패 더미를 여러 장 겹친 모양으로, 다 쓰는 더미는 점점 줄어들게</li><li>주사위·카드 연출이 모두 끝난 뒤에 결과가 나오도록</li><li>튜토리얼 일부 장면을 움짤로 (모든 게임)</li></ul></div>
+</section>
+
+<section class="day"><h2>12월 2일 <small>수</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>코요테</b></li><li><b>쿠</b></li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>순서가 중요한 게임은 나를 포함한 플레이어를 순서대로 한 줄(인원이 많으면 원)로 배치</li><li>튜토리얼 문구 통일 (합쇼체·정확한 규칙)</li></ul></div>
+</section>
+
+<section class="day"><h2>12월 1일 <small>화</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>스컬킹</b> (확장 카드 크라켄·흰고래·전리품 선택)</li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>카운팅할 수 있는 모든 게임에 <b>카운팅 켜기/끄기</b> 방 설정</li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>칸보다 긴 닉네임은 천천히 흘러가며 전체 표시</li><li>로비 게임 태그 정리 (대표 태그를 앞으로)</li></ul></div>
+</section>
+
+<section class="day"><h2>11월 30일 <small>월</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>챠오챠오</b></li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>모든 게임에 <b>AI 난이도</b> 쉬움·중간·어려움</li><li>채팅(말풍선)·음성 채팅</li><li>화면을 벗어나면 소리 멈춤</li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>게임별 첫 화면과 상단 버튼 통일 (메뉴·규칙·소리·진동·카운팅)</li><li>게임 내 메뉴 통일 (소리·게임 설정·규칙·방 설정·게임 목록)</li><li>모든 게임에 규칙(?) 버튼</li><li>모든 화면 아래에 저작권 안내 문구</li></ul></div>
+</section>
+
+<section class="day"><h2>11월 25일 <small>수</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>다빈치 코드</b></li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>모든 게임에서 게임 목록(로비)으로 돌아가기</li></ul></div>
+</section>
+
+<section class="day"><h2>11월 24일 <small>화</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>다크호스</b></li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li><b>로비</b>: 친구 초대(방 코드·QR), 게임 요청·준비, 방장이 고르면 다 같이 이동</li><li>배경음악·효과음</li><li>게임별 튜토리얼</li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>게임 목록 리스트/요약 보기</li><li>결과 창의 '판 보기'와 끝난 뒤 숨은 카드 확인</li></ul></div>
+</section>
+
+<section class="day"><h2>11월 23일 <small>월</small></h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>노 터치 크라켄</b></li><li><b>셀레스티아</b></li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>QR로 들어온 사람 전용 입장 화면, 연결이 끊겼을 때 처리</li></ul></div>
+ <div class="sec u"><h3>🎨 화면</h3><ul><li>첫 화면을 게임 선택 페이지로</li></ul></div>
+</section>
+
+<section class="day"><h2>11월 20~22일</h2>
+ <div class="sec g"><h3>🎲 새 게임</h3><ul><li><b>러브레터</b> (사이트 시작)</li></ul></div>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>각자 휴대폰(QR) 모드에 AI 플레이어</li><li>아이폰 접속 문제 대응 (중계 서버 예비 경로)</li><li>소리·진동, 시간 제한</li></ul></div>
+</section>
+
+<p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p>
+</div>
+</body>
+</html>
