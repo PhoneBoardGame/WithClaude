@@ -135,6 +135,18 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 /* ---------- 보기 방식: 리스트 / 요약 ---------- */
 .viewbar{display:flex;align-items:center;justify-content:space-between;margin:0 2px 10px}
 .viewbar .cnt{font-size:12.5px;font-weight:700;color:var(--mute)}
+.viewbar .srch{flex:1;min-width:0;margin-right:8px;display:flex;align-items:center;gap:6px;padding:0 6px 0 10px;height:36px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--line);color:var(--mute)}
+.viewbar .srch:focus-within{border-color:rgba(255,255,255,.45);background:rgba(255,255,255,.12)}
+.viewbar .srch svg{width:17px;height:17px;flex:0 0 auto}
+.viewbar .srch input{flex:1;min-width:0;border:0;background:transparent;color:var(--ink,#fff);font:inherit;font-size:14px;font-weight:700;outline:none;-webkit-appearance:none;appearance:none}
+.viewbar .srch input::placeholder{color:var(--mute);font-weight:700}
+.viewbar .srch input::-webkit-search-cancel-button{display:none}
+.viewbar .srch .sx{display:none;border:0;background:rgba(255,255,255,.14);color:inherit;width:22px;height:22px;border-radius:50%;font-size:11px;cursor:pointer;flex:0 0 auto}
+.viewbar .srch.has .sx{display:block}
+.game.hid{display:none!important}
+.noresult{display:none;text-align:center;color:var(--mute);font-weight:700;font-size:14px;padding:26px 0}
+.noresult.on{display:block;grid-column:1/-1}
+
 .seg{display:flex;padding:3px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
 .seg button{font:inherit;font-size:12.5px;font-weight:800;padding:6px 11px;border:0;border-radius:9px;background:transparent;color:var(--mute);cursor:pointer}
 .seg button.on{background:#fff;color:#14233a}
@@ -192,7 +204,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
   </header>
   <section id="lobby"></section>
 
-  <div class="viewbar"><span class="cnt" id="gcnt"></span><div class="vbr"><button class="sortb" id="sortb" aria-label="정렬" title="정렬">ㄱㄴㄷ<i>↓</i></button><div class="seg" role="group" aria-label="게임 목록 보기 방식"><button data-v="list" aria-label="리스트로 보기" title="리스트">☰</button><button data-v="grid" aria-label="요약으로 보기" title="요약">▦</button></div></div></div>
+  <div class="viewbar"><label class="srch" for="gq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5L21 21" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg><input id="gq" type="search" enterkeyhint="search" autocomplete="off" aria-label="게임 검색"><button type="button" class="sx" id="gqx" aria-label="지우기">✕</button></label><div class="vbr"><button class="sortb" id="sortb" aria-label="정렬" title="정렬">ㄱㄴㄷ<i>↓</i></button><div class="seg" role="group" aria-label="게임 목록 보기 방식"><button data-v="list" aria-label="리스트로 보기" title="리스트">☰</button><button data-v="grid" aria-label="요약으로 보기" title="요약">▦</button></div></div></div>
   <nav class="list">
     <div class="game kraken" data-game="kraken">
       <a class="main" href="kraken.html">
@@ -1892,7 +1904,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 /* 게임 목록 보기 방식(리스트/요약) — 휴대폰에 기억 */
 (function(){
   var K='pbg-view',list=document.querySelector('.list'),btns=document.querySelectorAll('.seg button');
-  var n=list.querySelectorAll('.game').length;document.getElementById('gcnt').textContent='게임 '+n+'개';
+  var n=list.querySelectorAll('.game').length;document.getElementById('gq').placeholder='게임 '+n+'개';
   /* 요약 보기에서 긴 게임 이름은 글자를 줄여서 되도록 한 줄에 */
   function fit(){list.querySelectorAll('.game b').forEach(function(b){b.style.fontSize='';
     if(!list.classList.contains('grid'))return;for(var f=13;f>9.5&&b.scrollWidth>b.clientWidth;f-=.5)b.style.fontSize=f+'px'})}
@@ -1904,11 +1916,39 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 })();
 </script>
 <script>
+/* 게임 검색: 이름(한글·영어·초성), 태그(장르), 설명, 인원수(8 / 8명 / 8인) — 띄어쓴 단어는 모두 맞아야 함 */
+(function(){
+  var list=document.querySelector('.list'),q=document.getElementById('gq'),box=q.closest('.srch'),x=document.getElementById('gqx');
+  var nr=document.createElement('p');nr.className='noresult';nr.textContent='해당하는 게임이 없습니다.';list.parentNode.insertBefore(nr,list.nextSibling);
+  var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+  function cho(t){return t.replace(/[가-힣]/g,function(c){return CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]})}
+  var norm=function(t){return String(t||'').toLowerCase().replace(/[\s·.'é]/g,function(c){return c==='é'?'e':''})};
+  function info(g){var id=g.dataset.game,b=g.querySelector('b'),nm=b?b.textContent:'',tags=[].map.call(g.querySelectorAll('.tag'),function(t){return t.textContent}).join(' '),d=g.querySelector('.desc');
+    return {id:id,txt:norm(nm+' '+((window.PBG_EN||{})[id]||'')+' '+tags+' '+(d?d.textContent:'')),nm:norm(nm),cho:norm(cho(nm))}}
+  function run(){
+    var v=q.value.trim();box.classList.toggle('has',!!v);
+    var toks=v.split(/\s+/).filter(Boolean),shown=0;
+    list.querySelectorAll('.game').forEach(function(g){var I=info(g),M=(window.GMETA||{})[I.id]||{},ok=true;
+      toks.forEach(function(t){var m=t.match(/^(\d+)\s*(명|인|인용)?$/);
+        if(m){var n=+m[1];if(!(M.min<=n&&n<=M.max))ok=false;return}
+        var w=norm(t);if(!w)return;
+        if(/^[ㄱ-ㅎ]+$/.test(w)){if(I.cho.indexOf(w)<0)ok=false;return}
+        if(I.txt.indexOf(w)<0)ok=false});
+      g.classList.toggle('hid',!ok);if(ok)shown++});
+    nr.classList.toggle('on',!shown);
+  }
+  q.addEventListener('input',run);
+  q.addEventListener('keydown',function(e){if(e.key==='Enter')q.blur()});
+  x.addEventListener('click',function(){q.value='';run();q.focus()});
+  window.pbgSearch=run;
+})();
+</script>
+<script>
 /* 게임 목록 정렬: ㄱㄴㄷ(가나다) → ⏱(플레이 시간 짧은 순) → ★(최근 플레이 순) — 휴대폰에 기억 */
 (function(){
   var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
   var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['lv','Lv','난이도순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
-  var EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi',mahe:'Mahé'};
+  var EN=window.PBG_EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi',mahe:'Mahé'};
   var games=Array.prototype.slice.call(list.querySelectorAll('.game'));games.forEach(function(g,i){g.dataset.ord=i});
   function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
   function mins(g){var n=0;try{n=(window.pbgRoomN&&window.pbgRoomN())||0}catch(e){}return gTime(g.dataset.game,n)}
