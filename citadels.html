@@ -169,6 +169,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 div{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:14px}
 .rank2 div.w{background:rgba(255,210,63,.18);border:1px solid var(--gold)}
 .rank2 .en{flex:1;text-align:left}.rank2 .ed{font-size:11.5px;color:var(--mute)}.rank2 .m{color:var(--gold);min-width:44px;text-align:right}
+.lastr{display:inline-block;color:#fff;background:linear-gradient(180deg,#e64b40,#a01a14);padding:1px 7px;border-radius:8px;font-weight:900;font-size:12px;box-shadow:0 0 0 1.5px #ffd23f;animation:lrp 1.2s ease-in-out infinite}
+@keyframes lrp{50%{box-shadow:0 0 0 1.5px #ffd23f,0 0 12px 2px rgba(255,90,60,.8)}}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -935,7 +937,7 @@ function render(){
   else{let t='';if(ph==='draft')t=M.char!=null?`고른 인물: ${chName(M.char)} · 다른 사람을 기다리는 중`:`${esc(pname(V.picker))}님이 고르는 중…`;else if(ph==='turn')t=`${esc(pname(V.cur))}님의 차례…`;if(watch)t='관전 중';ctl=`<div class="waitp">${t}</div>`}
   const hgHTML=V.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>시타델</b> · 라운드 ${V.round}</span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>시타델</b> · 라운드 ${V.round}${V.firstDone!=null&&ph!=='end'?' <span class="lastr">(마지막 라운드!)</span>':''}</span>${hgHTML}</div>
    <div class="pls">${pls}</div>
    <div class="mid" id="mid">${roleRow(V,myPick)}<div class="ban">${ban}</div>${body}${city}</div>
    <div class="mine"><div class="myh"><span>${V.crown===ME?'👑 ':''}나</span>${M.char?`<span class="chip">${chName(M.char)}${V.killed===M.char&&V.revealed.includes(M.char)?' ☠️':''}</span>`:''}<span class="sp"></span><span>🪙 ${M.gold}</span><span>🃏 ${hand.length}</span></div>
