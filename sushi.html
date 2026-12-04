@@ -113,7 +113,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sc.new{animation:cin .4s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes cin{0%{transform:scale(.5);opacity:0}100%{transform:none;opacity:1}}
 /* 판: 가로 = 플레이어, 세로 = 카드 종류 */
-.board{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:2px 6px;gap:3px;overflow:hidden}
+.board{flex:0 0 auto;display:flex;flex-direction:column;padding:2px 6px;gap:3px}
 .heads{display:grid;gap:4px;flex:0 0 auto}
 .hd{position:relative;border-radius:10px;background:rgba(255,255,255,.08);padding:4px 4px 5px;text-align:center;min-width:0}
 .hd.me{background:rgba(255,210,63,.16);box-shadow:inset 0 0 0 1.5px rgba(255,210,63,.6)}
@@ -129,14 +129,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pass{text-align:center;font-size:10.5px;color:var(--mute);font-weight:700;flex:0 0 auto}
 .pass.go{animation:passgo .9s ease}
 @keyframes passgo{30%{color:#ffd23f;transform:translateX(8px)}}
-.tbl{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:2px;overflow-y:auto}
-.tr{position:relative;flex:1 1 0;min-height:30px;border-radius:8px;background:rgba(0,0,0,.14)}
-.tr .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:900;color:rgba(255,255,255,.16);pointer-events:none;white-space:nowrap;overflow:hidden}
+.tbl{display:flex;flex-direction:column;gap:2px}
+.tr{position:relative;height:36px;border-radius:8px;background:rgba(0,0,0,.14)}
+.tr .lab{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;color:rgba(255,255,255,.16);pointer-events:none;white-space:nowrap;overflow:hidden}
 .tr .cells{position:relative;display:grid;gap:4px;height:100%}
-.cell{display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:1px;padding:2px;min-width:0}
-.mi{position:relative;width:22px;height:26px;border-radius:5px;background:var(--bg,#eee);display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.4)}
-.mi b{position:absolute;right:-2px;bottom:-3px;font-size:8.5px;background:#2a1a14;color:#fff;border-radius:5px;padding:0 2px;line-height:1.3}
-.mi.w{box-shadow:inset 0 0 0 2px #3fbf5f,0 1px 2px rgba(0,0,0,.4)}
+.cell{display:flex;align-items:center;justify-content:center;padding:1px;min-width:0;overflow:hidden}
+.cell .mi+.mi{margin-left:-7px}
+.mi{position:relative;flex:0 0 auto;width:21px;height:27px;border-radius:5px;background:var(--bg,#eee);display:inline-flex;align-items:center;justify-content:center;font-size:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.7),0 1px 2px rgba(0,0,0,.4)}
+.mi b{position:absolute;right:-3px;top:-4px;font-size:8.5px;background:#2a1a14;color:#fff;border-radius:5px;padding:0 2px;line-height:1.3}
+.mi.w{background-image:radial-gradient(circle at 85% 15%,#5ad07a 0 3px,transparent 3.5px)}
+.mi.pos{box-shadow:inset 0 0 0 1.5px rgba(120,220,150,.85),0 1px 2px rgba(0,0,0,.4)}
+.mi.neg{box-shadow:inset 0 0 0 1.5px rgba(255,140,130,.85),0 1px 2px rgba(0,0,0,.4)}
+.mi i{position:absolute;left:0;right:0;bottom:-1px;font-style:normal;font-size:8.5px;font-weight:900;line-height:1;text-align:center;color:#2f8a50}
+.mi.neg i{color:#c0443a}
+.hd .chpk{position:absolute;right:3px;top:2px;font-size:10px}
 .mi.tem{--bg:#bfe3f7}.mi.sas{--bg:#cfe8a7}.mi.dum{--bg:#c9c1f2}.mi.mk1,.mi.mk2,.mi.mk3{--bg:#f7b2b0}.mi.sal,.mi.squ,.mi.egg{--bg:#ffd98a}.mi.pud{--bg:#ffc4e1}.mi.was{--bg:#9fe0b0}.mi.chp{--bg:#a9e6e6}
 .pts{display:grid;gap:4px;flex:0 0 auto}
 .pt{text-align:center;font-size:13px;font-weight:900;color:#ffe08a;padding:2px 0;border-radius:8px;background:rgba(0,0,0,.25)}
@@ -874,11 +880,17 @@ function _renderSetup(){
 
 /* ---------- 게임 화면 ---------- */
 // 표의 세로줄(카드 종류)
-const ROWS=[['mk','🍥 마키 · 1등 6 · 2등 3',x=>!!MAKI[x.c]],['tem','🍤 튀김 ×2 = 5점',x=>x.c==='tem'],['sas','🐟 사시미 ×3 = 10점',x=>x.c==='sas'],
-  ['dum','🥟 만두 1·3·6·10·15점',x=>x.c==='dum'],['ngr','🍣 니기리 1·2·3 · 와사비 위 ×3',x=>!!NIGI[x.c]],['was','🟢 와사비',x=>x.c==='was'&&!x.u],
-  ['pud','🍮 푸딩 많으면 +6 · 적으면 −6',x=>x.c==='pud'],['chp','🥢 젓가락',x=>x.c==='chp']];
-const rowOf=c=>MAKI[c]?'mk':NIGI[c]?'ngr':c;
-const mini=(c,cls)=>`<span class="mi ${c} ${cls||''}">${EM[c]}${MAKI[c]?`<b>${MAKI[c]}</b>`:NIGI[c]?`<b>${NIGI[c]}</b>`:''}</span>`;
+const ROWS=[['mk','🍥 마키 · 1등 6 · 2등 3'],['ts','🍤 튀김 ×2 = 5 · 🐟 사시미 ×3 = 10'],['dum','🥟 만두 1·3·6·10·15'],['ngr','🍣 니기리 1·2·3 · 🟢 와사비 위 ×3'],['pud','🍮 푸딩 많으면 +6 · 적으면 −6']];
+const rowOf=c=>MAKI[c]?'mk':(c==='tem'||c==='sas')?'ts':NIGI[c]||c==='was'?'ngr':c==='chp'?null:c;
+/* 칸에 놓을 카드와 그 카드로 얻는 점수 */
+function rowCards(P,key,mkp,pdp){const pl=P.played,f=c=>pl.filter(x=>x.c===c);
+  if(key==='mk'){const xs=pl.filter(x=>MAKI[x.c]);return xs.map((x,k)=>({c:x.c,pt:k===xs.length-1?mkp:0}))}
+  if(key==='ts')return f('tem').map((x,k)=>({c:'tem',pt:k%2?5:0})).concat(f('sas').map((x,k)=>({c:'sas',pt:k%3===2?10:0})));
+  if(key==='dum')return f('dum').map((x,k)=>({c:'dum',pt:k<5?k+1:0}));
+  if(key==='ngr')return pl.filter(x=>NIGI[x.c]).map(x=>({c:x.c,w:x.w,pt:NIGI[x.c]*(x.w?3:1)})).concat(pl.filter(x=>x.c==='was'&&!x.u).map(()=>({c:'was',pt:0})));
+  if(key==='pud'){const xs=f('pud');return xs.map((x,k)=>({c:'pud',pt:k===xs.length-1?pdp:0}))}
+  return []}
+const mini=(c,cls,pt)=>`<span class="mi ${c} ${cls||''} ${pt>0?'pos':pt<0?'neg':''}">${EM[c]}${MAKI[c]?`<b>${MAKI[c]}</b>`:''}${pt?`<i>${pt>0?'+':''}${pt}</i>`:''}</span>`;
 function pudProj(V){const u=V.players.map(P=>P.pud+P.played.filter(x=>x.c==='pud').length),mx=Math.max(...u),mn=Math.min(...u),r=u.map(()=>0);
   if(mx===mn)return r;const a=u.map((v,i)=>i).filter(i=>u[i]===mx);a.forEach(i=>r[i]+=Math.floor(6/a.length));
   if(V.n>2){const b=u.map((v,i)=>i).filter(i=>u[i]===mn);b.forEach(i=>r[i]-=Math.floor(6/b.length))}return r}
@@ -895,10 +907,11 @@ function render(){
   const head=seats.map((i,k)=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const hn=Array.isArray(P.hand)?P.hand.length:P.handN||0;
     let hand='';if(cnt){if(i===ME)hand=`<span class="hn">손패 ${hn}장</span>`;else if(Array.isArray(P.hand)&&(P.seen||[]).includes(ME))hand=P.hand.slice().sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(c=>mini(c)).join('');else hand=`<span class="hn">🂠 ${hn}장</span>`}
-    return `<div class="hd ${i===ME?'me':''} ${ph==='pick'&&P.pick?'done':''}" data-pl="${i}">${k<V.n-1?'<span class="arw">▶</span>':''}<div class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''} </div><div class="scr">${P.score}점${P.pud?` · 🍮${P.pud}`:''}</div>${cnt?`<div class="hh ${UI.passNew?'slide':''}">${hand}</div>`:''}</div>`}).join('');
+    const chpN=P.played.filter(x=>x.c==='chp').length;
+    return `<div class="hd ${i===ME?'me':''} ${ph==='pick'&&P.pick?'done':''}" data-pl="${i}">${chpN?`<span class="chpk">🥢${chpN>1?chpN:''}</span>`:''}${k<V.n-1?'<span class="arw">▶</span>':''}<div class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''} </div><div class="scr">${P.score}점${P.pud?` · 🍮${P.pud}`:''}</div>${cnt?`<div class="hh ${UI.passNew?'slide':''}">${hand}</div>`:''}</div>`}).join('');
   // 표
-  const rows=ROWS.map(([key,lab,f])=>`<div class="tr"><span class="lab">${lab}</span><div class="cells" style="${cols}">${seats.map(i=>{const P=V.players[i];const xs=P.played.filter(f);
-      return `<div class="cell" data-cell="${i}-${key}">${xs.map(x=>mini(x.c,x.w?'w':'')).join('')}</div>`}).join('')}</div></div>`).join('');
+  const rows=ROWS.map(([key,lab])=>`<div class="tr"><span class="lab">${lab}</span><div class="cells" style="${cols}">${seats.map(i=>{const P=V.players[i];const xs=rowCards(P,key,mk[i],pp[i]);
+      return `<div class="cell" data-cell="${i}-${key}">${xs.map(x=>mini(x.c,x.w?'w':'',x.pt)).join('')}</div>`}).join('')}</div></div>`).join('');
   const pts=seats.map(i=>{const v=scoreCards(V.players[i])+mk[i]+pp[i];return `<div class="pt ${i===ME?'me':''}">${v>=0?'+':''}${v}</div>`}).join('');
   // 아래: 공개된 카드(낸 카드가 여기서 위로 올라감)
   let rvs='';
@@ -1010,7 +1023,7 @@ function step(){
   if(e.k==='reveal'){
     UI.rev=e.plays;UI.revNew=true;render();UI.revNew=false;sfx('flip');
     setTimeout(()=>{ // 아래에서 위 표의 칸으로 슉
-      e.plays.forEach(x=>x.cs.forEach((c,k)=>{const src=$(`[data-rv="${x.p}-${k}"]`),dst=$(`[data-cell="${x.p}-${rowOf(c)}"]`);if(!src||!dst)return;
+      e.plays.forEach(x=>x.cs.forEach((c,k)=>{const src=$(`[data-rv="${x.p}-${k}"]`),dst=rowOf(c)?$(`[data-cell="${x.p}-${rowOf(c)}"]`):$(`.hd[data-pl="${x.p}"]`);if(!src||!dst)return;
         const a=src.getBoundingClientRect(),b=dst.getBoundingClientRect(),d=document.createElement('div');d.className='flyc';d.innerHTML=cardHTML(c,{w:38});
         d.style.cssText=`left:${a.left}px;top:${a.top}px`;document.body.appendChild(d);src.style.visibility='hidden';
         requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(b.left+4)+'px';d.style.top=(b.top+2)+'px';d.style.transform='scale(.55)';d.style.opacity='.6'}));setTimeout(()=>d.remove(),520)}));
