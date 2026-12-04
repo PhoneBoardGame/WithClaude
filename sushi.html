@@ -904,11 +904,13 @@ function render(){
   const cols=`grid-template-columns:repeat(${V.n},1fr)`;
   const mk=makiPts({players:V.players}),pp=pudProj(V);
   // 위: 이름·점수·손패(카운팅)
+  // 손패가 처음 넘어온 뒤의 높이로 미리 맞춰 둠(라운드 시작 장수 기준)
+  const colW=(Math.min(innerWidth,520)-12-4*(V.n-1))/V.n-8,perRow=Math.max(1,Math.floor(colW/17)),hhH=Math.ceil((HAND[V.n]-1)/perRow)*19;
   const head=seats.map((i,k)=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const hn=Array.isArray(P.hand)?P.hand.length:P.handN||0;
     let hand='';if(cnt){if(i===ME)hand=`<span class="hn">손패 ${hn}장</span>`;else if(Array.isArray(P.hand)&&(P.seen||[]).includes(ME))hand=P.hand.slice().sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)).map(c=>mini(c)).join('');else hand=`<span class="hn">🂠 ${hn}장</span>`}
     const chpN=P.played.filter(x=>x.c==='chp').length;
-    return `<div class="hd ${i===ME?'me':''} ${ph==='pick'&&P.pick?'done':''}" data-pl="${i}">${chpN?`<span class="chpk">🥢${chpN>1?chpN:''}</span>`:''}${k<V.n-1?'<span class="arw">▶</span>':''}<div class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''} </div><div class="scr">${P.score}점${P.pud?` · 🍮${P.pud}`:''}</div>${cnt?`<div class="hh ${UI.passNew?'slide':''}">${hand}</div>`:''}</div>`}).join('');
+    return `<div class="hd ${i===ME?'me':''} ${ph==='pick'&&P.pick?'done':''}" data-pl="${i}">${chpN?`<span class="chpk">🥢${chpN>1?chpN:''}</span>`:''}${k<V.n-1?'<span class="arw">▶</span>':''}<div class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''} </div><div class="scr">${P.score}점${P.pud?` · 🍮${P.pud}`:''}</div>${cnt?`<div class="hh ${UI.passNew?'slide':''}" style="min-height:${hhH}px">${hand}</div>`:''}</div>`}).join('');
   // 표
   const rows=ROWS.map(([key,lab])=>`<div class="tr"><span class="lab">${lab}</span><div class="cells" style="${cols}">${seats.map(i=>{const P=V.players[i];const xs=rowCards(P,key,mk[i],pp[i]);
       return `<div class="cell" data-cell="${i}-${key}">${xs.map(x=>mini(x.c,x.w?'w':'',x.pt)).join('')}</div>`}).join('')}</div></div>`).join('');
