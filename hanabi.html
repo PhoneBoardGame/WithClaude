@@ -153,6 +153,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fwrow .hc.done5{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(242,193,78,.8)}
 .others{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 10px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:8px}
 .others .op:only-child{grid-column:1/-1}
+.others.one{grid-template-columns:1fr}
+.others.one .op .row{gap:5px!important}
 .op .row{gap:3px!important}
 .op{border-radius:14px;padding:6px 8px 5px;background:rgba(255,255,255,.05);border:1px solid var(--line);position:relative;cursor:pointer;transition:border-color .15s,background .15s}
 .op.cur{border-color:var(--gold);background:rgba(242,193,78,.1)}
@@ -1045,7 +1047,7 @@ function render(){
     const prev=tg&&UI.ck?P.hand.map(c=>touches(c,UI.ck.k,UI.ck.x)):null;
     const off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const cards=P.hand.map((c,i)=>`<div class="hslot">${cardFace(c,{cls:(prev?(prev[i]?'prev':'dimc'):'')+(p===hitTo&&hitIdx.includes(i)?' hit':'')})}${knChip(c)}</div>`).join('');
-    return `<div class="op ${cur?'cur':''} ${tg?'tgt':''}" data-a="tgt" data-p="${p}" data-px="${esc(P.pid||'')}"><div class="oh"><span>${P.ai?'🤖':'🙂'}</span><span class="nm">${esc(P.name)}${off?'📴':''}</span>${cur?'<span class="turnb">차례</span>':''}<small>${k===0?'다음 차례':''}</small></div><div class="row" style="--cw:${G.n===2?52:G.n===3?31:38}px">${cards}</div></div>`;
+    return `<div class="op ${cur?'cur':''} ${tg?'tgt':''}" data-a="tgt" data-p="${p}" data-px="${esc(P.pid||'')}"><div class="oh"><span>${P.ai?'🤖':'🙂'}</span><span class="nm">${esc(P.name)}${off?'📴':''}</span>${cur?'<span class="turnb">차례</span>':''}<small>${k===0?'다음 차례':''}</small></div><div class="row" style="--cw:${G.n<=3?52:38}px">${cards}</div></div>`;
   }).join('');
   // 내 손
   const mh=M.hand.map((k,i)=>`<div class="hslot">${cardBack(k,{cls:(UI.sel===i?'sel':'')+(hitTo===ME&&hitIdx.includes(i)?' hit':''),attr:`data-a="mycard" data-i="${i}"`})}${posHTML(k)}</div>`).join('');
@@ -1066,7 +1068,7 @@ function render(){
   $('#app').innerHTML=`<div class="game ${G.n>=5?'n5':G.n===4?'n4':''}">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl">🎆 <b>${score(G)}</b><small style="color:var(--mute)">/${maxScore(G)}</small></span>${hgHTML}<button class="ib" data-a="disc_s">🗑 ${G.disc.length}</button>${G.opts.count!==false?'<button class="ib" data-a="count">📊 카운팅</button>':''}</div>
    ${stat}${fw}
-   <div class="others">${others}</div>
+   <div class="others ${G.n<=3?'one':''}">${others}</div>
    <div class="lastact ${G.seq===UI.popSeq?'':'pop'}">${lastText()}</div>
    <div class="mine">
      <div class="me-h ${my?'cur':''}" data-px="${esc(M.pid||'')}">🙂 <b>${esc(M.name)}</b>${my?'<span class="myturn">내 차례</span>':''}</div>
