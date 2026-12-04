@@ -160,6 +160,25 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 .m{min-width:56px;text-align:right}
 .dk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
 .dk div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;font-weight:800;display:flex;justify-content:space-between}
+
+/* 덱 */
+.deckw{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;height:82px}
+.deck{position:relative;height:72px}
+.deck .bk{position:absolute;width:54px;height:72px;border-radius:10px;background:repeating-linear-gradient(45deg,#8a5a1e 0 6px,#6e4514 6px 12px);box-shadow:inset 0 0 0 2px #ffd76a,0 2px 3px rgba(0,0,0,.4)}
+.deck .bk.empty{background:none;box-shadow:inset 0 0 0 2px rgba(255,215,106,.25)}
+.deckw .dn{font-size:13px;font-weight:800;color:var(--mute)}
+.flycard{position:fixed;z-index:70;pointer-events:none;transition:left .4s cubic-bezier(.3,.1,.25,1),top .4s cubic-bezier(.3,.1,.25,1),transform .4s ease;line-height:0}
+/* 카운팅 */
+.ch{margin:12px 0 6px;font-size:14px}.ch small{font-weight:600;color:var(--mute);font-size:11.5px;margin-left:4px}
+.gcs{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.gc{height:34px;border-radius:7px;background:linear-gradient(160deg,#ffe9a8,#e2b04a);color:#5a3408;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center}
+.gc.out{opacity:.25}
+.hzs{display:flex;flex-direction:column;gap:4px}
+.hr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:800;font-size:13px}
+.hr span:first-child{flex:1}.hr.on{box-shadow:inset 0 0 0 1.5px rgba(255,100,90,.7)}
+.hr .cl{display:flex;gap:3px}.hr .cl i{width:14px;height:18px;border-radius:3px;background:#a04030}
+.hr .cl i.out{opacity:.3}.hr .cl i.rm{background:#1e130a;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
+.hr b{min-width:34px;text-align:right}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -807,8 +826,10 @@ function cardHTML(x,i,o){o=o||{};const c=x.c;let h='',cls='';
   if(c.t==='g'){cls='g';h=`<small>💎</small><b>${c.v}</b>${x.left?`<span class="lf">+${x.left}</span>`:''}`}
   else if(c.t==='h'){cls='h'+(o.dis?' dis':'');h=HZI[c.h]}
   else{cls='a'+(x.taken||x.lost?' gone':'');h=`🏺<small>${x.taken?x.v+'점':'유물'}</small>`}
-  return `<span class="cd ${cls} ${o.newc?'new':''}" data-ci="${i}">${h}</span>`}
+  return `<span class="cd ${cls} ${o.newc?'new':''}" ${i>=0?`data-ci="${i}"`:''} ${o.hide?'style="visibility:hidden"':''}>${h}</span>`}
 
+function deckHTML(N){const k=Math.min(N,10);let h='';for(let i=0;i<k;i++)h+=`<span class="bk" style="left:${i*2}px;top:${-i*2}px"></span>`;
+  return `<div class="deck" id="deck" style="width:${54+(k-1)*2}px">${h||'<span class="bk empty"></span>'}</div><span class="dn">${N}장</span>`}
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
   if(NET){renderRoom();return}
@@ -859,7 +880,7 @@ function render(){
   // 가운데: 위험 표시줄 + 동굴 길
   const I=deckInfo(V);
   const hzb=[0,1,2,3,4].map(h=>`<span class="${V.haz[h]?'on':''}" title="${HZ[h]}">${HZI[h]}${cnt?`<i>${I.hz[h]}</i>`:''}</span>`).join('');
-  const path=V.path.map((x,i)=>cardHTML(x,i,{newc:UI.newCard===i,dis:UI.disCard===i})).join('');
+  const path=V.path.map((x,i)=>cardHTML(x,i,{newc:UI.newCard===i,dis:UI.disCard===i,hide:UI.hideCard===i})).join('');
   let info=`신전 <b>${V.round}</b>/5 · 남은 카드 ${I.N}장`;
   if(cnt&&ph==='dec')info+=` · 다음 카드 위험 <b class="${I.p>=.2?'hot':''}">${Math.round(I.p*100)}%</b>`;
   // 아래: 나
@@ -871,18 +892,18 @@ function render(){
     if(CFG.help)help=pathG||arts?`지금 돌아가면 길 위 보석 <b>${pathG}개</b>를 돌아가는 사람끼리 나눕니다.${arts?' <b>혼자</b> 돌아가면 유물도 가져갑니다.':''}`:'모두 동시에 고릅니다. 같은 위험이 <b>두 번</b> 나오면 이번 신전의 보석을 잃습니다.'}
   else{let t='';
     if(!M.in&&ph==='dec')t='텐트로 돌아왔습니다. 남은 탐험을 지켜보세요';
-    else if(ph==='dec'&&M.dec){const ins=V.players.filter(P=>P.in),d=ins.filter(P=>P.dec).length;t=`${M.dec==='leave'||UI.myDec==='leave'?'⛺ 돌아가기':'⛏ 계속 탐험'}를 골랐습니다 · 기다리는 중 (${d}/${ins.length})`}
+    else if(ph==='dec'&&M.dec){const ins=V.players.filter(P=>P.in),d=ins.filter(P=>P.dec).length;t=`${M.dec==='leave'||UI.myDec==='leave'?'⛺ 돌아가기를':'⛏ 계속 탐험을'} 골랐습니다 · 기다리는 중 (${d}/${ins.length})`}
     else if(watch)t='관전 중';
     ctl=`<div class="waitp">${t}</div>`}
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>잉카의 황금</b> · 신전 ${V.round}/5</span>${hgHTML}${cnt?'<button class="ib cnt" data-a="count" aria-label="카운팅" style="padding:0 7px;font-size:13px">📊</button>':''}</div>
    <div class="pls ${seats.length>4?'two':''}">${pls}</div>
-   <div class="cave" id="cave"><div class="hzb">${hzb}</div><div class="path" id="path">${path}</div><div class="info">${info}</div></div>
+   <div class="cave" id="cave"><div class="hzb">${hzb}</div><div class="deckw">${deckHTML(I.N)}</div><div class="path" id="path">${path}</div><div class="info">${info}</div></div>
    <div class="mine"><div class="myh" data-pl="${ME}"><span>나 · ${M.in?'⛏ 탐험 중':'⛺ 텐트'}</span><span class="sp"></span>${gm(M.carry)}${tn(M.tent)}</div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   const pe=$('#path');if(pe)pe.scrollTop=pe.scrollHeight;
-  UI.newCard=null;
+  UI.newCard=null;UI.hideCard=null;
   if(UI.sheet&&['end','count','round'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
 }
@@ -914,11 +935,17 @@ function drawSheet(keep){
   if(k==='rules'){
     h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 잉카의 황금 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='count'){
-    const I=deckInfo(V);
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2><p class="sh-sub">남은 카드 <b>${I.N}장</b> · 다음 카드에 쫓겨날 확률 <b>${Math.round(I.p*100)}%</b></p>
-      <div class="dk"><div><span>💎 보석 카드</span><span>${I.gN}장 (합 ${I.gS})</span></div><div><span>🏺 유물</span><span>${I.a}장</span></div>
-      ${[0,1,2,3,4].map(x=>`<div><span>${HZI[x]} ${HZ[x]}${V.haz[x]?' <b style="color:#ff8a7a">나옴</b>':''}</span><span>${I.hz[x]}장</span></div>`).join('')}</div>
-      <h2 style="font-size:15px">텐트</h2><div class="rank2">${scoreRows(V)}</div><button class="sub" data-a="sheetx">닫기</button></div>`;
+    const I=deckInfo(V),seen={};V.path.forEach(x=>{if(x.c.t==='g')seen[x.c.v]=(seen[x.c.v]||0)+1});
+    const gems=GEMS.map(v=>{const out=seen[v]>0;if(out)seen[v]--;return `<span class="gc ${out?'out':''}">${v}</span>`}).join('');
+    const hz=[0,1,2,3,4].map(x=>{const rm=V.removed[x],on=V.path.filter(y=>y.c.t==='h'&&y.c.h===x).length;
+      let cells='';for(let j=0;j<3;j++)cells+=`<i class="${j<rm?'rm':j<rm+on?'out':''}"></i>`;
+      return `<div class="hr ${V.haz[x]?'on':''}"><span>${HZI[x]} ${HZ[x]}</span><span class="cl">${cells}</span><b>${I.hz[x]}장</b></div>`}).join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2>
+      <p class="sh-sub">덱에 남은 카드 <b>${I.N}장</b> · 다음 카드에 쫓겨날 확률 <b>${Math.round(I.p*100)}%</b></p>
+      <h4 class="ch">💎 보석 카드 <small>남은 ${I.gN}장 · 합 ${I.gS} · 흐린 카드는 이번 신전에 나옴</small></h4><div class="gcs">${gems}</div>
+      <h4 class="ch">⚠️ 위험 카드 <small>흐린 칸 = 이번 신전에 나옴, 어두운 칸 = 게임에서 빠짐</small></h4><div class="hzs">${hz}</div>
+      ${V.opts.art?`<h4 class="ch">🏺 유물 <small>덱에 ${I.a}장 · 가져간 유물 ${V.artTaken||0}개</small></h4>`:''}
+      <button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='confirm'){
     center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
@@ -983,9 +1010,16 @@ function step(){
   const V=UI.view;
   if(e.k==='round'){closeSheet();applyEv(V,e);render();sfx('round');bubble(`🛕 신전 ${e.round}`,false,900*F());setTimeout(step,1000*F());return}
   if(e.k==='flip'){
-    applyEv(V,e);UI.newCard=V.path.length-1;if(e.dis)UI.disCard=V.path.length-1;render();sfx('flip');
+    const from=rectOf('#deck .bk:last-child');
+    applyEv(V,e);UI.hideCard=V.path.length-1;if(e.dis)UI.disCard=V.path.length-1;render();sfx('flip');
+    const ti=V.path.length-1,to=$(`[data-ci="${ti}"]`);
+    if(from&&to){const d=document.createElement('div');d.className='flycard';d.innerHTML=cardHTML(V.path[ti],-1,{dis:e.dis});const r=to.getBoundingClientRect();
+      d.style.cssText=`left:${from.left}px;top:${from.top}px;transform:rotateY(180deg)`;document.body.appendChild(d);
+      requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=r.left+'px';d.style.top=r.top+'px';d.style.transform='none'}));
+      setTimeout(()=>{to.style.visibility='visible';d.remove()},420*F())}
+    else if(to)to.style.visibility='visible';
     let dur=650;
-    if(e.c.t==='g'&&e.share>0){setTimeout(()=>{const from=rectOf(`[data-ci="${V.path.length-1}"]`);e.ins.forEach((i,k)=>fly('💎'+e.share,from,rectOf(`[data-pl="${i}"]`),550,k*40));sfx('gem')},380*F());dur=1100}
+    if(e.c.t==='g'&&e.share>0){setTimeout(()=>{const from=rectOf(`[data-ci="${V.path.length-1}"]`);e.ins.forEach((i,k)=>fly('💎'+e.share,from,rectOf(`[data-pl="${i}"]`),550,k*40));sfx('gem')},480*F());dur=1150}
     else if(e.c.t==='h'){sfx('haz');if(!e.dis)bubble(`${HZI[e.c.h]} ${HZ[e.c.h]}!`,true,700*F());dur=e.dis?500:900}
     else if(e.c.t==='a'){sfx('art');bubble('🏺 유물 등장!',false,700*F());dur=900}
     setTimeout(step,dur*F());return}
