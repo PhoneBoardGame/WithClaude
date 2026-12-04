@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .run .nc b{font-size:calc(var(--w)*.44)}
 .run .nc:last-child{justify-content:center;padding-left:0}
 .run .nc+.nc{margin-left:calc(var(--w)*-.3)}
-.run .nc.dim{filter:brightness(.72)}
+.run .nc.dim{background:linear-gradient(160deg,hsl(var(--h),45%,42%),hsl(var(--h),45%,27%));box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.35)}
 .emp{font-size:11px;color:var(--mute)}
 .chip{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#d1281c 60%,#8e140c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.45);vertical-align:-1px;flex:0 0 auto}
 .chip.big{width:22px;height:22px}
@@ -183,9 +183,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ngrid .cc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 2px;border-radius:9px;background:rgba(255,255,255,.05)}
 .ngrid .cc .nc{--w:26px}
 .ngrid .cc span{font-size:10px;font-weight:800;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:12px}
-.ngrid .cc.unk .nc{filter:none}
 .ngrid .cc.me{background:rgba(255,210,63,.18)}
-.ngrid .cc.op .nc{filter:grayscale(.85) brightness(.55)}
+.ngrid .cc.op .nc{background:linear-gradient(160deg,#5a5050,#3a3333);box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.ngrid .cc.op .nc b{color:rgba(255,255,255,.6)}
 .ngrid .cc.cur{background:rgba(126,240,255,.18)}
 .chlist{display:flex;flex-direction:column;gap:5px;margin:6px 0 4px}
 .chlist div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-weight:800;font-size:13.5px}
