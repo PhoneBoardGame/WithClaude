@@ -108,14 +108,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dv.lo{opacity:.3}
 .dv.cup{border-radius:22%;background:radial-gradient(circle at 35% 30%,#3a8a6a,#155c43 60%,#0c3a2a);box-shadow:inset 0 0 0 2px rgba(255,255,255,.12)}
 /* 플레이어 */
-.pls{flex:0 0 auto;display:grid;grid-template-columns:repeat(2,1fr);gap:5px;padding:2px 8px 4px}
-.pls.three{grid-template-columns:repeat(3,1fr)}
-.pl{border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:5px 8px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:800;min-width:0;transition:border-color .15s,background .15s;position:relative}
-.pl .r1{display:flex;align-items:center;gap:4px;min-width:0}
-.pl .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .r2{display:flex;align-items:center;gap:2px;min-height:16px}
-.pl .r2 .dv{width:14px;height:14px}
-.pl .lb{margin-left:auto;display:inline-flex;align-items:center;gap:2px;font-size:12px;color:var(--gold)}
+.pls{flex:0 0 auto;display:flex;flex-direction:column;gap:4px;padding:2px 8px 4px}
+.pl{border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:0 10px;height:36px;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;min-width:0;transition:border-color .15s,background .15s;position:relative}
+.pl .ord{width:14px;font-size:11px;color:var(--mute);text-align:center;flex:0 0 auto}
+.pl.cur .ord{color:var(--gold)}
+.pl .nm{width:76px;flex:0 0 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .r2{display:flex;align-items:center;gap:3px;flex:1;min-width:0}
+.pl .r2 .dv{width:16px;height:16px}
+.pl .lb{margin-left:auto;display:inline-flex;align-items:center;gap:3px;font-size:13px;color:var(--gold);flex:0 0 auto}
 .pl .lb .dv{width:15px;height:15px}
 .pl.cur{border-color:var(--gold);background:rgba(255,210,63,.14);box-shadow:0 0 10px rgba(255,210,63,.3)}
 .pl.out{opacity:.35}
@@ -137,7 +137,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bidbig.pop .val{animation:pop .45s cubic-bezier(.2,.9,.3,1.4)}
 @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 .hist{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px;max-width:340px;font-size:12px;font-weight:800;color:var(--mute)}
-.hist span{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.2)}
+.hist>span{display:inline-flex;align-items:center;gap:3px;padding:2px 7px;border-radius:9px;background:rgba(0,0,0,.2)}
 .hist .dv{width:13px;height:13px}
 .hint{font-size:13px;color:var(--mute);font-weight:700;text-align:center;line-height:1.6}
 .hint b{color:var(--gold)}
@@ -887,8 +887,9 @@ function render(){
   const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const lb=ph==='bid'?lastBidOf(V,i):null;
-    return `<div class="pl ${ph==='bid'&&V.cur===i?'cur':''} ${P.out?'out':''} ${UI.rollNew?'shake':''}" data-pl="${i}"><span class="r1"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span>${lb?`<span class="lb">${dv(lb.f)}×${lb.q}</span>`:''}</span>
-      <span class="r2">${P.out?'<span style="font-size:11px;color:var(--mute)">탈락</span>':Array.from({length:P.cnt},()=>dv(0)).join('')}</span></div>`}).join('');
+    const cur=ph==='bid'&&V.cur===i;
+    return `<div class="pl ${cur?'cur':''} ${P.out?'out':''} ${UI.rollNew?'shake':''}" data-pl="${i}"><span class="ord">${cur?'▶':''}</span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span>
+      <span class="r2">${P.out?'<span style="font-size:11px;color:var(--mute)">탈락</span>':Array.from({length:P.cnt},()=>dv(0)).join('')}</span>${lb?`<span class="lb">${dv(lb.f)}×${lb.q}</span>`:''}</div>`}).join('');
   // 가운데
   let mid='';
   if((ph==='reveal'||ph==='end')&&V.rev)mid=revHTML(V);
@@ -923,7 +924,7 @@ function render(){
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>라이어스 다이스</b> · R${V.round}</span>${hgHTML}</div>
-   <div class="pls ${seats.length>=5?'three':''}">${pls}</div>
+   <div class="pls">${pls}</div>
    <div class="mid" id="mid">${mid}</div>
    <div class="mine"><div class="myh ${myTurn?'cur':''}" data-pl="${ME}"><span>나</span>${myTurn?'<span style="font-size:12px">· 내 차례</span>':''}<span class="r">🎲 ${M.cnt}개</span></div>
      <div class="mydice ${UI.rollNew?'roll':''}">${dice}</div><div class="ctlw">${ctl}<div class="prob">${prob}</div><div class="help">${help}</div></div></div></div>`;
