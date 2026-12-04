@@ -1120,11 +1120,12 @@ function drawSheet(keep){
     const rows=colsOf(G).map(c=>{const cs=G.disc.filter(d=>d.c===c).sort((a,b)=>a.v-b.v);return `<div class="drow">${cs.length?cs.map(d=>cardFace(d)).join(''):`<span style="color:var(--mute);font-size:12px">${dot(c)} 없음</span>`}</div>`}).join('');
     h=`<div class="sheet"><h2>🗑 버린 카드 <small style="color:var(--mute);font-size:13px">${G.disc.length}장</small></h2><div class="discs">${rows}</div><button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='count'){
-    // 색·숫자별로: ✓ 쌓음 / 칸 = 아직 남음 / 빈 칸 = 버려짐
+    // 색·숫자별로: ✓ 쌓음(남은 같은 카드도 함께 표시) / 칸 = 아직 남음 / 빈 칸 = 버려짐
     const rows=colsOf(G).map(c=>`<tr><td class="cl0">${dot(c)}</td>${[1,2,3,4,5].map(v=>{
       const gone=G.disc.filter(d=>d.c===c&&d.v===v).length,pl=G.fw[c]>=v,alive=COPIES[v]-gone-(pl?1:0);
       const cls=pl?'okp':isDead(G,c,v)?'dead':isCrit(G,c,v)?'crit':'';
-      const pips=pl?`<b style="color:var(--ok)">✓</b>`:[...Array(COPIES[v])].map((_,i)=>`<i class="${i<alive?'':'x'}" style="background:${COL_HEX[c]}"></i>`).join('');
+      const pip=n=>[...Array(n)].map((_,i)=>`<i class="${i<alive?'':'x'}" style="background:${COL_HEX[c]}"></i>`).join('');
+      const pips=pl?`<b style="color:var(--ok)">✓</b>${pip(COPIES[v]-1)}`:pip(COPIES[v]);
       return `<td><div class="cell ${cls}">${pips}</div></td>`}).join('')}</tr>`).join('');
     h=`<div class="sheet count"><h2>📊 카운팅</h2><table class="cgrid"><tr><th></th>${[1,2,3,4,5].map(v=>`<th>${v}</th>`).join('')}</tr>${rows}</table>
       <div class="lg2"><span><b style="color:var(--ok)">✓</b> 쌓음</span><span>▮ 남음</span><span>▯ 버림</span><span style="color:#ff8a8a">빨간 칸: 마지막 1장</span></div>
