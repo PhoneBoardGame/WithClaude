@@ -846,7 +846,9 @@ const CHD={1:'인물 하나를 지목합니다. 그 인물은 이번 라운드 �
   3:'다른 사람과 손패를 통째로 바꾸거나, 원하는 만큼 버리고 그만큼 다시 뽑습니다.',4:'왕관을 가져가 다음 라운드에 먼저 고릅니다. 노란 건물마다 금화 1.',
   5:'파란 건물마다 금화 1. 장군이 내 건물을 부술 수 없습니다.',6:'금화 1을 더 받고, 초록 건물마다 금화 1.',7:'카드 2장을 더 받고, 건물을 3개까지 지을 수 있습니다.',8:'빨간 건물마다 금화 1. 건물 하나를 (비용−1)을 내고 부술 수 있습니다.'};
 function rolePool(V){if(!(V.phase==='draft'&&V.picker===ME&&V.pool))return [];const p=V.pool.slice();if(V.n===7&&V.picks===6&&V.downOut)p.push(V.downOut);return p}
-function roleRow(V,myPick){
+function roleTgt(V){if(!G||V.phase!=='turn'||V.cur!==ME||ANIM||(NET&&NET.watch))return [];const M=V.players[ME],T=V.T||{};if(T.used||![1,2].includes(M.char))return [];
+  const th=M.char===2;return [2,3,4,5,6,7,8].filter(c=>!(th&&c<3)&&c!==M.char&&!(th&&c===V.killed)&&!(V.revealed||[]).includes(c)&&!(V.upOut||[]).includes(c))}
+function roleRow(V,myPick){const tg=roleTgt(V);
   const ph=V.phase,up=V.upOut||[],pool=rolePool(V),rev=V.revealed||[],M=V.players[ME];
   const owner=c=>{for(let i=0;i<V.n;i++)if(charOf(V,i)===c)return i;return -1};
   const cards=[1,2,3,4,5,6,7,8].map(c=>{let cls='',who='',mk='';const o=owner(c);
@@ -854,7 +856,7 @@ function roleRow(V,myPick){
     else if(ph==='draft'){if(myPick)cls=pool.includes(c)?'av':'rd';if(M.char===c){cls='mine';who='나'}}
     else{if(o>=0)who=o===ME?'나':esc(V.players[o].name);if(M.char===c)cls='mine';
       if(ph==='turn'&&c===V.call)cls='now';else if(ph==='turn'&&c<V.call&&o<0){cls='rd';who='없음'}else if(ph==='turn'&&c<V.call)cls+=' rd';
-      if(V.killed===c)mk='☠️';else if(V.robbed===c)mk='🦹'}
+      if(V.killed===c)mk='☠️';else if(V.robbed===c)mk='🦹';if(tg.includes(c))cls+=' av'}
     return `<button class="rc ${cls}" data-a="role" data-c="${c}"><span class="no">${c}</span>${mk?`<span class="mk">${mk}</span>`:''}<span class="i">${CH[c].i}</span>${CH[c].n}<span class="who">${who}</span></button>`}).join('');
   let lbl='';if(ph==='draft')lbl=`무작위 1장은 제외되어 라운드가 끝날 때까지 알 수 없습니다${up.length?` · ${up.length}장은 공개로 제외`:''}`;
   return `<div class="roles">${cards}</div>${ph==='draft'?`<div class="rlbl">${lbl}</div>`:''}`;
@@ -926,7 +928,7 @@ function render(){
   if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(myPick)ctl=`<div class="waitp">위에서 인물을 눌러 고르세요</div>`;
   else if(myTurn&&UI.redraw)ctl=`<div class="acts2"><button data-a="rdcancel">취소</button><button class="go" data-a="rdgo" ${UI.redraw.length?'':'disabled'}>${UI.redraw.length}장 버리고 다시 뽑기</button></div>`,help='버릴 카드를 누르세요';
-  else if(myTurn&&V.step==='res'){ctl=`<div class="acts2"><button class="go" data-a="gold">🪙 금화 2개</button><button class="go" data-a="cards">🃏 카드 ${M.city.some(d=>d.sp==='observ')?3:2}장 보기</button>${abil?`<button class="ab" data-a="ability">${CH[M.char].i} 능력</button>`:''}</div>`;if(CFG.help)help='먼저 금화 2개를 받거나, 카드를 보고 1장을 가집니다.'}
+  else if(myTurn&&V.step==='res'){ctl=`<div class="acts2"><button class="go" data-a="gold">🪙 금화 2개</button><button class="go" data-a="cards">🃏 카드 ${M.city.some(d=>d.sp==='observ')?3:2}장 보기</button>${abil?`<button class="ab" data-a="ability">${CH[M.char].i} 능력</button>`:''}</div>`;if(CFG.help)help='먼저 금화 2개를 받거나, 카드를 보고 1장을 가집니다.'+(roleTgt(V).length?' 위 인물을 눌러 능력을 쓸 수도 있습니다.':'')}
   else if(myTurn&&V.step==='keep')ctl=`<div class="waitp">위에서 가질 카드를 고르세요</div>`;
   else if(myTurn){ctl=`<div class="acts2">${abil?`<button class="ab" data-a="ability">${CH[M.char].i} 능력</button>`:''}<button class="go" data-a="end">차례 끝</button></div>`;
     if(CFG.help)help=canBuild?`테두리가 빛나는 카드를 눌러 짓습니다${M.char===7?` (${T.built||0}/3)`:''}. ${CH[M.char].col?'특수 수입은 차례가 끝날 때 받습니다.':''}`:'이번 차례에는 더 지을 수 없습니다.'}
@@ -965,8 +967,8 @@ function drawSheet(keep){
       <div class="tiles">${P.city.map(d=>tile(d)).join('')||'아직 없음'}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='target'){ // 암살자·도둑
     const thief=M.char===2,seen=new Set(V.upOut||[]);
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${thief?'🦹 훔칠 인물':'🗡️ 암살할 인물'}</h2><p class="sh-sub">${thief?'그 인물의 차례가 오면 금화를 모두 가져옵니다.':'그 인물은 이번 라운드 차례를 건너뜁니다.'} 공개 제외된 인물은 아무도 고르지 않았습니다.</p>
-      <div class="slist">${[2,3,4,5,6,7,8].filter(c=>!thief||c>=3).map(c=>`<button data-a="tgt" data-c="${c}" ${c===M.char||(thief&&c===V.killed)||V.revealed.includes(c)?'disabled':''}>${CH[c].i} ${c}. ${CH[c].n}${seen.has(c)?'<span class="r">공개 제외</span>':''}</button>`).join('')}</div><button class="sub" data-a="sheetx">취소</button></div>`}
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${thief?'🦹 훔칠 인물':'🗡️ 암살할 인물'}</h2><p class="sh-sub">${thief?'그 인물의 차례가 오면 금화를 모두 가져옵니다.':'그 인물은 이번 라운드 차례를 건너뜁니다.'} 인물 줄에서 바로 눌러도 됩니다.</p>
+      <div class="slist">${[2,3,4,5,6,7,8].filter(c=>!thief||c>=3).map(c=>`<button data-a="tgt" data-c="${c}" ${c===M.char||(thief&&c===V.killed)||V.revealed.includes(c)||seen.has(c)?'disabled':''}>${CH[c].i} ${c}. ${CH[c].n}${seen.has(c)?'<span class="r">공개 제외</span>':''}</button>`).join('')}</div><button class="sub" data-a="sheetx">취소</button></div>`}
   else if(k==='magic'){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🎩 마술사</h2><p class="sh-sub">손패를 통째로 바꿀 사람을 고르거나, 버리고 다시 뽑습니다.</p>
       <div class="slist">${V.players.map((P,i)=>i===ME?'':`<button data-a="swap" data-i="${i}">⇄ ${esc(pname(i))}와 바꾸기<span class="r">🃏 ${Array.isArray(P.hand)?P.hand.length:P.handN||0}장</span></button>`).join('')}
@@ -977,7 +979,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>⚔️ 부술 건물</h2><p class="sh-sub">비용−1만큼 금화를 냅니다. 지금 🪙 ${M.gold}</p>${rows}<button class="sub" data-a="sheetx">취소</button></div>`}
   else if(k==='role'){center=true;const c=UI.sheet.d,can=rolePool(V).includes(c)&&V.phase==='draft'&&V.picker===ME&&!ANIM&&!(NET&&NET.watch);
     h=`<div class="sheet" style="text-align:center"><div class="rinfo"><div class="rem">${CH[c].i}</div><h2 style="justify-content:center;margin:0">${c}. ${CH[c].n}</h2><div class="d">${CHD[c]}</div>${CH[c].col?`<div class="t">${({y:'노란',b:'파란',g:'초록',r:'빨간'})[CH[c].col]} 건물 수입은 차례가 끝날 때 자동으로 받습니다</div>`:''}</div>
-      ${can?`<p class="sh-sub" style="font-weight:800;color:#fff">선택하시겠습니까?</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="pick" data-c="${c}">선택</button></div>`:`<button class="sub" data-a="sheetx">닫기</button>`}</div>`}
+      ${roleTgt(V).includes(c)?`<p class="sh-sub" style="font-weight:800;color:#fff">${M.char===1?'🗡️ 이 인물을 암살하시겠습니까?':'🦹 이 인물의 금화를 훔치시겠습니까?'}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="tgt" data-c="${c}">${M.char===1?'암살':'훔치기'}</button></div>`:can?`<p class="sh-sub" style="font-weight:800;color:#fff">선택하시겠습니까?</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="pick" data-c="${c}">선택</button></div>`:`<button class="sub" data-a="sheetx">닫기</button>`}</div>`}
   else if(k==='confirm'){center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
       <div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
