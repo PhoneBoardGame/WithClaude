@@ -151,7 +151,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fwrow .fwc{display:flex;flex-direction:column;align-items:center;gap:2px}
 .fwrow .fwc small{font-size:10px;color:var(--mute);font-weight:800}
 .fwrow .hc.done5{box-shadow:0 0 0 2px var(--gold),0 0 14px rgba(242,193,78,.8)}
-.others{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 10px;display:flex;flex-direction:column;gap:6px}
+.others{flex:1 1 auto;min-height:0;overflow:auto;padding:4px 10px;display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:8px}
+.others .op:only-child{grid-column:1/-1}
+.op .row{gap:3px!important}
 .op{border-radius:14px;padding:6px 8px 5px;background:rgba(255,255,255,.05);border:1px solid var(--line);position:relative;cursor:pointer;transition:border-color .15s,background .15s}
 .op.cur{border-color:var(--gold);background:rgba(242,193,78,.1)}
 .op.tgt{border-color:#7ee3ff;background:rgba(126,227,255,.1);box-shadow:0 0 0 2px rgba(126,227,255,.25)}
@@ -764,8 +766,20 @@ function probs(G,p,i,cnt){
   return W?{play:pl/W,dead:dd/W,crit:cr/W,L}:{play:0,dead:0,crit:0,L};
 }
 
-/* ---------- AI ---------- */
-const LV=(G,p)=>{const v=G.players[p].lv;return v==null?1:v};
+/* ---------- AI (협동 게임: 난이도 없음, 항상 가장 논리적으로) ----------
+   약속(규칙처럼 모두가 따르는 해석):
+   ① 단서를 받은 카드는 '쓸모 있는 카드'다 → 이미 쌓였거나 쓸 수 없게 된 카드는 후보에서 뺀다.
+   ② '내라'는 단서(focus=play)를 받은 카드는 지금 낼 수 있는 카드다 → 낼 수 있는 후보만 남긴다.
+   ③ 버릴 때는 단서를 받지 않은 가장 오래된 카드(맨 오른쪽, chop)를 버린다. */
+function probsI(G,p,i,cnt){
+  const k=G.players[p].hand[i];let L=possList(G,p,i,cnt);
+  if(k.cl){const L2=L.filter(o=>!isDead(G,o.c,o.v));if(L2.length)L=L2}
+  if(k.f==='play'){const L3=L.filter(o=>playable(G,o.c,o.v));if(L3.length)L=L3}
+  let W=0,pl=0,dd=0,cr=0;
+  for(const o of L){W+=o.w;if(playable(G,o.c,o.v))pl+=o.w;if(isDead(G,o.c,o.v))dd+=o.w;if(isCrit(G,o.c,o.v))cr+=o.w}
+  return W?{play:pl/W,dead:dd/W,crit:cr/W,L}:{play:0,dead:0,crit:0,L};
+}
+const willPlayI=(G,q,i)=>probsI(G,q,i).play===1;
 function legalClues(G,p){
   const out=[];if(G.clues<=0)return out;
   for(let q=0;q<G.n;q++){if(q===p)continue;const H=G.players[q].hand;
@@ -774,109 +788,123 @@ function legalClues(G,p){
   return out;
 }
 const cloneG=G=>JSON.parse(JSON.stringify(G));
-/* 단서를 줬을 때 받는 사람이 어떻게 읽을지 미리 계산해 점수 매기기 */
+/* 이미 누군가 낼 예정이거나 단서로 표시된 카드 (중복 단서 방지) */
+function markedSet(G,except){
+  const s=new Set();
+  G.players.forEach((Q,q)=>{if(q===except)return;Q.hand.forEach((c,i)=>{if(c.cl)s.add(c.c+c.v)})});
+  return s;
+}
+/* 단서를 줬을 때 받는 사람이 약속대로 읽으면 어떻게 될지 미리 계산해 점수 매기기 */
 function rateClue(G,p,cl){
   const S=cloneG(G),to=cl.to,P=S.players[to];
-  const before=P.hand.map((c,i)=>({pl:probs(S,to,i).play,f:c.f}));
+  const before=P.hand.map((c,i)=>willPlayI(S,to,i));
   S.clues--;const idx=applyClue(S,to,cl.k,cl.x);
-  // 다른 사람이 이미 낼 수 있게 알고 있는 카드와 겹치면 손해
-  const known=new Set();
-  G.players.forEach((Q,q)=>{if(q===to)return;Q.hand.forEach((c,i)=>{const pp=probs(G,q,i);if(pp.play===1||(c.f==='play'&&pp.play>0))known.add(c.c+c.v)})});
-  let sc=0,bad=false;const seenPlay=new Set();
-  P.hand.forEach((c,i)=>{
-    const pp=probs(S,to,i),real=playable(S,c.c,c.v);
-    const willPlay=pp.play===1||(c.f==='play'&&pp.play>0);
-    const wasPlay=before[i].pl===1||(before[i].f==='play'&&before[i].pl>0);
-    if(willPlay&&!wasPlay){
-      if(!real||known.has(c.c+c.v)||seenPlay.has(c.c+c.v))bad=true;
-      else{sc+=10+(5-c.v);seenPlay.add(c.c+c.v)}
+  const marked=markedSet(G,to);
+  const touchedIds=P.hand.filter(c=>c.cl).map(c=>c.c+c.v);
+  let sc=0;const seen=new Set();
+  for(let i=0;i<P.hand.length;i++){
+    const c=P.hand[i],wp=willPlayI(S,to,i),real=playable(S,c.c,c.v);
+    if(wp&&!before[i]){
+      if(!real)return -100;               // 잘못 내게 만드는 단서
+      if(seen.has(c.c+c.v)){sc-=4;continue}
+      sc+=10+(5-c.v)+(c.v===5?2:0);seen.add(c.c+c.v);
     }
-    if(idx.includes(i)){
-      if(isCrit(S,c.c,c.v)&&!c.cl0)sc+=3;
-      if(c.v===5&&!real)sc+=1;
-      if(isDead(S,c.c,c.v))sc-=1;
+    if(idx.includes(i)&&!before[i]&&!G.players[to].hand[i].cl){
+      if(isDead(S,c.c,c.v))return -100;          // 쓸모없는 카드에 단서 → 나중에 잘못 읽힘
+      if(marked.has(c.c+c.v)||touchedIds.filter(x=>x===c.c+c.v).length>1)return -100; // 같은 카드 두 장에 표시
+
+      if(!wp){sc+=isCrit(S,c.c,c.v)?3:1.2}  // 나중에 쓸 카드 지키기
     }
-  });
-  sc+=idx.length*.3;
-  return bad?-100:sc;
+    // 낼 줄 알았던 카드가 더 이상 '확실'하지 않게 되면 손해
+    if(before[i]&&!wp)sc-=3;
+  }
+  return sc;
 }
 function chopNeedsSave(G,q){
   const P=G.players[q],ch=chopOf(P);if(ch<0)return false;const c=P.hand[ch];
   if(isDead(G,c.c,c.v))return false;
-  // 낼 카드가 있으면 버리지 않을 테니 급하지 않음
-  for(let i=0;i<P.hand.length;i++){const pp=probs(G,q,i);if(pp.play===1||(P.hand[i].f==='play'&&pp.play>0))return false}
+  for(let i=0;i<P.hand.length;i++)if(willPlayI(G,q,i))return false; // 낼 카드가 있으면 버리지 않음
+  if(G.clues>=MAX_CLUES)return false; // 토큰이 가득하면 버릴 수 없음
+  if(markedSet(G,q).has(c.c+c.v))return false;
   return c.v===5||isCrit(G,c.c,c.v)||(c.v===2&&G.fw[c.c]<2&&!G.players.some((Q,k)=>k!==q&&Q.hand.some(h=>h.c===c.c&&h.v===2)));
 }
 function saveClue(G,p,q){
   const P=G.players[q],ch=chopOf(P),c=P.hand[ch];
-  const opts=[{to:q,k:'v',x:c.v},{to:q,k:'c',x:c.c}];
   let best=null,bs=-1e9;
-  for(const cl of opts){const S=cloneG(G);applyClue(S,q,cl.k,cl.x);
-    let ok=true;S.players[q].hand.forEach((h,i)=>{const pp=probs(S,q,i);if(h.f==='play'&&pp.play>0&&!playable(S,h.c,h.v))ok=false});
-    const r=ok?rateClue(G,p,cl):-50;const s=(ok?100:0)+(cl.k==='v'?2:0)+Math.max(r,0);if(s>bs){bs=s;best=cl}}
+  for(const cl of [{to:q,k:'v',x:c.v},{to:q,k:'c',x:c.c}]){
+    const S=cloneG(G);applyClue(S,q,cl.k,cl.x);
+    let ok=true;S.players[q].hand.forEach((h,i)=>{if(willPlayI(S,q,i)&&!playable(S,h.c,h.v))ok=false});
+    if(!S.players[q].hand[ch].cl)ok=false;
+    const r=rateClue(G,p,cl);const s=(ok?100:0)+(cl.k==='v'?2:0)+Math.max(r,-20);if(s>bs){bs=s;best=cl}}
+  return bs>=80?best:null;
+}
+/* 다른 사람이 잘못 알고 낼 카드가 있으면 고쳐 주는 단서 */
+function needsFix(G,q){const H=G.players[q].hand;for(let i=0;i<H.length;i++)if(willPlayI(G,q,i)&&!playable(G,H[i].c,H[i].v))return i;return -1}
+function fixClue(G,p,q){
+  const i=needsFix(G,q);if(i<0)return null;const c=G.players[q].hand[i];
+  let best=null,bs=-1e9;
+  for(const cl of [{to:q,k:'c',x:c.c},{to:q,k:'v',x:c.v}]){
+    const S=cloneG(G);S.clues--;applyClue(S,q,cl.k,cl.x);
+    if(needsFix(S,q)>=0)continue;
+    let s=0;S.players[q].hand.forEach((h,j)=>{if(willPlayI(S,q,j)&&playable(S,h.c,h.v))s+=3});
+    if(s>bs){bs=s;best=cl}}
   return best;
 }
 function botAction(G,p){
-  const P=G.players[p],lv=LV(G,p),cnt=unseenCounts(G,p);
-  const pr=P.hand.map((c,i)=>probs(G,p,i,cnt));
+  const P=G.players[p],cnt=unseenCounts(G,p);
+  const pr=P.hand.map((c,i)=>probsI(G,p,i,cnt));
+  const raw=P.hand.map((c,i)=>probs(G,p,i,cnt));
   const lastRound=G.endTurn!=null;
-  // 1) 확실히 낼 수 있는 카드
-  let cand=pr.map((x,i)=>({i,x})).filter(o=>o.x.play===1);
-  if(cand.length){cand.sort((a,b)=>Math.min(...a.x.L.map(o=>o.v))-Math.min(...b.x.L.map(o=>o.v)));return ['play',{i:cand[0].i}]}
-  // 2) '내라'는 뜻의 단서를 받은 카드
-  if(lv>=1){
-    const need=G.fuse>=2?1:lv===2?0.0001:0.34;
-    const pc=pr.map((x,i)=>({i,x})).filter(o=>P.hand[o.i].f==='play'&&o.x.play>=need&&o.x.play>0);
-    if(pc.length){pc.sort((a,b)=>b.x.play-a.x.play||a.i-b.i);return ['play',{i:pc[0].i}]}
-  }else if(Math.random()<.5){
-    const pc=pr.map((x,i)=>({i,x})).filter(o=>P.hand[o.i].f==='play'&&o.x.play>0);
-    if(pc.length&&G.fuse<2)return ['play',{i:pc[0].i}];
+  const fixNext=()=>{if(G.clues<=0)return null;for(let k=1;k<G.n;k++){const q=(p+k)%G.n;const cl=fixClue(G,p,q);if(cl)return cl}return null};
+  if(G.clues>0){const q=(p+1)%G.n,cl=fixClue(G,p,q);if(cl)return ['clue',cl]}
+  // 1) 낼 수 있다고 확신하는 카드 (단서 약속 포함). 실수 2번이면 실제 확률도 확인
+  let cand=pr.map((x,i)=>({i,x})).filter(o=>o.x.play===1&&(G.fuse<2||raw[o.i].play>=.5||P.hand[o.i].f!=='play'||raw[o.i].play===1));
+  if(cand.length){
+    const lo=o=>Math.min(...o.x.L.map(z=>z.v));
+    // 5 먼저(토큰 회복), 그다음 낮은 숫자
+    cand.sort((a,b)=>(lo(b)===5)-(lo(a)===5)||lo(a)-lo(b)||a.i-b.i);return ['play',{i:cand[0].i}];
   }
   const clues=legalClues(G,p);
-  // 쉬움: 단순하게
-  if(lv===0){
-    if(clues.length&&(G.clues>=MAX_CLUES||Math.random()<.45)){
-      const good=clues.filter(cl=>G.players[cl.to].hand.some(c=>touches(c,cl.k,cl.x)&&playable(G,c.c,c.v)));
-      const pool=good.length&&Math.random()<.7?good:clues;return ['clue',pool[Math.floor(Math.random()*pool.length)]];
-    }
-    if(G.clues<MAX_CLUES){const ch=chopOf(P);return ['disc',{i:ch>=0?ch:P.hand.length-1}]}
-    return clues.length?['clue',clues[0]]:['play',{i:0}];
-  }
-  // 3) 다음 사람들이 중요한 카드를 버리려 하면 지키기
-  if(G.clues>0){
-    const look=lv===2?Math.min(2,G.n-1):1;
-    for(let k=1;k<=look;k++){const q=(p+k)%G.n;
-      if(chopNeedsSave(G,q)&&!(lastRound)){
-        // 그 사이 사람이 낼 수 있게 해 주는 단서가 더 급하면 넘어감
+  {const cl=fixNext();if(cl)return ['clue',cl]}
+  // 2) 다음 사람들이 중요한 카드를 버리려 하면 지키기
+  if(G.clues>0&&!lastRound){
+    for(let k=1;k<=Math.min(2,G.n-1);k++){const q=(p+k)%G.n;
+      if(chopNeedsSave(G,q)){
+        // 바로 다음 사람이 아닌데, 그 사이 사람이 낼 카드를 알려 주는 게 더 좋으면 나중에
         const cl=saveClue(G,p,q);if(cl)return ['clue',cl];
       }
     }
   }
-  // 4) 낼 수 있게 해 주는 단서
+  // 3) 낼 수 있게 해 주는 단서
+  let best=null,bs=0;
   if(G.clues>0){
-    let best=null,bs=0;
     for(const cl of clues){let s=rateClue(G,p,cl);if(s<=0)continue;
-      const dist=(cl.to-p+G.n)%G.n;s-=dist*(lv===2?.8:.3);if(s>bs){bs=s;best=cl}}
-    if(best&&bs>=(lv===2&&G.clues<=2?8:1))return ['clue',best];
+      const dist=(cl.to-p+G.n)%G.n;s-=dist*.6;if(s>bs){bs=s;best=cl}}
+    const thr=G.clues>=6?1:G.clues>=3?4:8;
+    if(best&&bs>=thr)return ['clue',best];
   }
-  // 5) 마지막 바퀴: 해볼 만하면 내기
-  if(lastRound&&G.fuse<2){const r=pr.map((x,i)=>({i,x})).sort((a,b)=>b.x.play-a.x.play)[0];if(r&&r.x.play>=.4)return ['play',{i:r.i}]}
-  // 6) 버리기
+  // 4) 마지막 바퀴: 해볼 만하면 내기
+  if(lastRound&&G.fuse<2){const r=pr.map((x,i)=>({i,x})).sort((a,b)=>b.x.play-a.x.play)[0];if(r&&r.x.play>=.5)return ['play',{i:r.i}]}
+  // 5) 버리기
   if(G.clues<MAX_CLUES){
     const dead=pr.map((x,i)=>({i,x})).filter(o=>o.x.dead===1);if(dead.length)return ['disc',{i:dead[0].i}];
-    const ch=chopOf(P);if(ch>=0)return ['disc',{i:ch}];
-    // 모두 단서 받은 카드면 가장 덜 중요한 것
+    const ch=chopOf(P);
+    if(ch>=0){
+      // 버릴 카드가 꼭 필요한 카드일 수 있고 토큰이 남아 있으면 쓸 만한 단서를 주는 편이 나음
+      if(best&&bs>0&&pr[ch].crit>.25)return ['clue',best];
+      return ['disc',{i:ch}];
+    }
     const r=pr.map((x,i)=>({i,x})).sort((a,b)=>(a.x.crit-a.x.dead)-(b.x.crit-b.x.dead));return ['disc',{i:r[0].i}];
   }
-  // 7) 버릴 수 없으면 아무 단서(덜 헷갈리는 것)
-  if(clues.length){let best=clues[0],bs=-1e9;for(const cl of clues){const s=rateClue(G,p,cl);if(s>bs){bs=s;best=cl}}
-    if(bs>-100)return ['clue',best];
-    const safe=clues.find(cl=>{const S=cloneG(G);applyClue(S,cl.to,cl.k,cl.x);return S.players[cl.to].hand.every((h,i)=>!(h.f==='play'&&probs(S,cl.to,i).play>0&&!playable(S,h.c,h.v)))});
-    return ['clue',safe||best];
+  if(best)return ['clue',best];
+  // 6) 버릴 수 없으면 해가 없는 단서
+  if(clues.length){let b2=null,s2=-1e9;for(const cl of clues){const s=rateClue(G,p,cl);if(s>s2){s2=s;b2=cl}}
+    if(s2>-100)return ['clue',b2];
+    return ['clue',clues[0]];
   }
   const r=pr.map((x,i)=>({i,x})).sort((a,b)=>b.x.play-a.x.play)[0];return ['play',{i:r.i}];
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,score,maxScore,probs,COLS};
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,score,maxScore,probs,probsI,COLS};
 
 /* ===================== 화면 ===================== */
 const SKEY='hanabi-solo-v1',CKEY='hanabi-cfg-v1';
@@ -975,7 +1003,7 @@ function _renderSetup(){
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 QR을 찍거나 방 코드로 들어와요.</p></div>`
     :`<div class="card"><h3>참가자 <small>${n}명 · 2~${MAXP}명</small></h3>
     <div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
-    ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}">${lvHTML(CFG.lv[i],'lv',i)}<button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
+    ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button></div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
@@ -1017,7 +1045,7 @@ function render(){
     const prev=tg&&UI.ck?P.hand.map(c=>touches(c,UI.ck.k,UI.ck.x)):null;
     const off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     const cards=P.hand.map((c,i)=>`<div class="hslot">${cardFace(c,{cls:(prev?(prev[i]?'prev':'dimc'):'')+(p===hitTo&&hitIdx.includes(i)?' hit':'')})}${knChip(c)}</div>`).join('');
-    return `<div class="op ${cur?'cur':''} ${tg?'tgt':''}" data-a="tgt" data-p="${p}" data-px="${esc(P.pid||'')}"><div class="oh"><span>${P.ai?'🤖':'🙂'}</span><span class="nm">${esc(P.name)}${off?'📴':''}</span>${cur?'<span class="turnb">차례</span>':''}<small>${k===0?'다음 차례':''}</small></div><div class="row" style="--cw:${G.n>=5?40:G.n===4?48:52}px">${cards}</div></div>`;
+    return `<div class="op ${cur?'cur':''} ${tg?'tgt':''}" data-a="tgt" data-p="${p}" data-px="${esc(P.pid||'')}"><div class="oh"><span>${P.ai?'🤖':'🙂'}</span><span class="nm">${esc(P.name)}${off?'📴':''}</span>${cur?'<span class="turnb">차례</span>':''}<small>${k===0?'다음 차례':''}</small></div><div class="row" style="--cw:${G.n===2?52:G.n===3?31:38}px">${cards}</div></div>`;
   }).join('');
   // 내 손
   const mh=M.hand.map((k,i)=>`<div class="hslot">${cardBack(k,{cls:(UI.sel===i?'sel':'')+(hitTo===ME&&hitIdx.includes(i)?' hit':''),attr:`data-a="mycard" data-i="${i}"`})}${posHTML(k)}</div>`).join('');
@@ -1432,7 +1460,7 @@ function renderRoom(){
       const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':'';
       const nameEl=host&&p.ai?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
       const x=host&&!p.host?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
-      return `<div class="prow" data-px="${esc(p.pid||'')}"><span class="av">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}${p.ai?lvHTML(p.lv,'rlv',i,!host):`<span class="tag">${tag}</span>`}${x}</div>`}).join('');
+      return `<div class="prow" data-px="${esc(p.pid||'')}"><span class="av">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}${p.ai?'':`<span class="tag">${tag}</span>`}${x}</div>`}).join('');
     const _tog=(k,lbl,desc)=>`<div class="opt"><div class="ol"><b>${lbl}</b><span>${desc}</span></div><button class="tog ${o[k]?'on':''}" ${host?`data-a="ropt" data-k="${k}"`:'disabled style="opacity:.6"'} aria-label="${lbl}"></button></div>`;
     body=`
     ${host?`<div class="card" style="text-align:center"><h3 style="justify-content:center">친구 초대 · 방 코드 <span style="color:var(--gold);font-size:20px;letter-spacing:3px;margin-left:6px">${esc(NET.code)}</span></h3>
