@@ -1039,7 +1039,7 @@ function step(){
     setTimeout(step,dur*F());return}
   if(e.k==='dis'){
     const g=$('.game');if(g){g.classList.add('shake')}sfx('dis');vib([200,80,200]);
-    bubble(`${HZI[e.h]} ${HZ[e.h]}이(가) 또 나왔습니다!<br>탐험 중인 사람은 보석을 잃습니다`,true,1700*F());
+    bubble(`${HZI[e.h]} ${['뱀이','거미가','미라가','불이','낙석이'][e.h]} 또 나왔습니다!<br>탐험 중인 사람은 보석을 잃습니다`,true,1700*F());
     e.lost.forEach(x=>flash(x.p,'hit'));
     setTimeout(()=>{applyEv(V,e);render();setTimeout(step,500*F())},1500*F());return}
   if(e.k==='reveal'){
