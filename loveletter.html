@@ -1424,7 +1424,7 @@ function renderRoundEnd(){
   ${L.spy!=null?`<div class="notes" style="text-align:center">🕵️ 혼자 스파이를 낸 <b>${nm(L.spy)}</b>에게 보너스 토큰 ♥1</div>`:''}
   <div class="panel"><h2>남은 플레이어의 손 카드</h2>
     <div class="rows">${L.alive.map(j=>`<div class="row ${L.winners.includes(j)?'win':''}"><div class="nm">${nm(j)}<small>버린 카드 합 ${dsum(j)}</small></div>${chip(R.hands[j][0])}</div>`).join('')}</div>
-    ${R.setAside?`<p class="hint">따로 뺀 카드: ${chip(R.setAside)}</p>`:''}
+    ${R.setAside?`<p class="hint">제외된 카드: ${chip(R.setAside)}</p>`:''}
     ${G.screen==='gameEnd'&&R.deck.length&&R.deck.every(c=>c!=='x')?`<p class="hint">덱에 남은 카드: ${R.deck.map(chip).join(' ')}</p>`:''}
   </div>
   <div class="panel"><h2>버린 카드</h2>
@@ -2113,7 +2113,7 @@ function rulesHTML(){
   <table class="ref"><tr><th>인원</th><th>클래식</th><th>2019 개정판</th></tr>
   <tr><td>2명</td><td class="n">♥7</td><td class="n">♥6</td></tr><tr><td>3명</td><td class="n">♥5</td><td class="n">♥5</td></tr>
   <tr><td>4명</td><td class="n">♥4</td><td class="n">♥4</td></tr><tr><td>5~6명</td><td class="n">—</td><td class="n">♥3</td></tr></table>
-  <h3>라운드 준비</h3>${P_('카드를 섞고 <b>1장을 아무도 모르게 따로 뺍니다.</b> 2명이면 3장을 더 빼서 모두에게 공개합니다. 그다음 각자 1장씩 받습니다.')}
+  <h3>라운드 준비</h3>${P_('카드를 섞고 <b>무작위 1장을 제외</b>합니다. 제외된 카드는 라운드가 끝날 때까지 알 수 없습니다. 2명이면 3장을 더 제외해 모두에게 공개합니다. 그다음 각자 1장씩 받습니다.')}
   <h3>내 차례</h3>${P_('① 덱에서 1장을 뽑습니다. → ② 손에 든 2장 중 1장을 골라 앞에 냅니다. → ③ 낸 카드의 능력을 씁니다. 그다음 시계 방향으로 다음 사람 차례입니다.')}
   ${P_('낸 카드는 모두가 볼 수 있게 내 앞에 쌓아 둡니다. 남은 1장은 계속 손에 들고 있습니다.')}
   ${P_('능력은 반드시 써야 합니다. 단, 고를 수 있는 상대가 없으면(모두 시녀로 보호 중 등) 효과 없이 버려집니다.')}
