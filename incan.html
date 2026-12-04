@@ -120,7 +120,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hzb span{position:relative;width:40px;height:34px;border-radius:10px;background:rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-size:20px;filter:grayscale(1);opacity:.45;transition:all .2s}
 .hzb span.on{filter:none;opacity:1;background:rgba(220,50,40,.35);box-shadow:0 0 0 1.5px rgba(255,100,90,.8)}
 .hzb span i{position:absolute;right:2px;bottom:0;font-style:normal;font-size:10px;font-weight:900;color:#fff;text-shadow:0 1px 2px #000}
-.path{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:7px;padding:8px 4px;border-radius:14px;background:rgba(0,0,0,.18)}
+.path{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-start;gap:7px;padding:4px 2px 8px}
 .cd{width:54px;height:72px;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;flex:0 0 auto;box-shadow:0 2px 4px rgba(0,0,0,.45);font-weight:900;line-height:1}
 .cd.g{background:linear-gradient(160deg,#ffe9a8,#e2b04a);color:#5a3408}
 .cd.g b{font-size:24px}
@@ -161,12 +161,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dk{display:grid;grid-template-columns:repeat(2,1fr);gap:6px;margin:8px 0}
 .dk div{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06);font-size:13px;font-weight:800;display:flex;justify-content:space-between}
 
-/* 덱 */
-.deckw{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;height:82px}
-.deck{position:relative;height:72px}
-.deck .bk{position:absolute;width:54px;height:72px;border-radius:10px;background:repeating-linear-gradient(45deg,#8a5a1e 0 6px,#6e4514 6px 12px);box-shadow:inset 0 0 0 2px #ffd76a,0 2px 3px rgba(0,0,0,.4)}
+/* 덱 + 카드 판 */
+.board{flex:1 1 auto;min-height:0;display:flex;gap:6px;border-radius:14px;background:rgba(0,0,0,.18);padding:10px 6px}
+.lft{flex:0 0 33%;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:4px}
+.deck{position:relative;width:62px;height:82px}
+.deck .bk{position:absolute;width:56px;height:74px;border-radius:10px;background:repeating-linear-gradient(45deg,#8a5a1e 0 6px,#6e4514 6px 12px);box-shadow:inset 0 0 0 2px #ffd76a,0 1px 2px rgba(0,0,0,.45);bottom:0}
 .deck .bk.empty{background:none;box-shadow:inset 0 0 0 2px rgba(255,215,106,.25)}
-.deckw .dn{font-size:13px;font-weight:800;color:var(--mute)}
+.lft .dn{font-size:12.5px;font-weight:800;color:var(--mute)}
+.pyr{width:92%;max-width:120px;margin-top:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.45));opacity:.9}
 .flycard{position:fixed;z-index:70;pointer-events:none;transition:left .4s cubic-bezier(.3,.1,.25,1),top .4s cubic-bezier(.3,.1,.25,1),transform .4s ease;line-height:0}
 /* 카운팅 */
 .ch{margin:12px 0 6px;font-size:14px}.ch small{font-weight:600;color:var(--mute);font-size:11.5px;margin-left:4px}
@@ -828,8 +830,20 @@ function cardHTML(x,i,o){o=o||{};const c=x.c;let h='',cls='';
   else{cls='a'+(x.taken||x.lost?' gone':'');h=`🏺<small>${x.taken?x.v+'점':'유물'}</small>`}
   return `<span class="cd ${cls} ${o.newc?'new':''}" ${i>=0?`data-ci="${i}"`:''} ${o.hide?'style="visibility:hidden"':''}>${h}</span>`}
 
-function deckHTML(N){const k=Math.min(N,10);let h='';for(let i=0;i<k;i++)h+=`<span class="bk" style="left:${i*2}px;top:${-i*2}px"></span>`;
-  return `<div class="deck" id="deck" style="width:${54+(k-1)*2}px">${h||'<span class="bk empty"></span>'}</div><span class="dn">${N}장</span>`}
+function deckHTML(N){const k=N?Math.min(6,Math.ceil(N/6)):0;let h='';for(let i=0;i<k;i++)h+=`<span class="bk" style="left:${i}px;top:${-i*1.5}px"></span>`;
+  return `<div class="deck" id="deck">${h||'<span class="bk empty"></span>'}</div><span class="dn">덱 ${N}장</span>`}
+/* 계단식 신전 그림 (직접 그림) */
+const PYR=`<svg class="pyr" viewBox="0 0 120 92" aria-hidden="true">
+ <defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9a24a"/><stop offset="1" stop-color="#7a4a14"/></linearGradient></defs>
+ <g fill="url(#pg)" stroke="#4a2a08" stroke-width="1.2">
+  <rect x="6" y="74" width="108" height="14"/><rect x="16" y="60" width="88" height="14"/><rect x="26" y="46" width="68" height="14"/><rect x="36" y="32" width="48" height="14"/>
+  <rect x="46" y="14" width="28" height="18"/></g>
+ <path d="M56 32v-9h8v9z" fill="#2a1604"/>
+ <path d="M48 14l12-8 12 8z" fill="#c88a30" stroke="#4a2a08" stroke-width="1.2"/>
+ <g fill="#b07a2a" stroke="#4a2a08" stroke-width=".8"><rect x="54" y="32" width="12" height="56"/></g>
+ <g stroke="#4a2a08" stroke-width=".8">${[36,40,44,48,52,56,60,64,68,72,76,80,84].map(y=>`<line x1="54" y1="${y}" x2="66" y2="${y}"/>`).join('')}</g>
+ <g fill="#ffd76a" opacity=".85"><circle cx="20" cy="81" r="1.4"/><circle cx="100" cy="81" r="1.4"/><circle cx="30" cy="67" r="1.4"/><circle cx="90" cy="67" r="1.4"/></g>
+</svg>`;
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
   if(NET){renderRoom();return}
@@ -899,7 +913,7 @@ function render(){
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>잉카의 황금</b> · 신전 ${V.round}/5</span>${hgHTML}${cnt?'<button class="ib cnt" data-a="count" aria-label="카운팅" style="padding:0 7px;font-size:13px">📊</button>':''}</div>
    <div class="pls ${seats.length>4?'two':''}">${pls}</div>
-   <div class="cave" id="cave"><div class="hzb">${hzb}</div><div class="deckw">${deckHTML(I.N)}</div><div class="path" id="path">${path}</div><div class="info">${info}</div></div>
+   <div class="cave" id="cave"><div class="hzb">${hzb}</div><div class="board"><div class="lft">${deckHTML(I.N)}${PYR}</div><div class="path" id="path">${path}</div></div><div class="info">${info}</div></div>
    <div class="mine"><div class="myh" data-pl="${ME}"><span>나 · ${M.in?'⛏ 탐험 중':'⛺ 텐트'}</span><span class="sp"></span>${gm(M.carry)}${tn(M.tent)}</div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   const pe=$('#path');if(pe)pe.scrollTop=pe.scrollHeight;
