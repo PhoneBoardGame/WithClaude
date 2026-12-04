@@ -897,7 +897,7 @@ function render(){
     if(V.bid){const b=V.bid;let sub=`전체 주사위 <b>${T}개</b>`;
       if(cnt&&!M.out&&Array.isArray(M.dice)&&b.p!==ME)sub+=` · 맞을 확률 <b>${pct(pTrue(V,ME,b.q,b.f,0))}</b>`;
       const older=V.hist.slice(0,-1).slice(-8);
-      mid=`<div class="bidbig ${UI.popBid?'pop':''}"><span class="who">${esc(pname(b.p))}${b.p===ME?'가':'님이'} 불렀습니다</span><span class="val">${dv(b.f)}<small>×</small>${b.q}<small>개</small></span><span class="sub">${sub}</span></div>
+      mid=`<div class="bidbig ${UI.popBid?'pop':''}"><span class="who">${b.p===ME?'내가':esc(pname(b.p))+'님이'} 불렀습니다</span><span class="val">${dv(b.f)}<small>×</small>${b.q}<small>개</small></span><span class="sub">${sub}</span></div>
         ${older.length?`<div class="hist">${older.map(h=>`<span>${esc(pname(h.p))} ${dv(h.f)}×${h.q}</span>`).join('')}</div>`:''}`;
     }else mid=`<div class="hint">라운드 ${V.round} · 전체 주사위 <b>${T}개</b><br>${V.cur===ME?'<b>먼저 부르세요</b>':`${esc(pname(V.cur))}님이 먼저 부릅니다`}</div>`;
   }
@@ -918,7 +918,7 @@ function render(){
     if(CFG.help)help=V.bid?'더 높게 부르거나, 앞 사람이 틀렸다면 <b>라이어!</b>를 누르세요.':`판 전체 주사위 중 고른 눈이 <b>몇 개 이상</b>인지 부릅니다.${V.opts.wild?' 1은 모든 눈으로 셉니다.':''}`;
   }else{let t='';
     if(ph==='reveal')t=host&&!UI.view?'<button class="pri" data-a="next" style="flex:1;height:44px;border:0;border-radius:14px;font:inherit;font-weight:800">다음 판 ▶</button>':'잠시 후 다음 판이 시작됩니다';
-    else if(ph==='bid'&&!M.out)t=`${esc(pname(V.cur))}님이 부르는 중…`;
+    else if(ph==='bid'&&!M.out&&V.cur!==ME)t=`${esc(pname(V.cur))}님이 부르는 중…`;
     else if(watch)t='관전 중';
     ctl=`<div class="waitp">${t}</div>`}
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';

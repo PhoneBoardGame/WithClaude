@@ -66,6 +66,7 @@ header p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .hanabi{--c1:#2a2f7a;--c2:#0c0f2e}
 .nothanks{--c1:#8a2a22;--c2:#2a0b0b}
 .sixnimmt{--c1:#4a2f86;--c2:#160c2c}
+.liars{--c1:#1d5a44;--c2:#08160f}
 .soon{--c1:#2a3646;--c2:#1e2733;opacity:.55;pointer-events:none;box-shadow:none}
 .soon .go{background:rgba(255,255,255,.15);color:var(--mute)}
 .howto{margin-top:20px;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line);font-size:13px;line-height:1.65;color:#cfe0ec}
@@ -327,6 +328,14 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
       <span class="tx"><b>젝스님트</b><span class="desc">여섯 번째 카드는 가져가세요</span>
         <span class="meta"><span class="mr"><span class="np">👥 2~10명</span><span>⏱ 15~30분</span></span><span class="mr"><span class="tag">동시 진행</span><span class="tag">눈치</span><span class="tag">숫자</span></span></span></span></a>
       <div class="acts"><a class="go" href="sixnimmt.html">플레이</a><a class="tut" href="tutorial.html#sixnimmt">튜토리얼</a></div>
+      <div class="reqs"></div>
+    </div>
+    <div class="game liars" data-game="liars">
+      <a class="main" href="liars.html">
+      <span class="ic">🎲</span>
+      <span class="tx"><b>라이어스 다이스</b><span class="desc">몇 개라고? 라이어!</span>
+        <span class="meta"><span class="mr"><span class="np">👥 2~6명</span><span>⏱ 15~30분</span></span><span class="mr"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">확률</span></span></span></span></a>
+      <div class="acts"><a class="go" href="liars.html">플레이</a><a class="tut" href="tutorial.html#liars">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
   </nav>
@@ -1673,7 +1682,7 @@ module.exports = QRCode;
 };
 return {QRCode:req("index"),ECL:req("QRErrorCorrectLevel")};})();
 </script>
-<script>window.GMETA={"kraken": {"min": 4, "max": 8, "t1": 10, "t2": 20, "d": 1}, "loveletter": {"min": 2, "max": 6, "t1": 15, "t2": 30, "d": 1}, "celestia": {"min": 2, "max": 6, "t1": 20, "t2": 40, "d": 1}, "darkhorse": {"min": 2, "max": 6, "t1": 10, "t2": 20, "d": 2}, "davinci": {"min": 2, "max": 4, "t1": 10, "t2": 20, "d": 1}, "ciao": {"min": 2, "max": 4, "t1": 15, "t2": 25, "d": 0}, "skullking": {"min": 2, "max": 8, "t1": 30, "t2": 60, "d": 3}, "coyote": {"min": 2, "max": 10, "t1": 10, "t2": 25, "d": 0}, "coup": {"min": 2, "max": 6, "t1": 10, "t2": 20, "d": 2}, "lasvegas": {"min": 2, "max": 5, "t1": 20, "t2": 40, "d": 0}, "flip7": {"min": 2, "max": 8, "t1": 15, "t2": 30, "d": 0}, "nothanks": {"min": 3, "max": 7, "t1": 15, "t2": 20, "d": 0}, "sixnimmt": {"min": 2, "max": 10, "t1": 15, "t2": 30, "d": 0}, "hanabi": {"min": 2, "max": 5, "t1": 20, "t2": 30, "d": 2}, "mahe": {"min": 2, "max": 7, "t1": 15, "t2": 30, "d": 1}};
+<script>window.GMETA={"kraken": {"min": 4, "max": 8, "t1": 10, "t2": 20, "d": 1}, "loveletter": {"min": 2, "max": 6, "t1": 15, "t2": 30, "d": 1}, "celestia": {"min": 2, "max": 6, "t1": 20, "t2": 40, "d": 1}, "darkhorse": {"min": 2, "max": 6, "t1": 10, "t2": 20, "d": 2}, "davinci": {"min": 2, "max": 4, "t1": 10, "t2": 20, "d": 1}, "ciao": {"min": 2, "max": 4, "t1": 15, "t2": 25, "d": 0}, "skullking": {"min": 2, "max": 8, "t1": 30, "t2": 60, "d": 3}, "coyote": {"min": 2, "max": 10, "t1": 10, "t2": 25, "d": 0}, "coup": {"min": 2, "max": 6, "t1": 10, "t2": 20, "d": 2}, "lasvegas": {"min": 2, "max": 5, "t1": 20, "t2": 40, "d": 0}, "flip7": {"min": 2, "max": 8, "t1": 15, "t2": 30, "d": 0}, "nothanks": {"min": 3, "max": 7, "t1": 15, "t2": 20, "d": 0}, "sixnimmt": {"min": 2, "max": 10, "t1": 15, "t2": 30, "d": 0}, "liars": {"min": 2, "max": 6, "t1": 15, "t2": 30, "d": 0}, "hanabi": {"min": 2, "max": 5, "t1": 20, "t2": 30, "d": 2}, "mahe": {"min": 2, "max": 7, "t1": 15, "t2": 30, "d": 1}};
 window.LVN=['very easy','easy','medium','hard','very hard'];
 /* 인원에 따른 한 판 시간(최소 인원 → 최소 시간, 최대 인원 → 최대 시간) */
 window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t2)/2;n=Math.max(m.min,Math.min(m.max,n));return m.max>m.min?m.t1+(m.t2-m.t1)*(n-m.min)/(m.max-m.min):m.t1};
@@ -1682,7 +1691,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
    연결: MQTT 중계 서버(공개). 방장이 방 상태를 보관(retain)해서 늦게 온 사람도 바로 받음.
    게임 이동: 방장은 game.html?pbg=host&code=XXXX&name=…, 참가자는 ?pbg=join&code=XXXX&name=… */
 (function(){
-  var GAMES={sixnimmt:{file:'sixnimmt.html',name:'젝스님트'},nothanks:{file:'nothanks.html',name:'노 땡스!'},hanabi:{file:'hanabi.html',name:'하나비'},kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'},lasvegas:{file:'lasvegas.html',name:'라스베가스'},flip7:{file:'flip7.html',name:'플립 7'},mahe:{file:'mahe.html',name:'마헤'}};
+  var GAMES={liars:{file:'liars.html',name:'라이어스 다이스'},sixnimmt:{file:'sixnimmt.html',name:'젝스님트'},nothanks:{file:'nothanks.html',name:'노 땡스!'},hanabi:{file:'hanabi.html',name:'하나비'},kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'},lasvegas:{file:'lasvegas.html',name:'라스베가스'},flip7:{file:'flip7.html',name:'플립 7'},mahe:{file:'mahe.html',name:'마헤'}};
   var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
   var TOP='pbg-hub-v1/',SKEY='pbg-hub-session',NKEY='pbg-name',STALE=15000,LATE=12000;
   var L={role:null,code:null,id:null,name:'',ready:false,req:[],mq:null,members:[],hostName:'',stateAt:0,joinedAt:0,goSeen:null,closed:false,conn:'',readySince:0};
@@ -1968,7 +1977,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 (function(){
   var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
   var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['lv','Lv','난이도순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
-  var EN=window.PBG_EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi',nothanks:'No Thanks',sixnimmt:'6 nimmt',mahe:'Mahé'};
+  var EN=window.PBG_EN={kraken:'No Touch Kraken',loveletter:'Love Letter',celestia:'Celestia',darkhorse:'Dark Horse',davinci:'Da Vinci Code',ciao:'Ciao Ciao',skullking:'Skull King',coyote:'Coyote',coup:'Coup',lasvegas:'Las Vegas',flip7:'Flip 7',hanabi:'Hanabi',nothanks:'No Thanks',sixnimmt:'6 nimmt',liars:"Liar's Dice",mahe:'Mahé'};
   var games=Array.prototype.slice.call(list.querySelectorAll('.game'));games.forEach(function(g,i){g.dataset.ord=i});
   function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
   function mins(g){var n=0;try{n=(window.pbgRoomN&&window.pbgRoomN())||0}catch(e){}return gTime(g.dataset.game,n)}
