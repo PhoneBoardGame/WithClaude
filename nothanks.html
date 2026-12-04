@@ -112,7 +112,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .run .nc b{font-size:calc(var(--w)*.44)}
 .run .nc:last-child{justify-content:center;padding-left:0}
 .run .nc+.nc{margin-left:calc(var(--w)*-.3)}
-.run .nc.dim{background:linear-gradient(160deg,hsl(var(--h),45%,42%),hsl(var(--h),45%,27%));box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.35)}
+.run .nc.lo{background:linear-gradient(160deg,hsl(var(--h),45%,42%),hsl(var(--h),45%,27%));box-shadow:inset 0 0 0 2px rgba(255,255,255,.45),0 2px 4px rgba(0,0,0,.35)}
 .emp{font-size:11px;color:var(--mute)}
 .chip{display:inline-block;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ff8a7a,#d1281c 60%,#8e140c);box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 1px 2px rgba(0,0,0,.45);vertical-align:-1px;flex:0 0 auto}
 .chip.big{width:22px;height:22px}
@@ -167,8 +167,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acts2 button:active{transform:translateY(3px);box-shadow:none}
 .acts2 button[disabled]{opacity:.4}
 /* 연출 */
-.flyer{position:fixed;z-index:80;pointer-events:none;transform:translate(0,0);margin:0}
-.flyer>*{transform:translate(-50%,-50%);position:relative}
+.flyer{position:fixed;z-index:80;pointer-events:none;margin:0;line-height:0}
 .ctlw{height:calc(96px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
 /* 시트 */
 .rank2{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px}
@@ -749,7 +748,7 @@ function cardHTML(v,o){o=o||{};if(v==null)return `<span class="nc back ${o.cls||
 const chip=(cls)=>`<i class="chip ${cls||''}"></i>`;
 /* 연속 숫자는 겹쳐 놓고, 점수가 되는 가장 낮은 카드만 또렷하게 */
 function rowHTML(cards){if(!cards.length)return '<span class="emp">카드 없음</span>';
-  return runs(cards).map(r=>`<span class="run">${r.map((v,i)=>cardHTML(v,{cls:i?'dim':''})).join('')}</span>`).join('')}
+  return runs(cards).map(r=>`<span class="run">${r.map((v,i)=>cardHTML(v,{cls:i?'lo':''})).join('')}</span>`).join('')}
 function deckStack(n){
   const w=50,h=Math.round(w*1.4);if(!n)return `<div class="stk empty" style="width:${w}px;height:${h}px"></div>`;
   const few=n<=5,layers=few?n:Math.min(n,14),off=few?5:1.3,ext=Math.round((layers-1)*off);let s='';
@@ -887,8 +886,10 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;transition:transform ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;document.body.appendChild(d);
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transform=`translate(${tx-fx}px,${ty-fy}px)`}));
+  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
+  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
   setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
