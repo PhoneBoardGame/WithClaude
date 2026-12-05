@@ -143,7 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .idle{color:var(--mute);font-size:14px;text-align:center}.idle b{color:var(--gold)}
 .flow{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}.flow .arr{color:var(--gold)}.flow .me{color:var(--gold)}
 .pcard{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px}
-.cb{display:block;width:92px;height:128px;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.12) 0 22%,transparent 23%),repeating-linear-gradient(45deg,#4a5a1e 0 6px,#5e6e26 6px 12px);border:3px solid #e8f0c8;box-shadow:0 6px 16px rgba(0,0,0,.5);animation:cbin .4s ease}
+.cb{display:block;width:92px;height:128px;border-radius:12px;background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.12) 0 22%,transparent 23%),repeating-linear-gradient(45deg,#4a5a1e 0 6px,#5e6e26 6px 12px);border:3px solid #e8f0c8;box-shadow:0 6px 16px rgba(0,0,0,.5)}.cb.enter{animation:cbin .4s ease}
 @keyframes cbin{0%{transform:translateY(-14px) rotate(-6deg);opacity:0}}
 .say{font-size:15px;font-weight:800;background:#f8f4e0;color:#2a2a10;padding:7px 14px;border-radius:14px;position:relative;box-shadow:0 3px 8px rgba(0,0,0,.4)}
 .say::before{content:'';position:absolute;left:50%;top:-7px;margin-left:-7px;border:7px solid transparent;border-top:0;border-bottom-color:#f8f4e0}
@@ -163,6 +163,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .claims button.sel{background:rgba(255,210,63,.3);box-shadow:inset 0 0 0 2px var(--gold)}
 .pvg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 12px}.pvg .uc{font-size:14px;padding:4px 8px}.pvg .uc i{font-size:22px}
 .orow{display:flex;align-items:center;gap:5px;min-width:0}.orow .upr{flex:1;min-width:0}
+
+.ctab{width:100%;border-collapse:collapse;margin:6px 0 12px;font-size:13px}
+.ctab th{font-size:11.5px;color:var(--mute);font-weight:800;padding:4px 2px}
+.ctab td{text-align:center;padding:5px 2px;border-top:1px solid rgba(255,255,255,.08);font-weight:800}
+.ctab td:first-child{text-align:left;white-space:nowrap}
+.ctab td.u{color:var(--gold);font-size:15px}.ctab td.u.z{color:var(--mute);opacity:.5}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -833,10 +839,11 @@ function render(){
   let mid='';
   if(pd){const vis=pd.card&&!pd.card.hid&&pd.card.t!=null&&(pd.seen.includes(ME)||(pd.to===ME&&pd.peek)||V.phase==="end");const fromN=pd.from===ME?'나':esc(V.players[pd.from].name),toN=pd.to===ME?'나':esc(V.players[pd.to].name);
     mid=`<div class="flow"><span class="who">${fromN}</span><span class="arr">→</span><span class="who ${pd.to===ME?'me':''}">${toN}</span></div>
-      <div class="pcard ${vis?'face':''}">${vis?bugCard(pd.card.t,'lgc'):'<span class="cb"></span>'}<div class="say">“<b>${BI(pd.claim)} ${BNm(pd.claim)}</b>입니다”</div></div>
+      <div class="pcard ${vis?'face':''}">${vis?bugCard(pd.card.t,'lgc'):`<span class="cb ${UI.pcid!==pd.card.id?'enter':''}"></span>`}<div class="say">“<b>${BI(pd.claim)} ${BNm(pd.claim)}</b>입니다”</div></div>
       ${pd.chain.length>1?`<div class="chain">${pd.chain.map(x=>`${x.p===ME?'나':esc(V.players[x.p].name)}: ${BI(x.claim)}`).join(' → ')}</div>`:''}`}
   else if(V.phase!=='end')mid=`<div class="idle">${V.cur===ME?'<b>내 차례</b> — 카드를 건네세요':`${esc(V.players[V.cur].name)}님이 카드를 고르는 중…`}</div>`;
   else mid=`<div class="idle"><b>${V.loser===ME?'내가':esc(V.players[V.loser].name)+'님이'} 졌습니다</b></div>`;
+  if(pd)UI.pcid=pd.card.id;else UI.pcid=null;
   // 내 영역
   const cnt=V.opts.count!==false;const u=cnt?(()=>{const x=Array(NB).fill(8);V.players.forEach(Q=>Q.up.forEach((k,t)=>x[t]-=k));M.hand.forEach(c=>x[c.t]--);return x})():null;
   const hand=`<div class="hand">${[...Array(NB).keys()].map(t=>{const k=M.hand.filter(c=>c.t===t).length;return `<button class="hc ${k?'':'z'} ${UI.selT===t?'sel':''}" data-a="hand" data-t="${t}" ${myGive&&k?'':'tabindex="-1"'}><span class="bi">${BI(t)}</span><b>${k}</b>${cnt?`<small>?${Math.max(0,u[t])}</small>`:''}</button>`}).join('')}</div>`;
@@ -856,7 +863,7 @@ function render(){
   else{const a=actor(V);ctl=`<div class="waitp">${watch?'관전 중':pd?`${esc(V.players[a].name)}님이 고민하는 중…`:`${esc(V.players[a].name)}님의 차례…`}</div>`}
   const hgHTML=V.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>바퀴벌레 포커</b> · ${V.n}명</span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>바퀴벌레 포커</b> · ${V.n}명</span>${V.opts.count!==false?'<button class="ib" data-a="cntv" aria-label="카운팅">📊</button>':''}${hgHTML}</div>
    <div class="ops n${V.n-1}">${opp}</div>
    <div class="mid" id="mid">${mid}</div>
    <div class="mine ${myGive||myResp?'my':''}">${mine}<div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
@@ -881,6 +888,11 @@ function drawSheet(keep){
   else if(k==='pview'){center=true;const i=UI.sheet.d,P=V.players[i];
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${esc(P.name)}</h2><p class="sh-sub">손패 ${hN(P)}장 · 앞에 펼친 카드 ${upN(P)}장</p>
       <div class="pvg">${[...Array(NB).keys()].map(t=>`<span class="uc ${P.up[t]>=3?'d3':P.up[t]===2?'d2':''} ${P.up[t]?'':'z'}"><i>${BI(t)}</i><b>${P.up[t]}</b></span>`).join('')}</div>
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='cntv'){center=true;const M=V.players[ME];
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2><p class="sh-sub">알 수 없는 카드 = 남의 손패이거나 지금 건네지는 중인 카드</p>
+      <table class="ctab"><tr><th></th><th>전체</th><th>내 손</th><th>공개</th><th>알 수 없음</th></tr>${[...Array(NB).keys()].map(t=>{const mine=M.hand.filter(c=>c.t===t).length,up=V.players.reduce((a,P)=>a+P.up[t],0),unk=8-mine-up;
+        return `<tr><td>${BI(t)} ${BNm(t)}</td><td>8</td><td>${mine}</td><td>${up}</td><td class="u ${unk?'':'z'}">${unk}</td></tr>`}).join('')}</table>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const N=G.rank.length,D=.45,fin=(N*D+.3).toFixed(2),L=G.loser,why=G.why==='four'?`${BI(G.players[L].up.findIndex(x=>x>=LOSE))} 4장을 모았습니다`:'손패가 떨어졌습니다';
@@ -956,6 +968,7 @@ document.addEventListener('click',e=>{
     if(myGive&&UI.selT!=null){UI.tgt=UI.tgt===i?null:i;UI.claim=null;render();break}
     if(myResp&&pd.peek){if(!passTargets(G).includes(i)){toast('이미 이 카드를 본 사람입니다');break}UI.tgt=UI.tgt===i?null:i;UI.claim=null;render();break}
     openSheet('pview',i);break}
+  case 'cntv':openSheet('cntv');break;
   case 'claim':UI.claim=+b.dataset.t;render();break;
   case 'gcancel':UI.selT=null;UI.tgt=null;UI.claim=null;render();break;
   case 'tcancel2':UI.tgt=null;UI.claim=null;render();break;
