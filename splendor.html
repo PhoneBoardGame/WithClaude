@@ -187,6 +187,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .acts2 .go .gi,.bub .gi,.sh-sub .gi,.sec .gi{font-size:1.05em}
 .op.plf{animation:pfl .7s ease}@keyframes pfl{30%{background:rgba(255,230,150,.35)}}
 .op .pc{max-width:200px}
+
+.cd .scn{position:absolute;left:0;right:0;top:26px;bottom:0;width:100%;height:calc(100% - 26px);pointer-events:none}
+.cd.sm .scn{top:20px;height:calc(100% - 20px)}.cd.lg .scn{top:40px;height:calc(100% - 40px)}
+.cd .scn+.cost{z-index:1}
+.cd .hd{position:relative;z-index:1}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -818,6 +823,55 @@ function bgmStart(){if(bgmT)return;bgmT=setInterval(bgmTick,260)}
 function unlock(){const c=ac();if(c&&c.state==='suspended')c.resume().catch(()=>{});bgmStart()}
 document.addEventListener('pointerdown',unlock,{passive:true});
 
+/* ---------- 카드 배경 풍경 (1티어 1차 산업 · 2티어 2차 산업 · 3티어 3차 산업/고급 건축) ---------- */
+const SCN={
+1:[
+// 논밭
+`<rect width="60" height="60" fill="#cfeaf6"/><circle cx="48" cy="12" r="5" fill="#ffe28a"/><path d="M0 30 Q15 24 30 29 T60 27 V60 H0Z" fill="#9fcf7a"/><path d="M0 36 H60 V60 H0Z" fill="#6fb04a"/>${[40,46,52,58].map(y=>`<path d="M0 ${y} Q30 ${y-3} 60 ${y}" stroke="#4e8f30" stroke-width="1.4" fill="none"/>`).join('')}<path d="M8 33 l4 -6 4 6z" fill="#a0603a"/><rect x="9" y="33" width="6" height="4" fill="#e8d2a0"/>`,
+// 과수원
+`<rect width="60" height="60" fill="#d6eef8"/><path d="M0 34 Q30 26 60 33 V60 H0Z" fill="#8cc66a"/>${[[10,34],[26,31],[42,33],[54,36],[18,44],[36,44]].map(([x,y])=>`<rect x="${x-1}" y="${y}" width="2" height="7" fill="#7a4a24"/><circle cx="${x}" cy="${y-3}" r="6" fill="#3f9a3a"/><circle cx="${x-2}" cy="${y-4}" r="1.3" fill="#e84a3a"/><circle cx="${x+2.5}" cy="${y-2}" r="1.3" fill="#e84a3a"/>`).join('')}`,
+// 광산
+`<rect width="60" height="60" fill="#e8dcc6"/><path d="M0 40 L14 14 L26 30 L38 10 L60 38 V60 H0Z" fill="#8a7a66"/><path d="M14 14 L19 24 L10 22Z M38 10 L44 20 L33 19Z" fill="#fff"/><path d="M22 60 V46 Q30 36 38 46 V60Z" fill="#2a2420"/><path d="M21 46 Q30 34 39 46" stroke="#6a4a2a" stroke-width="2.5" fill="none"/><path d="M0 54 H60" stroke="#5a4030" stroke-width="1.5"/><rect x="42" y="49" width="10" height="5" fill="#6a5a4a"/><circle cx="44" cy="55" r="1.5" fill="#333"/><circle cx="50" cy="55" r="1.5" fill="#333"/><path d="M43 49 l2 -3 2 3 2 -2 2 2" fill="#c8a040"/>`,
+// 어촌
+`<rect width="60" height="60" fill="#fde8c8"/><circle cx="14" cy="22" r="6" fill="#ffb060"/><path d="M0 32 H60 V60 H0Z" fill="#3a8ac8"/>${[38,45,52].map(y=>`<path d="M0 ${y} q5 -2 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="#8cc8f0" stroke-width="1" fill="none"/>`).join('')}<path d="M24 40 H46 L42 46 H28Z" fill="#a0522d"/><rect x="34" y="22" width="1.5" height="18" fill="#5a3a20"/><path d="M35.5 23 L46 38 H35.5Z" fill="#fff"/><path d="M34 24 L26 37 H34Z" fill="#f0e6d0"/><path d="M0 32 H10 V28 H6 V32" fill="#7a5a3a"/>`,
+// 목장
+`<rect width="60" height="60" fill="#d4ecf8"/><path d="M0 32 Q20 26 40 30 T60 28 V60 H0Z" fill="#a8d870"/><rect x="38" y="16" width="3" height="18" fill="#e8e0d0"/><g transform="translate(39.5 16)">${[0,90,180,270].map(a=>`<rect x="-1.2" y="-11" width="2.4" height="11" fill="#c8b8a0" transform="rotate(${a+20})"/>`).join('')}</g><path d="M6 36 h10 v4 h-10z" fill="#fff"/><circle cx="17" cy="36" r="2.4" fill="#fff"/><circle cx="9" cy="37" r="1.4" fill="#222"/><rect x="7" y="40" width="1" height="3" fill="#333"/><rect x="14" y="40" width="1" height="3" fill="#333"/>${[0,8,16,24,32,40,48,56].map(x=>`<rect x="${x}" y="46" width="1.5" height="7" fill="#9a6a3a"/>`).join('')}<path d="M0 48 H60 M0 51 H60" stroke="#9a6a3a" stroke-width="1"/>`,
+// 벌목 숲
+`<rect width="60" height="60" fill="#dcefe4"/><path d="M0 40 Q30 34 60 40 V60 H0Z" fill="#7aa858"/>${[[6,38,14],[16,34,18],[28,36,16],[40,32,20],[52,37,15]].map(([x,y,h])=>`<path d="M${x} ${y-h} L${x+6} ${y} H${x-6}Z" fill="#2f6f3a"/><path d="M${x} ${y-h+5} L${x+7} ${y+3} H${x-7}Z" fill="#3a8044"/><rect x="${x-1}" y="${y+3}" width="2" height="3" fill="#6a4020"/>`).join('')}<rect x="18" y="50" width="20" height="3.5" rx="1.7" fill="#a06a3a"/><rect x="22" y="46.5" width="16" height="3.5" rx="1.7" fill="#b87a44"/><circle cx="38" cy="48.2" r="1.7" fill="#e8c890"/>`,
+],
+2:[
+// 공장
+`<rect width="60" height="60" fill="#e6dcd0"/><circle cx="20" cy="9" r="4" fill="#ccc"/><circle cx="26" cy="6" r="5" fill="#ddd"/><circle cx="42" cy="12" r="4" fill="#ccc"/><rect x="16" y="14" width="5" height="22" fill="#8a4a3a"/><rect x="38" y="18" width="5" height="18" fill="#8a4a3a"/><path d="M4 60 V36 L14 30 V36 L24 30 V36 L34 30 V36 L44 30 V36 L56 36 V60Z" fill="#a85a40"/>${[10,20,30,40,50].map(x=>`<rect x="${x-3}" y="42" width="5" height="6" fill="#ffd27a"/>`).join('')}<rect x="0" y="54" width="60" height="6" fill="#6a6058"/>`,
+// 제철소
+`<rect width="60" height="60" fill="#f2c8a0"/><path d="M0 60 V40 H60 V60Z" fill="#5a4a44"/><path d="M10 40 L14 14 H24 L28 40Z" fill="#6a5a54"/><ellipse cx="19" cy="14" rx="5" ry="2" fill="#ff8a30"/><path d="M15 10 q4 -8 8 0" stroke="#ff6a20" stroke-width="2" fill="none"/><rect x="34" y="22" width="18" height="18" fill="#7a6a62"/><rect x="40" y="10" width="4" height="12" fill="#5a4a44"/><path d="M28 34 H34" stroke="#3a3030" stroke-width="2"/><path d="M0 50 Q20 46 30 50 T60 50" stroke="#ff9a40" stroke-width="3" fill="none"/><path d="M0 50 Q20 46 30 50 T60 50" stroke="#ffe080" stroke-width="1" fill="none"/>`,
+// 조선소
+`<rect width="60" height="60" fill="#d8e8f2"/><path d="M0 46 H60 V60 H0Z" fill="#3a78a8"/><rect x="40" y="8" width="3" height="38" fill="#e0a020"/><path d="M41 10 H58 M20 10 H41" stroke="#e0a020" stroke-width="2.5"/><path d="M41 10 L50 18 M41 10 L32 18" stroke="#e0a020" stroke-width="1"/><path d="M28 10 V24" stroke="#333" stroke-width=".8"/><rect x="25" y="24" width="6" height="4" fill="#666"/><path d="M4 38 H44 L40 46 H8Z" fill="#c03a2a"/><path d="M8 38 V30 H22 V38Z" fill="#f0f0f0"/><rect x="12" y="26" width="3" height="4" fill="#333"/><path d="M4 41 H43" stroke="#222" stroke-width="1"/>`,
+// 발전소
+`<rect width="60" height="60" fill="#dfe8ee"/><circle cx="20" cy="12" r="5" fill="#fff"/><circle cx="26" cy="9" r="6" fill="#fff"/><circle cx="32" cy="12" r="5" fill="#fff"/><path d="M12 50 Q16 32 13 18 H35 Q32 32 36 50Z" fill="#c8cdd2"/><path d="M13 18 H35" stroke="#a8adb2" stroke-width="2"/><rect x="40" y="30" width="16" height="20" fill="#9aa2aa"/><rect x="46" y="16" width="3" height="14" fill="#7a828a"/><path d="M0 50 H60 V60 H0Z" fill="#8a9a6a"/><path d="M52 50 V34 M55 34 L49 34" stroke="#555" stroke-width=".8"/>`,
+// 방앗간(물레방아)
+`<rect width="60" height="60" fill="#e4f0e0"/><path d="M0 44 Q30 40 60 46 V60 H0Z" fill="#4a90c8"/><path d="M6 44 V24 L18 14 L30 24 V44Z" fill="#d8c8a8"/><path d="M4 25 L18 12 L32 25" stroke="#8a3a2a" stroke-width="3" fill="none"/><rect x="14" y="32" width="7" height="12" fill="#7a5030"/><g transform="translate(40 38)"><circle r="11" fill="none" stroke="#7a5030" stroke-width="2"/>${[0,30,60,90,120,150].map(a=>`<rect x="-11" y="-.8" width="22" height="1.6" fill="#7a5030" transform="rotate(${a})"/>`).join('')}<circle r="2.5" fill="#5a3a20"/></g>`,
+// 양조장/직물
+`<rect width="60" height="60" fill="#f0e2d0"/><rect x="0" y="50" width="60" height="10" fill="#8a6a4a"/>${[8,24,40].map(x=>`<path d="M${x} 50 V28 Q${x+7} 22 ${x+14} 28 V50Z" fill="#c88a40"/><path d="M${x} 34 H${x+14} M${x} 44 H${x+14}" stroke="#7a5020" stroke-width="1.5"/>`).join('')}<path d="M4 20 H56" stroke="#7a5020" stroke-width="2"/>${[10,20,30,40,50].map(x=>`<path d="M${x} 20 V24" stroke="#555" stroke-width=".8"/><circle cx="${x}" cy="25" r="1.5" fill="#ffd27a"/>`).join('')}`,
+],
+3:[
+// 궁전
+`<rect width="60" height="60" fill="#e6dcf6"/><rect x="6" y="30" width="48" height="24" fill="#f4ecd8"/><path d="M4 30 H56 L30 18Z" fill="#c8a040"/><circle cx="30" cy="25" r="2" fill="#fff"/>${[10,18,26,34,42,50].map(x=>`<rect x="${x-1.5}" y="32" width="3" height="20" fill="#fff"/>`).join('')}<path d="M24 54 V44 Q30 38 36 44 V54Z" fill="#6a4a8a"/><path d="M0 54 H60 V60 H0Z" fill="#b8a888"/><path d="M30 12 V18" stroke="#c8a040" stroke-width="1"/><path d="M30 12 l5 2 -5 2z" fill="#d8322a"/>`,
+// 대성당
+`<rect width="60" height="60" fill="#dfe6f4"/><path d="M10 56 V24 L16 8 L22 24 V56Z M38 56 V24 L44 8 L50 24 V56Z" fill="#cfc4b0"/><rect x="20" y="30" width="20" height="26" fill="#ddd2be"/><path d="M20 30 L30 20 L40 30Z" fill="#cfc4b0"/><circle cx="30" cy="36" r="5" fill="#6a8ad8"/><circle cx="30" cy="36" r="5" fill="none" stroke="#c8a040" stroke-width="1"/><path d="M26 56 V48 Q30 42 34 48 V56Z" fill="#5a4030"/>${[16,44].map(x=>`<path d="M${x-2} 36 V30 Q${x} 26 ${x+2} 30 V36Z" fill="#6a8ad8"/>`).join('')}<path d="M0 56 H60 V60 H0Z" fill="#9aa08a"/>`,
+// 은행(신전식)
+`<rect width="60" height="60" fill="#f2ead8"/><path d="M6 24 H54 L30 12Z" fill="#e8dcc0"/><rect x="6" y="24" width="48" height="4" fill="#d8ccb0"/>${[11,20,29,38,47].map(x=>`<rect x="${x-2}" y="28" width="4" height="22" fill="#fffaf0"/><rect x="${x-3}" y="28" width="6" height="1.5" fill="#d8ccb0"/>`).join('')}<rect x="4" y="50" width="52" height="3" fill="#d8ccb0"/><rect x="2" y="53" width="56" height="3" fill="#c8bca0"/><circle cx="30" cy="20" r="2.5" fill="#c8a040"/><path d="M0 56 H60 V60 H0Z" fill="#a89878"/>`,
+// 마천루
+`<rect width="60" height="60" fill="#2a3060"/><circle cx="48" cy="10" r="3.5" fill="#fff6c8"/>${[[4,30,10],[16,14,12],[30,22,10],[42,8,12],[54,28,8]].map(([x,y,w])=>`<rect x="${x}" y="${y}" width="${w}" height="${60-y}" fill="#4a5490"/>${Array.from({length:Math.floor((56-y)/5)},(_,r)=>Array.from({length:Math.floor(w/4)},(_,c)=>((r*7+c*3+x)%4)?`<rect x="${x+1.5+c*4}" y="${y+3+r*5}" width="2" height="2.4" fill="#ffd87a"/>`:'').join('')).join('')}`).join('')}<path d="M22 14 V6" stroke="#aab" stroke-width="1"/><circle cx="22" cy="6" r="1" fill="#f44"/>`,
+// 시계탑
+`<rect width="60" height="60" fill="#f6dcc8"/><rect x="22" y="16" width="16" height="40" fill="#c8a070"/><path d="M20 16 L30 4 L40 16Z" fill="#5a6a7a"/><circle cx="30" cy="24" r="5.5" fill="#fffaf0" stroke="#7a5030" stroke-width="1"/><path d="M30 24 V20.5 M30 24 H33" stroke="#222" stroke-width="1"/>${[34,42].map(y=>`<rect x="26" y="${y}" width="3" height="5" fill="#5a4a3a"/><rect x="31" y="${y}" width="3" height="5" fill="#5a4a3a"/>`).join('')}<rect x="2" y="40" width="18" height="16" fill="#d8b890"/><rect x="40" y="38" width="18" height="18" fill="#d8b890"/><path d="M2 40 L11 33 L20 40Z M40 38 L49 31 L58 38Z" fill="#8a4a3a"/><path d="M0 56 H60 V60 H0Z" fill="#8a7a6a"/>`,
+// 오페라 극장/돔
+`<rect width="60" height="60" fill="#e8e0f2"/><path d="M14 30 Q30 4 46 30Z" fill="#4aa0a0"/><path d="M30 8 V4" stroke="#c8a040" stroke-width="1.2"/><circle cx="30" cy="3.5" r="1.2" fill="#c8a040"/><rect x="8" y="30" width="44" height="24" fill="#f4e8d0"/>${[14,22,30,38,46].map(x=>`<path d="M${x-3} 54 V40 Q${x} 35 ${x+3} 40 V54Z" fill="#8a3a4a"/>`).join('')}<rect x="8" y="30" width="44" height="3" fill="#c8a040"/><path d="M0 54 H60 V60 H0Z" fill="#a8988a"/>`,
+// 등대 항구
+`<rect width="60" height="60" fill="#1e3466"/>${[[8,8],[20,14],[50,20],[44,6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".7" fill="#fff"/>`).join('')}<path d="M36 22 L60 14 V30Z" fill="#fff6a0" opacity=".5"/><path d="M0 48 H60 V60 H0Z" fill="#2a5a8a"/><path d="M24 48 L27 18 H33 L36 48Z" fill="#f4f4f4"/><path d="M25.5 34 H34.5 L35 39 H25Z M26.5 24 H33.5 L34 28 H26Z" fill="#d8322a"/><rect x="26" y="12" width="8" height="6" fill="#ffe27a"/><path d="M25 12 L30 7 L35 12Z" fill="#d8322a"/><path d="M18 48 Q30 42 42 48Z" fill="#5a5a5a"/>`,
+],
+};
+const SCNSVG=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${[1,2,3].map(t=>SCN[t].map((s,i)=>`<symbol id="sc${t}-${i}" viewBox="0 0 60 60" preserveAspectRatio="xMidYMax slice">${s}</symbol>`).join('')).join('')}</defs></svg>`;
+function scnFor(c){const L=SCN[c.t].length;let h=0;const k=String(c.id);for(let i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;return `<svg class="scn" aria-hidden="true"><use href="#sc${c.t}-${h%L}"/></svg>`}
 /* ---------- 그리기 ---------- */
 const GCOL={w:'#f2f2f2',u:'#2f6fe0',g:'#2aa45a',r:'#d8322a',k:'#2a2a2a',j:'#f0c030'};
 /* 보석 그림 (SVG 심볼) */
@@ -835,14 +889,14 @@ const GEMSVG=`<svg width="0" height="0" style="position:absolute" aria-hidden="t
 <symbol id="gm-k" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="url(#gk)" stroke="#000" stroke-width="1"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#55556a" stroke-width=".6" opacity=".7"/><ellipse cx="8.8" cy="8" rx="3" ry="1.8" transform="rotate(-35 8.8 8)" fill="#fff" opacity=".45"/></symbol>
 <symbol id="gm-j" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="url(#gj)" stroke="#8a5a04" stroke-width="1"/><circle cx="12" cy="12" r="7.3" fill="none" stroke="#a87a10" stroke-width=".9"/><path d="M12 6.8l1.5 3.3 3.6.3-2.7 2.4.8 3.5L12 14.4l-3.2 1.9.8-3.5-2.7-2.4 3.6-.3z" fill="#fff6c8" stroke="#a87a10" stroke-width=".5"/></symbol>
 </defs></svg>`;
-function gemSprite(){if(!document.getElementById('gemspr')){const d=document.createElement('div');d.id='gemspr';d.innerHTML=GEMSVG;document.body.appendChild(d)}}
+function gemSprite(){if(!document.getElementById('gemspr')){const d=document.createElement('div');d.id='gemspr';d.innerHTML=GEMSVG+SCNSVG;document.body.appendChild(d)}}
 const GIM=c=>`<svg class="gi gi-${c}" viewBox="0 0 24 24"><use href="#gm-${c}"/></svg>`;
 const gem=(c,n,cls)=>`<span class="gm ${c} ${cls||''}">${n!=null?n:''}</span>`;
 const pcols=(P,b)=>`<span class="pc">${GC.map(c=>`<span class="bx"><i class="sq ${c} ${b[c]?'':'z'}">${b[c]||''}</i>${gem(c,P.tok[c]||'',P.tok[c]?'':'z')}</span>`).join('')}<span class="bx"><i class="sq none"></i>${gem('j',P.tok.j||'',P.tok.j?'':'z')}</span></span>`;
 const RN='Ⅰ Ⅱ Ⅲ'.split(' ');
 const cardHTML=(c,cls,act)=>{if(c.hid&&!c.cost)return `<div class="cd back t${c.t} ${cls||''}"><span>${RN[c.t-1]}</span></div>`;
   const ks=GC.filter(k=>c.cost[k]);
-  return `<button class="cd c${c.c} ${cls||''}" ${act||''}><span class="hd"><span class="pt">${c.pt||''}</span>${GIM(c.c)}</span><span class="wm">${GIM(c.c)}</span><span class="cost ${ks.length>=4?'c4':''}">${ks.map(k=>gem(k,c.cost[k])).join('')}</span></button>`};
+  return `<button class="cd c${c.c} ${cls||''}" ${act||''}><span class="hd"><span class="pt">${c.pt||''}</span>${GIM(c.c)}</span>${scnFor(c)}<span class="cost ${ks.length>=4?'c4':''}">${ks.map(k=>gem(k,c.cost[k])).join('')}</span></button>`};
 const NBF=['🤴','👸','🧔','👵','👴','🧕','👨‍🦳','👩‍🦰','🎩','🤵'];
 const nobleHTML=N=>`<div class="nb"><span class="nf">${NBF[(N.id||0)%NBF.length]}</span><b>3</b><span class="nr">${GC.filter(k=>N.req[k]).map(k=>`<i class="sq ${k}">${N.req[k]}</i>`).join('')}</span></div>`;
 function renderSetup(){
