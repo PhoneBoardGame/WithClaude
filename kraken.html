@@ -251,6 +251,7 @@ input[type=text]{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid 
 .ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
 .ss-lv span{cursor:default;border-radius:9px}
 :root{--ss-acc:var(--teal)}
+svg.kci{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block;overflow:visible}.mc svg.kci{width:24px;height:24px}.bc svg.kci{width:40px;height:40px}.reveal .rc svg.kci{width:96px;height:96px}
 </style>
 <script>
 /* 휴대폰 뒤로 가기를 누르면 게임 목록(로비)으로: 게임 주소로 바로 들어온 경우에도 */
@@ -1177,7 +1178,15 @@ const Sound = (() => {
 (() => {
   const $ = s => document.querySelector(s);
   const layer = $('#layer');
-  const ICON = { T: '💎', X: '📦', K: '🐙' };
+
+  /* ---- 카드 그림: 보물·빈 상자·크라켄 ---- */
+  const KART={
+    T:`<path d="M10 30 H54 V54 H10Z" fill="#8a5a2a"/><path d="M10 30 Q32 10 54 30Z" fill="#a86a32"/><rect x="10" y="28" width="44" height="5" fill="#e0b040"/><rect x="16" y="28" width="4" height="26" fill="#e0b040"/><rect x="44" y="28" width="4" height="26" fill="#e0b040"/><rect x="28" y="32" width="8" height="9" rx="2" fill="#ffd34d"/><circle cx="32" cy="36" r="1.4" fill="#5a3a10"/>${[[22,24],[30,20],[38,22],[44,26],[26,27]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${i%2?'#ffe27a':'#ffd34d'}" stroke="#a07a10" stroke-width=".8"/>`).join('')}<path d="M34 16 l3 -6 3 6 -3 3z" fill="#4ad0e0"/><path d="M6 14 l1.5 3 3 .5 -3 .5 -1.5 3 -1.5 -3 -3 -.5 3 -.5z M56 10 l1.2 2.4 2.4 .4 -2.4 .4 -1.2 2.4 -1.2 -2.4 -2.4 -.4 2.4 -.4z" fill="#fff6c0"/>`,
+    X:`<path d="M10 28 L32 20 L54 28 V52 L32 60 L10 52Z" fill="#b88a50"/><path d="M10 28 L32 36 L54 28 L32 20Z" fill="#d8a868"/><path d="M32 36 V60" stroke="#8a5a2a" stroke-width="1.4"/><path d="M10 28 L32 36 V60 L10 52Z" fill="#a07a40"/><path d="M14 22 L32 14 L36 22" stroke="#8a5a2a" stroke-width="1.6" fill="none"/><path d="M40 10 q4 4 0 8 M46 12 q3 3 0 6" stroke="#c8b8a0" stroke-width="1.2" fill="none"/>`,
+    K:`<g fill="#9a4ad0"><path d="M18 36 Q4 44 8 58 Q12 62 16 56 Q12 50 22 42Z"/><path d="M46 36 Q60 44 56 58 Q52 62 48 56 Q52 50 42 42Z"/><path d="M26 42 Q20 56 26 62 Q30 62 30 58 Q26 54 30 44Z"/><path d="M38 42 Q44 56 38 62 Q34 62 34 58 Q38 54 34 44Z"/><path d="M14 30 Q2 26 6 16 Q10 14 12 20 Q10 24 20 30Z"/><path d="M50 30 Q62 26 58 16 Q54 14 52 20 Q54 24 44 30Z"/></g><ellipse cx="32" cy="26" rx="15" ry="17" fill="#b060e0"/><circle cx="26" cy="27" r="4.4" fill="#fff6c8"/><circle cx="38" cy="27" r="4.4" fill="#fff6c8"/><ellipse cx="26" cy="27.5" rx="1.5" ry="3" fill="#111"/><ellipse cx="38" cy="27.5" rx="1.5" ry="3" fill="#111"/><path d="M21 21 L29 24 M43 21 L35 24" stroke="#4a0f60" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="15" r="2" fill="#d090f0"/><circle cx="37" cy="13" r="1.5" fill="#d090f0"/>`};
+  (function(){const d=document.createElement('div');d.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(KART).map(k=>`<symbol id="kc-${k}" viewBox="0 0 64 64">${KART[k]}</symbol>`).join('')}</defs></svg>`;document.body.appendChild(d)})();
+  const KI=k=>`<svg class="kci" aria-hidden="true"><use href="#kc-${k}"/></svg>`;
+  const ICON = { T: KI('T'), X: KI('X'), K: KI('K') };
   const NAME = { T: '보물 상자', X: '빈 상자', K: '크라켄' };
   const ROLE = { E: { n: '탐험대', e: '🧭', d: '보물 상자를 모두 찾으면 승리!<br>크라켄을 건드리면 패배해요.' },
                  P: { n: '해적', e: '🏴‍☠️', d: '크라켄을 깨우거나<br>4라운드 끝까지 보물을 숨기면 승리!' } };
@@ -2007,7 +2016,7 @@ const Sound = (() => {
     $('#revCount').textContent = `${S.reveals}/${S.n}`;
     $('#leftCount').textContent = S.n - S.reveals;
     $('#foundCount').textContent = `${S.found}/${S.n}`;
-    $('#tbar').innerHTML = Array.from({ length: S.n }, (_, i) => `<i class="${i < S.found ? 'got' : ''}">💎</i>`).join('');
+    $('#tbar').innerHTML = Array.from({ length: S.n }, (_, i) => `<i class="${i < S.found ? 'got' : ''}">${KI('T')}</i>`).join('');
     const seats = $('#seats');
     const myTurn = S.phase === 'pick' && S.picker === ME && !busy;
     seats.innerHTML = S.players.map(p => {
@@ -2036,7 +2045,7 @@ const Sound = (() => {
     }).join('');
     if (S.lastReveal) S.lastReveal.fresh = false;
     const c = myCounts(), left = myLeft();
-    $('#myHand').innerHTML = `💎${c.T} 📦${c.X}${c.K ? ' 🐙1' : ''} <span style="color:var(--mute)">· 남음 💎${left.T} 📦${left.X}${left.K ? ' 🐙1' : ''}</span>`;
+    $('#myHand').innerHTML = `${KI('T')}${c.T} ${KI('X')}${c.X}${c.K ? ' '+KI('K')+'1' : ''} <span style="color:var(--mute)">· 남음 ${KI('T')}${left.T} ${KI('X')}${left.X}${left.K ? ' '+KI('K')+'1' : ''}</span>`;
     $('#log').innerHTML = S.log.slice(-3).reverse().map(l =>
       `<div>R${l.r} · ${S.players[l.by].name} → ${S.players[l.to].name}: ${ICON[l.c]} ${NAME[l.c]}</div>`).join('');
   }
