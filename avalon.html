@@ -115,7 +115,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pls{flex:0 0 auto;display:grid;gap:4px;padding:0 8px 4px}
 .pl{position:relative;border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:5px 4px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;min-width:0;cursor:pointer;transition:background .2s,border-color .2s}
 .pl .r1{display:flex;align-items:center;gap:2px;max-width:100%;min-width:0}
-.pl .ld{font-size:12px;flex:0 0 auto}
+.pl .ord{position:absolute;left:4px;top:2px;font-size:10px;font-weight:900;color:var(--mute);line-height:1}.pl .ord.cr{font-size:12px;left:2px;top:1px}
 .pl .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pl .r2{display:flex;align-items:center;gap:3px;min-height:18px}
 .pl .kn{font-size:10px;padding:1px 5px;border-radius:8px;font-weight:900;flex:0 0 auto;white-space:nowrap}
@@ -905,7 +905,7 @@ function render(){
     const cls=[team.includes(i)?'team':'',picking?'pick':'',killing&&i!==ME?'target':''].join(' ');
     const act=picking?`data-a="tp" data-i="${i}"`:killing&&i!==ME?`data-a="kill" data-i="${i}"`:`data-a="pl" data-i="${i}"`;
     const gs=i!==ME&&MEMO.g[i]&&ph!=='end'?`<span class="gs">${GI(MEMO.g[i])}</span>`:'';
-    return `<div class="pl ${cls}" data-pl="${i}" ${act}>${gs}<div class="r1"><span class="ld">${V.leader===i&&ph!=='end'?'👑':''}</span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote?'pop':''}">${vt}</span></div></div>`}).join('');
+    return `<div class="pl ${cls}" data-pl="${i}" ${act}>${gs}${ph!=='end'?`<span class="ord ${V.leader===i?'cr':''}">${V.leader===i?'👑':(i-V.leader+V.n)%V.n+1}</span>`:''}<div class="r1"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote?'pop':''}">${vt}</span></div></div>`}).join('');
   // 가운데 안내
   let mid='';const L=esc(pname(V.leader));
   if(UI.qcards)mid=`<div class="qcards">${UI.qcards.map(x=>`<span class="qc ${x.open?x.c+' flip':''}">${x.open?(x.c==='S'?'✓':'✕'):''}</span>`).join('')}</div><div class="msg">${UI.qmsg||''}</div>`;
