@@ -171,6 +171,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 .en{flex:1;text-align:left}.rank2 .ed{font-size:11.5px;color:var(--mute)}.rank2 .m{color:var(--gold);min-width:44px;text-align:right}
 .lastr{display:inline-block;color:#fff;background:linear-gradient(180deg,#e64b40,#a01a14);padding:1px 7px;border-radius:8px;font-weight:900;font-size:12px;box-shadow:0 0 0 1.5px #ffd23f;animation:lrp 1.2s ease-in-out infinite}
 @keyframes lrp{50%{box-shadow:0 0 0 1.5px #ffd23f,0 0 12px 2px rgba(255,90,60,.8)}}
+.endbox.rvl .rv{animation:rvin .45s cubic-bezier(.2,.9,.3,1.3) both}
+@keyframes rvin{0%{opacity:0;transform:translateY(10px) scale(.92)}100%{opacity:1;transform:none}}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -943,7 +945,7 @@ function render(){
    <div class="mine"><div class="myh"><span>${V.crown===ME?'👑 ':''}나</span>${M.char?`<span class="chip">${chName(M.char)}${V.killed===M.char&&V.revealed.includes(M.char)?' ☠️':''}</span>`:''}<span class="sp"></span><span>🪙 ${M.gold}</span><span>🃏 ${hand.length}</span></div>
      <div class="hand">${handH||'<span style="color:var(--mute);font-size:12px;padding:8px">손패가 없습니다</span>'}</div><div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   UI.newD=null;
-  if(UI.sheet&&['end'].includes(UI.sheet.k))drawSheet(true);
+  if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
   hgTick();
 }
 function rulesHTML(){
@@ -986,11 +988,12 @@ function drawSheet(keep){
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
       <div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const rk=G.rank,me=rk[0]===ME;
-    h=`<div class="sheet endbox"><div class="crown">${me?'🏆':'🏰'}</div><h2 style="justify-content:center">${me?'승리했습니다!':esc(pname(rk[0]))+' 승리!'}</h2>
-      <div class="rank2">${rk.map((p,i)=>{const s=G.scores[p];return `<div class="${i===0?'w':''}"><span>${i+1}위</span><span class="en">${esc(pname(p))}</span><span class="ed">건물 ${s.base}${s.five?' · 다섯 색 3':''}${s.done?` · 완성 ${s.done}`:''}</span><span class="m">${s.total}점</span></div>`}).join('')}</div>
-      ${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div>`}
+    const N=rk.length,D=.55,fin=(N*D+.3).toFixed(2);
+    h=`<div class="sheet endbox ${keep?'':'rvl'}"><div class="crown rv" style="animation-delay:${fin}s">${me?'🏆':'🏰'}</div><h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${me?'승리했습니다!':esc(pname(rk[0]))+' 승리!'}</h2>
+      <div class="rank2">${rk.map((p,i)=>{const s=G.scores[p];return `<div class="${i===0?'w':''} rv" style="animation-delay:${((N-1-i)*D).toFixed(2)}s"><span>${i+1}위</span><span class="en">${esc(pname(p))}</span><span class="ed">건물 ${s.base}${s.five?' · 다섯 색 3':''}${s.done?` · 완성 ${s.done}`:''}</span><span class="m">${s.total}점</span></div>`}).join('')}</div>
+      ${!NET?'<div class="acts rv" style="animation-delay:'+fin+'s"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts rv" style="animation-delay:'+fin+'s"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub rv" style="animation-delay:'+fin+'s">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      <button class="sub rv" style="animation-delay:${fin}s" data-a="sheetx">판 보기</button></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 /* ---------- 연출: 사건마다 말풍선을 띄우고 그동안 다음 행동을 잠시 멈춤 ---------- */
@@ -1039,7 +1042,7 @@ function step(){
   else setTimeout(step,0);
 }
 function afterAnim(){
-  if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')){setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');sfx('fanfare');if(G.rank[0]===ME)sfx('win')}},600)}
+  if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')){setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');const N=G.rank.length;for(let i=0;i<N;i++)setTimeout(()=>sfx('flip'),i*550);setTimeout(()=>{sfx('fanfare');if(G.rank[0]===ME)sfx('win')},N*550+300)}},600)}
   else if((G.phase==='draft'&&G.picker===ME)||(G.phase==='turn'&&G.cur===ME&&G.step==='res'))vib(50);
   schedule();
 }
