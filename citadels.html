@@ -849,7 +849,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){if(p==null)return '';return p===ME?'나':(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 let AC=null,bgmT=null,bgmStep=0;
@@ -889,7 +889,7 @@ const CHD={1:'인물 하나를 지목합니다. 그 인물은 이번 라운드 �
 function rolePool(V){if(!(V.phase==='draft'&&V.picker===ME&&V.pool))return [];const p=V.pool.slice();if(V.n===7&&V.picks===6&&V.downOut)p.push(V.downOut);return p}
 function roleTgt(V){if(!G||V.phase!=='turn'||V.cur!==ME||ANIM||(NET&&NET.watch))return [];const M=V.players[ME],T=V.T||{};if(T.used||![1,2].includes(M.char))return [];
   const th=M.char===2;return [2,3,4,5,6,7,8].filter(c=>!(th&&c<3)&&c!==M.char&&!(th&&c===V.killed)&&!(V.revealed||[]).includes(c)&&!(V.upOut||[]).includes(c))}
-function roleRow(V,myPick){const tg=roleTgt(V);
+function roleRow(V,myPick){const tg=ANIM?[]:roleTgt(V);
   const ph=V.phase,up=V.upOut||[],pool=rolePool(V),rev=V.revealed||[],M=V.players[ME];
   const owner=c=>{for(let i=0;i<V.n;i++)if(charOf(V,i)===c)return i;return -1};
   const cards=[1,2,3,4,5,6,7,8].map(c=>{let cls='',who='',mk='';const o=owner(c);
@@ -943,7 +943,7 @@ function _renderSetup(){
 /* ---------- 게임 화면 ---------- */
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
-  const V=G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,live=!watch&&!ANIM;
+  const V=ANIM&&UI.disp&&G.phase==='turn'?Object.assign({},G,UI.disp):G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,live=!watch&&!ANIM;
   const myPick=live&&ph==='draft'&&V.picker===ME;
   const myTurn=live&&ph==='turn'&&V.cur===ME;
   const T=V.T||{};
@@ -1066,15 +1066,16 @@ function fxFrom(prevV){
   if(!prevV)return;
   const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}
   if(ANIM){ANIM.q.push(...evs);return}
+  UI.disp=G.phase==='turn'?(prevV.phase==='turn'&&prevV.call?{call:prevV.call,cur:prevV.cur}:{call:0,cur:null}):null;
   ANIM={q:evs.slice()};render();step();
 }
 function step(){
   if(!ANIM)return;
   const e=ANIM.q.shift();
-  if(!e){ANIM=null;render();afterAnim();return}
+  if(!e){ANIM=null;UI.disp=null;render();afterAnim();return}
   if(e.k==='build'&&e.p===ME)UI.newD=e.d.id;
   const t=evText(e);
-  if(['call','skip','nobody'].includes(e.k)){document.querySelectorAll('.rc.now').forEach(x=>x.classList.remove('now'));const rc=document.querySelector(`.rc[data-c="${e.c}"]`);if(rc){rc.classList.remove('rd');rc.classList.add('now')}
+  if(['call','skip','nobody'].includes(e.k)){UI.disp={call:e.c,cur:e.k==='nobody'?null:e.p};document.querySelectorAll('.rc.now').forEach(x=>x.classList.remove('now'));const rc=document.querySelector(`.rc[data-c="${e.c}"]`);if(rc){rc.classList.remove('rd');rc.classList.add('now')}
     const bn=document.querySelector('.ban');if(bn)bn.innerHTML=`<span class="bi">${CH[e.c].i}</span><div>${e.c}. ${CH[e.c].n}${e.k==='nobody'?'':' · '+esc(pname(e.p))}${e.k==='skip'?' ☠️':''}<small>${e.k==='nobody'?'아무도 고르지 않았습니다':e.k==='skip'?'암살되어 차례를 건너뜁니다':CHD[e.c]}</small></div>`;
     document.querySelectorAll('.pl.cur').forEach(x=>x.classList.remove('cur'));if(e.k!=='nobody'){const pl=document.querySelector(`.pl[data-pl="${e.p}"]`);if(pl)pl.classList.add('cur')}}
   if(t){if(e.k==='build'||e.k==='gold'||e.k==='cards')sfx('gem');else if(['kill','skip','stolen','destroy','rob'].includes(e.k)){sfx('dis');if(e.p===ME||e.q===ME)vib(120)}else sfx('flip');
