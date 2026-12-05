@@ -156,6 +156,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .qg button:last-child:nth-child(odd){grid-column:1/-1}
 .rvbox{display:flex;gap:8px;margin:10px 0}.rvbox div{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;gap:2px}.rvbox small{color:var(--mute);font-size:11.5px}.rvbox b{font-size:16px}
 .hx{font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.06);margin-bottom:3px;line-height:1.4}
+
+.lc .li{width:22px;height:16px;border-radius:4px;flex:none}
+.lc.x .li{filter:grayscale(1)}
+.lpic{position:relative;border-radius:12px;overflow:hidden}.lpic .lbig{display:block;width:100%;height:150px}
+.lpic b{position:absolute;left:10px;bottom:8px;font-size:20px;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7)}
+.lsub{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
+.rvbox .lmid{width:100%;height:56px;border-radius:8px;margin:2px 0}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -806,6 +813,64 @@ function bgmStart(){if(bgmT)return;bgmT=setInterval(bgmTick,260)}
 function unlock(){const c=ac();if(c&&c.state==='suspended')c.resume().catch(()=>{});bgmStart()}
 document.addEventListener('pointerdown',unlock,{passive:true});
 
+/* ---------- 장소 그림 24곳 (LOCS 순서, 60×40) ---------- */
+const SK=(a,b)=>`<rect width="60" height="40" fill="${a}"/><rect y="20" width="60" height="20" fill="${b||a}" opacity=".0"/>`;
+const GD=(c,y)=>`<rect y="${y||32}" width="60" height="${40-(y||32)}" fill="${c}"/>`;
+const SUN=`<circle cx="50" cy="8" r="4" fill="#ffe27a"/>`;
+const STAR=`<circle cx="8" cy="6" r=".7" fill="#fff"/><circle cx="20" cy="12" r=".6" fill="#fff"/><circle cx="44" cy="5" r=".7" fill="#fff"/><circle cx="54" cy="14" r=".6" fill="#fff"/>`;
+const LART=[
+// 비행기
+`${SK('#9fd4f4')}<circle cx="12" cy="10" r="4" fill="#fff"/><circle cx="16" cy="9" r="5" fill="#fff"/><circle cx="46" cy="30" r="4" fill="#fff"/><circle cx="51" cy="29" r="5" fill="#fff"/><path d="M8 22 Q30 16 52 20 Q56 21 52 23 Q30 26 10 25Z" fill="#f4f4f8"/><path d="M26 21 L18 10 H23 L34 21Z M26 24 L20 32 H25 L34 24Z" fill="#c8ccd8"/><path d="M10 22 L6 14 H10 L15 21Z" fill="#d8322a"/>${[30,34,38,42].map(x=>`<circle cx="${x}" cy="21.5" r=".9" fill="#4a7ab0"/>`).join('')}`,
+// 병원
+`${SK('#cde8f4')}${SUN}${GD('#8ac070')}<rect x="14" y="10" width="32" height="22" fill="#f8f8f8"/><rect x="26" y="4" width="8" height="8" fill="#f8f8f8"/><path d="M30 5.5 V10.5 M27.5 8 H32.5" stroke="#e03030" stroke-width="2"/>${[17,22,38,43].map(x=>[13,20].map(y=>`<rect x="${x-1}" y="${y}" width="4" height="4" fill="#8ab8e0"/>`).join('')).join('')}<rect x="26" y="24" width="8" height="8" fill="#5ab0d0"/>`,
+// 학교
+`${SK('#cfe8f8')}${GD('#c89a60')}<rect x="8" y="14" width="44" height="18" fill="#f0c8a0"/><path d="M6 15 L30 6 L54 15Z" fill="#a04030"/><circle cx="30" cy="11" r="2.5" fill="#fff" stroke="#333" stroke-width=".5"/>${[12,18,24,36,42,48].map(x=>`<rect x="${x-2}" y="18" width="4" height="5" fill="#8ab8e0"/>`).join('')}<rect x="27" y="24" width="6" height="8" fill="#6a3a1a"/><path d="M50 32 V22" stroke="#555" stroke-width=".7"/><path d="M50 22 h5 v3 h-5" fill="#e03030"/>`,
+// 해변
+`${SK('#bfe6fa')}${SUN}<rect y="20" width="60" height="10" fill="#3aa0d8"/><path d="M0 22 q5 -1.5 10 0 t10 0 t10 0 t10 0 t10 0 t10 0" stroke="#bfefff" stroke-width=".8" fill="none"/>${GD('#f2d898',28)}<path d="M14 30 V16" stroke="#8a5a30" stroke-width="1.6"/><path d="M14 16 q-7 -2 -10 3 M14 16 q7 -2 10 3 M14 16 q-3 -5 -8 -4 M14 16 q3 -5 8 -4" stroke="#3a9a3a" stroke-width="2" fill="none"/><path d="M36 30 L44 22" stroke="#555" stroke-width=".8"/><path d="M38 24 Q44 16 50 22Z" fill="#e84a4a"/>`,
+// 영화관
+`<rect width="60" height="40" fill="#1a1428"/><rect x="8" y="5" width="44" height="20" fill="#e8e8f0"/><path d="M8 5 H52 V25 H8Z" fill="url(#none)" stroke="#a02030" stroke-width="2"/><path d="M14 20 l6 -8 5 5 4 -4 7 7z" fill="#8ab8e0"/>${[0,1].map(r=>Array.from({length:10},(_,i)=>`<path d="M${5+i*5.5} ${30+r*5} q2.5 -3 5 0 v3 h-5z" fill="#c03040"/>`).join('')).join('')}`,
+// 은행
+`${SK('#e8eef4')}${GD('#b0a890',34)}<path d="M8 13 H52 L30 4Z" fill="#d8ccb0"/>${[12,20,28,36,44].map(x=>`<rect x="${x}" y="14" width="4" height="18" fill="#fffaf0"/>`).join('')}<rect x="6" y="32" width="48" height="2.5" fill="#d8ccb0"/><circle cx="30" cy="9.5" r="2.3" fill="#e0b040"/><text x="30" y="11.2" font-size="3.4" text-anchor="middle" fill="#7a5a10" font-weight="900">$</text>`,
+// 레스토랑
+`<rect width="60" height="40" fill="#5a2a2a"/><rect y="28" width="60" height="12" fill="#3a1a1a"/><ellipse cx="30" cy="26" rx="22" ry="5" fill="#f4f0e8"/><ellipse cx="30" cy="24" rx="7" ry="2.5" fill="#fff"/><path d="M25 23 q5 -5 10 0" fill="#e8a040"/><path d="M14 24 V14 M44 24 V14" stroke="#ccc" stroke-width=".8"/><path d="M42 14 h4 v-3 h-4z" fill="#e8c040"/><circle cx="14" cy="12" r="2" fill="#ffd27a"/><path d="M14 10 q1 -2 0 -3" stroke="#ff9a40" stroke-width=".8" fill="none"/><path d="M8 4 h44" stroke="#e8c04a" stroke-width="1" stroke-dasharray="2 2"/>`,
+// 놀이공원
+`${SK('#cfe8f8')}${GD('#8ac070',34)}<circle cx="18" cy="18" r="13" fill="none" stroke="#e05080" stroke-width="1.6"/>${[0,45,90,135].map(a=>`<path d="M18 5 V31" stroke="#e05080" stroke-width=".7" transform="rotate(${a} 18 18)"/>`).join('')}${[0,60,120,180,240,300].map(a=>`<circle cx="18" cy="5" r="2.2" fill="${['#ffd040','#40b0e0','#e04040'][a/60%3]}" transform="rotate(${a} 18 18)"/>`).join('')}<path d="M18 18 L12 34 M18 18 L24 34" stroke="#888" stroke-width="1.2"/><path d="M30 34 Q36 6 44 22 Q50 34 58 12" stroke="#d04040" stroke-width="2" fill="none"/>`,
+// 경찰서
+`${SK('#d8e4f0')}${GD('#8a8a8a',33)}<rect x="10" y="12" width="40" height="21" fill="#e4e8ee"/><rect x="10" y="10" width="40" height="4" fill="#2a4a8a"/><text x="30" y="13.3" font-size="3" text-anchor="middle" fill="#fff" font-weight="900">POLICE</text><rect x="26" y="22" width="8" height="11" fill="#2a4a8a"/>${[15,20,40,45].map(x=>`<rect x="${x-2}" y="17" width="4" height="4" fill="#8ab8e0"/>`).join('')}<rect x="44" y="30" width="12" height="5" rx="1.5" fill="#fff"/><rect x="48" y="28" width="4" height="2" fill="#e03030"/><rect x="44" y="31" width="12" height="1.5" fill="#2a4a8a"/>`,
+// 우주정거장
+`<rect width="60" height="40" fill="#0a0e28"/>${STAR}<circle cx="52" cy="34" r="14" fill="#2a6ad8"/><path d="M42 30 q6 -3 8 2 q4 4 10 0" stroke="#3a9a4a" stroke-width="3" fill="none"/><rect x="24" y="16" width="12" height="8" rx="2" fill="#d8dce8"/><rect x="6" y="17" width="16" height="6" fill="#2a3a8a" stroke="#8ab8ff" stroke-width=".5"/><rect x="38" y="17" width="16" height="6" fill="#2a3a8a" stroke="#8ab8ff" stroke-width=".5"/><path d="M22 20 H24 M36 20 H38" stroke="#aaa"/><circle cx="30" cy="20" r="1.8" fill="#8ab8e0"/>`,
+// 군부대
+`${SK('#c8d4b0')}${GD('#7a8a4a',30)}<rect x="6" y="18" width="18" height="12" fill="#5a6a3a"/><path d="M5 19 Q15 10 25 19Z" fill="#4a5a2a"/><rect x="28" y="24" width="18" height="6" rx="1" fill="#4a5a2a"/><rect x="33" y="20" width="9" height="5" rx="1" fill="#5a6a3a"/><path d="M42 22 H54" stroke="#4a5a2a" stroke-width="2"/>${[30,34,38,42].map(x=>`<circle cx="${x}" cy="31" r="1.8" fill="#2a2a1a"/>`).join('')}<path d="M52 30 V8" stroke="#555" stroke-width=".7"/><path d="M52 8 h6 v4 h-6z" fill="#e03030"/>`,
+// 호텔
+`<rect width="60" height="40" fill="#24204a"/>${STAR}<rect x="16" y="6" width="28" height="34" fill="#c8b890"/>${Array.from({length:5},(_,r)=>Array.from({length:5},(_,c)=>`<rect x="${19+c*5}" y="${9+r*5}" width="3" height="3" fill="${(r+c)%3?'#ffd87a':'#4a4060'}"/>`).join('')).join('')}<rect x="14" y="34" width="32" height="2" fill="#a02030"/><rect x="26" y="34" width="8" height="6" fill="#e8d0a0"/><text x="30" y="5" font-size="3.6" text-anchor="middle" fill="#ffd040" font-weight="900">HOTEL</text>`,
+// 기차
+`${SK('#cfe8f8')}<path d="M0 30 Q15 22 30 28 T60 24 V40 H0Z" fill="#8ac070"/><rect y="34" width="60" height="2" fill="#6a5040"/>${[0,8,16,24,32,40,48,56].map(x=>`<rect x="${x}" y="33" width="3" height="4" fill="#8a6a50"/>`).join('')}<rect x="4" y="22" width="22" height="11" rx="2" fill="#2a8a5a"/><rect x="28" y="22" width="22" height="11" rx="2" fill="#2a8a5a"/><path d="M50 22 h4 q4 0 4 6 v5 h-8z" fill="#e0b040"/>${[7,13,19,31,37,43].map(x=>`<rect x="${x}" y="24" width="4" height="4" fill="#cfe8f8"/>`).join('')}`,
+// 해적선
+`${SK('#f6c890')}<circle cx="46" cy="18" r="6" fill="#ffb060"/><rect y="28" width="60" height="12" fill="#2a5a8a"/><path d="M8 26 H52 L46 34 H14Z" fill="#5a3a1a"/><path d="M22 26 V4 M36 26 V8" stroke="#3a2010" stroke-width="1.5"/><path d="M14 6 H30 L28 22 H16Z" fill="#2a2a2a"/><path d="M30 10 H42 L41 22 H31Z" fill="#2a2a2a"/><circle cx="22" cy="12" r="2.4" fill="#f0f0f0"/><path d="M19.5 16 L24.5 18 M24.5 16 L19.5 18" stroke="#f0f0f0" stroke-width="1"/>`,
+// 도서관
+`<rect width="60" height="40" fill="#5a3a24"/>${[0,1,2,3].map(r=>`<rect x="2" y="${9+r*8}" width="56" height="1.5" fill="#3a2010"/>`+Array.from({length:14},(_,i)=>`<rect x="${3+i*4}" y="${2+r*8}" width="3.2" height="${6.6-(i*7+r)%3}" y2="0" fill="${['#c0302a','#2a6ad8','#3a9a4a','#e0a020','#7a3aa0','#e0e0d0'][(i+r*3)%6]}" transform="translate(0 ${(i*7+r)%3})"/>`).join('')).join('')}`,
+// 찜질방
+`<rect width="60" height="40" fill="#e8c8a0"/><rect y="28" width="60" height="12" fill="#c89a6a"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*10}" y="28" width="10" height="12" fill="none" stroke="#a87a4a" stroke-width=".5"/>`).join('')}<path d="M10 28 q4 -4 8 0z" fill="#f4e0c0"/><circle cx="14" cy="22" r="3" fill="#f4d0b0"/><path d="M10 20 q4 -4 8 0" stroke="#e8a0b0" stroke-width="1.5" fill="none"/><path d="M40 24 q-4 -6 0 -12 M46 24 q-4 -6 0 -12 M52 24 q-4 -6 0 -12" stroke="#fff" stroke-width="1.4" fill="none" opacity=".8"/><ellipse cx="46" cy="27" rx="9" ry="2.4" fill="#d06030"/>`,
+// 캠핑장
+`<rect width="60" height="40" fill="#1e2a50"/>${STAR}<circle cx="48" cy="9" r="3.5" fill="#fff6c8"/><path d="M0 26 L12 14 L22 24 L34 10 L48 24 L60 18 V40 H0Z" fill="#2a3a5a"/>${GD('#3a5a3a',30)}<path d="M8 32 L18 18 L28 32Z" fill="#e08a30"/><path d="M18 18 L16 32 H20Z" fill="#7a4010"/><path d="M38 32 l3 -6 3 6z" fill="#ff8030"/><path d="M39.5 32 l1.5 -3 1.5 3z" fill="#ffe040"/>`,
+// 공연장
+`<rect width="60" height="40" fill="#2a1030"/><path d="M0 0 H60 V6 Q45 12 30 6 Q15 12 0 6Z" fill="#a02040"/><path d="M0 0 V34 Q6 20 4 6Z M60 0 V34 Q54 20 56 6Z" fill="#c02a4a"/><rect x="6" y="26" width="48" height="4" fill="#7a4a2a"/><path d="M20 4 L14 26 H26Z" fill="#fff6c0" opacity=".25"/><path d="M40 4 L34 26 H46Z" fill="#fff6c0" opacity=".25"/><circle cx="20" cy="22" r="2" fill="#f4d0b0"/><path d="M18 26 v-3 h4 v3" fill="#3a2a5a"/><circle cx="40" cy="22" r="2" fill="#f4d0b0"/><path d="M38 26 v-3 h4 v3" fill="#e0b040"/>${Array.from({length:12},(_,i)=>`<circle cx="${3+i*5}" cy="36" r="2.4" fill="#120818"/>`).join('')}`,
+// 대형마트
+`${SK('#dfeaf2')}${GD('#9a9a9a',33)}<rect x="6" y="12" width="48" height="21" fill="#f4f4f4"/><rect x="6" y="10" width="48" height="5" fill="#e03030"/><text x="30" y="14" font-size="3.6" text-anchor="middle" fill="#fff" font-weight="900">MART</text><rect x="22" y="21" width="16" height="12" fill="#8ac8e8"/><path d="M30 21 V33" stroke="#fff" stroke-width=".6"/><path d="M44 28 h8 l-1.5 4 h-5z" fill="none" stroke="#333" stroke-width=".8"/><circle cx="46" cy="33.6" r=".9" fill="#333"/><circle cx="50" cy="33.6" r=".9" fill="#333"/>`,
+// 남극 기지
+`${SK('#bfd8ee')}<path d="M0 22 L14 10 L26 20 L40 8 L60 22 V40 H0Z" fill="#e8f2fa"/>${GD('#f4f8fc',28)}<rect x="10" y="22" width="22" height="9" rx="2" fill="#e05030"/>${[13,18,23].map(x=>`<rect x="${x}" y="24" width="3" height="3" fill="#8ab8e0"/>`).join('')}<path d="M38 31 V14" stroke="#555" stroke-width=".7"/><path d="M38 14 h6 v4 h-6z" fill="#2a6ad8"/><ellipse cx="50" cy="31" rx="2.5" ry="3.5" fill="#222"/><ellipse cx="50" cy="31.5" rx="1.5" ry="2.6" fill="#fff"/><circle cx="50" cy="27" r="1.6" fill="#222"/>`,
+// 축구 경기장
+`<rect width="60" height="40" fill="#1a2a4a"/><path d="M0 8 Q30 0 60 8 V14 Q30 6 0 14Z" fill="#5a6a8a"/>${Array.from({length:20},(_,i)=>`<circle cx="${2+i*3}" cy="${10-Math.sin(i/19*3.14)*3}" r="1" fill="${['#e04040','#ffd040','#fff','#40a0e0'][i%4]}"/>`).join('')}<rect y="14" width="60" height="26" fill="#3a9a3a"/>${[0,1,2,3,4,5].map(i=>`<rect x="${i*10}" y="14" width="5" height="26" fill="#44a644"/>`).join('')}<path d="M30 14 V40" stroke="#fff" stroke-width=".7"/><circle cx="30" cy="27" r="6" fill="none" stroke="#fff" stroke-width=".7"/><circle cx="36" cy="32" r="1.8" fill="#fff" stroke="#222" stroke-width=".4"/>`,
+// 동물원
+`${SK('#d4ecf8')}${SUN}${GD('#a8c870',28)}<path d="M4 28 V16 H24 V28" fill="none" stroke="#7a5a3a" stroke-width="1"/>${[8,12,16,20].map(x=>`<path d="M${x} 16 V28" stroke="#7a5a3a" stroke-width=".7"/>`).join('')}<ellipse cx="14" cy="25" rx="5" ry="3" fill="#e0a040"/><circle cx="10" cy="22" r="3.5" fill="#b06a20"/><circle cx="10" cy="22" r="2.2" fill="#e8b050"/><path d="M42 30 V12 l3 -4 2 2 -2 2 V30" fill="#e8c040"/><ellipse cx="42" cy="30" rx="6" ry="3" fill="#e8c040"/><circle cx="43.5" cy="16" r=".8" fill="#8a5a20"/><circle cx="41" cy="22" r=".8" fill="#8a5a20"/><circle cx="44" cy="26" r=".8" fill="#8a5a20"/>`,
+// PC방
+`<rect width="60" height="40" fill="#141830"/>${[6,24,42].map(x=>`<rect x="${x}" y="10" width="13" height="10" rx="1" fill="#2a3060"/><rect x="${x+1}" y="11" width="11" height="8" fill="${['#40e0a0','#e05080','#40a0ff'][x%3]}" opacity=".85"/><rect x="${x+5}" y="20" width="3" height="3" fill="#2a3060"/><rect x="${x-1}" y="25" width="15" height="2" fill="#4a5080"/>`).join('')}<rect y="27" width="60" height="13" fill="#1e2448"/>${[12,30,48].map(x=>`<path d="M${x-4} 40 v-7 q4 -4 8 0 v7z" fill="#e03040"/>`).join('')}`,
+// 미용실
+`<rect width="60" height="40" fill="#f6e4ea"/><rect x="6" y="6" width="16" height="22" rx="8" fill="#cfe8f4" stroke="#c8a040" stroke-width="1.2"/><rect x="38" y="6" width="16" height="22" rx="8" fill="#cfe8f4" stroke="#c8a040" stroke-width="1.2"/><rect y="30" width="60" height="10" fill="#e8d0d8"/><rect x="26" y="6" width="5" height="18" rx="2.5" fill="#fff"/>${[0,1,2,3].map(i=>`<path d="M26 ${8+i*4} l5 -3" stroke="#e03030" stroke-width="1.2"/><path d="M26 ${10+i*4} l5 -3" stroke="#2a6ad8" stroke-width="1.2"/>`).join('')}<path d="M10 34 l4 -6 2 2 -4 6z" fill="#888"/><circle cx="11" cy="35" r="1.6" fill="none" stroke="#888" stroke-width=".8"/><circle cx="14" cy="35" r="1.6" fill="none" stroke="#888" stroke-width=".8"/>`,
+];
+const LSVG=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${LART.map((s,i)=>`<symbol id="loc${i}" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice">${s}</symbol>`).join('')}</defs></svg>`;
+function locSprite(){if(!document.getElementById('locspr')){const d=document.createElement('div');d.id='locspr';d.innerHTML=LSVG;document.body.appendChild(d)}}
+function lart(i,cls){locSprite();return `<svg class="${cls||'lart'}" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#loc${i}"/></svg>`}
 /* ---------- 그리기 ---------- */
 const NN=p=>p===ME?'나':esc(G.players[p].name);
 const LN=l=>`${LOCS[l][1]} ${LOCS[l][0]}`;
@@ -870,7 +935,7 @@ function render(){
   // 장소 목록 (지우기 메모는 내 휴대폰에만)
   const X=UI.cross||(UI.cross={});
   const guessMode=UI.guess&&amSpy;
-  const locs=LOCS.map((L,i)=>`<button class="lc ${X[i]?'x':''} ${guessMode?'gs':''} ${ph==='end'&&i===V.loc?'ans':''} ${ph!=='end'&&!amSpy&&i===V.loc?'here':''} ${ph==='end'&&R.how==='guess'&&R.x.l===i&&!R.x.right?'wr':''}" data-a="loc" data-l="${i}"><i>${L[1]}</i>${L[0]}</button>`).join('');
+  const locs=LOCS.map((L,i)=>`<button class="lc ${X[i]?'x':''} ${guessMode?'gs':''} ${ph==='end'&&i===V.loc?'ans':''} ${ph!=='end'&&!amSpy&&i===V.loc?'here':''} ${ph==='end'&&R.how==='guess'&&R.x.l===i&&!R.x.right?'wr':''}" data-a="loc" data-l="${i}">${lart(i,'li')}${L[0]}</button>`).join('');
   // 아래 조작
   let ctl='',help='';
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
@@ -893,7 +958,7 @@ function render(){
   else{ctl=`<div class="acts2">${!M.acc?'<button data-a="acc">🚨 고발</button>':''}${amSpy?'<button data-a="guess">📍 장소 맞히기</button>':''}</div>`;
     if(!M.acc||amSpy)help=V.q?'대답을 기다리는 중…':'다른 사람의 질문을 기다리는 중…';else ctl=`<div class="waitp">${V.q?'대답을 기다리는 중…':'다른 사람의 질문을 기다리는 중…'}</div>`}
   const card=amSpy?`<div class="pr"><span class="ri">🕵️</span><div><b>당신은 스파이입니다</b><small>장소를 모릅니다. 대답으로 장소를 알아내 맞히거나, 끝까지 들키지 마세요.</small></div></div>`
-    :`<div class="pr"><span class="ri">${LOCS[V.loc][1]}</span><div><b>${LOCS[V.loc][0]}</b><small>모두 이 장소에 있습니다. 스파이만 모릅니다.</small></div></div>`;
+    :`<div class="lpic">${lart(V.loc,'lbig')}<b>${LOCS[V.loc][0]}</b></div><small class="lsub">모두 이 장소에 있습니다. 스파이만 모릅니다.</small>`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>스파이폴</b> · ${V.n}명</span></div>
    <div class="ban ${ph} ${V.accuse?'acc':''}">${ban}</div>
@@ -931,7 +996,7 @@ function drawSheet(keep){
       :(R.x.top.length===1&&R.x.top[0]===V.spy?'투표로 스파이를 찾았습니다':'투표로 스파이를 찾지 못했습니다');
     h=`<div class="sheet endbox rvl"><div class="crown rv">${me?'🏆':'🕵️'}</div><h2 class="rv" style="justify-content:center">${R.spyWin?'스파이 승리!':'시민 승리!'}</h2>
       <p class="sh-sub rv">${me?'이겼습니다':'졌습니다'} · ${why}</p>
-      <div class="rvbox rv" style="animation-delay:.3s"><div><small>스파이</small><b>🕵️ ${NN(V.spy)}</b></div><div><small>장소</small><b>${LN(V.loc)}</b></div></div>
+      <div class="rvbox rv" style="animation-delay:.3s"><div><small>스파이</small><b>🕵️ ${NN(V.spy)}</b></div><div class="rl"><small>장소</small>${lart(V.loc,'lmid')}<b>${LOCS[V.loc][0]}</b></div></div>
       ${R.how==='final'?`<div class="rank2 rv" style="animation-delay:.5s">${V.players.map((P,i)=>`<div class="${i===V.spy?'l':''}"><span class="en">${NN(i)}</span><span>🗳 ${R.x.cnt[i]}</span></div>`).join('')}</div>`:''}
       <div class="rv" style="animation-delay:.6s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
