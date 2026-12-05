@@ -187,6 +187,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes cflip{0%{transform:rotateY(90deg)}100%{transform:none}}
 .bc.peekc{box-shadow:0 0 0 3px rgba(120,170,255,.7),0 6px 16px rgba(0,0,0,.5)}
 .duel.old .res,.duel.old .tk,.duel.old .rx,.duel.old .bcw{animation:none}
+
+.op{gap:3px;padding:5px 6px}
+.ug{display:grid;grid-template-columns:repeat(4,1fr);gap:2px}
+.ugc{display:flex;align-items:center;justify-content:center;gap:1px;height:20px;border-radius:6px;background:rgba(255,255,255,.08);font-size:11px;min-width:0}
+.ugc i{font-style:normal;font-size:12.5px;line-height:1}.ugc b{font-size:11px}
+.ugc.z{background:rgba(255,255,255,.03)}.ugc.z i{opacity:.18;filter:grayscale(1)}
+.ugc.d2{background:rgba(255,190,60,.3)}.ugc.d3{background:rgba(255,70,60,.5);box-shadow:0 0 6px rgba(255,80,60,.6);animation:dng 1.2s ease-in-out infinite}
+.ops.n1 .ug,.ops.n2 .ug{grid-template-columns:repeat(8,1fr)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -852,7 +860,7 @@ function render(){
   const okT=i=>i!==ME&&(myGive?true:myResp&&pd.peek?passTargets(V).includes(i):false);
   const opp=V.players.map((P,i)=>i).filter(i=>i!==ME).map(i=>{const P=V.players[i],a=actor(V)===i&&V.phase!=='end';
     const cls=[a?'cur':'',tgtMode&&okT(i)?'tg':'',tgtMode&&!okT(i)?'no':'',UI.tgt===i?'sel':'',pd&&pd.seen.includes(i)?'seen':'',V.phase==='end'&&V.loser===i?'lost':''].join(' ');
-    return `<div class="op ${cls}" data-pl="${i}" data-a="opp" data-i="${i}"><div class="oh"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span>${pd&&pd.seen.includes(i)?'<span class="sn">👀</span>':''}</div><div class="orow">${backs(hN(P))}${upRow(P)}</div></div>`}).join('');
+    return `<div class="op ${cls}" data-pl="${i}" data-a="opp" data-i="${i}"><div class="oh"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span>${pd&&pd.seen.includes(i)?'<span class="sn">👀</span>':''}</div><div class="orow">${backs(hN(P))}</div><div class="ug">${[...Array(NB).keys()].map(t=>`<span class="ugc ${P.up[t]?'':'z'} ${P.up[t]>=3?'d3':P.up[t]===2?'d2':''}"><i>${BI(t)}</i><b>${P.up[t]||''}</b></span>`).join('')}</div></div>`}).join('');
   // 가운데: 왼쪽 카드, 오른쪽 말
   let mid='';const NN=p=>p===ME?'나':esc(V.players[p].name);
   if(UI.show&&UI.show.gid!==V.startAt)UI.show=null;
