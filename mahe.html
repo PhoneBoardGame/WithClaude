@@ -717,10 +717,38 @@ if(typeof window==='undefined')var window={};
 /* 주사위가 운이 커서 단순한 기준이 잘 통함: 합이 k 이하면 계속, 지금 멈춰도 해변을 지나면 멈춤 */
 function landOf(G,dice){const T=G.tur[G.mv],sum=dice.reduce((a,b)=>a+b,0),raw=T.pos+sum*dice.length;return {to:((raw-1)%21)+1,cross:Math.floor(raw/21)>Math.floor(T.pos/21)&&!(T.pos===21&&raw<42)}}
 function lv0first(G,p){return ['roll']}
+/* 도착 칸 평가: 업기·업힘 손익 + 해변까지 거리 + 알 카드 값 */
+function liteOf(G){return {tur:G.tur.map(T=>({o:T.o,pos:T.pos})),st:Object.fromEntries(Object.entries(G.st).map(([k,v])=>[k,v.slice()])),deck:G.deck.slice(),gain:G.players.map(()=>0)}}
+function grp(S,t){const T=S.tur[t];if(T.pos===0)return [t];const s=S.st[T.pos]||[],i=s.indexOf(t);return i<0?[t]:s.slice(i)}
+function simLand(S,mv,dice){
+  const sum=dice.reduce((a,b)=>a+b,0),T=S.tur[mv],from=T.pos,g=grp(S,mv);
+  if(from>0){const s=S.st[from];s.splice(s.indexOf(mv))}
+  if(sum>7){g.forEach(i=>S.tur[i].pos=0);return S}
+  const steps=sum*dice.length,d21=from===21?21:21-from;
+  if(steps<d21){const to=from+steps;S.st[to]=S.st[to]||[];g.forEach(i=>{S.tur[i].pos=to;S.st[to].push(i)});return S}
+  const top=g[g.length-1],v=S.deck.length?S.deck.shift():7;S.gain[S.tur[top].o]+=v;S.tur[top].pos=0;
+  const rest=g.slice(0,-1),rem=steps-d21,to=rem?rem:21;S.st[to]=S.st[to]||[];rest.forEach(i=>{S.tur[i].pos=to;S.st[to].push(i)});return S}
+function posScore(S,p,G){
+  const nextEgg=S.deck.length?S.deck[0]:7;let v=S.gain[p]*1.0;
+  S.tur.forEach((T,t)=>{if(T.o!==p||T.pos===0)return;const s=S.st[T.pos]||[],i=s.indexOf(t),above=s.slice(i+1),below=s.slice(0,i);
+    v+=T.pos/21*nextEgg*.35;                                            // 해변에 가까울수록, 다음 알이 클수록
+    if(!above.length)v+=below.filter(b=>S.tur[b].o!==p).length*.9*(T.pos/21+.3); // 맨 위: 아래 거북이가 나를 업고 감
+    v-=above.filter(b=>S.tur[b].o!==p).length*.8*(T.pos/21+.3)});        // 남이 내 위에: 내가 움직이면 남을 데려다 줌
+  S.tur.forEach((T,t)=>{if(T.o===p||T.pos===0)return;v-=T.pos/21*nextEgg*.12});
+  return v-S.gain.reduce((a,b,i)=>i===p?a:a+b,0)*.5;
+}
+function evRoll(G,p,dice,depth){ // 지금 주사위로 멈출 때 vs 더 굴릴 때 기대값
+  const stopV=dice.length?posScore(simLand(liteOf(G),G.mv,dice),p,G):-1e9;
+  if(dice.length>=3||depth<=0)return {v:stopV,a:'stop'};
+  const sum=dice.reduce((a,b)=>a+b,0);let rv=0;
+  for(let f=1;f<=6;f++){const d=dice.concat(f);if(sum+f>7)rv+=posScore(simLand(liteOf(G),G.mv,d),p,G)/6;else rv+=evRoll(G,p,d,depth-1).v/6}
+  return rv>stopV?{v:rv,a:'roll'}:{v:stopV,a:'stop'};
+}
 function botAction(G,p){
   const lv=G.players[p].lv==null?1:G.players[p].lv;
   if(G.phase==='pick'&&G.cur===p){
     const c=G.todo.slice();if(lv===0)return ['pick',c[Math.floor(Math.random()*c.length)]];
+    if(lv===2){const ev=c.map(t=>{const G2=Object.assign({},G,{mv:t});const g=groupOf(G,t);if(G.tur[g[g.length-1]].o!==p)return [t,-1];return [t,evRoll(G2,p,[],2).v]});ev.sort((a,b)=>b[1]-a[1]);return ['pick',ev[0][0]]}
     c.sort((a,b)=>G.tur[b].pos-G.tur[a].pos);return ['pick',c[0]];
   }
   if(G.phase!=='roll')return null;
@@ -730,13 +758,10 @@ function botAction(G,p){
   if(!G.dice.length)return lv0first(G,p);
   const sum=G.dice.reduce((s,x)=>s+x,0),L=landOf(G,G.dice);
   if(lv===0){const k=[1,2,3,5][Math.floor(Math.random()*4)];return [sum<=k?'roll':'stop']}
-  if(L.cross)return ['stop'];
-  if(lv===2){
-    const st=G.st[L.to]||[];const near=21-L.to;
-    if(st.length&&near<=7&&sum>=3)return ['stop'];        // 해변 가까운 무리 위에 올라타 맨 위가 됨
-    return [sum<=4?'roll':'stop'];
-  }
-  return [sum<=3?'roll':'stop'];
+  // 중간: 한 개 더 굴릴 때만 내다봄, 어려움: 3개까지 끝까지 계산
+  const r=evRoll(G,p,G.dice,lv===2?3:1);
+  if(lv===1&&Math.random()<.15)return [sum<=3?'roll':'stop'];
+  return [r.a];
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,rankOf,decider,actor};
 

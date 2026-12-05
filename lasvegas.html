@@ -718,10 +718,10 @@ const facesOf=vals=>[...new Set(vals.map(d=>d.v))];
 function greedyPick(S,p,vals,noise){let best=null,bv=-1e9;facesOf(vals).forEach(f=>{const T={n:S.n,players:S.players,cas:S.cas.map((C,i)=>i===f-1?{bills:C.bills,dice:Object.assign({},C.dice)}:C)};
   const own=vals.filter(d=>d.v===f&&d.o!==NEU).length,neu=vals.filter(d=>d.v===f&&d.o===NEU).length;const C=T.cas[f-1];if(own)C.dice[p]=(C.dice[p]||0)+own;if(neu)C.dice[NEU]=(C.dice[NEU]||0)+neu;
   let v=evalFor(T,p)-(own+neu)*1.5+(noise?Math.random()*noise:0);if(v>bv){bv=v;best=f}});return best}
-function rollout(S,p,start){
+function rollout(S,p,start,nz){
   let cur=start,guard=0;
   while(guard++<200){let q=-1;for(let k=1;k<=S.n;k++){const t=(cur+k)%S.n;if(S.players[t].dice+S.players[t].neu>0){q=t;break}}if(q<0)break;
-    const vals=rollLite(S,q);applyLite(S,q,vals,greedyPick(S,q,vals,12));cur=q}
+    const vals=rollLite(S,q);applyLite(S,q,vals,greedyPick(S,q,vals,nz==null?12:nz));cur=q}
   return evalFor(S,p);
 }
 function botAction(G,p){
@@ -735,9 +735,10 @@ function botAction(G,p){
     if(Math.random()<.45)return ['place',fs[Math.floor(Math.random()*fs.length)]];
     return ['place',greedyPick(S,p,vals,40)];
   }
-  if(lv===1)return ['place',greedyPick(S,p,vals,8)];
+  // 중간: 남은 주사위로 뒤집힐 위험과 차례 순서(마지막에 놓는 이점)를 짧게 굴려 봄
+  if(lv===1){let best=fs[0],bv=-1e9;fs.forEach(f=>{let sum=0;for(let k=0;k<8;k++){const T=cloneLite(G);applyLite(T,p,vals,f);sum+=rollout(T,p,p,14)}const v=sum/8+Math.random()*6;if(v>bv){bv=v;best=f}});return ['place',best]}
   let best=fs[0],bv=-1e9;const K=Math.max(24,Math.round(240/fs.length));
-  fs.forEach(f=>{let sum=0;for(let k=0;k<K;k++){const T=cloneLite(G);applyLite(T,p,vals,f);sum+=rollout(T,p,p)}const v=sum/K;if(v>bv){bv=v;best=f}});
+  fs.forEach(f=>{let sum=0;for(let k=0;k<K;k++){const T=cloneLite(G);applyLite(T,p,vals,f);sum+=rollout(T,p,p,5)}const v=sum/K;if(v>bv){bv=v;best=f}});
   return ['place',best];
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,casRank,rankOf};

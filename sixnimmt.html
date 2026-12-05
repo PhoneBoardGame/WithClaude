@@ -687,6 +687,7 @@ function act(G,p,a){
 function reveal(G){
   const plays=G.players.map((P,p)=>({p,c:P.sel})).sort((a,b)=>a.c-b.c);
   G.players.forEach(P=>{P.hand=P.hand.filter(c=>c!==P.sel);P.sel=null});
+  G.lastT={rows:G.rows.map(R=>R.slice()),plays:plays.map(x=>({p:x.p,c:x.c}))};
   G.reveal=plays.map(x=>({p:x.p,c:x.c}));G.queue=plays.map(x=>({p:x.p,c:x.c}));G.phase='place';
   addLog(G,{k:'reveal',plays});
   resolve(G);
@@ -715,7 +716,8 @@ function rankOf(G){return G.players.map((P,i)=>i).sort((a,b)=>G.players[a].score
    어려움: 안 나온 카드로 상대 손패를 여러 번 가정해 실제로 놓아 보고(몬테카를로) 평균 손해가 가장 작은 카드 */
 const BOTP=[{noise:4,rand:.6},{noise:.4},{noise:.05,mc:120}];
 function unseenFor(G,p){
-  const s=new Set(G.players[p].hand);G.rows.forEach(R=>R.forEach(c=>s.add(c)));G.players.forEach(P=>P.pile.forEach(c=>s.add(c)));
+  // 카운팅을 끈 방에서는 다른 사람이 가져간 카드를 기억하지 않음(내 것과 판 위 카드만 앎)
+  const s=new Set(G.players[p].hand);G.rows.forEach(R=>R.forEach(c=>s.add(c)));G.players.forEach((P,i)=>{if(i===p||G.opts.count!==false)P.pile.forEach(c=>s.add(c))});
   const u=[];for(let c=1;c<=104;c++)if(!s.has(c))u.push(c);return u;
 }
 function binomGE(k,q,m){ // P(X>=m), X~Bin(k,q)
@@ -745,23 +747,35 @@ function simTurn(rows0,plays,p){
   });
   return pen;
 }
+function simTurnRows(rows0,plays,p){
+  const rows=rows0.map(R=>R.slice());let pen=0;
+  plays.slice().sort((a,b)=>a.c-b.c).forEach(({p:q,c})=>{let r=rowFor(rows,c),take=0;
+    if(r<0){const s=rows.map(sumB),m=Math.min(...s);r=s.indexOf(m);take=m;rows[r]=[c]}else if(rows[r].length>=5){take=sumB(rows[r]);rows[r]=[c]}else rows[r].push(c);if(q===p)pen+=take});
+  return {pen,rows};
+}
 function botPick(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv];
   const hand=P.hand;if(hand.length===1)return hand[0];
   const unseen=unseenFor(G,p),k=G.n-1;
   let cost;
   if(K.mc){
-    cost=hand.map(()=>0);const N=K.mc,hn=hand.length,opp=G.players.map((Q,i)=>i).filter(i=>i!==p);
+    cost=hand.map(()=>0);let W=0;const N=K.mc,hn=hand.length,opp=G.players.map((Q,i)=>i).filter(i=>i!==p);
+    const lt=G.lastT&&G.lastT.plays.length===G.n?G.lastT:null;
     for(let s=0;s<N;s++){
-      const u=shuffle(unseen.slice());
-      const plays=opp.map((q,j)=>{const h=u.slice(j*hn,(j+1)*hn);if(h.length<hn)return {p:q,c:h[0]||u[0]};
-        // 상대는 '중간' 기준으로 냄 (약간 흔들림)
-        const un2=unseen.filter(x=>!h.includes(x));let bc=h[0],bv=1e9;
-        h.forEach(c=>{const v=heurCost(G.rows,c,un2,k)+Math.random()*.6;if(v<bv){bv=v;bc=c}});return {p:q,c:bc}});
-      hand.forEach((c,i)=>{cost[i]+=simTurn(G.rows,plays.concat({p,c}),p)});
+      const u=shuffle(unseen.slice());const hs=opp.map((q,j)=>u.slice(j*hn,(j+1)*hn));
+      // 손패 범위 좁히기: 지난 차례에 낸 카드가 이 가정 손패에서 '중간' 기준으로 너무 나쁜 선택이면 이 가정의 무게를 낮춤
+      let w=1;if(lt)opp.forEach((q,j)=>{const pc=lt.plays.find(x=>x.p===q);if(!pc||!hs[j].length)return;const cp=heurCost(lt.rows,pc.c,unseen,k);
+        const best=Math.min(...hs[j].map(c=>heurCost(lt.rows,c,unseen,k)));if(cp>best+2.5)w*=.35});
+      const pick=(h,rows,un2)=>{let bc=h[0],bv=1e9;h.forEach(c=>{const v=heurCost(rows,c,un2,k)+Math.random()*.6;if(v<bv){bv=v;bc=c}});return bc};
+      const plays=opp.map((q,j)=>{const h=hs[j];if(!h.length)return {p:q,c:u[0]};return {p:q,c:pick(h,G.rows,unseen.filter(x=>!h.includes(x)))}});
+      hand.forEach((c,i)=>{const r1=simTurnRows(G.rows,plays.concat({p,c}),p);let tot=r1.pen;
+        // 한두 차례 더 내다보기: 남은 손패로 다음 차례를 같은 방식으로 놓아 봄
+        if(hn>2){const myH=hand.filter(x=>x!==c),oh=hs.map((h,j)=>h.filter(x=>x!==plays[j].c));
+          const p2=opp.map((q,j)=>oh[j].length?{p:q,c:pick(oh[j],r1.rows,unseen)}:null).filter(Boolean);const mc=pick(myH,r1.rows,unseen);
+          tot+=.6*simTurnRows(r1.rows,p2.concat({p,c:mc}),p).pen}
+        cost[i]+=tot*w});W+=w;
     }
-    cost=cost.map((v,i)=>v/N+heurCost(G.rows,hand[i],unseen,k)*.15);
-    // 남은 손패의 앞날: 아주 낮은 카드는 나중에 줄을 고를 때 쓰려고 아껴 둠 (마지막 몇 장은 예외)
+    cost=cost.map((v,i)=>v/W+heurCost(G.rows,hand[i],unseen,k)*.15);
     if(hn>3)cost=cost.map((v,i)=>v+(rowFor(G.rows,hand[i])<0&&Math.min(...G.rows.map(sumB))>1?.4:0));
   }else cost=hand.map(c=>heurCost(G.rows,c,unseen,k));
   if(K.rand&&Math.random()<K.rand){const safe=hand.filter(c=>{const r=rowFor(G.rows,c);return r<0||G.rows[r].length<5});const pool=safe.length?safe:hand;return pool[Math.floor(Math.random()*pool.length)]}

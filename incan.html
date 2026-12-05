@@ -680,6 +680,8 @@ function act(G,p,a){
   return '알 수 없는 행동';
 }
 function decide(G,L){
+  // 사람마다 돌아갈 때 들고 있던 보석 수 기록 (모두가 볼 수 있는 정보)
+  G.lst=G.lst||G.players.map(()=>({s:0,n:0}));L.forEach(i=>{G.lst[i].s+=G.players[i].carry;G.lst[i].n++});
   const stay=inPl(G).filter(i=>!L.includes(i)),take=L.map(p=>({p,g:0,a:0}));
   if(L.length){
     G.path.forEach(x=>{if(x.c.t==='g'&&x.left>0){const s=Math.floor(x.left/L.length);if(s){take.forEach(t=>t.g+=s);x.left-=s*L.length}}});
@@ -748,15 +750,18 @@ function setTune(t,g){TH=t;GF=g}
 const TL=(G,lv)=>lv===2&&G.n>4?[8,8,2.2]:[TH[lv][0],TH[lv][1],GF[lv]];
 function botDec(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),I=deckInfo(G);
-  if(P.thrR!==G.round){P.thrR=G.round;P.thr=lv===0?3+Math.random()*9:(TL(G,lv)[0]+Math.random()*TL(G,lv)[1])}
+  if(P.thrR!==G.round){P.thrR=G.round;P.thr=lv===0?3+Math.random()*9:(TL(G,lv)[0]+Math.random()*TL(G,lv)[1])} 
   if(!I.N)return 'leave';
   const k=inPl(G).length,pathG=G.path.reduce((s,x)=>s+(x.c.t==='g'?x.left:0),0);
   const arts=G.path.filter(x=>x.c.t==='a'&&!x.taken).length*(G.artTaken<3?5:10);
   if(P.carry===0&&!pathG&&!arts)return 'stay';
   if(lv===0){const hs=G.haz.reduce((a,b)=>a+b,0);return P.carry>=P.thr||(hs>=3&&Math.random()<.3)?'leave':'stay'}
   // 중간·어려움: 정해 둔 목표만큼 모았거나, 다음 카드의 위험(확률×든 보석)이 기대 몫보다 크면 돌아감
-  let kf=k,pAlone=k===1?1:Math.pow(.5,k-1),estL=1+.5*(k-1);
-  if(lv===2&&G.n<=MODN){kf=1;let pa=1,sl=1;inPl(G).forEach(i=>{if(i===p)return;const Q=G.players[i];const q=Math.min(.95,Math.max(.05,(Q.carry/12)*.6+I.p*1.5));kf+=1-q;pa*=q===0?1:1-q;sl+=q});pAlone=pa;estL=sl;kf=k}
+  // 인원수별 조정: 사람이 많으면 곧 몇 명이 돌아가 몫이 커진다고 보고 남은 인원을 줄여 셈
+  let kf=Math.max(1,k*(G.n>4?2:1)),pAlone=k===1?1:Math.pow(.5,k-1),estL=1+.5*(k-1);
+  if(lv===2){kf=1;let pa=1,sl=1;inPl(G).forEach(i=>{if(i===p)return;const Q=G.players[i];const st=G.lst&&G.lst[i];let q;
+      if(st&&st.n>=2){const avg=st.s/st.n;q=Math.min(.95,Math.max(.05,.85/(1+Math.exp(-(Q.carry-avg)/2.5))+I.p*.9))} // 배운 습관
+      else q=Math.min(.95,Math.max(.05,(Q.carry/12)*.6+I.p*1.5));kf+=1-q;pa*=q===0?1:1-q;sl+=q});pAlone=pa;estL=sl;kf=k}
   const share=(I.gS/I.N)/Math.max(1,kf);
   const risk=I.p*(P.carry),gain=(1-I.p)*share;
   const bonus=pathG/Math.max(1,estL)*.5+arts*pAlone;

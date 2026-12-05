@@ -717,6 +717,8 @@ function act(G,p,a,x){
     if(cards.some(c=>c.k==='q')){const extra=[];for(let k=0;k<40;k++){const d=draw(G);if(d.k==='n'){qcard=d;break}extra.push(d)}G.disc.push(...extra)}
     const ev=evalCards(cards,qcard?qcard.v:null);
     const ok=ev.total>=G.bid,loser=ok?p:G.bidder;
+    // 사람마다 '선언 − 실제 합계' 기록 (공개된 정보) — 크게 부르는 습관 기억
+    G.cb=G.cb||G.players.map(()=>({s:0,n:0}));G.bids.forEach(o=>{G.cb[o.p].s+=Math.max(-8,Math.min(12,o.b-ev.total));G.cb[o.p].n++});
     G.players[loser].life--;const outNow=G.players[loser].life<=0;if(outNow){G.players[loser].out=true;G.outs=(G.outs||[]).concat([loser])}
     G.res={caller:p,bidder:G.bidder,bid:G.bid,total:ev.total,ok,loser,out:outNow,ids,cards:cards.map(c=>Object.assign({},c)),q:qcard,x2:ev.x2,max0:ev.max0,night:ev.night,maxCard:ev.maxCard};
     cards.forEach(c=>G.disc.push(c));if(qcard)G.disc.push(qcard);
@@ -757,12 +759,13 @@ function distFor(G,p,ownW){
 }
 const pGE=(D,b)=>D.reduce((s,[t,w])=>s+(t>=b?w:0),0);
 /* 어려움: 다른 사람들의 선언으로 내 카드를 추측 (그들은 내 카드를 봄) */
-function bayesW(G,p){
+function bayesW(G,p,soft){
   const others=G.bids.filter(o=>o.p!==p);if(!others.length)return null;
+  const bias=i=>{const c=G.cb&&G.cb[i];return c&&c.n?Math.max(-4,Math.min(8,c.s/(c.n+2))):0};
   const vis={};alive(G).forEach(i=>{if(i!==p)vis[i]=G.players[i].card});
   return c=>{let w=1;
     others.forEach(o=>{const cards=alive(G).filter(i=>i!==o.p).map(i=>i===p?c:vis[i]);cards.push({k:'n',v:4});
-      const est=evalCards(cards,4).total;w*=1/(1+Math.exp((o.b-est)/5))});
+      const est=evalCards(cards,4).total;w*=1/(1+Math.exp((o.b-bias(o.p)-est)/(soft?9:5)))});
     return w+1e-6};
 }
 function botAction(G,p){

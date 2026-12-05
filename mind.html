@@ -623,13 +623,16 @@ function act(G,p,a){
   if(a.t==='ready'){
     if(G.phase!=='ready')return '지금은 할 수 없습니다';
     P.ready=true;addLog(G,{k:'ready',p});
-    if(G.players.every(Q=>Q.ready)){G.phase='play';G.playAt=Date.now();addLog(G,{k:'go'})}
+    if(G.players.every(Q=>Q.ready)){G.phase='play';G.playAt=Date.now();G.lastAt=G.playAt;addLog(G,{k:'go'})}
     return true;
   }
   if(a.t==='play'){
     if(G.phase!=='play')return '지금은 낼 수 없습니다';
     if(!P.hand.length)return '낼 카드가 없습니다';
-    const c=P.hand.shift();
+    const c=P.hand.shift(),prevTop=topC(G),now=Date.now();
+    // 사람의 박자 배우기: 숫자 1 차이에 몇 초를 기다렸는지
+    if(!P.ai&&G.lastAt&&c-prevTop>=3){const s1=(now-G.lastAt)/1000/(c-prevTop);if(s1>.03&&s1<1.5)G.htempo=G.htempo?G.htempo*.7+s1*.3:s1}
+    G.lastAt=now;
     // 이 카드보다 작은 카드를 가진 사람
     const miss=[];G.players.forEach((Q,i)=>{const lo=Q.hand.filter(x=>x<c);if(lo.length){miss.push({p:i,cs:lo});Q.hand=Q.hand.filter(x=>x>c);G.out.push(...lo)}});
     G.pile.push(c);G.players.forEach(Q=>Q.vote=false);
@@ -665,15 +668,20 @@ function after(G){
    남은 카드가 많을수록 그 사이에 다른 사람 카드가 있을 가능성이 커서 조금 더 기다림.
    수리검: 누가 제안하면 바로 동의. 내 카드가 맨 위와 아주 가깝지 않은데 남은 카드가 많고 생명이 1개면 직접 제안하기도 함 */
 const PACE=[.26,.19,.13];
+/* 수리검을 먼저 제안할 상황: 생명 1개에 카드가 많이 남았거나, 수리검이 넉넉한데 남은 카드가 아주 많을 때 */
+function wantStar(G){if(G.phase!=='play'||G.stars<=0||G.players.some(Q=>Q.vote))return false;const L=left(G);
+  return (G.lives===1&&L>=G.n*2)||(G.stars>=2&&L>=G.n*4)}
 function aiDelay(G,p){
   const P=G.players[p];if(!P.hand.length)return null;
   const gap=P.hand[0]-topC(G),others=left(G)-P.hand.length;
   const base=PACE[G.opts.pace==null?1:G.opts.pace];
-  let d=gap*base*(1+Math.min(.5,others*.03));
+  // 사람이 낸 박자를 배웠으면 그쪽으로 절반쯤 맞춤
+  const hum=G.players.some(Q=>!Q.ai);let b2=base;if(hum&&G.htempo)b2=base*.5+Math.min(.5,Math.max(.08,G.htempo))*.5;
+  let d=gap*b2*(1+Math.min(.5,others*.03));
   d*=0.9+Math.random()*.2;
   return Math.max(.7,d);
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,aiDelay,topC,left,MAXLV};
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,aiDelay,topC,left,MAXLV,wantStar};
 
 /* ===================== 화면 ===================== */
 const SKEY='mind-solo-v1',CKEY='mind-cfg-v1';
@@ -872,7 +880,7 @@ function fxFrom(prevV){
 }
 
 /* ---------- 진행 ---------- */
-let botT=[],hgT=null;
+let botT=[],hgT=null,starAsk='';
 function doAct(p,a){
   if(NET&&NET.role==='guest'){if(p!==ME)return false;netSend({t:'act',a});return true}
   const prev=clone(G);
@@ -893,6 +901,8 @@ function schedule(){
     else if(G.phase==='play'){
       if(G.players.some(Q=>Q.vote)&&!P.vote&&P.hand.length){botT.push(setTimeout(()=>{if(G&&G.phase==='play'&&!G.players[i].vote)doAct(i,{t:'vote'})},(700+Math.random()*500)*fast));return}
       if(G.players.some(Q=>Q.vote))return;
+      // 위험할 때 AI가 먼저 수리검 제안 (레벨마다 한 번, 첫 AI만)
+      const sk=G.startAt+':'+G.level;if(wantStar(G)&&starAsk!==sk&&i===G.players.findIndex(Q=>Q.ai&&Q.hand.length)){const s0=G.seq;botT.push(setTimeout(()=>{if(G&&G.phase==='play'&&G.seq===s0&&wantStar(G)&&starAsk!==sk){starAsk=sk;doAct(i,{t:'vote'})}},(1800+Math.random()*1200)*fast))}
       const d=aiDelay(G,i);if(d!=null){const s=G.seq;botT.push(setTimeout(()=>{if(G&&G.phase==='play'&&G.seq===s)doAct(i,{t:'play'})},d*1000*fast))}
     }});
 }

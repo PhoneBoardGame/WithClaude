@@ -717,21 +717,23 @@ function cardVal(G,p,c,hand,lv,extra){
     case 'sal':case 'squ':case 'egg':{const free=pl.filter(x=>x.c==='was').length-pl.filter(x=>x.w).length;return NIGI[c]*(free>0?3:1)}
     case 'was':return left>=2?(lv===2?2+1.6*Math.min(1,(inHand('squ')+inHand('sal'))/Math.max(1,n)):3):0;
     case 'chp':return left>=3?1.6:0;
-    case 'pud':{let v=1.6+(3-G.round)*.3;if(lv===2){const mine=P.pud+cnt('pud'),oth=G.players.filter((Q,i)=>i!==p).map(Q=>Q.pud+Q.played.filter(x=>x.c==='pud').length);
+    case 'pud':{let v=1.6+(3-G.round)*.3;if(lv>=1){const mine=P.pud+cnt('pud'),oth=G.players.filter((Q,i)=>i!==p).map(Q=>Q.pud+Q.played.filter(x=>x.c==='pud').length);
       const mx=Math.max(...oth),mn=Math.min(...oth);if(mine<=mn&&n>2)v+=2;if(mine>=mx-1&&mine<=mx)v+=1.5;if(mine>mx+2)v-=1}return v}
     default:{ // 마키
-      const k=MAKI[c];if(lv<3)return k*1.1;
+      const k=MAKI[c];if(lv<1)return k*1.1;
       const mine=G.players[p].played.reduce((s,x)=>s+(MAKI[x.c]||0),0),oth=G.players.filter((Q,i)=>i!==p).map(Q=>Q.played.reduce((s,x)=>s+(MAKI[x.c]||0),0));
       const mx=Math.max(...oth);if(mine+k>mx&&mine<=mx)return 4+k*.5;if(mine+k>=mx-2)return k*1.3;return k*.6}
   }
 }
 /* 어려움: 남은 라운드를 여러 번 가정해서 끝까지 놓아 보기(다른 사람 손패는 안 보이는 카드에서 무작위로) */
 function rollVal(G,p,first,N){
-  const pool=[];G.players.forEach((Q,i)=>{if(i!==p)pool.push(...Q.hand)});pool.push(...G.deck.slice(0,40));
+  // 내가 이미 본 손패(넘겨받았던 패)는 그 뒤 빠진 카드가 모두 공개되므로 정확히 앎. 나머지만 모르는 카드에서 무작위
+  const known=G.players.map((Q,i)=>i!==p&&(Q.seen||[]).includes(p));
+  const pool=[];G.players.forEach((Q,i)=>{if(i!==p&&!known[i])pool.push(...Q.hand)});pool.push(...G.deck.slice(0,40));
   let tot=0;
   for(let s=0;s<N;s++){
     const pl=G.players.map(Q=>({played:Q.played.map(x=>Object.assign({},x)),pud:Q.pud}));
-    const sp=shuffle(pool.slice());let hands=G.players.map((Q,i)=>i===p?Q.hand.slice():sp.splice(0,Q.hand.length));
+    const sp=shuffle(pool.slice());let hands=G.players.map((Q,i)=>i===p||known[i]?Q.hand.slice():sp.splice(0,Q.hand.length));
     let firstTurn=true;
     while(hands[0].length){
       const picks=hands.map((h,i)=>{

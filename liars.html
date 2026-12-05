@@ -698,6 +698,8 @@ function act(G,p,a){
     const dice=G.players.map(Q=>Q.out?null:Q.dice.slice());
     G.rev={kind:a.t,by:p,bidder:b.p,q:b.q,f:b.f,count:c,loser,gain,dice,wild:G.opts.wild};
     G.phase='reveal';
+    // 블러핑 기록: 자기 주사위에 하나도 없는 눈을 불렀으면 블러핑으로 셈 (공개된 주사위로 모두가 확인 가능)
+    G.bst=G.bst||G.players.map(()=>({n:0,bl:0}));G.players.forEach((Q,i)=>{if(Q.out)return;Q.bids.forEach(f=>{G.bst[i].n++;if(!Q.dice.some(v=>v===f||(G.opts.wild&&f!==1&&v===1)))G.bst[i].bl++})});
     addLog(G,Object.assign({k:'reveal'},G.rev));
     if(L.cnt===0){L.out=true;addLog(G,{k:'out',p:loser})}
     G.nextStart=L.out?nextAlive(G,loser):loser;
@@ -716,7 +718,7 @@ function rankOf(G){ // 남은 주사위 많은 순, 같으면 늦게 탈락한 �
    쉬움: 계산이 거칠고 흔들림이 큼, 블러핑 거의 안 함
    중간: 확률대로 부르고 의심, 가끔 블러핑
    어려움: 다른 사람이 지금까지 부른 눈을 보고 그 사람 주사위에 그 눈이 더 있다고 봄, 블러핑을 섞음 */
-const BOTP=[{noise:.25,bluff:.03,read:0,liar:.6},{noise:.08,bluff:.12,read:0,liar:.75},{noise:.04,bluff:.15,read:.55,liar:.75}];
+const BOTP=[{noise:.25,bluff:.03,read:0,liar:.6},{noise:.08,bluff:.12,read:.25,liar:.75},{noise:.04,bluff:.15,read:.55,liar:.75}];
 function binTail(n,p,k){ // P(X>=k)
   if(k<=0)return 1;if(k>n)return 0;let s=0,c=1;for(let i=0;i<=n;i++){if(i>0)c=c*(n-i+1)/i;if(i>=k)s+=c*Math.pow(p,i)*Math.pow(1-p,n-i)}return s}
 function binEq(n,p,k){if(k<0||k>n)return 0;let c=1;for(let i=1;i<=k;i++)c=c*(n-i+1)/i;return c*Math.pow(p,k)*Math.pow(1-p,n-k)}
@@ -725,7 +727,9 @@ function myMatch(G,p,f){return G.players[p].dice.filter(v=>v===f||(G.opts.wild&&
 /* p의 눈으로 본 정보: 확실한 개수 known, 모르는 주사위 수 U, 다른 사람의 부르기에서 읽은 덤 bonus */
 function info(G,p,f,read){
   const known=myMatch(G,p,f),U=total(G)-G.players[p].cnt;let bonus=0;
-  if(read)G.players.forEach((Q,i)=>{if(i===p||Q.out)return;const k=Q.bids.filter(x=>x===f||(G.opts.wild&&x===1&&f!==1)).length;if(k)bonus+=Math.min(Q.cnt,.5+k*.4)*read});
+  if(read)G.players.forEach((Q,i)=>{if(i===p||Q.out)return;const k=Q.bids.filter(x=>x===f||(G.opts.wild&&x===1&&f!==1)).length;
+    // 사람마다 지금까지 블러핑한 비율만큼 덜 믿음
+    const st=G.bst&&G.bst[i],br=st?(st.bl+.5)/(st.n+3):.17,trust=Math.max(0,Math.min(1.2,1.25-br*2.5));if(k)bonus+=Math.min(Q.cnt,.5+k*.4)*read*trust});
   return {known,U,bonus};
 }
 function pTrue(G,p,q,f,read){const I=info(G,p,f,read);const need=q-I.known-Math.round(I.bonus);const U=Math.max(0,I.U-Math.round(I.bonus));return binTail(U,pFace(G,f),need)}
@@ -739,8 +743,8 @@ function botAct(G,p,lvOver){
     const opts=[{a:{t:'liar'},risk:pt}];
     if(G.opts.exact&&lv>0){const pe=pExact(G,p,b.q,b.f);opts.push({a:{t:'exact'},risk:1-pe-(P.cnt<5?.12:0)+rnd()})}
     const cands=[];
-    for(let f=1;f<=6;f++){const m=minQ(G,f);if(m==null||m>T)continue;for(let q=m;q<=Math.min(T,m+1);q++)cands.push({q,f})}
-    cands.forEach(c=>{const v=pTrue(G,p,c.q,c.f,K.read);opts.push({a:{t:'bid',q:c.q,f:c.f},risk:(1-v)*K.liar+(c.q-minQ(G,c.f))*.04+rnd(),v})});
+    for(let f=1;f<=6;f++){const m=minQ(G,f);if(m==null||m>T)continue;for(let q=m;q<=Math.min(T,m+(lv>0?3:1));q++)cands.push({q,f})}
+    cands.forEach(c=>{const v=pTrue(G,p,c.q,c.f,K.read);opts.push({a:{t:'bid',q:c.q,f:c.f},risk:(1-v)*K.liar+(c.q-minQ(G,c.f))*(v>.8?-.025:.06)+rnd(),v})});
     // 블러핑: 내게 별로 없는 눈을 그럴듯하게 부르기
     if(Math.random()<K.bluff){const bl=opts.filter(o=>o.a.t==='bid'&&o.a.q===minQ(G,o.a.f)&&o.v>.35);if(bl.length){const o=bl[Math.floor(Math.random()*bl.length)];o.risk-=.25}}
     opts.sort((x,y)=>x.risk-y.risk);return opts[0].a;
