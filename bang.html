@@ -1290,27 +1290,27 @@ function drawLines(){const ring=$('.ring');if(!ring||!G||G.phase==='end'||G.intr
 function floatAt(i,txt,cls){const ring=$('.ring'),P=nodePos(i);if(!ring||!P)return;const d=document.createElement('div');d.className='flt '+(cls||'');d.textContent=txt;d.style.left=P.x+'px';d.style.top=(P.y-30)+'px';ring.appendChild(d);setTimeout(()=>d.remove(),1600)}
 const ckHTML=(c,cls)=>`<span class="hc ${CD[c.k].t} ckc ${cls||''}">${sr(c)}<span class="ci">${CD[c.k].i}</span><span class="cn">${CD[c.k].n}</span>${cdSub(c.k)}</span>`;
 
-/* 최근 행동 (로그에서) — 공격과 그 대응을 한 줄로 묶음 */
+/* 최근 행동 (로그에서) — 공격과 그 대응을 한 줄로: "나 💥뱅! → 루나(💔−1)" */
 function recent(V,f,n){const N=p=>p===ME?'나':esc(V.players[p].name),G2=[];let cur=null;
   const close=()=>{if(cur){G2.push(cur);cur=null}};
+  const addR=(who,r)=>{if(!cur.tg.has(who))cur.tg.set(who,[]);cur.tg.get(who).push(r)};
   for(const e of V.log){
-    if(e.k==='play'){close();const k=e.as||e.c.k;cur={by:e.p,tos:new Set(e.to!=null?[e.to]:[]),main:`${N(e.p)} ${CD[k].i}${CD[k].n}${e.to!=null?' → '+N(e.to):''}`,to:e.to,res:[]};if(k==='jail'||k==='beer'||k==='saloon'||k==='stage'||k==='wells'){close()}continue}
-    if(e.k==='boom'){close();cur={by:null,tos:new Set([e.p]),main:`🧨 ${N(e.p)} 다이너마이트 쾅!`,to:e.p,res:[]};continue}
-    const nm=p=>cur&&cur.to===p?'':N(p);
+    if(e.k==='play'){close();const k=e.as||e.c.k;cur={by:e.p,head:`${N(e.p)} ${CD[k].i}${CD[k].n}`,tg:new Map()};if(e.to!=null)cur.tg.set(e.to,[]);if(['jail','beer','saloon','stage','wells'].includes(k))close();continue}
+    if(e.k==='boom'){close();cur={by:null,head:`🧨 다이너마이트 쾅!`,tg:new Map([[e.p,[]]])};continue}
     let r=null,who=null;
-    if(e.k==='miss'){who=e.p;r=`${nm(e.p)}🛡️${e.by==='barrel'?'술통':'피함'}`}
-    else if(e.k==='hit'){who=e.p;r=`${nm(e.p)}💔−${e.d}`}
-    else if(e.k==='beer'){who=e.p;r=`${nm(e.p)}🍺버팀`}
-    else if(e.k==='dead'){who=e.p;r=`💀${N(e.p)} 쓰러짐`}
-    else if(e.k==='stole'||e.k==='discarded'){who=e.q;r=`${e.c?CD[e.c.k].i+CD[e.c.k].n:'손패 1장'} ${e.k==='stole'?'가져감':'버림'}`}
-    else if(e.k==='dodge'||e.k==='duelb'){who=e.p;r=`${N(e.p)}💥`}
-    if(r){if(cur){cur.res.push(r);cur.tos.add(who)}else G2.push({by:null,tos:new Set([who]),main:r,res:[]});continue}
-    if(e.k==='equip'){close();G2.push({by:e.p,tos:new Set(),main:`${N(e.p)} ${CD[e.c.k].i}${CD[e.c.k].n} 장착`,res:[]});continue}
-    if(e.k==='jailed'){close();G2.push({by:null,tos:new Set([e.p]),main:`${N(e.p)} ⛓️감옥에서 건너뜀`,res:[]});continue}
+    if(e.k==='miss'){who=e.p;r=e.by==='barrel'?'🛢️술통으로 피함':'🛡️빗나감'}
+    else if(e.k==='hit'){who=e.p;r=`💔−${e.d}`}
+    else if(e.k==='beer'){who=e.p;r='🍺버팀'}
+    else if(e.k==='dead'){who=e.p;r='💀쓰러짐'}
+    else if(e.k==='stole'||e.k==='discarded'){who=e.q;r=`${e.c?CD[e.c.k].i+CD[e.c.k].n:'손패 1장'} ${e.k==='stole'?'빼앗김':'버려짐'}`}
+    else if(e.k==='dodge'||e.k==='duelb'){who=e.p;r='💥뱅!'}
+    if(r){if(cur)addR(who,r);else G2.push({by:null,head:`${N(who)} ${r}`,tg:new Map(),solo:who});continue}
+    if(e.k==='equip'){close();G2.push({by:e.p,head:`${N(e.p)} ${CD[e.c.k].i}${CD[e.c.k].n} 장착`,tg:new Map()});continue}
+    if(e.k==='jailed'){close();G2.push({by:null,head:`${N(e.p)} ⛓️감옥에서 건너뜀`,tg:new Map(),solo:e.p});continue}
     if(e.k==='turn')close()}
   close();
-  return G2.filter(g=>!f||(f.by!=null?g.by===f.by:(g.tos.has(f.to)&&g.by!==f.to))).slice(-n).reverse().map(g=>g.main+(g.res.length?` <span class="rs">· ${g.res.join(' · ')}</span>`:''))}
-
+  const ok=g=>{if(!f)return true;if(f.by!=null)return g.by===f.by;return (g.tg.has(f.to)||g.solo===f.to)&&g.by!==f.to};
+  return G2.filter(ok).slice(-n).reverse().map(g=>g.head+(g.tg.size?' → '+[...g.tg].map(([w,rs])=>`${N(w)}${rs.length?`<span class="rs">(${rs.join(' · ')})</span>`:''}`).join(', '):''))}
 const CSUB={beer:'체력 +1',saloon:'모두 체력 +1',stage:'2장 뽑기',wells:'3장 뽑기',store:'모두 1장씩',panic:'거리 1 · 빼앗기',cat:'1장 버리게',duel:'뱅! 대결',indians:'모두 뱅! 내기',gatling:'모두에게 뱅!',barrel:'♥ 회피',scope:'거리 −1',mustang:'거리 +1',jail:'♥ 아니면 쉼',dyna:'♠2~9 체력 −3',volcanic:'사거리 1 · 무제한',schofield:'사거리 2',remington:'사거리 3',carabine:'사거리 4',winchester:'사거리 5'};
 const cdSub=k=>CSUB[k]?`<span class="cs">${CSUB[k]}</span>`:'';
 /* ---------- 연출 ---------- */
