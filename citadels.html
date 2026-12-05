@@ -175,6 +175,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes rvin{0%{opacity:0;transform:translateY(10px) scale(.92)}100%{opacity:1;transform:none}}
 .hc .hb{display:flex;justify-content:space-between;align-items:flex-end;margin-top:auto}.hc .bic{font-style:normal;font-size:20px;line-height:1;text-shadow:none}
 .dc .bic{font-style:normal;font-size:13px;text-shadow:none}
+.pl.me{background:rgba(110,200,255,.1);border-color:rgba(110,200,255,.35)}.pl.me.cur{border-color:var(--gold)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -947,10 +948,10 @@ function render(){
   const myTurn=live&&ph==='turn'&&V.cur===ME;
   const T=V.T||{};
   // 상단
-  const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
+  const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);seats.push(ME);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);const c=charOf(V,i);
     const dead=c&&V.killed===c;const hn=Array.isArray(P.hand)?P.hand.length:P.handN||0;
-    return `<div class="pl ${(ph==='draft'&&V.picker===i)||(ph==='turn'&&V.cur===i)?'cur':''}" data-pl="${i}" data-a="view" data-i="${i}"><span class="cr">${V.crown===i?'👑':''}</span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span><span class="ch">${dead?'☠️':c?CH[c].i:(ph==='draft'&&P.char!=null?'✔':'?')}</span><span class="rs">🪙${P.gold} 🃏${hn}</span><span class="ct">${P.city.map(d=>`<i class="dd ${d.c}"></i>`).join('')}</span></div>`}).join('');
+    return `<div class="pl ${(ph==='draft'&&V.picker===i)||(ph==='turn'&&V.cur===i)?'cur':''} ${i===ME?'me':''}" data-pl="${i}" data-a="view" data-i="${i}"><span class="cr">${V.crown===i?'👑':''}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''}</span><span class="ch">${dead?'☠️':c?CH[c].i:(ph==='draft'&&P.char!=null?(i===ME&&P.char?CH[P.char].i:'✔'):'?')}</span><span class="rs">🪙${P.gold} 🃏${hn}</span><span class="ct">${P.city.map(d=>`<i class="dd ${d.c}"></i>`).join('')}</span></div>`}).join('');
   // 가운데
   let ban='',body='';
   if(ph==='draft'){
