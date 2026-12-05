@@ -169,6 +169,24 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ctab td{text-align:center;padding:5px 2px;border-top:1px solid rgba(255,255,255,.08);font-weight:800}
 .ctab td:first-child{text-align:left;white-space:nowrap}
 .ctab td.u{color:var(--gold);font-size:15px}.ctab td.u.z{color:var(--mute);opacity:.5}
+
+.duel{display:flex;align-items:center;gap:14px;width:100%;max-width:360px;justify-content:center}
+.duel.old{opacity:.6}
+.dl{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;perspective:600px}
+.dl .pk{font-size:10.5px;color:var(--mute)}
+.dr{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:7px}
+.dr .say::before{left:-7px;top:50%;margin:-7px 0 0;border:7px solid transparent;border-left:0;border-right-color:#f8f4e0}
+.rx{font-size:14px;font-weight:900;padding:5px 11px;border-radius:12px;background:rgba(255,255,255,.1);animation:rxin .35s cubic-bezier(.2,.9,.3,1.3) both}
+.rx.T{background:rgba(70,190,100,.3)}.rx.L{background:rgba(230,80,70,.3)}.rx.peek{background:rgba(120,170,255,.25)}.rx.wait{background:none;color:var(--mute);animation:none}
+@keyframes rxin{0%{opacity:0;transform:translateX(-10px)}100%{opacity:1;transform:none}}
+.res{font-size:17px;font-weight:900;padding:5px 12px;border-radius:12px;animation:resin .5s .55s cubic-bezier(.2,.9,.3,1.4) both}
+.res.tru{color:#9cf0a8;box-shadow:inset 0 0 0 2px #6fd07e}.res.lie{color:#ff9a8a;box-shadow:inset 0 0 0 2px #ff6a5a}
+@keyframes resin{0%{opacity:0;transform:scale(1.8)}100%{opacity:1;transform:none}}
+.tk{font-size:12.5px;color:var(--mute);animation:rxin .4s 1s both}.tk b{color:var(--gold)}
+.bcw{display:block}.bcw.flip{animation:cflip .6s ease both}
+@keyframes cflip{0%{transform:rotateY(90deg)}100%{transform:none}}
+.bc.peekc{box-shadow:0 0 0 3px rgba(120,170,255,.7),0 6px 16px rgba(0,0,0,.5)}
+.duel.old .res,.duel.old .tk,.duel.old .rx,.duel.old .bcw{animation:none}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -835,15 +853,27 @@ function render(){
   const opp=V.players.map((P,i)=>i).filter(i=>i!==ME).map(i=>{const P=V.players[i],a=actor(V)===i&&V.phase!=='end';
     const cls=[a?'cur':'',tgtMode&&okT(i)?'tg':'',tgtMode&&!okT(i)?'no':'',UI.tgt===i?'sel':'',pd&&pd.seen.includes(i)?'seen':'',V.phase==='end'&&V.loser===i?'lost':''].join(' ');
     return `<div class="op ${cls}" data-pl="${i}" data-a="opp" data-i="${i}"><div class="oh"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span>${pd&&pd.seen.includes(i)?'<span class="sn">👀</span>':''}</div><div class="orow">${backs(hN(P))}${upRow(P)}</div></div>`}).join('');
-  // 가운데: 건네지는 카드
-  let mid='';
-  if(pd){const vis=pd.card&&!pd.card.hid&&pd.card.t!=null&&(pd.seen.includes(ME)||(pd.to===ME&&pd.peek)||V.phase==="end");const fromN=pd.from===ME?'나':esc(V.players[pd.from].name),toN=pd.to===ME?'나':esc(V.players[pd.to].name);
-    mid=`<div class="flow"><span class="who">${fromN}</span><span class="arr">→</span><span class="who ${pd.to===ME?'me':''}">${toN}</span></div>
-      <div class="pcard ${vis?'face':''}">${vis?bugCard(pd.card.t,'lgc'):`<span class="cb ${UI.pcid!==pd.card.id?'enter':''}"></span>`}<div class="say">“<b>${BI(pd.claim)} ${BNm(pd.claim)}</b>입니다”</div></div>
-      ${pd.chain.length>1?`<div class="chain">${pd.chain.map(x=>`${x.p===ME?'나':esc(V.players[x.p].name)}: ${BI(x.claim)}`).join(' → ')}</div>`:''}`}
+  // 가운데: 왼쪽 카드, 오른쪽 말
+  let mid='';const NN=p=>p===ME?'나':esc(V.players[p].name);
+  if(UI.show&&UI.show.gid!==V.startAt)UI.show=null;
+  let S=null;
+  if(ANIM&&UI.show)S=UI.show;
+  else if(pd){S={from:pd.from,to:pd.to,claim:pd.claim,chain:pd.chain,react:pd.peek?{t:'peek',p:pd.to}:null,face:null,res:null};
+    if(UI.show&&UI.show.chain&&UI.show.chain.length===pd.chain.length&&!UI.show.res){S.react=UI.show.react||S.react}
+    const vis=pd.card&&!pd.card.hid&&pd.card.t!=null&&(pd.seen.includes(ME)||(pd.to===ME&&pd.peek));if(vis)S.mine=pd.card.t}
+  else if(UI.show&&UI.show.res)S=Object.assign({},UI.show,{old:true});
+  if(S){const RX={peek:'👀 살펴본다',T:'⭕ 진짜다!',L:'❌ 거짓말이다!'};
+    const card=S.face!=null?`<span class="bcw ${S.flip?'flip':''}">${bugCard(S.face,'lgc')}</span>`:S.mine!=null?`<span class="bcw">${bugCard(S.mine,'lgc peekc')}</span>`:`<span class="cb ${S.fresh?'enter':''}"></span>`;
+    mid=`<div class="duel ${S.old?'old':''}"><div class="dl">${card}${S.mine!=null&&S.face==null?'<small class="pk">나만 보는 중</small>':''}</div>
+      <div class="dr"><div class="flow"><span class="who">${NN(S.from)}</span><span class="arr">→</span><span class="who ${S.to===ME?'me':''}">${NN(S.to)}</span></div>
+        <div class="say">“<b>${BI(S.claim)} ${BNm(S.claim)}</b>입니다”</div>
+        ${S.react?`<div class="rx ${S.react.t}">${NN(S.react.p)}: ${RX[S.react.t]}</div>`:'<div class="rx wait">…</div>'}
+        ${S.res?`<div class="res ${S.res.real?'tru':'lie'}">${S.res.real?'진짜였습니다!':'거짓말이었습니다!'}</div><div class="tk">${NN(S.res.p)} ${S.res.right?'맞힘':'틀림'} → <b>${NN(S.res.taker)}</b> 가져감</div>`:''}</div></div>
+      ${S.chain&&S.chain.length>1?`<div class="chain">${S.chain.map(x=>`${NN(x.p)}: ${BI(x.claim)}`).join(' → ')}</div>`:''}
+      ${S.old&&V.phase!=='end'?`<div class="idle">${V.cur===ME?'<b>내 차례</b> — 카드를 건네세요':`${esc(V.players[V.cur].name)}님이 카드를 고르는 중…`}</div>`:''}`;
+    if(UI.show){UI.show.fresh=false;UI.show.flip=false}}
   else if(V.phase!=='end')mid=`<div class="idle">${V.cur===ME?'<b>내 차례</b> — 카드를 건네세요':`${esc(V.players[V.cur].name)}님이 카드를 고르는 중…`}</div>`;
   else mid=`<div class="idle"><b>${V.loser===ME?'내가':esc(V.players[V.loser].name)+'님이'} 졌습니다</b></div>`;
-  if(pd)UI.pcid=pd.card.id;else UI.pcid=null;
   // 내 영역
   const cnt=V.opts.count!==false;const u=cnt?(()=>{const x=Array(NB).fill(8);V.players.forEach(Q=>Q.up.forEach((k,t)=>x[t]-=k));M.hand.forEach(c=>x[c.t]--);return x})():null;
   const hand=`<div class="hand">${[...Array(NB).keys()].map(t=>{const k=M.hand.filter(c=>c.t===t).length;return `<button class="hc ${k?'':'z'} ${UI.selT===t?'sel':''}" data-a="hand" data-t="${t}" ${myGive&&k?'':'tabindex="-1"'}><span class="bi">${BI(t)}</span><b>${k}</b>${cnt?`<small>?${Math.max(0,u[t])}</small>`:''}</button>`}).join('')}</div>`;
@@ -920,8 +950,19 @@ function evText(e){const N=p=>p===ME?'나':esc(G.players[p].name),S=t=>`“${BI(
     case 'end':return [e.why==='four'?`💀 ${N(e.p)} 같은 벌레 4장!`:`💀 ${N(e.p)} 손패가 없습니다!`,'bad',1600];
   }return null}
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
-function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}const t=evText(e);
-  if(t){sfx(e.k==='reveal'?(e.right?'gem':'haz'):e.k==='end'?'dis':'flip');if(e.k==='reveal')flash(e.taker);else if(e.p!=null)flash(e.p);bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,0)}
+function showEv(e){const S=UI.show;
+  if(e.k==='give'){UI.show={gid:G.startAt,from:e.p,to:e.to,claim:e.claim,chain:[{p:e.p,to:e.to,claim:e.claim}],react:null,face:null,res:null,fresh:true};return 1300}
+  if(!S)return 0;S.fresh=false;
+  if(e.k==='pass'){S.from=e.p;S.to=e.to;S.claim=e.claim;S.chain.push({p:e.p,to:e.to,claim:e.claim});S.react=null;return 1300}
+  if(e.k==='peek'){S.react={t:'peek',p:e.p};return 800}
+  if(e.k==='call'){S.react={t:e.truth?'T':'L',p:e.p};return 1100}
+  if(e.k==='reveal'){S.face=e.t;S.flip=true;S.res={real:e.t===e.claim,right:e.right,taker:e.taker,p:e.p};return 2600}
+  return 0}
+function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
+  const d=showEv(e);
+  if(d){sfx(e.k==='reveal'?(e.right?'gem':'haz'):'flip');if(e.k==='reveal')setTimeout(()=>flash(e.taker),900*F());else if(e.p!=null)flash(e.p);render();setTimeout(step,d*F());return}
+  const t=evText(e);
+  if(t){sfx(e.k==='end'?'dis':'flip');if(e.p!=null)flash(e.p);bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,0)}
 function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')){setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');const N=G.rank.length;for(let i=0;i<N;i++)setTimeout(()=>sfx('flip'),i*500);setTimeout(()=>sfx('fanfare'),N*500+300)}},600)}
   else if(actorG()===ME)vib(50);schedule()}
