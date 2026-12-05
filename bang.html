@@ -117,7 +117,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl.left{transform:translate(calc(-100% + 23px),-50%)}.pl.right{transform:translate(-23px,-50%)}
 .pl.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 23px))}.pl.up .inf,.pl.down .inf{align-items:center;text-align:center}
 .pl.down{flex-direction:column;transform:translate(-50%,-23px)}
-.pl.me .inf{background:none;padding:0}
 .pl.me .nd{border-color:rgba(110,231,255,.7)}
 .pl.cur .nd{border-color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.6)}
 .pl.resp .nd{border-color:#ff8a5a;box-shadow:0 0 10px rgba(255,120,60,.6)}
@@ -206,6 +205,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:13.5px}
 .rank2 div.w{background:rgba(255,210,63,.14)}
 .rank2 .en{flex:1;text-align:left}
+.hbk{display:flex;align-items:center;gap:3px}.pl.left .hbk{flex-direction:row-reverse}
+.hbk .bk{display:flex}.hbk .bk i{display:block;width:10px;height:14px;border-radius:2px;background:repeating-linear-gradient(45deg,#7a3e1a 0 2px,#a0582a 2px 4px);border:1px solid rgba(255,230,190,.55);box-shadow:-1px 0 2px rgba(0,0,0,.35)}
+.hbk b{font-size:10px;color:var(--mute)}
+.pl .inf{max-width:82px}.pl .inf .eqs{max-width:76px}.pl .inf .eqc{font-size:11px;padding:0 3px}.pl.left .inf .eqs{justify-content:flex-end}.pl.up .inf .eqs,.pl.down .inf .eqs{justify-content:center}
+.rb.gs{background:rgba(0,0,0,.55);border:2px dashed;box-shadow:none}
+.mrow{display:flex;gap:6px;flex-wrap:wrap}.mrow button{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font-weight:800;font-size:13px}
+.mrow button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 35%,transparent)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1002,6 +1008,7 @@ const sr=c=>`<span class="sr ${c.s===1||c.s===2?'red':''}">${RANKS[c.r]}${SUITS[
 const cardName=k=>CD[k].i+' '+CD[k].n;
 const roleOf=(V,i)=>{const P=V.players[i];if(i===ME||V.phase==='end'||!P.alive||P.role==='S')return P.role;return null};
 const hearts=(hp,max)=>{let h='';for(let i=0;i<max;i++)h+=`<i class="${i<hp?'on':''}"></i>`;return `<span class="hp">${h}</span>`};
+const handBacks=n=>{const st=n>4?Math.max(3,Math.floor(40/n)):11;let h='';for(let j=0;j<n;j++)h+=`<i style="${j?`margin-left:${st-10}px`:''}"></i>`;return `<span class="hbk"><span class="bk">${h}</span><b>${n}</b></span>`};
 const eqChips=(P,big)=>P.eq.map(c=>`<span class="eqc ${CD[c.k].t==='g'?'gun':''} ${c.k==='jail'||c.k==='dyna'?'bad':''}" data-a="eqi" data-k="${c.k}" title="${CD[c.k].n}">${CD[c.k].i}${CD[c.k].t==='g'?`<b>${CD[c.k].r}</b>`:big?`<small>${CD[c.k].n}</small>`:''}</span>`).join('');
 /* 선택한 카드로 고를 수 있는 대상 */
 function targetsFor(V,c){
@@ -1054,6 +1061,7 @@ function _renderSetup(){
 /* ---------- 게임 화면 ---------- */
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
+  {const mk=G.players.map(p=>p.ch+p.name).join();if(UI.memoK!==mk){UI.memo={};UI.memoK=mk}}
   const V=G,M=V.players[ME],watch=NET&&NET.watch,live=!watch&&!ANIM&&V.phase!=='end';
   const myTurn=live&&V.cur===ME&&!V.pend,myResp=live&&V.pend&&V.pend.who===ME;
   const selC=UI.sel!=null?(M.hand||[]).find(c=>c.id===UI.sel):null;if(UI.sel!=null&&!selC)UI.sel=null;
@@ -1062,12 +1070,13 @@ function render(){
   const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
   // 원형 자리: 나를 아래쪽에 두고 자리 순서대로 시계 방향. 짝수 인원이면 꼭짓점이 좌우로 오게 반 칸 돌림
   const N=V.n,base=Math.PI/2+(N%2===0?Math.PI/N:0);
-  const seat=k=>{const ang=base+2*Math.PI*k/N,cx=Math.cos(ang),cy=Math.sin(ang);const side=Math.abs(cx)<.25?(cy<0?'up':'down'):(cx<0?'left':'right');return {x:50+cx*28,y:50+cy*40,side}};
+  const seat=k=>{const ang=base+2*Math.PI*k/N,cx=Math.cos(ang),cy=Math.sin(ang);const side=Math.abs(cx)<.25?(cy<0?'up':'down'):(cx<0?'left':'right');return {x:50+cx*23,y:50+cy*40,side:k===0&&side==='down'?'right':side}};
   const pls=[...Array(N).keys()].map(k=>{const i=(ME+k)%N,P=V.players[i],r=roleOf(V,i),d=P.alive&&M.alive&&i!==ME?dist(V,ME,i):null,st=seat(k);
     const cls=[V.cur===i&&V.phase!=='end'?'cur':'',V.pend&&V.pend.who===i?'resp':'',P.alive?'':'dead',tg.includes(i)?'tgt':'',UI.sel!=null&&needsTarget(M,selC)&&!tg.includes(i)&&i!==ME?'no':'',i===ME?'me':'',st.side].join(' ');
-    const rb=i===ME&&r!=='S'&&V.phase!=='end'&&P.alive?`<span class="rb q">🎭</span>`:r?`<span class="rb" style="background:${RO[r].c}">${RO[r].i}</span>`:`<span class="rb q">?</span>`;
+    const mg=UI.memo&&UI.memo[i],showR=r&&!(i===ME&&r!=='S'&&V.phase!=='end'&&P.alive);
+    const rb=showR?`<span class="rb" style="background:${RO[r].c}">${RO[r].i}</span>`:i===ME?`<span class="rb q">🎭</span>`:mg?`<span class="rb gs" style="border-color:${RO[mg].c}">${RO[mg].i}</span>`:`<span class="rb q">?</span>`;
     const node=`<div class="nd">${rb}<span class="chi">${CHR[P.ch].i}</span>${d!=null?`<span class="ds ${d<=range(M)?'in':''}">↔${d}</span>`:''}</div>`;
-    const info=i===ME?`<div class="inf"><b>나</b></div>`:`<div class="inf"><b>${P.ai?'🤖':''}${esc(P.name)}</b><small>${CHR[P.ch].n}</small>${P.alive?hearts(P.hp,P.max):`<span class="rip">${RO[P.role].i} ${RO[P.role].n}</span>`}<span class="rw">${P.alive?`<span class="hn">🂠${hN(P)}</span>`:''}<span class="eqs">${eqChips(P)}</span></span></div>`;
+    const info=`<div class="inf"><b>${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</b><small>${CHR[P.ch].n}</small>${P.alive?hearts(P.hp,P.max):`<span class="rip">${RO[P.role].i} ${RO[P.role].n}</span>`}${P.alive?handBacks(hN(P)):''}${P.eq.length?`<span class="eqs">${eqChips(P)}</span>`:''}</div>`;
     return `<div class="pl ${cls}" style="left:${st.x}%;top:${st.y}%" data-pl="${i}" data-a="${tg.includes(i)?'tgt':'pinfo'}" data-i="${i}">${node}${info}</div>`}).join('');
   // 가운데
   const top=V.disc[V.disc.length-1];
@@ -1141,6 +1150,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${CHR[P.ch].i} ${esc(pname(i))}</h2>
       <p class="sh-sub">${r&&(i!==ME||r==='S'||V.phase==='end'||!P.alive)?`${RO[r].i} ${RO[r].n} · `:''}${CHR[P.ch].n} · 체력 ${P.hp}/${P.max}${i!==ME&&P.alive&&V.players[ME].alive?` · 나와의 거리 ${dist(V,ME,i)}`:''}</p>
       <div class="kl">${CHR[P.ch].d}</div>
+      ${i!==ME&&!(r&&(r==='S'||V.phase==='end'||!P.alive))?`<h4 style="margin:10px 0 4px">예상 역할</h4><div class="mrow">${['D','O','R'].map(x=>`<button class="${UI.memo&&UI.memo[i]===x?'on':''}" data-a="memo" data-i="${i}" data-r="${x}" style="--c:${RO[x].c}">${RO[x].i} ${RO[x].n}</button>`).join('')}</div>`:''}
       ${P.eq.length?`<h4 style="margin:10px 0 4px">적용 중인 카드·효과</h4>${P.eq.map(c=>`<div class="hrow">${CD[c.k].i} <b>${CD[c.k].n}</b> — ${CD[c.k].d}</div>`).join('')}`:''}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='cinfo'){const c=UI.sheet.d;center=true;h=`<div class="sheet" style="text-align:center"><div style="font-size:46px">${CD[c].i}</div><h2 style="justify-content:center">${CD[c].n}</h2><p class="sh-sub">${CD[c].d}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
@@ -1281,6 +1291,7 @@ document.addEventListener('click',e=>{
   case 'rules':openSheet('rules');break;
   case 'count':openSheet('count');break;
   case 'pinfo':openSheet('pinfo',+b.dataset.i);break;
+  case 'memo':{UI.memo=UI.memo||{};const i=+b.dataset.i,x=b.dataset.r;UI.memo[i]=UI.memo[i]===x?null:x;render();drawSheet(true);break}
   case 'cinfo':openSheet('cinfo',b.dataset.k);break;
   case 'eqi':e.stopPropagation();openSheet('cinfo',b.dataset.k);break;
   case 'showend':openSheet('end');break;
