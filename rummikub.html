@@ -172,6 +172,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 div{flex-wrap:wrap}
 .rank2 .eh{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
 .rank2 .eh .tl{width:20px;height:26px}.rank2 .eh .tl b{font-size:12.5px}.rank2 .eh .tl .jk{font-size:14px}
+.acts2 button small{display:block;font-size:10.5px;font-weight:700;opacity:.8;margin-top:1px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -885,7 +886,7 @@ function render(){
     else help=st.played?`손패에서 <b>${st.played}개</b> 냄`:'타일을 눌러 고른 뒤 ＋나 새 묶음을 누르세요';
     if(W.sel.length){const allMine=W.sel.every(id=>W.fromHand.has(id)),onTable=W.sel.some(id=>!W.hand.some(t=>t.id===id));
       ctl=`<div class="acts2"><button data-a="unsel">선택 해제</button>${allMine&&onTable?`<button data-a="tohand">✋ 손으로</button>`:''}<button class="go" data-a="newset">새 묶음 (${W.sel.length})</button></div>`}
-    else if(st.changed)ctl=`<div class="acts2"><button data-a="reset">↩ 되돌리기</button><button class="go" data-a="done" ${st.ok?'':'disabled'}>✔ 완료</button></div>`;
+    else if(st.changed)ctl=`<div class="acts2"><button data-a="undo" ${W.undo&&W.undo.length?'':'disabled'}>↩ 한 번<small>되돌리기</small></button><button data-a="reset">⟲ 모두<small>되돌리기</small></button><button class="go" data-a="done" ${st.ok?'':'disabled'} style="flex:1.4">✔ 완료</button></div>`;
     else ctl=`<div class="acts2"><button class="go" data-a="draw">${V.pool.length||V.poolN?'🀫 1개 뽑고 넘기기':'넘기기 (더미 없음)'}</button></div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':esc(V.players[V.cur].name)+'님의 차례…'}</div>`;
   const poolN=V.poolN!=null?V.poolN:V.pool.length;
@@ -965,6 +966,7 @@ function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')){setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');const N=G.rank.length;for(let i=0;i<N;i++)setTimeout(()=>sfx('flip'),i*500);setTimeout(()=>sfx('fanfare'),N*500+300)}},600)}
   else if(actorG()===ME)vib(50);schedule()}
 const actorG=()=>G.cur;
+function snap(){const W=UI.W;(W.undo=W.undo||[]).push({table:W.table.map(x=>x.slice()),hand:W.hand.slice()})}
 function moveSel(S){const W=UI.W;const ids=W.sel.slice();const pick=[];ids.forEach(id=>{let i=W.hand.findIndex(t=>t.id===id);if(i>=0){pick.push(W.hand.splice(i,1)[0]);return}for(const s of W.table){i=s.findIndex(t=>t.id===id);if(i>=0){pick.push(s.splice(i,1)[0]);return}}});S.push(...pick);W.table=W.table.filter(s=>s.length||s===S);W.table=W.table.filter(s=>s.length);W.sel=[]}
 let botT=[],hgT=null;
 function doAct(p,a){
@@ -1010,11 +1012,12 @@ document.addEventListener('click',e=>{
     const k=W.sel.indexOf(id);if(k>=0)W.sel.splice(k,1);else W.sel.push(id);render();break}
   case 'set':{if(!my||!W||!W.sel.length)break;const si=+b.dataset.i,S=W.table[si];if(!S)break;
     if(!M.opened&&W.oldKeys.has(setKey(S))){toast('첫 등록 전에는 바닥 묶음에 붙일 수 없습니다');break}
-    moveSel(S);render();break}
-  case 'newset':{if(!my||!W||!W.sel.length)break;const S=[];W.table.push(S);moveSel(S);render();break}
-  case 'tohand':{if(!my||!W)break;const ids=W.sel.filter(id=>W.fromHand.has(id));W.table.forEach(s=>{for(let i=s.length-1;i>=0;i--)if(ids.includes(s[i].id)){W.hand.push(s[i]);s.splice(i,1)}});W.table=W.table.filter(s=>s.length);W.sel=[];render();break}
+    snap();moveSel(S);render();break}
+  case 'newset':{if(!my||!W||!W.sel.length)break;snap();const S=[];W.table.push(S);moveSel(S);render();break}
+  case 'tohand':{if(!my||!W)break;snap();const ids=W.sel.filter(id=>W.fromHand.has(id));W.table.forEach(s=>{for(let i=s.length-1;i>=0;i--)if(ids.includes(s[i].id)){W.hand.push(s[i]);s.splice(i,1)}});W.table=W.table.filter(s=>s.length);W.sel=[];render();break}
   case 'unsel':if(W){W.sel=[];render()}break;
   case 'reset':if(my){workInit();render()}break;
+  case 'undo':if(my&&W&&W.undo&&W.undo.length){const u=W.undo.pop();W.table=u.table;W.hand=u.hand;W.sel=[];render()}break;
   case 'done':if(my&&W){const st=workStat();if(!st.ok){toast(st.bad?'올바르지 않은 묶음이 있습니다':!M.opened?`첫 등록은 ${G.opts.first}점 이상이어야 합니다`:'손패에서 1개 이상 내야 합니다');break}doAct(ME,{t:'play',table:W.table.filter(s=>s.length).map(s=>s.map(t=>t.id))})}break;
   case 'draw':if(my)doAct(ME,{t:'draw'});break;
   }
