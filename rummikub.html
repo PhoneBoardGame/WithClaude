@@ -129,8 +129,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .op .np{flex:none;font-size:9.5px;color:#ffd2a0;background:rgba(255,160,80,.18);border-radius:6px;padding:1px 4px}
 .op.plf{animation:pfl .7s ease}@keyframes pfl{30%{background:rgba(255,230,150,.35)}}
 /* 바닥 */
-.mid{flex:1 1 auto;min-height:0;position:relative;padding:4px 8px;overflow:auto;-webkit-overflow-scrolling:touch}
-.tbl{display:flex;flex-wrap:wrap;gap:7px 9px;align-content:flex-start;min-height:100%;padding:8px;border-radius:14px;background:radial-gradient(ellipse at 50% 30%,rgba(40,120,90,.55),rgba(10,50,40,.55));box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),inset 0 6px 20px rgba(0,0,0,.35)}
+.mid{flex:1 1 auto;min-height:0;position:relative;padding:4px 8px;overflow:hidden}
+.tbl{--tw:26px;display:flex;flex-direction:column;gap:6px;align-content:flex-start;min-height:100%;padding:8px;border-radius:14px;background:radial-gradient(ellipse at 50% 30%,rgba(40,120,90,.55),rgba(10,50,40,.55));box-shadow:inset 0 0 0 2px rgba(255,255,255,.06),inset 0 6px 20px rgba(0,0,0,.35)}
 .empty{width:100%;text-align:center;color:rgba(255,255,255,.5);font-size:13px;padding:30px 0}
 .set{display:flex;gap:2px;padding:3px;border-radius:8px;background:rgba(0,0,0,.18);align-items:center}
 .set.bad{box-shadow:0 0 0 2px #ff5a4a;background:rgba(255,80,60,.18)}
@@ -162,6 +162,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .set .plus.ghost{visibility:hidden}
 .set .plus.no{display:inline-flex;align-items:center;justify-content:center;border-color:rgba(255,90,80,.6);background:rgba(255,80,60,.12);color:#ff6a5a;font-weight:900;font-size:13px}
 .set .plus{display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+.trow{display:flex;gap:6px;flex-wrap:nowrap}
+.tbl .tl{width:var(--tw);height:calc(var(--tw)*1.31);border-radius:calc(var(--tw)*.19)}
+.tbl .tl b{font-size:calc(var(--tw)*.62)}.tbl .tl .jk{font-size:calc(var(--tw)*.72)}
+.tbl .set .plus{width:calc(var(--tw)*.8);height:calc(var(--tw)*1.23);font-size:calc(var(--tw)*.5)}
+.tbl .set{padding:3px;gap:2px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -862,8 +868,9 @@ function render(){
   const opp=V.players.map((P,i)=>i).filter(i=>i!==ME).map(i=>{const P=V.players[i];
     return `<div class="op ${V.cur===i&&V.phase!=='end'?'cur':''} ${V.phase==='end'&&V.winner===i?'won':''}" data-pl="${i}"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span><span class="hn"><i class="tb"></i>${hN(P)}</span>${P.opened?'':'<span class="np">등록 전</span>'}</div>`}).join('');
   const table=W?W.table:V.table;
-  const sets=table.map((s,si)=>{const ok=validSet(s),ts=ok?sortSet(s):s;
-    return `<div class="set ${ok?'':'bad'}" data-a="set" data-i="${si}">${ts.map(t=>tileHTML(t,[sel.has(t.id)?'sel':'',W&&W.fromHand.has(t.id)?'mine':'',fresh.has(t.id)?'new':''].join(' '),W?undefined:false)).join('')}${plusSlot(s,si)}</div>`}).join('');
+  const setsArr=table.map((s,si)=>{const ok=validSet(s),ts=ok?sortSet(s):s;
+    return `<div class="set ${ok?'':'bad'}" data-a="set" data-i="${si}">${ts.map(t=>tileHTML(t,[sel.has(t.id)?'sel':'',W&&W.fromHand.has(t.id)?'mine':'',fresh.has(t.id)?'new':''].join(' '),W?undefined:false)).join('')}${plusSlot(s,si)}</div>`});
+  UI.tsets=setsArr.map((h,si)=>({h,n:table[si].length}));const sets=setsArr.length?'':'';
   const hand=sortHand(W?W.hand:M.hand);
   const st=W?workStat():null;
   let ctl='',help='';
@@ -882,10 +889,11 @@ function render(){
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>루미큐브</b> · 더미 ${poolN}</span>${cntOn(V)?'<button class="ib" data-a="cntv" aria-label="남은 타일">📊</button>':''}${hgHTML}</div>
    <div class="ops">${opp}</div>
-   <div class="mid" id="mid"><div class="tbl">${sets||'<div class="empty">아직 바닥에 묶음이 없습니다</div>'}</div></div>
+   <div class="mid" id="mid"><div class="tbl" id="tbl">${table.length?'':'<div class="empty">아직 바닥에 묶음이 없습니다</div>'}</div></div>
    <div class="mine ${my?'my':''}"><div class="myst"><span class="nm" data-pl="${ME}">나 <small>${hand.length}개${M.opened?'':' · 등록 전'}</small></span><span class="sp"></span><button class="srt" data-a="sort">${CFG.sort==='num'?'🔢 숫자순':'🎨 색깔순'}</button></div>
      <div class="hand">${hand.map(t=>tileHTML(t,[sel.has(t.id)?'sel':'',fresh.has(t.id)?'new':''].join(' '),my?undefined:false)).join('')}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
+  packTable();
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
   hgTick();
 }
@@ -918,6 +926,20 @@ function drawSheet(keep){
       <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
+
+/* 바닥 묶음을 빈틈 적게 줄에 채우고, 스크롤 없이 들어가도록 타일 크기를 고름 */
+function packTable(){const tb=$('#tbl'),mid=$('#mid');if(!tb||!mid||!UI.tsets||!UI.tsets.length)return;
+  const W=tb.clientWidth-16,H=mid.clientHeight-8-16,GX=6,GY=6;
+  const items=UI.tsets.map((x,i)=>({i,n:x.n}));
+  let best=null;
+  for(let tw=30;tw>=12;tw-=1){const th=Math.round(tw*1.31),sw=Math.round(tw*.8),wOf=n=>n*(tw+2)+sw+6,rowH=th+6;
+    const order=items.slice().sort((a,b)=>b.n-a.n||a.i-b.i),rows=[];
+    for(const it of order){const w=wOf(it.n);let r=rows.find(r=>r.w+GX+w<=W);if(r){r.w+=GX+w;r.its.push(it)}else rows.push({w,its:[it]})}
+    const h=rows.length*rowH+(rows.length-1)*GY;best={tw,rows};if(h<=H)break}
+  // 줄 안에서는 원래 순서를 유지
+  tb.style.setProperty('--tw',best.tw+'px');
+  tb.innerHTML=best.rows.map(r=>`<div class="trow">${r.its.sort((a,b)=>a.i-b.i).map(it=>UI.tsets[it.i].h).join('')}</div>`).join('')}
+addEventListener('resize',()=>{if(G)packTable()});
 /* ---------- 연출 ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 let ANIM=null;
