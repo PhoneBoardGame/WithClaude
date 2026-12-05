@@ -646,7 +646,7 @@ const BUILD='web';
 /* ===================== 시타델 규칙 (기본판, 4~7명) =====================
    시작: 금화 2, 건물 카드 4장. 왕관을 가진 사람부터 인물 8장 중 1장씩 몰래 고름(4명: 2장 공개 제외, 5명: 1장, 6·7명: 0장 + 늘 1장 비공개 제외. 왕은 공개 제외 안 됨).
    1번부터 인물을 부르고, 그 인물을 고른 사람이 차례를 가짐: 금화 2개 또는 카드 2장 뽑아 1장 갖기 → 건물 1개 짓기(건축가는 3개).
-   인물: 1 암살자(인물 하나를 지목, 그 차례 건너뜀) 2 도둑(인물 하나를 지목, 그 사람 금화를 모두 가져옴) 3 마술사(손패를 남과 통째로 바꾸거나, 원하는 만큼 버리고 다시 뽑기)
+   인물: 1 암살자(인물 하나를 지목, 그 차례 건너뜀) 2 도둑(인물 하나를 지목, 그 사람 금화를 모두 가져옴) 3 마술사(손패를 남과 모두 바꾸거나, 원하는 만큼 버리고 다시 뽑기)
          4 왕(왕관을 가져감, 노란 건물마다 금화 1) 5 주교(파란 건물마다 1, 장군에게서 안전) 6 상인(금화 1 더, 초록 건물마다 1)
          7 건축가(카드 2장 더, 건물 3개까지) 8 장군(빨간 건물마다 1, 건물 하나를 비용−1을 내고 부숨, 7개 다 지은 도시는 못 부숨)
    특수 수입은 차례가 끝날 때 자동으로 받음(그 차례에 지은 건물 포함). 같은 이름의 건물은 한 도시에 하나만.
@@ -884,7 +884,7 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 /* ---------- 그리기 ---------- */
 const chName=c=>c?`${CH[c].i} ${CH[c].n}`:'';
 const CHD={1:'인물 하나를 지목합니다. 그 인물은 이번 라운드 차례를 건너뜁니다.',2:'인물 하나를 지목합니다. 그 인물의 차례가 오면 금화를 모두 가져옵니다(암살자·암살당한 인물 제외).',
-  3:'다른 사람과 손패를 통째로 바꾸거나, 원하는 만큼 버리고 그만큼 다시 뽑습니다.',4:'왕관을 가져가 다음 라운드에 먼저 고릅니다. 노란 건물마다 금화 1.',
+  3:'다른 사람과 모든 카드를 교환하거나, 원하는 만큼 버리고 그만큼 다시 뽑습니다.',4:'왕관을 가져가 다음 라운드에 먼저 고릅니다. 노란 건물마다 금화 1.',
   5:'파란 건물마다 금화 1. 장군이 내 건물을 부술 수 없습니다.',6:'금화 1을 더 받고, 초록 건물마다 금화 1.',7:'카드 2장을 더 받고, 건물을 3개까지 지을 수 있습니다.',8:'빨간 건물마다 금화 1. 건물 하나를 (비용−1)을 내고 부술 수 있습니다.'};
 function rolePool(V){if(!(V.phase==='draft'&&V.picker===ME&&V.pool))return [];const p=V.pool.slice();if(V.n===7&&V.picks===6&&V.downOut)p.push(V.downOut);return p}
 function roleTgt(V){if(!G||V.phase!=='turn'||V.cur!==ME||ANIM||(NET&&NET.watch))return [];const M=V.players[ME],T=V.T||{};if(T.used||![1,2].includes(M.char))return [];
@@ -1014,7 +1014,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${thief?'🦹 훔칠 인물':'🗡️ 암살할 인물'}</h2><p class="sh-sub">${thief?'그 인물의 차례가 오면 금화를 모두 가져옵니다.':'그 인물은 이번 라운드 차례를 건너뜁니다.'} 인물 줄에서 바로 눌러도 됩니다.</p>
       <div class="slist">${[2,3,4,5,6,7,8].filter(c=>!thief||c>=3).map(c=>`<button data-a="tgt" data-c="${c}" ${c===M.char||(thief&&c===V.killed)||V.revealed.includes(c)||seen.has(c)?'disabled':''}>${CH[c].i} ${c}. ${CH[c].n}${seen.has(c)?'<span class="r">공개 제외</span>':''}</button>`).join('')}</div><button class="sub" data-a="sheetx">취소</button></div>`}
   else if(k==='magic'){
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🎩 마술사</h2><p class="sh-sub">손패를 통째로 바꿀 사람을 고르거나, 버리고 다시 뽑습니다.</p>
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🎩 마술사</h2><p class="sh-sub">모든 카드를 교환할 사람을 고르거나, 버리고 다시 뽑습니다.</p>
       <div class="slist">${V.players.map((P,i)=>i===ME?'':`<button data-a="swap" data-i="${i}">⇄ ${esc(pname(i))}와 바꾸기<span class="r">🃏 ${Array.isArray(P.hand)?P.hand.length:P.handN||0}장</span></button>`).join('')}
       <button data-a="rdstart" ${M.hand.length?'':'disabled'}>♻️ 내 카드 골라서 버리고 다시 뽑기</button></div><button class="sub" data-a="sheetx">취소</button></div>`}
   else if(k==='war'){
