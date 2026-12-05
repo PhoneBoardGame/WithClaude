@@ -2291,7 +2291,7 @@ function renderLobby(){
       <div class="toggle-row" style="padding:10px 12px"><span>확장팩 · 작은 도움</span><button class="switch ${expOn?'on':''}" id="expT" aria-label="확장팩"></button></div>${expBox(expOn)}
       <div class="toggle-row" style="padding:10px 12px"><span>게임 내 카운팅</span><button class="switch ${cntOn?'on':''}" id="cntT" aria-label="게임 내 카운팅"></button></div>
     </div>
-    <button class="big primary" id="mk">${qr?'🔳 방 만들기 (QR 생성)':'🎈 출발하기'}</button>
+    <button class="big primary" id="mk">${qr?'🔳 방 만들기 (QR 생성)':'🛫 출발하기'}</button>
   <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   const lb=app.querySelector('.lobby');if(keep)lb.scrollTop=keep;
   $('#myname').oninput=e=>{myName=e.target.value.trim()||'나';store('cel_name',myName)};

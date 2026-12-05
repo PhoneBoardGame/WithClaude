@@ -314,6 +314,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .me-h{position:relative}.me-h .leadb{top:-11px;left:auto;right:8px;transform:none}
 .leadline{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:rgba(242,193,78,.16);border:1px solid rgba(242,193,78,.5)}
 
+.game .tcs .cd{--cw:var(--tcw,56px)}.game .tcs .tc{max-width:calc(var(--tcw,56px) + 12px)}.game .tcs .tc span{max-width:calc(var(--tcw,56px) + 10px);font-size:12px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1377,8 +1378,15 @@ function render(){
      ${CFG.help?`<div class="help">${help}</div>`:''}
    </div></div>`;
   if(UI.sheet&&['score','round','end','last','count'].includes(UI.sheet.k))drawSheet(true);
+  fitTrick();
   hgTick();
 }
+/* 중앙판 여백을 줄이도록 낸 카드 크기 맞추기 (인원 기준이라 판 중에 크기가 바뀌지 않음) */
+function fitTrick(){const t=document.querySelector('.game .trick'),tcs=t&&t.querySelector('.tcs');if(!tcs||!G)return;
+  const inf=t.querySelector('.tinfo'),n=Math.max(2,G.players.length),W=t.clientWidth-20,H=t.clientHeight-(inf?inf.offsetHeight+10:0)-46;
+  let best=56;for(let r=1;r<=3;r++){const per=Math.ceil(n/r),cw=Math.min((W-(per-1)*8)/per,((H-(r-1)*20)/r-20)/1.45);if(cw>best)best=cw}
+  best=Math.max(56,Math.min(112,Math.floor(best)));tcs.style.setProperty('--tcw',best+'px')}
+window.addEventListener('resize',()=>{try{fitTrick()}catch(e){}});
 function helpText(my){
   const ph=G.phase,M=G.players[ME];
   if(ph==='bid')return M.bid==null?'손에 든 카드를 보고 <b>이번 라운드에 이길 판 수</b>를 정해요. 정확히 맞히면 점수, 틀리면 감점!':'모두 예측하면 한꺼번에 공개돼요.';
