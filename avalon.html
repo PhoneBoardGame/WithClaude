@@ -112,20 +112,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rj i{width:10px;height:10px;border-radius:50%;background:rgba(255,255,255,.15)}
 .rj i.on{background:#ff6a5a}
 /* 플레이어 */
-.pls{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:0 8px 4px}
-.pl{border-radius:10px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:0 9px;height:33px;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;min-width:0}
-.pl .ld{width:18px;text-align:center;flex:0 0 auto}
-.pl .nm{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .kn{font-size:10.5px;padding:1px 6px;border-radius:8px;font-weight:900;flex:0 0 auto}
+.pls{flex:0 0 auto;display:grid;gap:4px;padding:0 8px 4px}
+.pl{position:relative;border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:5px 4px 4px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;font-weight:800;min-width:0;cursor:pointer;transition:background .2s,border-color .2s}
+.pl .r1{display:flex;align-items:center;gap:2px;max-width:100%;min-width:0}
+.pl .ld{font-size:12px;flex:0 0 auto}
+.pl .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .r2{display:flex;align-items:center;gap:3px;min-height:18px}
+.pl .kn{font-size:10px;padding:1px 5px;border-radius:8px;font-weight:900;flex:0 0 auto;white-space:nowrap}
 .pl .kn.evil{background:#c0362a;color:#fff}.pl .kn.mq{background:#6a5ad6;color:#fff}.pl .kn.me{background:rgba(255,255,255,.15)}
-.pl .sh{width:20px;text-align:center;flex:0 0 auto}
-.pl .vt{width:22px;text-align:center;flex:0 0 auto}
-.pl.team{background:rgba(255,210,63,.13);border-color:rgba(255,210,63,.55)}
-.pl.pick{cursor:pointer}
-.pl.pick:active{transform:scale(.99)}
-.pl.target{cursor:pointer;border-color:rgba(255,100,90,.6)}
-.pl.flash{animation:pfl .7s ease}
+.game:not(.peek) .pl .kn.hid{display:none}
+.pl .sh,.pl .vt{font-size:13px;text-align:center}
+.pl .gs{position:absolute;right:2px;top:1px;font-size:12px}
+.pl.team{background:rgba(255,210,63,.16);border-color:rgba(255,210,63,.7);box-shadow:0 0 8px rgba(255,210,63,.3)}
+.pl.pick:active{transform:scale(.97)}
+.pl.target{border-color:rgba(255,100,90,.6)}
+.pl.plf{animation:pfl .7s ease}
 @keyframes pfl{30%{background:rgba(255,230,150,.35)}}
+.peekc{display:none;position:absolute;left:8px;right:8px;top:50%;transform:translateY(-50%);z-index:30;pointer-events:none}
+.peekc .rcard{margin:0;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.game.peek .peekc{display:block}
+.game.peek .rolechip{background:#555;transform:scale(.97)}
+.hsec{font-size:12px;color:var(--mute);font-weight:800;margin:10px 0 5px}.hsec small{font-weight:600;margin-left:4px}
+.gseg{display:flex;flex-wrap:wrap;gap:5px}
+.gseg button{border:0;border-radius:10px;padding:7px 9px;font:inherit;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.08);color:#fff;cursor:pointer}
+.gseg button.on.g{background:#2a5ab0;box-shadow:0 0 0 2px #9cc4ff}.gseg button.on.e{background:#a82a20;box-shadow:0 0 0 2px #ff9a8a}
+.gseg button.x{text-decoration:line-through;opacity:.45;background:rgba(0,0,0,.3)}
+.hrow{font-size:12px;padding:4px 2px;border-bottom:1px solid rgba(255,255,255,.06);line-height:1.45}.hrow .r{color:var(--mute);margin-right:6px;font-weight:800}
 .vt.pop{animation:pop .4s cubic-bezier(.2,.9,.3,1.4) both}
 @keyframes pop{0%{transform:scale(0)}100%{transform:none}}
 /* 가운데 */
@@ -144,7 +156,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mine{display:flex;flex-direction:column;gap:7px}
 .myh{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:0 2px}
 .rolechip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;font-size:12.5px;font-weight:900;border:0;font-family:inherit;cursor:pointer}
-.rolechip.good{background:#2a5ab0;color:#fff}.rolechip.evil{background:#a82a20;color:#fff}
+.rolechip{white-space:nowrap;background:linear-gradient(180deg,#4a5a80,#2a3550);color:#fff;padding:8px 14px;font-size:13.5px;user-select:none;-webkit-user-select:none;touch-action:none}
 .acts2{display:flex;gap:8px}
 .acts2 button{flex:1;height:52px;border:0;border-radius:15px;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
 .acts2 .yes{background:linear-gradient(180deg,#7ab8ff,#2a6ad0);color:#fff;box-shadow:0 3px 0 #163a7a}
@@ -641,10 +653,13 @@ function act(G,p,a){
   const P=G.players[p];if(!P)return '알 수 없는 플레이어';
   if(a.t==='ready'){if(G.phase!=='night')return '지금은 할 수 없습니다';P.ready=true;addLog(G,{k:'ready',p});
     if(G.players.every(Q=>Q.ready)){G.phase='team';addLog(G,{k:'team',leader:G.leader,quest:G.quest})}return true}
+  if(a.t==='sel'){
+    if(G.phase!=='team')return '지금은 원정대를 고를 수 없습니다';if(p!==G.leader)return '대표만 고를 수 있습니다';
+    G.sel=[...new Set((a.team||[]).map(x=>x|0))].filter(x=>x>=0&&x<G.n).slice(0,qsize(G));return true}
   if(a.t==='team'){
     if(G.phase!=='team')return '지금은 원정대를 고를 수 없습니다';if(p!==G.leader)return '대표만 고를 수 있습니다';
     const t=[...new Set((a.team||[]).map(x=>x|0))].filter(x=>x>=0&&x<G.n);if(t.length!==qsize(G))return `${qsize(G)}명을 골라야 합니다`;
-    G.team=t.sort((x,y)=>x-y);G.phase='vote';G.players.forEach(Q=>Q.vote=null);addLog(G,{k:'propose',leader:p,team:G.team});return true}
+    G.team=t.sort((x,y)=>x-y);G.sel=[];G.phase='vote';G.players.forEach(Q=>Q.vote=null);addLog(G,{k:'propose',leader:p,team:G.team});return true}
   if(a.t==='vote'){
     if(G.phase!=='vote')return '지금은 투표할 수 없습니다';if(P.vote!=null)return '이미 투표했습니다';
     P.vote=!!a.ok;addLog(G,{k:'voted',p});
@@ -654,7 +669,7 @@ function act(G,p,a){
       addLog(G,{k:'vote',votes,ok,team:G.team.slice(),leader:G.leader});
       if(ok){G.phase='quest';G.players.forEach(Q=>Q.qc=null);G.rejects=0}
       else{G.rejects++;if(G.rejects>=5){finish(G,'evil','원정대가 5번 연속 부결되었습니다');return true}
-        G.leader=(G.leader+1)%G.n;G.team=[];G.phase='team';addLog(G,{k:'team',leader:G.leader,quest:G.quest})}
+        G.leader=(G.leader+1)%G.n;G.team=[];G.sel=[];G.phase='team';addLog(G,{k:'team',leader:G.leader,quest:G.quest})}
     }return true}
   if(a.t==='quest'){
     if(G.phase!=='quest')return '지금은 원정 중이 아닙니다';if(!G.team.includes(p))return '원정대가 아닙니다';if(P.qc!=null)return '이미 냈습니다';
@@ -666,7 +681,7 @@ function act(G,p,a){
       const s=G.results.filter(x=>x==='S').length,f=G.results.length-s;
       if(f>=3){finish(G,'evil','원정이 3번 실패했습니다');return true}
       if(s>=3){G.phase='assassin';addLog(G,{k:'assassin',p:G.players.findIndex(Q=>Q.role==='assassin')});return true}
-      G.quest++;G.leader=(G.leader+1)%G.n;G.team=[];G.phase='team';addLog(G,{k:'team',leader:G.leader,quest:G.quest});
+      G.quest++;G.leader=(G.leader+1)%G.n;G.team=[];G.sel=[];G.phase='team';addLog(G,{k:'team',leader:G.leader,quest:G.quest});
     }return true}
   if(a.t==='kill'){
     if(G.phase!=='assassin')return '지금은 할 수 없습니다';if(P.role!=='assassin')return '암살자만 고를 수 있습니다';
@@ -819,6 +834,13 @@ const RD={merlin:'악의 정체를 알고 있습니다(모드레드 제외). 너
   morgana:'퍼시벌에게 멀린처럼 보입니다.',mordred:'멀린도 당신이 악인 줄 모릅니다.',
   oberon:'다른 악이 당신을 모르고, 당신도 다른 악을 모릅니다.',minion:'모드레드의 하수인입니다. 원정을 실패시키세요.'};
 const myKnow=V=>V.know||knowledge(V,ME);
+function gameRoles(V){const n=V.n,o=V.opts||{},E=EVILN[n],ev=['assassin'];if(o.perc)ev.push('morgana');if(o.mord&&ev.length<E)ev.push('mordred');if(o.ober&&ev.length<E)ev.push('oberon');if(ev.length<E)ev.push('minion');
+  const gd=['merlin'];if(o.perc)gd.push('perc');if(gd.length<n-E)gd.push('servant');return gd.concat(ev.slice(0,Math.max(E,ev.length)))}
+let MEMO={gid:null,g:{},x:{}};const MKEY='avalon-memo-v1';
+try{MEMO=Object.assign(MEMO,JSON.parse(localStorage.getItem(MKEY)||'{}'))}catch(e){}
+function memo(){const gid=G&&(G.gid||G.startAt);if(MEMO.gid!==gid){MEMO={gid,g:{},x:{}}}return MEMO}
+function memoSave(){try{localStorage.setItem(MKEY,JSON.stringify(MEMO))}catch(e){}}
+const GI=v=>v==='good'?'😇':v==='evil'?'😈':RI[v]||'';
 function roleCard(V){const r=V.players[ME].role,ev=isEvil(r),k=myKnow(V);
   const ev2=Object.keys(k).filter(i=>k[i]==='evil').map(i=>esc(pname(+i))),mq=Object.keys(k).filter(i=>k[i]==='merlin?').map(i=>esc(pname(+i)));
   let kl='';if(ev2.length)kl=`${r==='merlin'?'악':'함께하는 악'}: <span style="color:#ffb0a8">${ev2.join(', ')}</span>`;else if(mq.length)kl=`멀린 후보: <span style="color:#c8bfff">${mq.join(', ')}</span>`;else if(r==='oberon')kl='아는 사람이 없습니다';else if(r==='servant')kl='아는 사람이 없습니다';
@@ -867,26 +889,28 @@ function render(){
   const kn=myKnow(V),sz=QSIZE[V.n][V.quest],myEvil=isEvil(M.role);
   const picking=live&&ph==='team'&&V.leader===ME;
   const killing=live&&ph==='assassin'&&M.role==='assassin';
-  if(!picking)UI.pick=[];
-  const lastVote=UI.showVote||null;
+  const lastVote=UI.showVote||null;memo();
+  const sel=V.sel||[];
   // 원정 표시
   const qs=QSIZE[V.n].map((s,i)=>{const r=V.results[i];return `<div class="q ${r||''} ${i===V.quest&&!r&&ph!=='end'?'cur':''}">${r==='S'?'✓':r==='F'?'✕':s}<small>${r?'':'명'}</small>${i===3&&V.n>=7?'<span class="two">실패2</span>':''}</div>`}).join('');
   const rj=`<div class="rj">부결 ${[0,1,2,3,4].map(i=>`<i class="${i<V.rejects?'on':''}"></i>`).join('')} <span>5번이면 악 승리</span></div>`;
-  // 플레이어
+  // 플레이어 (가로 나열)
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
-  const team=picking?UI.pick:(['vote','quest'].includes(ph)||UI.view?V.team:[]);
+  const team=ph==='team'?sel:(['vote','quest'].includes(ph)||UI.view?V.team:[]);
+  const cols=V.n<=5?V.n:Math.ceil(V.n/2);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
-    let tag='';if(i===ME)tag=`<span class="kn me">나</span>`;else if(kn[i]==='evil')tag=`<span class="kn evil">악</span>`;else if(kn[i]==='merlin?')tag=`<span class="kn mq">멀린?</span>`;
+    let tag='';if(i===ME)tag=`<span class="kn me">나</span>`;else if(kn[i]==='evil')tag=`<span class="kn evil hid">악</span>`;else if(kn[i]==='merlin?')tag=`<span class="kn mq hid">멀린?</span>`;
     if(ph==='end')tag=`<span class="kn ${isEvil(P.role)?'evil':'mq'}" style="${isEvil(P.role)?'':'background:#2a5ab0'}">${RI[P.role]} ${RN[P.role]}</span>`;
     let vt='';if(lastVote)vt=lastVote.votes[i]?'✅':'❌';else if(ph==='vote')vt=P.vote!=null?'✔':'…';else if(ph==='quest'&&V.team.includes(i))vt=P.qc!=null?'✔':'…';else if(ph==='night')vt=P.ready?'✔':'…';
-    const cls=[team.includes(i)?'team':'',picking?'pick':'',killing&&i!==ME&&!(kn[i]==='evil')?'target':''].join(' ');
-    const act=picking?`data-a="tp" data-i="${i}"`:killing&&i!==ME&&kn[i]!=='evil'?`data-a="kill" data-i="${i}"`:'';
-    return `<div class="pl ${cls}" data-pl="${i}" ${act}><span class="ld">${V.leader===i&&ph!=='end'?'👑':''}</span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span>${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote?'pop':''}">${vt}</span></div>`}).join('');
+    const cls=[team.includes(i)?'team':'',picking?'pick':'',killing&&i!==ME?'target':''].join(' ');
+    const act=picking?`data-a="tp" data-i="${i}"`:killing&&i!==ME?`data-a="kill" data-i="${i}"`:`data-a="pl" data-i="${i}"`;
+    const gs=i!==ME&&MEMO.g[i]&&ph!=='end'?`<span class="gs">${GI(MEMO.g[i])}</span>`:'';
+    return `<div class="pl ${cls}" data-pl="${i}" ${act}>${gs}<div class="r1"><span class="ld">${V.leader===i&&ph!=='end'?'👑':''}</span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote?'pop':''}">${vt}</span></div></div>`}).join('');
   // 가운데 안내
   let mid='';const L=esc(pname(V.leader));
   if(UI.qcards)mid=`<div class="qcards">${UI.qcards.map(x=>`<span class="qc ${x.open?x.c+' flip':''}">${x.open?(x.c==='S'?'✓':'✕'):''}</span>`).join('')}</div><div class="msg">${UI.qmsg||''}</div>`;
-  else if(ph==='night')mid=`<div class="msg">밤이 되었습니다<small>내 역할을 확인하고 [확인]을 누르세요</small></div>`;
-  else if(ph==='team')mid=`<div class="msg">${V.quest+1}번째 원정 · <b style="color:var(--gold)">${sz}명</b><small>${V.leader===ME?'원정대를 고르세요. 이름을 눌러 넣고 뺍니다':`대표 ${L}님이 원정대를 고르는 중…`}</small></div>`;
+  else if(ph==='night')mid=`<div class="msg">밤이 되었습니다<small>아래 <b>역할 보기</b>를 꾹 눌러 내 역할을 확인하세요</small></div>`;
+  else if(ph==='team')mid=`<div class="msg">${V.quest+1}번째 원정 · <b style="color:var(--gold)">${sz}명</b><small>${V.leader===ME?'원정대를 고르세요. 이름을 눌러 넣고 뺍니다':`대표 ${L}님이 원정대를 고르는 중… (${sel.length}/${sz})`}</small></div>`;
   else if(ph==='vote')mid=`<div class="msg">${L}님의 원정대에 찬성합니까?<small>과반이 찬성해야 원정을 떠납니다</small></div>`;
   else if(ph==='quest')mid=`<div class="msg">원정 중…<small>원정대가 몰래 성공/실패 카드를 냅니다</small></div>`;
   else if(ph==='assassin')mid=`<div class="msg">원정 3번 성공!<small>${M.role==='assassin'?'멀린이라고 생각하는 사람을 누르세요':'암살자가 멀린을 찾는 중…'}</small></div>`;
@@ -894,7 +918,7 @@ function render(){
   // 아래
   let ctl,help='';
   if(ph==='night')ctl=M.ready||!live?`<div class="waitp">다른 플레이어를 기다리는 중…</div>`:`<div class="acts2"><button class="go" data-a="ready">역할 확인 완료</button></div>`;
-  else if(picking){ctl=`<div class="acts2"><button class="go" data-a="propose" ${UI.pick.length===sz?'':'disabled'}>원정대 제안 (${UI.pick.length}/${sz})</button></div>`;if(CFG.help)help='보통 자기 자신을 넣습니다. 믿을 만한 사람을 고르세요.'}
+  else if(picking){ctl=`<div class="acts2"><button class="go" data-a="propose" ${sel.length===sz?'':'disabled'}>원정대 제안 (${sel.length}/${sz})</button></div>`;if(CFG.help)help='고르는 중인 원정대는 모두에게 보입니다.'}
   else if(live&&ph==='vote'&&M.vote==null)ctl=`<div class="acts2"><button class="yes" data-a="vote" data-v="1">✅ 찬성</button><button class="no" data-a="vote" data-v="0">❌ 반대</button></div>`;
   else if(live&&ph==='quest'&&V.team.includes(ME)&&M.qc==null){ctl=`<div class="acts2"><button class="yes" data-a="quest" data-v="1">✓ 성공</button><button class="no" data-a="quest" data-v="0" ${myEvil?'':'disabled'}>✕ 실패</button></div>`;if(CFG.help)help=myEvil?'실패를 내면 원정이 실패합니다. 누가 냈는지는 아무도 모릅니다.':'선은 <b>성공</b>만 낼 수 있습니다.'}
   else if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
@@ -903,11 +927,12 @@ function render(){
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>아발론</b> · ${V.n}명</span>${hgHTML}<button class="ib" data-a="hist" aria-label="기록" style="padding:0 7px;font-size:13px">📜</button></div>
    <div class="track"><div class="qs">${qs}</div>${rj}</div>
-   <div class="pls">${pls}</div>
-   <div class="mid" id="mid">${mid}</div>
-   <div class="mine"><div class="myh"><button class="rolechip ${myEvil?'evil':'good'}" data-a="role">${RI[M.role]} ${RN[M.role]}</button><span style="color:var(--mute);font-size:12px">눌러서 역할 보기</span></div>
+   <div class="pls" style="grid-template-columns:repeat(${cols},1fr)">${pls}</div>
+   <div class="mid" id="mid">${mid}<div class="peekc">${roleCard(V)}</div></div>
+   <div class="mine"><div class="myh"><button class="rolechip" id="roleBtn">🎭 꾹 눌러 역할 보기</button><span style="color:var(--mute);font-size:12px">${ph==='end'?'':'누르는 동안만 보입니다'}</span></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   if(UI.sheet&&['end','hist'].includes(UI.sheet.k))drawSheet(true);
+  const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},offf=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,offf));rb.addEventListener('contextmenu',e=>e.preventDefault())}
   hgTick();
 }
 function rulesHTML(){
@@ -928,6 +953,16 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;const V=UI.view||G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 아발론 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='role'){center=true;h=`<div class="sheet">${roleCard(V)}<button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='pl'){const i=UI.sheet.d,P=V.players[i];memo();const g=MEMO.g[i]||'',x=MEMO.x[i]||[],rs=[...new Set(gameRoles(V))];
+    const recV=V.votes.map((v,j)=>`<div class="hrow"><span class="r">${v.quest+1}-${j+1}</span>${v.leader===i?'👑 ':''}${esc(pname(v.leader))}의 원정대 ${v.team.map(t=>esc(pname(t))).join(', ')} → ${v.votes[i]?'✅ 찬성':'❌ 반대'}</div>`).join('');
+    const recQ=V.quests.map((q,j)=>q.team.includes(i)?`<div class="hrow"><span class="r">원정 ${j+1}</span>${q.ok?'✓ 성공':'✕ 실패'} (실패 ${q.fails}장, ${q.team.length}명)</div>`:'').join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${P.ai?'🤖':''}${esc(pname(i))}${i===ME?' (나)':''}</h2>
+      ${i===ME||V.phase==='end'?'':`<p class="sh-sub">이 사람의 역할을 어떻게 예상하나요? (나만 보여요)</p>
+      <div class="hsec">예상</div><div class="gseg">${['good','evil',...rs].map(v=>`<button data-a="guess" data-v="${v}" class="${g===v?'on':''} ${v==='evil'||isEvil(v)?'e':'g'}">${GI(v)} ${v==='good'?'선':v==='evil'?'악':RN[v]}</button>`).join('')}</div>
+      <div class="hsec">제외 <small>아닌 것 같은 역할</small></div><div class="gseg">${rs.map(v=>`<button data-a="excl" data-v="${v}" class="${x.includes(v)?'x':''}">${RI[v]} ${RN[v]}</button>`).join('')}</div>`}
+      <div class="hsec">투표 기록</div>${recV||'<div class="hrow">아직 없음</div>'}
+      <div class="hsec">참가한 원정</div>${recQ||'<div class="hrow">아직 없음</div>'}
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='hist'){
     const rows=V.votes.map(v=>{const q=V.quests.filter((x,i)=>true);const yes=v.votes.map((x,i)=>x?esc(pname(i)):null).filter(Boolean);
       return `<tr><td>${v.quest+1}</td><td>${esc(pname(v.leader))}</td><td>${v.team.map(i=>esc(pname(i))).join(', ')}</td><td>${v.ok?'✅':'❌'} ${yes.length}:${V.n-yes.length}<br><small style="color:var(--mute)">찬성 ${yes.join(', ')||'-'}</small></td></tr>`}).join('');
@@ -953,11 +988,11 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 let ANIM=null;
 const F=()=>window.BOT_FAST?.12:1;
 function bubble(html,cls,ms){const c=$('#mid');if(!c)return;const b=document.createElement('div');b.className='bub '+(cls||'');b.innerHTML=html;c.appendChild(b);setTimeout(()=>b.remove(),ms)}
-function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('flash');void e.offsetWidth;e.classList.add('flash')}}
+function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');void e.offsetWidth;e.classList.add('plf')}}
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
   if(e.k==='ready')P.ready=true;
-  else if(e.k==='team'){V.leader=e.leader;V.quest=e.quest;V.team=[];V.phase='team'}
+  else if(e.k==='team'){V.leader=e.leader;V.quest=e.quest;V.team=[];V.sel=[];V.phase='team'}
   else if(e.k==='propose'){V.team=e.team.slice();V.phase='vote';V.players.forEach(Q=>Q.vote=null)}
   else if(e.k==='voted'){if(P.vote==null)P.vote=true}
   else if(e.k==='vote'){V.votes.push({quest:V.quest,leader:e.leader,team:e.team,votes:e.votes,ok:e.ok});if(e.ok){V.phase='quest';V.players.forEach(Q=>Q.qc=null);V.rejects=0}else V.rejects++}
@@ -1070,7 +1105,6 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'hist':openSheet('hist');break;
-  case 'role':openSheet('role');break;
   case 'showend':openSheet('end');break;
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
@@ -1078,11 +1112,15 @@ document.addEventListener('click',e=>{
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'ready':if(live&&G.phase==='night')doAct(ME,{t:'ready'});break;
-  case 'tp':if(live&&G.phase==='team'&&G.leader===ME){const i=+b.dataset.i,k=UI.pick.indexOf(i),sz=QSIZE[G.n][G.quest];if(k>=0)UI.pick.splice(k,1);else if(UI.pick.length<sz)UI.pick.push(i);else toast(`${sz}명까지 고를 수 있습니다`);render()}break;
-  case 'propose':if(live&&G.phase==='team'&&G.leader===ME){const t=UI.pick.slice();UI.pick=[];doAct(ME,{t:'team',team:t})}break;
+  case 'tp':if(live&&G.phase==='team'&&G.leader===ME){const i=+b.dataset.i,sel=(G.sel||[]).slice(),k=sel.indexOf(i),sz=QSIZE[G.n][G.quest];if(k>=0)sel.splice(k,1);else if(sel.length<sz)sel.push(i);else{toast(`${sz}명까지 고를 수 있습니다`);break}
+    if(NET&&NET.role==='guest'){G.sel=sel;render()}doAct(ME,{t:'sel',team:sel})}break;
+  case 'propose':if(live&&G.phase==='team'&&G.leader===ME){doAct(ME,{t:'team',team:(G.sel||[]).slice()})}break;
+  case 'pl':openSheet('pl',+b.dataset.i);break;
+  case 'guess':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();if(v&&MEMO.g[i]!==v)MEMO.g[i]=v;else delete MEMO.g[i];memoSave();drawSheet(true);render();break}
+  case 'excl':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();const x=MEMO.x[i]||(MEMO.x[i]=[]);const k=x.indexOf(v);if(k>=0)x.splice(k,1);else x.push(v);memoSave();drawSheet(true);render();break}
   case 'vote':if(live&&G.phase==='vote')doAct(ME,{t:'vote',ok:b.dataset.v==='1'});break;
   case 'quest':if(live&&G.phase==='quest')doAct(ME,{t:'quest',ok:b.dataset.v==='1'});break;
-  case 'kill':if(live&&G.phase==='assassin'){const t=+b.dataset.i;openSheet('confirm',{t:`${esc(G.players[t].name)}를 멀린으로 지목할까요?`,s:'한 번만 고를 수 있습니다.',y:'지목',f:()=>doAct(ME,{t:'kill',target:t})})}break;
+  case 'kill':if(live&&G.phase==='assassin'&&G.players[ME].role==='assassin'){const t=+b.dataset.i;openSheet('confirm',{t:`${esc(G.players[t].name)}를 멀린으로 지목할까요?`,s:'한 번만 고를 수 있습니다.',y:'지목',f:()=>doAct(ME,{t:'kill',target:t})})}break;
   }
 });
 document.addEventListener('input',e=>{
@@ -1097,7 +1135,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);botKey='';ANIM=null;UI={sheet:null,view:null,pick:[]};ME=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.lv]);saveG();
-  setDeadline();render();schedule();openSheet('role');
+  setDeadline();render();schedule();
 }
 window.addEventListener('resize',()=>{if(G&&!ANIM)render()});
 
@@ -1209,7 +1247,7 @@ function hostOnMsg(d){
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
   if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
-    if(a.t==='ready')doAct(seat,{t:'ready'});else if(a.t==='team'&&Array.isArray(a.team))doAct(seat,{t:'team',team:a.team.map(x=>x|0)});
+    if(a.t==='ready')doAct(seat,{t:'ready'});else if(a.t==='sel'&&Array.isArray(a.team))doAct(seat,{t:'sel',team:a.team.map(x=>x|0)});else if(a.t==='team'&&Array.isArray(a.team))doAct(seat,{t:'team',team:a.team.map(x=>x|0)});
     else if(a.t==='vote'||a.t==='quest')doAct(seat,{t:a.t,ok:!!a.ok});else if(a.t==='kill')doAct(seat,{t:'kill',target:a.target|0})}
 }
 function netStart(opts){
@@ -1223,7 +1261,7 @@ function netStart(opts){
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.lv==null?1:p.lv));
   G.players.forEach((P,i)=>P.pid=ps[i].pid);
   ME=seatOf(NET.pid);botKey='';
-  setTimeout(()=>{if(G&&G.phase==='night')openSheet('role')},300);setDeadline();saveG();render();schedule();netBroadcast();
+  setDeadline();saveG();render();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();ANIM=null;G=null;UI={sheet:null,view:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -1272,7 +1310,7 @@ function guestOnMsg(d){
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
     G=d.v;ME=d.seat;
-    if(first){UI.pick=[];render();if(G.phase==='night'&&!G.players[ME].ready)openSheet('role');return}
+    if(first){render();return}
     fxFrom(prev);if(!ANIM)render();
   }
 }
