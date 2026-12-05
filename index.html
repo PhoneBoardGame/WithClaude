@@ -2015,8 +2015,33 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
   var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   function cho(t){return t.replace(/[가-힣]/g,function(c){return CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]})}
   var norm=function(t){return String(t||'').toLowerCase().replace(/[\s·.'é]/g,function(c){return c==='é'?'e':''})};
+  var KW=window.PBG_KW={
+    kraken:'문어 오징어 크라켄 해적 바다 배 보물 탐험 촉수 pirate octopus',
+    loveletter:'편지 공주 왕자 사랑 연애 왕궁 하트 추리 princess letter',
+    celestia:'비행선 하늘 구름 열기구 풍선 모험 airship',
+    darkhorse:'경마 말 경주 마권 베팅 horse race',
+    davinci:'숫자 추리 타일 암호 비밀번호 수학',
+    ciao:'주사위 거짓말 다리 낭떠러지 블러핑 dice',
+    skullking:'해적 선장 트릭 내기 예측 인어 pirate',
+    coyote:'인디언 이마 머리띠 숫자 합계 블러핑',
+    coup:'쿠데타 왕궁 암살 정치 공작 백작 대사 블러핑',
+    lasvegas:'카지노 주사위 도박 돈 지폐 casino',
+    flip7:'카드 버스트 블랙잭 운 숫자 뽑기',
+    mahe:'거북이 주사위 해변 알 경주 turtle',
+    hanabi:'불꽃 불꽃놀이 축제 협동 fireworks',
+    nothanks:'칩 마이너스 사양 숫자 카드 경매',
+    sixnimmt:'소 황소 젖소 숫자 줄 cow bull',
+    liars:'주사위 거짓말 컵 해적 허풍 dice',
+    incan:'보물 탐험 유적 동굴 피라미드 보석 모험 treasure',
+    sushi:'초밥 스시 회전초밥 음식 일식 요리 연어 sushi',
+    mind:'텔레파시 마음 숫자 타이밍 눈치 협동',
+    citadels:'성 도시 건물 건설 왕 암살자 도둑 마술사',
+    avalon:'아서 원탁 기사 멀린 마피아 정체 원정',
+    bang:'서부 카우보이 총 보안관 무법자 결투 western cowboy',
+    codenames:'단어 스파이 첩보 연상 요원 낱말 word spy',
+    splendor:'보석 다이아몬드 루비 사파이어 에메랄드 상인 귀족 gem'};
   function info(g){var id=g.dataset.game,b=g.querySelector('b'),nm=b?b.textContent:'',tags=[].map.call(g.querySelectorAll('.tag'),function(t){return t.textContent}).join(' '),d=g.querySelector('.desc');
-    return {id:id,txt:norm(nm+' '+((window.PBG_EN||{})[id]||'')+' '+tags+' '+(d?d.textContent:'')),nm:norm(nm),cho:norm(cho(nm))}}
+    return {id:id,txt:norm(nm+' '+((window.PBG_EN||{})[id]||'')+' '+(KW[id]||'')+' '+tags+' '+(d?d.textContent:'')),nm:norm(nm),cho:norm(cho(nm))}}
   function run(){
     var v=q.value.trim();box.classList.toggle('has',!!v);
     var toks=v.split(/\s+/).filter(Boolean),shown=0;
