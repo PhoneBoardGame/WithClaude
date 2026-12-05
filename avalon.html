@@ -117,8 +117,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl .r1{display:flex;align-items:center;gap:2px;max-width:100%;min-width:0}
 .pl .ord{position:absolute;left:4px;top:2px;font-size:10px;font-weight:900;color:var(--mute);line-height:1}.pl .ord.cr{font-size:12px;left:2px;top:1px}
 .pl .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .r2{display:flex;align-items:center;gap:3px;min-height:18px}
-.pl .kn{font-size:10px;padding:1px 5px;border-radius:8px;font-weight:900;flex:0 0 auto;white-space:nowrap}
+.pl .r2{display:flex;align-items:center;gap:3px;min-height:18px;max-width:100%;min-width:0}
+.pl .kn{font-size:10px;padding:1px 5px;border-radius:8px;font-weight:900;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .pl .kn.evil{background:#c0362a;color:#fff}.pl .kn.mq{background:#6a5ad6;color:#fff}.pl .kn.me{background:rgba(255,255,255,.15)}
 .game:not(.peek) .pl .kn.hid{display:none}
 .pl .sh,.pl .vt{font-size:13px;text-align:center}
@@ -198,6 +198,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mgrid button em{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-style:normal;font-size:10.5px;padding:1px 6px;border-radius:8px;background:rgba(0,0,0,.35)}
 .mgrid button.on em{background:var(--gold);color:#3a2204}
 .pl{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+.q[data-a]{cursor:pointer}.q[data-a]:active{transform:scale(.94)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -913,7 +914,7 @@ function render(){
   const lastVote=UI.showVote||null;memo();
   const sel=V.sel||[];
   // 원정 표시
-  const qs=QSIZE[V.n].map((s,i)=>{const r=V.results[i];return `<div class="q ${r||''} ${i===V.quest&&!r&&ph!=='end'?'cur':''}">${r==='S'?'✓':r==='F'?'✕':s}<small>${r?'':'명'}</small>${i===3&&V.n>=7?'<span class="two">실패2</span>':''}</div>`}).join('');
+  const qs=QSIZE[V.n].map((s,i)=>{const r=V.results[i];return `<div class="q ${r||''} ${i===V.quest&&!r&&ph!=='end'?'cur':''}" ${r?`data-a="qh" data-q="${i}"`:''}>${r==='S'?'✓':r==='F'?'✕':s}<small>${r?'':'명'}</small>${i===3&&V.n>=7?'<span class="two">실패2</span>':''}</div>`}).join('');
   const rj=`<div class="rj">부결 ${[0,1,2,3,4].map(i=>`<i class="${i<V.rejects?'on':''}"></i>`).join('')} <span>5번이면 악 승리</span></div>`;
   // 플레이어 (가로 나열)
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
@@ -922,7 +923,7 @@ function render(){
   const cols=V.n<=5?V.n:Math.ceil(V.n/2);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     let tag='';if(i===ME)tag=`<span class="kn me">나</span>`;else if(kn[i]==='evil')tag=`<span class="kn evil hid">악</span>`;else if(kn[i]==='merlin?')tag=`<span class="kn mq hid">멀린?</span>`;
-    if(ph==='end')tag=`<span class="kn ${isEvil(P.role)?'evil':'mq'}" style="${isEvil(P.role)?'':'background:#2a5ab0'}">${RI[P.role]} ${RN[P.role]}</span>`;
+    if(ph==='end')tag=`<span class="kn ${isEvil(P.role)?'evil':'mq'}" style="${isEvil(P.role)?'':'background:#2a5ab0'}">${RI[P.role]} ${({servant:'신하',minion:'하수인'})[P.role]||RN[P.role]}</span>`;
     let vt='';if(hv)vt=hv.votes[i]?'✅':'❌';else if(lastVote)vt=lastVote.votes[i]?'✅':'❌';else if(ph==='vote')vt=P.vote!=null?'✔':'…';else if(ph==='quest'&&V.team.includes(i))vt=P.qc!=null?'✔':'…';else if(ph==='night')vt=P.ready?'✔':'…';
     const cls=[team.includes(i)?'team':'',picking?'pick':'',killing&&i!==ME?'target':''].join(' ');
     const act=picking?`data-a="tp" data-i="${i}"`:killing&&i!==ME?`data-a="kill" data-i="${i}"`:`data-a="pl" data-i="${i}"`;
@@ -1132,6 +1133,8 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'hist':UI.hsel=null;openSheet('hist');break;
+  case 'qh':{const q=+b.dataset.q,V=UI.view||G,j=V.votes.findIndex(v=>v.ok&&v.quest===q);UI.hsel=j>=0?j:null;openSheet('hist');render();
+    const c=document.querySelector(`.hcard[data-q="${j}"]`);if(c)c.scrollIntoView({block:'center'});break}
   case 'hsel':{const q=+b.dataset.q;UI.hsel=UI.hsel===q?null:q;render();break}
   case 'showend':openSheet('end');break;
   case 'sheetx':closeSheet();break;
