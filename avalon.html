@@ -177,6 +177,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 div{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:rgba(255,255,255,.06);font-weight:800;font-size:13.5px}
 .rank2 div.g{border-left:4px solid #4a90e8}.rank2 div.e{border-left:4px solid #e0443a}
 .rank2 .en{flex:1;text-align:left}
+.rolechip{display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}.rolechip small{font-size:10.5px;font-weight:700;opacity:.75}
+.myh .histb{margin-left:auto;border:0;border-radius:12px;padding:0 12px;align-self:stretch;font:inherit;font-weight:800;font-size:13px;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
+.hchips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
+.hchips button{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.06);color:var(--mute);cursor:pointer}
+.hchips button.on{background:#3a5a9a;color:#fff}
+.hlist{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.hcard{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.06);border-left:4px solid #888;font-size:12.5px;line-height:1.5}
+.hcard.ok{border-left-color:#4a90e8}.hcard.no{border-left-color:#e0443a}
+.hcard .h1{font-size:13.5px;font-weight:800}.hcard .hq{float:right;color:var(--mute);font-size:11.5px}
+.hcard .h4{font-size:11px;color:var(--mute)}
+.hs{color:#8fc4ff}.hf{color:#ff8a7a}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -925,11 +936,11 @@ function render(){
   else{let t='';if(ph==='vote')t=`투표 집계 중… (${V.players.filter(P=>P.vote!=null).length}/${V.n})`;else if(ph==='quest')t=V.team.includes(ME)?'다른 원정대를 기다리는 중…':'원정대를 기다리는 중…';else if(ph==='team')t=`대표 ${L}님이 고르는 중…`;else if(ph==='assassin')t=killing?'멀린을 지목하세요':'암살자가 고르는 중…';if(watch)t='관전 중';ctl=`<div class="waitp">${t}</div>`}
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>아발론</b> · ${V.n}명</span>${hgHTML}<button class="ib" data-a="hist" aria-label="기록" style="padding:0 7px;font-size:13px">📜</button></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>아발론</b> · ${V.n}명</span>${hgHTML}</div>
    <div class="track"><div class="qs">${qs}</div>${rj}</div>
    <div class="pls" style="grid-template-columns:repeat(${cols},1fr)">${pls}</div>
    <div class="mid" id="mid">${mid}<div class="peekc">${roleCard(V)}</div></div>
-   <div class="mine"><div class="myh"><button class="rolechip" id="roleBtn">🎭 꾹 눌러 역할 보기</button><span style="color:var(--mute);font-size:12px">${ph==='end'?'':'누르는 동안만 보입니다'}</span></div>
+   <div class="mine"><div class="myh"><button class="rolechip" id="roleBtn">🎭 꾹 눌러 역할 보기<small>누르는 동안에만 보입니다</small></button><button class="histb" data-a="hist">📜 원정·투표 기록</button></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   if(UI.sheet&&['end','hist'].includes(UI.sheet.k))drawSheet(true);
   const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},offf=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,offf));rb.addEventListener('contextmenu',e=>e.preventDefault())}
@@ -963,13 +974,16 @@ function drawSheet(keep){
       <div class="hsec">투표 기록</div>${recV||'<div class="hrow">아직 없음</div>'}
       <div class="hsec">참가한 원정</div>${recQ||'<div class="hrow">아직 없음</div>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='hist'){
-    const rows=V.votes.map(v=>{const q=V.quests.filter((x,i)=>true);const yes=v.votes.map((x,i)=>x?esc(pname(i)):null).filter(Boolean);
-      return `<tr><td>${v.quest+1}</td><td>${esc(pname(v.leader))}</td><td>${v.team.map(i=>esc(pname(i))).join(', ')}</td><td>${v.ok?'✅':'❌'} ${yes.length}:${V.n-yes.length}<br><small style="color:var(--mute)">찬성 ${yes.join(', ')||'-'}</small></td></tr>`}).join('');
-    const qr=V.quests.map((q,i)=>`<tr><td>${i+1}</td><td colspan="2">${q.team.map(j=>esc(pname(j))).join(', ')}</td><td>${q.ok?'✓ 성공':'✕ 실패'} (실패 ${q.fails}장)</td></tr>`).join('');
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 기록</h2>
-      <h4 style="margin:8px 0 2px">원정</h4><table class="hist"><tr><th>#</th><th colspan="2">원정대</th><th>결과</th></tr>${qr||'<tr><td colspan="4">아직 없음</td></tr>'}</table>
-      <h4 style="margin:8px 0 2px">투표</h4><table class="hist"><tr><th>#</th><th>대표</th><th>원정대</th><th>결과</th></tr>${rows||'<tr><td colspan="4">아직 없음</td></tr>'}</table>
+  else if(k==='hist'){const off=UI.hoff||[];let qi=0;
+    const rows=V.votes.map((v,j)=>{let res='';if(v.ok){const q=V.quests[qi++];if(q)res=` · <b class="${q.ok?'hs':'hf'}">성공 ${q.team.length-q.fails} / 실패 ${q.fails}</b>`;else res=' · <span style="color:var(--mute)">원정 중</span>'}
+      if(off.includes(j))return '';const y=v.votes.filter(Boolean).length;
+      return `<div class="hcard ${v.ok?'ok':'no'}"><div class="h1"><b>${j+1}차</b> · 👑 ${esc(pname(v.leader))} <span class="hq">원정 ${v.quest+1}</span></div>
+        <div class="h2">🛡 ${v.team.map(t=>esc(pname(t))).join(', ')}</div>
+        <div class="h3">찬성 ${y} / 반대 ${V.n-y} · <b class="${v.ok?'hs':'hf'}">${v.ok?'가결':'부결'}</b>${res}</div>
+        <div class="h4">찬성: ${v.votes.map((x,i)=>x?esc(pname(i)):null).filter(Boolean).join(', ')||'-'}</div></div>`}).join('');
+    const chips=V.votes.map((v,j)=>`<button data-a="hq" data-q="${j}" class="${off.includes(j)?'':'on'}">${j+1}차</button>`).join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 원정·투표 기록</h2>
+      ${V.votes.length?`<div class="hchips">${chips}</div><div class="hlist">${rows||'<p class="sh-sub">모두 숨겼습니다</p>'}</div>`:'<p class="sh-sub">아직 기록이 없습니다</p>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='confirm'){center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
@@ -1017,7 +1031,7 @@ function step(){
   const V=UI.view;
   if(e.k==='propose'){UI.showVote=null;applyEv(V,e);render();e.team.forEach(flash);sfx('turn');setTimeout(step,700*F());return}
   if(e.k==='vote'){applyEv(V,e);UI.showVote={votes:e.votes};render();const y=e.votes.filter(Boolean).length;
-    bubble(e.ok?`찬성 ${y} : 반대 ${V.n-y}<br>원정을 떠납니다!`:`찬성 ${y} : 반대 ${V.n-y}<br>부결 (${V.rejects}/5)`,e.ok?'blue':'red',1500*F());sfx(e.ok?'round':'dis');setTimeout(step,1700*F());return}
+    bubble(e.ok?`찬성 ${y} : 반대 ${V.n-y}<br>원정을 떠납니다!`:`찬성 ${y} : 반대 ${V.n-y}<br>부결 (${V.rejects}/5)`,e.ok?'blue':'red',1500*F());sfx(e.ok?'round':'dis');setTimeout(()=>{UI.showVote=null;step()},1700*F());return}
   if(e.k==='team'){applyEv(V,e);render();setTimeout(step,300*F());return}
   if(e.k==='result'){
     const cards=shuffle(e.team.map((_,i)=>i<e.fails?'F':'S')).map(c=>({c,open:false}));UI.qcards=cards;UI.qmsg='';render();sfx('flip');
@@ -1116,6 +1130,7 @@ document.addEventListener('click',e=>{
     if(NET&&NET.role==='guest'){G.sel=sel;render()}doAct(ME,{t:'sel',team:sel})}break;
   case 'propose':if(live&&G.phase==='team'&&G.leader===ME){doAct(ME,{t:'team',team:(G.sel||[]).slice()})}break;
   case 'pl':openSheet('pl',+b.dataset.i);break;
+  case 'hq':{const q=+b.dataset.q;UI.hoff=UI.hoff||[];const k=UI.hoff.indexOf(q);if(k>=0)UI.hoff.splice(k,1);else UI.hoff.push(q);drawSheet(true);break}
   case 'guess':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();if(v&&MEMO.g[i]!==v)MEMO.g[i]=v;else delete MEMO.g[i];memoSave();drawSheet(true);render();break}
   case 'excl':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();const x=MEMO.x[i]||(MEMO.x[i]=[]);const k=x.indexOf(v);if(k>=0)x.splice(k,1);else x.push(v);memoSave();drawSheet(true);render();break}
   case 'vote':if(live&&G.phase==='vote')doAct(ME,{t:'vote',ok:b.dataset.v==='1'});break;
