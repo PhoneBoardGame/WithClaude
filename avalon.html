@@ -182,7 +182,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hchips{display:flex;flex-wrap:wrap;gap:5px;margin:4px 0 10px}
 .hchips button{border:0;border-radius:10px;padding:6px 10px;font:inherit;font-size:12.5px;font-weight:800;background:rgba(255,255,255,.06);color:var(--mute);cursor:pointer}
 .hchips button.on{background:#3a5a9a;color:#fff}
-.hlist{display:flex;flex-direction:column;gap:6px;max-height:55vh;overflow:auto}
+.hlist{display:flex;flex-direction:column;gap:6px}
+.hsheet{max-height:100%}
+.hcard{cursor:pointer}.hcard.sel{background:rgba(255,210,63,.16);box-shadow:0 0 0 2px var(--gold)}
 .hcard{border-radius:12px;padding:8px 10px;background:rgba(255,255,255,.06);border-left:4px solid #888;font-size:12.5px;line-height:1.5}
 .hcard.ok{border-left-color:#4a90e8}.hcard.no{border-left-color:#e0443a}
 .hcard .h1{font-size:13.5px;font-weight:800}.hcard .hq{float:right;color:var(--mute);font-size:11.5px}
@@ -907,16 +909,17 @@ function render(){
   const rj=`<div class="rj">부결 ${[0,1,2,3,4].map(i=>`<i class="${i<V.rejects?'on':''}"></i>`).join('')} <span>5번이면 악 승리</span></div>`;
   // 플레이어 (가로 나열)
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
-  const team=ph==='team'?sel:(['vote','quest'].includes(ph)||UI.view?V.team:[]);
+  const hv=UI.sheet&&UI.sheet.k==='hist'&&UI.hsel!=null?V.votes[UI.hsel]:null;
+  const team=hv?hv.team:ph==='team'?sel:(['vote','quest'].includes(ph)||UI.view?V.team:[]);
   const cols=V.n<=5?V.n:Math.ceil(V.n/2);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     let tag='';if(i===ME)tag=`<span class="kn me">나</span>`;else if(kn[i]==='evil')tag=`<span class="kn evil hid">악</span>`;else if(kn[i]==='merlin?')tag=`<span class="kn mq hid">멀린?</span>`;
     if(ph==='end')tag=`<span class="kn ${isEvil(P.role)?'evil':'mq'}" style="${isEvil(P.role)?'':'background:#2a5ab0'}">${RI[P.role]} ${RN[P.role]}</span>`;
-    let vt='';if(lastVote)vt=lastVote.votes[i]?'✅':'❌';else if(ph==='vote')vt=P.vote!=null?'✔':'…';else if(ph==='quest'&&V.team.includes(i))vt=P.qc!=null?'✔':'…';else if(ph==='night')vt=P.ready?'✔':'…';
+    let vt='';if(hv)vt=hv.votes[i]?'✅':'❌';else if(lastVote)vt=lastVote.votes[i]?'✅':'❌';else if(ph==='vote')vt=P.vote!=null?'✔':'…';else if(ph==='quest'&&V.team.includes(i))vt=P.qc!=null?'✔':'…';else if(ph==='night')vt=P.ready?'✔':'…';
     const cls=[team.includes(i)?'team':'',picking?'pick':'',killing&&i!==ME?'target':''].join(' ');
     const act=picking?`data-a="tp" data-i="${i}"`:killing&&i!==ME?`data-a="kill" data-i="${i}"`:`data-a="pl" data-i="${i}"`;
     const gs=i!==ME&&MEMO.g[i]&&ph!=='end'?`<span class="gs">${GI(MEMO.g[i])}</span>`:'';
-    return `<div class="pl ${cls}" data-pl="${i}" ${act}>${gs}${ph!=='end'?`<span class="ord ${V.leader===i?'cr':''}">${V.leader===i?'👑':(i-V.leader+V.n)%V.n+1}</span>`:''}<div class="r1"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote?'pop':''}">${vt}</span></div></div>`}).join('');
+    return `<div class="pl ${cls}" data-pl="${i}" ${act}>${gs}${ph!=='end'?`<span class="ord ${V.leader===i?'cr':''}">${V.leader===i?'👑':(i-V.leader+V.n)%V.n+1}</span>`:''}<div class="r1"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote&&!hv?'pop':''}">${vt}</span></div></div>`}).join('');
   // 가운데 안내
   let mid='';const L=esc(pname(V.leader));
   if(UI.qcards)mid=`<div class="qcards">${UI.qcards.map(x=>`<span class="qc ${x.open?x.c+' flip':''}">${x.open?(x.c==='S'?'✓':'✕'):''}</span>`).join('')}</div><div class="msg">${UI.qmsg||''}</div>`;
@@ -958,7 +961,7 @@ function rulesRow(){
 }
 /* ---------- 시트 ---------- */
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
-function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
+function closeSheet(){const wasH=UI.sheet&&UI.sheet.k==='hist'&&UI.hsel!=null;UI.sheet=null;UI.hsel=null;const s=$('#sheet');if(s)s.remove();if(wasH&&G)render()}
 function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=UI.view||G;
@@ -974,16 +977,14 @@ function drawSheet(keep){
       <div class="hsec">투표 기록</div>${recV||'<div class="hrow">아직 없음</div>'}
       <div class="hsec">참가한 원정</div>${recQ||'<div class="hrow">아직 없음</div>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='hist'){const off=UI.hoff||[];let qi=0;
+  else if(k==='hist'){let qi=0;
     const rows=V.votes.map((v,j)=>{let res='';if(v.ok){const q=V.quests[qi++];if(q)res=` · <b class="${q.ok?'hs':'hf'}">성공 ${q.team.length-q.fails} / 실패 ${q.fails}</b>`;else res=' · <span style="color:var(--mute)">원정 중</span>'}
-      if(off.includes(j))return '';const y=v.votes.filter(Boolean).length;
-      return `<div class="hcard ${v.ok?'ok':'no'}"><div class="h1"><b>${j+1}차</b> · 👑 ${esc(pname(v.leader))} <span class="hq">원정 ${v.quest+1}</span></div>
+      const y=v.votes.filter(Boolean).length;
+      return `<div class="hcard ${v.ok?'ok':'no'} ${UI.hsel===j?'sel':''}" data-a="hsel" data-q="${j}"><div class="h1"><b>${j+1}차</b> · 👑 ${esc(pname(v.leader))} <span class="hq">원정 ${v.quest+1}</span></div>
         <div class="h2">🛡 ${v.team.map(t=>esc(pname(t))).join(', ')}</div>
-        <div class="h3">찬성 ${y} / 반대 ${V.n-y} · <b class="${v.ok?'hs':'hf'}">${v.ok?'가결':'부결'}</b>${res}</div>
-        <div class="h4">찬성: ${v.votes.map((x,i)=>x?esc(pname(i)):null).filter(Boolean).join(', ')||'-'}</div></div>`}).join('');
-    const chips=V.votes.map((v,j)=>`<button data-a="hq" data-q="${j}" class="${off.includes(j)?'':'on'}">${j+1}차</button>`).join('');
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 원정·투표 기록</h2>
-      ${V.votes.length?`<div class="hchips">${chips}</div><div class="hlist">${rows||'<p class="sh-sub">모두 숨겼습니다</p>'}</div>`:'<p class="sh-sub">아직 기록이 없습니다</p>'}
+        <div class="h3">찬성 ${y} / 반대 ${V.n-y} · <b class="${v.ok?'hs':'hf'}">${v.ok?'가결':'부결'}</b>${res}</div></div>`}).join('');
+    h=`<div class="sheet hsheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 원정·투표 기록</h2>
+      ${V.votes.length?`<p class="sh-sub" style="margin:0 0 8px">차수를 누르면 위 플레이어 칸에 원정대와 찬반이 표시됩니다</p><div class="hlist">${rows}</div>`:'<p class="sh-sub">아직 기록이 없습니다</p>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='confirm'){center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
@@ -995,7 +996,10 @@ function drawSheet(keep){
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
   }
-  s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
+  const osc=s.querySelector('.sheet'),st=osc?osc.scrollTop:0;
+  let dst='';if(k==='hist'){const pl=$('.pls');if(pl)dst=`top:${Math.round(pl.getBoundingClientRect().bottom)+6}px;background:rgba(4,6,12,.35)`}
+  s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx" style="${dst}">${h}</div>`;
+  if(keep&&st){const ns=s.querySelector('.sheet');if(ns)ns.scrollTop=st}
 }
 /* ---------- 연출 ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -1118,7 +1122,8 @@ document.addEventListener('click',e=>{
   case 'tvib':CFG.vib=CFG.vib===false;saveCfg();if(CFG.vib)vib(60);if(G)render();else renderSetup();break;
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
-  case 'hist':openSheet('hist');break;
+  case 'hist':UI.hsel=null;openSheet('hist');break;
+  case 'hsel':{const q=+b.dataset.q;UI.hsel=UI.hsel===q?null:q;render();break}
   case 'showend':openSheet('end');break;
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
