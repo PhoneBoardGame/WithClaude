@@ -260,6 +260,76 @@ body.ingame .mback{padding-bottom:86px}
 .top .sndb button{width:34px;height:34px;font-size:15px}
 .top .rgt{display:flex;align-items:center;gap:5px}
 .top .lft{display:flex;align-items:center;gap:6px;min-width:0}
+
+/* ===== 다크 테마 (최근 게임과 통일) ===== */
+:root{--sky1:#2c4486;--sky2:#0b1330;--ink:#eef3ff;--muted:#a9b8d8;--card:rgba(255,255,255,.07);--accent:#ffd23f;--accent2:#8fb8ff;--line:rgba(255,255,255,.13);--ss-acc:#ffd23f;--gold:#ffd23f}
+html,body{background:radial-gradient(120% 80% at 50% 0%,var(--sky1),var(--sky2));color:var(--ink)}
+h1,.jua,.code,.modal h2,.topinfo b,.lc .cnt,.pitem .num,.rank .sc{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif!important;font-weight:900!important}
+.lobby h1{font-size:30px;letter-spacing:-.5px;color:#f4f6ff;text-shadow:0 0 16px rgba(150,180,255,.45),0 2px 0 #0a1230}
+.lobby .logo svg{width:110px}.sub{color:var(--muted);font-size:13px}
+.hubback{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.panel{background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:18px}
+.sec-title{font-size:14.5px}
+.field,.toggle-row,.ailv,.pitem{background:rgba(255,255,255,.07)!important;color:var(--ink)}
+.field input{color:var(--ink)}
+.switch{background:rgba(255,255,255,.2)}.switch.on{background:var(--gold)}.switch.on::after{background:#3a2a00}
+.seg{background:rgba(255,255,255,.07)}.seg button.on{background:var(--gold);color:#2a1d00;box-shadow:none}
+.lobby .ss-lv button,.room .ss-lv button{background:rgba(255,255,255,.06);color:var(--ink);border-color:rgba(255,255,255,.25)}
+.lobby .ss-lv button.on,.room .ss-lv button.on,.lobby .ss-lv span,.room .ss-lv span{background:var(--gold);border-color:var(--gold);color:#1b1b1b}
+.big{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+.big.primary{background:linear-gradient(180deg,#ffe07a,#f0b92e);color:#3a2204;box-shadow:0 3px 0 #a87a10;border:0;font-weight:900}
+.small-btn{background:rgba(255,255,255,.12)}
+.badge{background:rgba(255,210,63,.3)}.badge.ai{background:rgba(143,184,255,.3)}.badge.ph{background:rgba(95,227,154,.3)}
+.ord button{background:rgba(255,255,255,.12)}
+.netline{background:rgba(255,255,255,.07)}.netline.on{background:rgba(95,227,154,.18);color:#9ff0c0}.netline.off{background:rgba(255,200,80,.15);color:#ffd88a}
+.qr{background:#fff}
+.sndb button,.ss-mode,.ss-rt,.ss-tut,.ss-rbody{background:rgba(255,255,255,.07);border-color:var(--line);box-shadow:none}
+.ss-mode.on{background:rgba(255,255,255,.13);border-color:var(--gold)}
+.ss-rbody h3,.ss-rbody h4{color:var(--gold)}
+.sx,.mclose{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:var(--ink)}
+.exbox{margin-top:-2px;padding:9px 11px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.3);font-size:12.5px;line-height:1.5}
+.exbox b.t{display:block;color:var(--gold);margin-bottom:4px}
+.exbox .ex{display:flex;gap:7px;padding:3px 0}.exbox .ex i{font-style:normal;flex:0 0 22px;text-align:center}.exbox .ex span b{color:#fff}
+/* 게임 화면 */
+.top{background:rgba(0,0,0,.25);border-bottom:1px solid var(--line)}
+.iconbtn,.top .sndb button{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid rgba(255,255,255,.18);color:var(--ink)}
+.topinfo span{color:var(--muted)}
+#pbar{background:rgba(0,0,0,.18);border-bottom:1px solid var(--line)}
+.chip{background:rgba(255,255,255,.08);border:1.5px solid rgba(180,195,255,.14)}
+.chip.active{border-color:var(--gold);background:rgba(255,210,63,.12);box-shadow:0 0 0 2px rgba(255,210,63,.3)}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(255,210,63,.12)}}
+.chip .stats button{background:rgba(255,255,255,.1);color:var(--ink)}.chip .st{color:var(--muted)}
+#board{background:linear-gradient(180deg,#141e48 0%,#2a3f80 70%,#3c56a0 100%)}
+#board::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1px 1px at 12% 8%,#fff8,transparent),radial-gradient(1px 1px at 72% 4%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 14%,#fff6,transparent),radial-gradient(1px 1px at 88% 20%,#fff7,transparent)}
+.row{border-bottom:1px dashed rgba(255,255,255,.1)}
+.row.next .isl-label{background:rgba(255,210,63,.9);color:#2a1d00}
+.isl-label{background:rgba(10,16,44,.75);color:var(--ink);border:1px solid rgba(255,255,255,.15)}
+.lc .cnt{color:#fff}
+#dicePanel{background:rgba(10,16,44,.8);box-shadow:0 2px 10px rgba(0,0,0,.4)}
+#btnbar{background:rgba(6,10,30,.7);border-top:1px solid var(--line)}
+.blabel{color:var(--muted)}.blabel.mine{color:var(--gold)}
+.act{background:rgba(255,255,255,.1);box-shadow:none;color:var(--ink);border:1px solid rgba(255,255,255,.12)}
+.act small{color:var(--muted)}
+.act.go{background:linear-gradient(180deg,#4cc26a,#1f7a38);box-shadow:0 3px 0 #0e4a1e;border:0;color:#fff}
+.act.stop{background:linear-gradient(180deg,#ee5a4a,#a0221a);box-shadow:0 3px 0 #5a0c08;border:0;color:#fff}
+.act.item{background:linear-gradient(180deg,#ffe07a,#f0b92e);box-shadow:0 3px 0 #a87a10;border:0;color:#3a2204}
+.act.go small,.act.stop small{color:rgba(255,255,255,.8)}.act.item small{color:#6a4a10}
+#handbar{background:linear-gradient(180deg,#141c40,#0a0f26);border-top:1px solid var(--line)}
+/* 모달 */
+.mback{background:rgba(2,4,14,.62)}
+.modal{background:linear-gradient(180deg,#1d2a58,#121a3c);color:var(--ink);border:1px solid rgba(255,255,255,.12)}
+.modal h2{font-size:20px}
+.mbtns button{background:rgba(255,255,255,.1);color:var(--ink)}
+.mbtns button.primary{background:linear-gradient(180deg,#ffe07a,#f0b92e);color:#3a2204}
+.cpick{background:rgba(255,255,255,.07)}.cpick.taken{opacity:.4}
+.modal .card{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.18);color:var(--ink)}
+.modal .card.picked{background:rgba(255,210,63,.2);border-color:var(--gold)}
+.modal .card.usable{border-color:var(--gold)}
+.ctile,.itile{background:rgba(255,255,255,.06);border-color:var(--line)}
+.ctile .cs,.ctile .cb small,.itile .cb small,.itile .comp{color:var(--muted)}.ctile.zero .cb{color:rgba(255,255,255,.3)}
+.tbl td,.tbl th{border-bottom:1px solid var(--line)}
+.opt-list button,.menu-list>button,.rank{background:rgba(255,255,255,.08);color:var(--ink)}
+.tbl tr.click td:first-child{color:var(--accent2)}
 </style>
 <script>
 /* 휴대폰 뒤로 가기를 누르면 게임 목록(로비)으로: 게임 주소로 바로 들어온 경우에도 */
@@ -2197,6 +2267,8 @@ let LOBBY={mode:store('cel_mode')==='qr'?'qr':'ai',nai:+(store('cel_nai')||3),ru
 /* AI 난이도 고르기 (하·중·상) */
 const LVN=['쉬움','중간','어려움'];
 function lvHTML(v,attr,ro){v=v==null?1:v;return ro?`<span class="ss-lv"><span>${LVN[v]}</span></span>`:`<span class="ss-lv" title="AI 난이도">${LVN.map((t,k)=>`<button ${attr} data-v="${k}" class="${v===k?'on':''}">${t}</button>`).join('')}</span>`}
+function expBox(on){if(!on)return '';const it=[['🤝','작은 도움',HELP_INFO.eff],['⭐','상급 장비',UP_INFO.eff],[POWER.bandit.icon,'무법자',POWER.bandit.eff],[POWER.mooring.icon,'계류줄',POWER.mooring.eff],['🎨','탐험가 능력','게임 시작 때 고른 색깔마다 한 번 쓰는 능력이 생깁니다(재굴림·선장 교대·해적 무시·긴급 보급·주사위 빼기·동행 강요).']];
+  return `<div class="exbox"><b class="t">확장팩에 들어가는 카드</b>${it.map(([i,n,d])=>`<div class="ex"><i>${i}</i><span><b>${n}</b> · ${d}</span></div>`).join('')}</div>`}
 function renderLobby(){
   closeAllModals();
   const keep=(app.querySelector('.lobby')||{}).scrollTop||0;
@@ -2211,19 +2283,19 @@ function renderLobby(){
     <div class="ss-rules" style="margin:0"><button class="ss-rt ${LOBBY.rules?'open':''}" id="rTog">📖 게임 규칙 보기<span class="arr">▸</span></button><a class="ss-tut" href="tutorial.html#celestia">🎓 튜토리얼</a></div>
     ${LOBBY.rules?`<div class="ss-rbody" style="margin:0">${celRules()}</div>`:''}
     <div class="panel" style="display:flex;flex-direction:column;gap:10px"><div class="sec-title">설정</div>
-      <label class="field" style="background:#f1f5f9">내 이름 <input id="myname" maxlength="8" value="${esc(myName)}"></label>
-      ${qr?`<div class="field" style="background:#f1f5f9">방 코드 <input id="jcode" maxlength="4" placeholder="받은 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="small-btn" id="jgo">입장</button></div>
+      <label class="field">내 이름 <input id="myname" maxlength="8" value="${esc(myName)}"></label>
+      ${qr?`<div class="field">방 코드 <input id="jcode" maxlength="4" placeholder="받은 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="small-btn" id="jgo">입장</button></div>
         <p class="muted" style="margin:0;font-size:12.5px">방장은 아래 <b>방 만들기</b>로 QR을 만들고, 친구는 카메라로 찍거나 방 코드로 들어와요. AI는 방에서 추가할 수 있어요.</p>`
        :`<div><div class="muted" style="font-size:13px;font-weight:700;margin-bottom:6px">AI 플레이어 수 <span style="font-weight:400">(나 포함 ${LOBBY.nai+1}명)</span></div><div class="seg">${[1,2,3,4,5].map(k=>`<button data-nai="${k}" class="${LOBBY.nai===k?'on':''}">${k}</button>`).join('')}</div>
          ${Array.from({length:LOBBY.nai},(_,k)=>`<div class="ailv">🤖 <span style="flex:1">AI ${AI_NAMES[k]}</span>${lvHTML(LOBBY.lv[k],`data-lvi="${k}"`)}</div>`).join('')}</div>`}
-      <div class="toggle-row" style="background:#f1f5f9;padding:10px 12px"><span>확장팩 · 작은 도움</span><button class="switch ${expOn?'on':''}" id="expT" aria-label="확장팩"></button></div>
-      <div class="toggle-row" style="background:#f1f5f9;padding:10px 12px"><span>게임 내 카운팅</span><button class="switch ${cntOn?'on':''}" id="cntT" aria-label="게임 내 카운팅"></button></div>
+      <div class="toggle-row" style="padding:10px 12px"><span>확장팩 · 작은 도움</span><button class="switch ${expOn?'on':''}" id="expT" aria-label="확장팩"></button></div>${expBox(expOn)}
+      <div class="toggle-row" style="padding:10px 12px"><span>게임 내 카운팅</span><button class="switch ${cntOn?'on':''}" id="cntT" aria-label="게임 내 카운팅"></button></div>
     </div>
     <button class="big primary" id="mk">${qr?'🔳 방 만들기 (QR 생성)':'🎈 출발하기'}</button>
   <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   const lb=app.querySelector('.lobby');if(keep)lb.scrollTop=keep;
   $('#myname').oninput=e=>{myName=e.target.value.trim()||'나';store('cel_name',myName)};
-  $('#expT').onclick=e=>{expOn=!expOn;store('cel_exp',expOn?'1':'0');e.currentTarget.classList.toggle('on',expOn)};   $('#cntT').onclick=e=>{cntOn=!cntOn;store('cel_cnt',cntOn?'1':'0');e.currentTarget.classList.toggle('on',cntOn)};
+  $('#expT').onclick=e=>{expOn=!expOn;store('cel_exp',expOn?'1':'0');renderLobby()};   $('#cntT').onclick=e=>{cntOn=!cntOn;store('cel_cnt',cntOn?'1':'0');e.currentTarget.classList.toggle('on',cntOn)};
   $('#rTog').onclick=()=>{LOBBY.rules=!LOBBY.rules;renderLobby()};
   app.querySelectorAll('[data-lm]').forEach(b=>b.onclick=()=>{LOBBY.mode=b.dataset.lm;store('cel_mode',LOBBY.mode);renderLobby()});
   app.querySelectorAll('[data-nai]').forEach(b=>b.onclick=()=>{LOBBY.nai=+b.dataset.nai;store('cel_nai',String(LOBBY.nai));renderLobby()});
@@ -2258,7 +2330,7 @@ function renderRoom(){
       <button class="small-btn" id="copy">링크 복사</button></div>
     </div>
     <div class="netline ${NET.status==='on'?'on':NET.status==='off'?'off':''}">${NET.status==='on'?'📱 다른 휴대폰으로 QR을 찍거나 링크를 열면 이 방에 들어와요.':NET.status==='off'?'이 화면에서는 QR 입장을 쓸 수 없어요(Claude 안 미리보기 등). GitHub 페이지 링크에서 열면 됩니다. 지금은 AI와 함께 할 수 있어요.':'📡 QR 입장 연결 준비 중…'}</div>
-    <div class="toggle-row"><span>확장팩 · 작은 도움</span><button class="switch ${R.exp?'on':''}" id="expT"></button></div>     <div class="toggle-row"><span>게임 내 카운팅</span><button class="switch ${R.cnt!==false?'on':''}" id="cntT"></button></div>
+    <div class="toggle-row"><span>확장팩 · 작은 도움</span><button class="switch ${R.exp?'on':''}" id="expT"></button></div>${expBox(R.exp)}     <div class="toggle-row"><span>게임 내 카운팅</span><button class="switch ${R.cnt!==false?'on':''}" id="cntT"></button></div>
     <div class="panel">
       <div class="sec-title"><span>플레이어 (${R.players.length}/6) · 위에서부터 차례</span><button class="small-btn" id="addai" ${R.players.length>=6?'disabled':''}>＋ AI 추가</button></div>
       <div class="plist">${R.players.map((p,i)=>`<div class="pitem" data-px="${esc(p.id)}">
@@ -2272,7 +2344,7 @@ function renderRoom(){
     <button class="big" id="back">로비로</button>
   <p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p></div>`;
   $('#copy').onclick=async e=>{try{await navigator.clipboard.writeText(link);e.target.textContent='복사됨!'}catch(err){e.target.textContent='복사 실패'}};
-  $('#expT').onclick=e=>{R.exp=!R.exp;e.currentTarget.classList.toggle('on',R.exp);sendRoom()};   $('#cntT').onclick=e=>{R.cnt=R.cnt===false;cntOn=R.cnt;store('cel_cnt',cntOn?'1':'0');e.currentTarget.classList.toggle('on',R.cnt);sendRoom()};
+  $('#expT').onclick=e=>{R.exp=!R.exp;sendRoom();renderRoom()};   $('#cntT').onclick=e=>{R.cnt=R.cnt===false;cntOn=R.cnt;store('cel_cnt',cntOn?'1':'0');e.currentTarget.classList.toggle('on',R.cnt);sendRoom()};
   $('#addai').onclick=()=>{
     const used=R.players.map(p=>p.name);
     const nm='AI '+(AI_NAMES.find(n=>!used.includes('AI '+n))||R.players.length);
@@ -3125,7 +3197,7 @@ function showCounter(){
     <p class="muted" style="margin:2px 0 8px">큰 숫자 = 아직 안 나온 장수 / 전체. 누르면 카드 설명을 볼 수 있어요.</p>
     <h3>점수 카드 <span class="muted">섬별 남은 수</span></h3>
     <div class="igrid">${CITIES.map((c,k)=>{const comp={};c.cards.forEach(v=>comp[v]=(comp[v]||0)+1);return `<div class="itile"><div class="in">${k+1}섬 · ${c.label}</div><div class="cb">${G.cities[k].pile.length}<small>/${c.cards.length}</small></div><div class="comp">${Object.entries(comp).map(([v,n])=>v==='S'?'🔭':`${v}×${n}`).join(' · ')}</div></div>`}).join('')}
-    <div class="itile click" id="spyrow" style="cursor:pointer;background:#f3f0ff"><div class="in">🔭 망원경</div><div class="cb">${spyLeft}<small>/4</small></div><div class="comp">1~4섬에 1장씩 · 2점</div></div></div>`);
+    <div class="itile click" id="spyrow" style="cursor:pointer;background:rgba(170,140,255,.15)"><div class="in">🔭 망원경</div><div class="cb">${spyLeft}<small>/4</small></div><div class="comp">1~4섬에 1장씩 · 2점</div></div></div>`);
   m.querySelectorAll('[data-r]').forEach(tr=>tr.onclick=()=>{const r=rowsUse[+tr.dataset.r];if(r.info)showCardInfo(r.info)});
   m.querySelector('#spyrow').onclick=()=>showCardInfo(SPY_INFO);
 }
