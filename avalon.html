@@ -930,7 +930,7 @@ function render(){
     return `<div class="pl ${cls}" data-pl="${i}" ${act}>${gs}${ph!=='end'?`<span class="ord ${V.leader===i?'cr':''}">${V.leader===i?'👑':(i-V.leader+V.n)%V.n+1}</span>`:''}<div class="r1"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${tag}<span class="sh">${team.includes(i)?'🛡':''}</span><span class="vt ${lastVote&&!hv?'pop':''}">${vt}</span></div></div>`}).join('');
   // 가운데 안내
   let mid='';const L=esc(pname(V.leader));
-  if(UI.qcards)mid=`<div class="qcards">${UI.qcards.map(x=>`<span class="qc ${x.open?x.c+' flip':''}">${x.open?(x.c==='S'?'✓':'✕'):''}</span>`).join('')}</div><div class="msg">${UI.qmsg||''}</div>`;
+  if(UI.qcards)mid=`<div class="qcards">${UI.qcards.map(x=>`<span class="qc ${x.open?x.c+(x.fresh?' flip':''):''}">${x.open?(x.c==='S'?'✓':'✕'):''}</span>`).join('')}</div><div class="msg">${UI.qmsg||''}</div>`;
   else if(ph==='night')mid=`<div class="msg">밤이 되었습니다<small>아래 <b>역할 보기</b>를 꾹 눌러 내 역할을 확인하세요</small></div>`;
   else if(ph==='team')mid=`<div class="msg">${V.quest+1}번째 원정 · <b style="color:var(--gold)">${sz}명</b><small>${V.leader===ME?'원정대를 고르세요. 이름을 눌러 넣고 뺍니다':`대표 ${L}님이 원정대를 고르는 중… (${sel.length}/${sz})`}</small></div>`;
   else if(ph==='vote')mid=`<div class="msg">${L}님의 원정대에 찬성합니까?<small>과반이 찬성해야 원정을 떠납니다</small></div>`;
@@ -1048,8 +1048,8 @@ function step(){
   if(e.k==='team'){applyEv(V,e);render();setTimeout(step,300*F());return}
   if(e.k==='result'){
     const cards=shuffle(e.team.map((_,i)=>i<e.fails?'F':'S')).map(c=>({c,open:false}));UI.qcards=cards;UI.qmsg='';render();sfx('flip');
-    let i=0;const open=()=>{if(i<cards.length){cards[i].open=true;i++;sfx('tap');render();setTimeout(open,380*F());return}
-      UI.qmsg=e.ok?`<b style="color:#8fc4ff">원정 성공!</b>${e.fails?`<small>실패 ${e.fails}장 (2장 필요)</small>`:''}`:`<b style="color:#ff8a7a">원정 실패</b><small>실패 카드 ${e.fails}장</small>`;
+    let i=0;const open=()=>{if(i<cards.length){cards.forEach(c=>c.fresh=false);cards[i].open=true;cards[i].fresh=true;i++;sfx('tap');render();setTimeout(open,380*F());return}
+      cards.forEach(c=>c.fresh=false);UI.qmsg=e.ok?`<b style="color:#8fc4ff">원정 성공!</b>${e.fails?`<small>실패 ${e.fails}장 (2장 필요)</small>`:''}`:`<b style="color:#ff8a7a">원정 실패</b><small>실패 카드 ${e.fails}장</small>`;
       applyEv(V,e);render();sfx(e.ok?'win':'dis');if(!e.ok)vib([150,60,150]);
       setTimeout(()=>{UI.qcards=null;UI.qmsg='';step()},1500*F())};
     setTimeout(open,600*F());return}
