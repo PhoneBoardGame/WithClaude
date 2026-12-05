@@ -606,9 +606,9 @@ const PXM=(()=>{
 <script>
 const BUILD='web';
 /* ===================== 코드네임 규칙 =====================
-   4~8명, 빨강·파랑 두 팀. 팀마다 스파이마스터 1명(정답 지도를 봄)과 요원들.
+   4~8명, 빨강·파랑 두 팀. 팀마다 정보원 1명(정답 지도를 봄)과 요원들.
    단어 25개: 먼저 하는 팀 9, 다른 팀 8, 시민 7, 암살자 1.
-   스파이마스터가 단서(한 단어 + 숫자)를 주면 요원들이 숫자+1번까지 단어를 고름.
+   정보원이 단서(한 단어 + 숫자)를 주면 요원들이 숫자+1번까지 단어를 고름.
    우리 팀 단어면 계속, 시민·상대 팀 단어면 차례 끝, 암살자면 즉시 패배. 우리 단어를 먼저 다 찾으면 승리. */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const BANK=`사과:과일,빨강,나무,둥근,단맛|바나나:과일,노랑,단맛|딸기:과일,빨강,단맛,여름|수박:과일,여름,초록,둥근|포도:과일,단맛,둥근|레몬:과일,노랑|귤:과일,겨울,둥근,노랑
@@ -654,7 +654,7 @@ function switchTurn(G){G.turn=OTH(G.turn);G.phase='clue';G.clue=null;G.sel=null;
 function act(G,p,a){
   const P=G.players[p];if(!P)return '알 수 없는 플레이어';if(G.phase==='end')return '게임이 끝났습니다';
   if(P.team!==G.turn)return '상대 팀 차례입니다';
-  if(a.t==='clue'){if(G.phase!=='clue')return '지금은 단서를 줄 수 없습니다';if(!P.spy)return '스파이마스터만 단서를 줍니다';
+  if(a.t==='clue'){if(G.phase!=='clue')return '지금은 단서를 줄 수 없습니다';if(!P.spy)return '정보원만 단서를 줍니다';
     const w=String(a.w||'').trim().slice(0,12),k=a.k|0;if(!w)return '단서를 입력하세요';if(!(k>=1&&k<=9))return '숫자는 1~9';
     if(G.words.some(x=>!x.up&&x.w===w))return '판 위의 단어는 단서로 쓸 수 없습니다';
     G.clue={w,k,left:k+1,got:0};G.phase='guess';G.sel=null;G.hist.push({t:G.turn,w,k,g:[]});addLog(G,{k:'clue',p,w,c:k,t:G.turn});return true}
@@ -670,7 +670,7 @@ function act(G,p,a){
   return '할 수 없는 행동';
 }
 /* ===================== AI =====================
-   단어마다 연상 태그가 있음. 스파이마스터는 우리 단어를 많이 묶고 위험 단어는 피하는 태그를 단서로,
+   단어마다 연상 태그가 있음. 정보원은 우리 단어를 많이 묶고 위험 단어는 피하는 태그를 단서로,
    요원은 단서 태그를 가진 단어를 고름. 어려움은 지난 단서에서 못 찾은 단어도 기억해 추가로 고름. */
 const BOTP=[{noise:.6,greed:1,err:.25},{noise:.2,greed:2,err:.06},{noise:.05,greed:3,err:0}];
 function botClue(G,p,lvOver){
@@ -766,10 +766,10 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,60,120,180].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s/60+'분':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${qr?'':`<div class="opt" style="display:block"><div class="ol"><b>내 역할</b><span>나는 빨강 팀입니다. 나머지는 번갈아 팀을 나눕니다.</span></div><div class="segs"><button data-a="myrole" data-v="0" class="${CFG.spy?'':'on'}">🔎 요원</button><button data-a="myrole" data-v="1" class="${CFG.spy?'on':''}">👁 스파이마스터</button></div></div>`}${tlRow(CFG.tl,'tl')}</div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${qr?'':`<div class="opt" style="display:block"><div class="ol"><b>내 역할</b><span>나는 빨강 팀입니다. 나머지는 번갈아 팀을 나눕니다.</span></div><div class="segs"><button data-a="myrole" data-v="0" class="${CFG.spy?'':'on'}">🔎 요원</button><button data-a="myrole" data-v="1" class="${CFG.spy?'on':''}">👁 정보원</button></div></div>`}${tlRow(CFG.tl,'tl')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
-      <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다. 팀과 스파이마스터는 무작위로 정합니다.</p></div>`
+      <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다. 팀과 정보원은 무작위로 정합니다.</p></div>`
     :`<div class="card"><h3>참가자 <small>${n}명 · ${MINP}~${MAXP}명</small></h3>
     <div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag" style="color:${TC.R}">빨강</span></div>
     ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><span class="tag" style="color:${TC[i%2?'R':'B']}">${i%2?'빨강':'파랑'}</span>${lvHTML(CFG.lv[i],'lv',i)}<button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
@@ -800,16 +800,16 @@ function render(){
   const C=V.clue,T=TN[V.turn];
   let ban;
   if(V.phase==='end')ban=`<div style="color:${TC[V.winner]}">${TN[V.winner]} 팀 승리!<small>${esc(V.why)}</small></div>`;
-  else if(V.phase==='clue')ban=`<div><span style="color:${TC[V.turn]}">${T} 팀</span> 스파이마스터가 단서를 생각하는 중…</div>`;
+  else if(V.phase==='clue')ban=`<div><span style="color:${TC[V.turn]}">${T} 팀</span> 정보원이 단서를 생각하는 중…</div>`;
   else ban=`<div><span class="clue" style="background:${TC[V.turn]}">${esc(C.w)} · ${C.k}</span><small>${T} 팀 요원 차례 · 남은 고르기 ${C.left}번${C.got?` · ${C.got}개 고름`:''}</small></div>`;
   let ctl='',help='';
   if(V.phase==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(canClue){ctl=`<div class="acts2"><button class="go" data-a="clueui">💬 단서 주기</button></div>`;help='색이 보이는 지도에서 우리 팀 단어를 묶을 한 단어와 숫자를 고르세요'}
   else if(canGuess){const s=V.sel!=null?V.words[V.sel]:null;ctl=`<div class="acts2"><button data-a="pass" ${C.got?'':'disabled'}>턴 넘기기</button><button class="go" data-a="guess" ${s?'':'disabled'}>${s?`「${esc(s.w)}」 고르기`:'단어를 누르세요'}</button></div>`;help='단어를 누르면 우리 팀 모두에게 표시됩니다'}
-  else ctl=`<div class="waitp">${watch?'관전 중':V.turn!==myTeam?`${T} 팀 차례…`:V.phase==='clue'?'우리 팀 스파이마스터가 단서를 생각하는 중…':'우리 팀 요원이 고르는 중…'}</div>`;
+  else ctl=`<div class="waitp">${watch?'관전 중':V.turn!==myTeam?`${T} 팀 차례…`:V.phase==='clue'?'우리 팀 정보원이 단서를 생각하는 중…':'우리 팀 요원이 고르는 중…'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>코드네임</b> · 나는 <span style="color:${TC[myTeam]}">${TN[myTeam]}</span> ${M.spy?'스파이마스터':'요원'}</span>${hgHTML}<button class="ib" data-a="hist" aria-label="단서 기록" style="padding:0 7px;font-size:13px">📜</button></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>코드네임</b> · 나는 <span style="color:${TC[myTeam]}">${TN[myTeam]}</span> ${M.spy?'정보원':'요원'}</span>${hgHTML}<button class="ib" data-a="hist" aria-label="단서 기록" style="padding:0 7px;font-size:13px">📜</button></div>
    ${sb}
    <div class="mid" id="mid"><div class="ban">${ban}</div><div class="grid">${grid}</div></div>
    <div class="mine"><div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
@@ -818,7 +818,7 @@ function render(){
 }
 function rulesHTML(){
   return `<h4>목표</h4>빨강·파랑 두 팀이 겨룹니다. 25개 단어 중 <b>우리 팀 단어</b>를 먼저 모두 찾으면 승리합니다. 먼저 하는 팀은 9개, 다른 팀은 8개입니다.
-    <h4>스파이마스터</h4>팀마다 1명. 어느 단어가 어느 팀인지 <b>색으로 보입니다</b>. 차례가 오면 우리 팀 단어들을 묶는 <b>한 단어</b>와 <b>숫자</b>를 단서로 줍니다(판 위의 단어는 쓸 수 없음).
+    <h4>정보원</h4>팀마다 1명. 어느 단어가 어느 팀인지 <b>색으로 보입니다</b>. 차례가 오면 우리 팀 단어들을 묶는 <b>한 단어</b>와 <b>숫자</b>를 단서로 줍니다(판 위의 단어는 쓸 수 없음).
     <h4>요원</h4>단서를 보고 단어를 고릅니다. <b>숫자+1번</b>까지 고를 수 있습니다.<ul><li>우리 팀 단어: 계속 고를 수 있습니다.</li><li>시민(회색)·상대 팀 단어: 차례가 끝납니다.</li><li>💀 <b>암살자</b>: 고른 팀이 바로 집니다.</li></ul>
     <h4>AI와 함께</h4>AI는 단어마다 정해 둔 연상(동물·바다·빨강 같은 분류)으로 단서를 주고받습니다. AI 요원이 있는 팀에 단서를 줄 때는 그 분류 목록에서 고릅니다.`;
 }
@@ -963,7 +963,7 @@ function startGame(opts){
   opts=opts||{tl:CFG.tl};
   botT.forEach(clearTimeout);ANIM=null;UI={sheet:null,view:null};ME=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
-  // 나는 빨강, AI는 파랑·빨강 번갈아. 스파이마스터는 내 선택 + 각 팀 첫 AI
+  // 나는 빨강, AI는 파랑·빨강 번갈아. 정보원은 내 선택 + 각 팀 첫 AI
   const teams=names.map((_,i)=>({team:i===0?'R':(i%2?'B':'R'),spy:false}));
   if(CFG.spy)teams[0].spy=true;else{const r=teams.findIndex((t,i)=>i>0&&t.team==='R');teams[r].spy=true}
   teams[teams.findIndex(t=>t.team==='B')].spy=true;
