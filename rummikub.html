@@ -158,6 +158,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cc.c0{color:#d8322a}.cc.c1{color:#1e5bd8}.cc.c2{color:#1a1a1a}.cc.c3{color:#e8861a}.cc.j{color:#a040c0}
 .cc i{position:absolute;right:-3px;bottom:-4px;font-style:normal;font-size:9px;font-family:sans-serif;background:#1a2a30;color:#fff;border-radius:6px;padding:0 3px}
 .cc.k0{opacity:.25}.cc.k1 i{background:#a07010}
+
+.set .plus.ghost{visibility:hidden}
+.set .plus.no{display:inline-flex;align-items:center;justify-content:center;border-color:rgba(255,90,80,.6);background:rgba(255,80,60,.12);color:#ff6a5a;font-weight:900;font-size:13px}
+.set .plus{display:inline-flex;align-items:center;justify-content:center;flex:none}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -836,6 +840,12 @@ function _renderSetup(){
   ${rulesRow()}<div style="height:12px"></div>${people}${opts}
   <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🀄 게임 시작'}</button>${CPY}</div>`;
 }
+/* 묶음 끝 ＋ 칸: 자리는 늘 차지하고, 고른 타일을 붙여도 올바를 때만 켜짐 */
+function plusSlot(S,si){const W=UI.W;if(!W||!W.sel.length)return '<span class="plus ghost"></span>';
+  const all=[...W.hand,...W.table.flat()],pick=W.sel.map(id=>all.find(t=>t.id===id)).filter(Boolean);
+  const M=G.players[ME];let ok=!pick.some(t=>S.includes(t))&&validSet(S.concat(pick));
+  if(!M.opened&&W.oldKeys.has(setKey(S)))ok=false;
+  return ok?`<button class="plus" data-a="set" data-i="${si}">＋</button>`:'<span class="plus no">✕</span>'}
 /* 내 차례 작업판 */
 function workInit(){const M=G.players[ME];UI.W={key:G.seq,table:G.table.map(s=>s.slice()),hand:M.hand.slice(),fromHand:new Set(M.hand.map(t=>t.id)),oldKeys:new Set(G.table.map(s=>s.map(t=>t.id).sort((a,b)=>a-b).join(','))),sel:[]}}
 const setKey=s=>s.map(t=>t.id).sort((a,b)=>a-b).join(',');
@@ -853,7 +863,7 @@ function render(){
     return `<div class="op ${V.cur===i&&V.phase!=='end'?'cur':''} ${V.phase==='end'&&V.winner===i?'won':''}" data-pl="${i}"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span><span class="hn"><i class="tb"></i>${hN(P)}</span>${P.opened?'':'<span class="np">등록 전</span>'}</div>`}).join('');
   const table=W?W.table:V.table;
   const sets=table.map((s,si)=>{const ok=validSet(s),ts=ok?sortSet(s):s;
-    return `<div class="set ${ok?'':'bad'}" data-a="set" data-i="${si}">${ts.map(t=>tileHTML(t,[sel.has(t.id)?'sel':'',W&&W.fromHand.has(t.id)?'mine':'',fresh.has(t.id)?'new':''].join(' '),W?undefined:false)).join('')}${W&&W.sel.length?`<button class="plus" data-a="set" data-i="${si}">＋</button>`:''}</div>`}).join('');
+    return `<div class="set ${ok?'':'bad'}" data-a="set" data-i="${si}">${ts.map(t=>tileHTML(t,[sel.has(t.id)?'sel':'',W&&W.fromHand.has(t.id)?'mine':'',fresh.has(t.id)?'new':''].join(' '),W?undefined:false)).join('')}${plusSlot(s,si)}</div>`}).join('');
   const hand=sortHand(W?W.hand:M.hand);
   const st=W?workStat():null;
   let ctl='',help='';
