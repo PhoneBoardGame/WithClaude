@@ -99,20 +99,40 @@ button{font:inherit;color:inherit;cursor:pointer}
 .waitp{text-align:center;font-size:13px;padding:11px;border-radius:14px;background:rgba(0,0,0,.22);color:var(--mute);min-height:46px;display:flex;align-items:center;justify-content:center;gap:6px;line-height:1.4}
 .logo h1{color:#ffd9a0;text-shadow:0 0 14px rgba(255,140,60,.55),0 2px 0 #3a1404}
 .logo .em{font-size:50px;margin-bottom:6px}
-/* 플레이어 */
-.pls{flex:0 0 auto;display:flex;flex-direction:column;gap:3px;padding:2px 8px 4px}
-.pl{position:relative;border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:3px 7px;min-height:42px;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;min-width:0;cursor:pointer;transition:opacity .2s}
+/* 플레이어 (원형) */
+.ring{position:relative;flex:1 1 auto;min-height:0;margin:0 2px}
+.ring .center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:5px;width:46%;z-index:1}
+.ring .center .table{width:100%}
+.ring .center .store{width:220px}
+.pl{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;cursor:pointer;z-index:2}
+.pl .nd{position:relative;width:46px;height:46px;border-radius:50%;background:rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.pl .nd .chi{font-size:24px}
+.pl .nd .rb{position:absolute;left:-6px;top:-6px;width:20px;height:20px;font-size:11px}
+.pl .nd .ds{position:absolute;right:-8px;bottom:-6px;font-size:10px;padding:0 4px}
+.pl .inf{display:flex;flex-direction:column;gap:1px;line-height:1.2;min-width:0;max-width:100px;background:rgba(0,0,0,.28);border-radius:9px;padding:3px 6px}
+.pl .inf b,.pl .inf small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .inf small{font-size:9.5px;color:var(--mute);font-weight:700}
+.pl .rw{display:flex;gap:3px;align-items:center;flex-wrap:wrap}
+.pl.left{flex-direction:row-reverse}.pl.left .inf{align-items:flex-end;text-align:right}
+.pl.left{transform:translate(calc(-100% + 23px),-50%)}.pl.right{transform:translate(-23px,-50%)}
+.pl.up{flex-direction:column-reverse;transform:translate(-50%,calc(-100% + 23px))}.pl.up .inf,.pl.down .inf{align-items:center;text-align:center}
+.pl.down{flex-direction:column;transform:translate(-50%,-23px)}
+.pl.me .inf{background:none;padding:0}
+.pl.me .nd{border-color:rgba(110,231,255,.7)}
+.pl.cur .nd{border-color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.6)}
+.pl.resp .nd{border-color:#ff8a5a;box-shadow:0 0 10px rgba(255,120,60,.6)}
+.pl.dead{opacity:.4}
+.pl.tgt .nd{border-color:#ff5a3a;background:rgba(255,80,50,.3);animation:tg 1s ease-in-out infinite}
+@keyframes tg{50%{box-shadow:0 0 12px rgba(255,80,50,.8)}}
+.pl.no{opacity:.35}
+.pl.plf .nd{animation:pfl .7s ease}.pl.plh .nd,.mine.plh{animation:plh .6s ease}
+@keyframes pfl{30%{background:rgba(255,230,150,.45)}}
+@keyframes plh{20%,60%{background:rgba(255,60,40,.55);transform:translateX(-3px)}40%{transform:translateX(3px)}}
+.hn{color:var(--mute)}
+.ds{border-radius:7px;background:rgba(40,30,20,.9);color:var(--mute)}
+.ds.in{background:#a8401a;color:#ffe2cc}
 .rb{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex:0 0 auto;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
 .rb.q{background:rgba(255,255,255,.12);color:var(--mute);font-weight:900}
-.pl .chi{font-size:20px;flex:0 0 auto}
-.pl .nm{width:74px;flex:0 0 auto;display:flex;flex-direction:column;line-height:1.2;min-width:0}
-.pl .nm b,.pl .nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .nm small{font-size:10px;color:var(--mute);font-weight:700}
-.pl .mid2{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
-.pl .rt{display:flex;flex-direction:column;align-items:flex-end;gap:1px;flex:0 0 auto;font-size:11.5px}
-.hn{color:var(--mute)}
-.ds{padding:0 5px;border-radius:7px;background:rgba(255,255,255,.08);color:var(--mute)}
-.ds.in{background:rgba(255,120,60,.3);color:#ffd2b0}
 .hp{display:inline-flex;gap:2px}
 .hp i{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.15);display:inline-block}
 .hp i.on{background:#ff5a4a;box-shadow:0 0 4px rgba(255,90,70,.7)}
@@ -122,15 +142,6 @@ button{font:inherit;color:inherit;cursor:pointer}
 .eqc.bad{background:rgba(220,60,40,.35)}
 .eqc small{font-size:10px;font-weight:700;margin-left:2px}
 .rip{font-size:11px;color:var(--mute)}
-.pl.cur{border-color:var(--gold);background:rgba(255,210,63,.13)}
-.pl.resp{border-color:#ff8a5a;box-shadow:0 0 8px rgba(255,120,60,.45)}
-.pl.dead{opacity:.4}
-.pl.tgt{border-color:#ff5a3a;background:rgba(255,80,50,.2);animation:tg 1s ease-in-out infinite}
-@keyframes tg{50%{box-shadow:0 0 10px rgba(255,80,50,.7)}}
-.pl.no{opacity:.35}
-.pl.plf{animation:pfl .7s ease}.pl.plh,.mine.plh{animation:plh .6s ease}
-@keyframes pfl{30%{background:rgba(255,230,150,.35)}}
-@keyframes plh{20%,60%{background:rgba(255,60,40,.45);transform:translateX(-3px)}40%{transform:translateX(3px)}}
 /* 가운데 */
 .mid{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;gap:6px;padding:2px 8px;position:relative;overflow:hidden}
 .ban{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px;border-radius:12px;background:rgba(0,0,0,.25);font-size:14px;font-weight:800;min-height:44px;text-align:center}
@@ -1049,13 +1060,15 @@ function render(){
   const tg=myTurn&&V.step==='play'&&needsTarget(M,selC)?targetsFor(V,selC):[];
   // 다른 플레이어 (자리 순서대로, 내 다음 사람부터)
   const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
-  const pls=seats.map(i=>{const P=V.players[i],r=roleOf(V,i),d=P.alive&&M.alive?dist(V,ME,i):null;
-    const cls=[V.cur===i&&V.phase!=='end'?'cur':'',V.pend&&V.pend.who===i?'resp':'',P.alive?'':'dead',tg.includes(i)?'tgt':'',UI.sel!=null&&needsTarget(M,selC)&&!tg.includes(i)?'no':''].join(' ');
-    const rb=r?`<span class="rb" style="background:${RO[r].c}">${RO[r].i}</span>`:`<span class="rb q">?</span>`;
-    return `<div class="pl ${cls}" data-pl="${i}" data-a="${tg.includes(i)?'tgt':'pinfo'}" data-i="${i}">
-      ${rb}<span class="chi">${CHR[P.ch].i}</span><span class="nm"><b>${P.ai?'🤖':''}${esc(P.name)}</b><small>${CHR[P.ch].n}</small></span>
-      <span class="mid2">${P.alive?hearts(P.hp,P.max):`<span class="rip">${RO[P.role].i} ${RO[P.role].n}</span>`}<span class="eqs">${eqChips(P)}</span></span>
-      <span class="rt">${P.alive?`<span class="hn">🂠${P.handN!=null?P.handN:(P.hand||[]).length}</span>${d!=null?`<span class="ds ${d<=range(M)?'in':''}">↔${d}</span>`:''}`:''}</span></div>`}).join('');
+  // 원형 자리: 나를 아래쪽에 두고 자리 순서대로 시계 방향. 짝수 인원이면 꼭짓점이 좌우로 오게 반 칸 돌림
+  const N=V.n,base=Math.PI/2+(N%2===0?Math.PI/N:0);
+  const seat=k=>{const ang=base+2*Math.PI*k/N,cx=Math.cos(ang),cy=Math.sin(ang);const side=Math.abs(cx)<.25?(cy<0?'up':'down'):(cx<0?'left':'right');return {x:50+cx*28,y:50+cy*40,side}};
+  const pls=[...Array(N).keys()].map(k=>{const i=(ME+k)%N,P=V.players[i],r=roleOf(V,i),d=P.alive&&M.alive&&i!==ME?dist(V,ME,i):null,st=seat(k);
+    const cls=[V.cur===i&&V.phase!=='end'?'cur':'',V.pend&&V.pend.who===i?'resp':'',P.alive?'':'dead',tg.includes(i)?'tgt':'',UI.sel!=null&&needsTarget(M,selC)&&!tg.includes(i)&&i!==ME?'no':'',i===ME?'me':'',st.side].join(' ');
+    const rb=i===ME&&r!=='S'&&V.phase!=='end'&&P.alive?`<span class="rb q">🎭</span>`:r?`<span class="rb" style="background:${RO[r].c}">${RO[r].i}</span>`:`<span class="rb q">?</span>`;
+    const node=`<div class="nd">${rb}<span class="chi">${CHR[P.ch].i}</span>${d!=null?`<span class="ds ${d<=range(M)?'in':''}">↔${d}</span>`:''}</div>`;
+    const info=i===ME?`<div class="inf"><b>나</b></div>`:`<div class="inf"><b>${P.ai?'🤖':''}${esc(P.name)}</b><small>${CHR[P.ch].n}</small>${P.alive?hearts(P.hp,P.max):`<span class="rip">${RO[P.role].i} ${RO[P.role].n}</span>`}<span class="rw">${P.alive?`<span class="hn">🂠${hN(P)}</span>`:''}<span class="eqs">${eqChips(P)}</span></span></div>`;
+    return `<div class="pl ${cls}" style="left:${st.x}%;top:${st.y}%" data-pl="${i}" data-a="${tg.includes(i)?'tgt':'pinfo'}" data-i="${i}">${node}${info}</div>`}).join('');
   // 가운데
   const top=V.disc[V.disc.length-1];
   let ban='';const cur=V.players[V.cur];
@@ -1095,13 +1108,12 @@ function render(){
   const myR=M.role;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>뱅!</b> · ${V.players.filter(P=>P.alive).length}/${V.n}명</span>${hgHTML}</div>
-   <div class="pls">${pls}</div>
-   <div class="mid" id="mid"><div class="ban">${ban}</div>${table}${store}${kit}<div class="peekc"><div class="rcard" style="background:linear-gradient(160deg,${RO[myR].c},#1a0c05)"><div class="ic">${RO[myR].i}</div><h3>${RO[myR].n}</h3><p>${ROLED[myR]}</p></div></div></div>
+   <div class="mid" id="mid"><div class="ban">${ban}</div><div class="ring">${pls}<div class="center">${table}${store}${kit}</div></div><div class="peekc"><div class="rcard" style="background:linear-gradient(160deg,${RO[myR].c},#1a0c05)"><div class="ic">${RO[myR].i}</div><h3>${RO[myR].n}</h3><p>${ROLED[myR]}</p></div></div></div>
    <div class="mine ${V.cur===ME&&V.phase!=='end'?'my':''} ${V.pend&&V.pend.who===ME?'resp':''}">
-     <div class="myh">${myR==='S'?`<span class="rolechip sh">⭐ 보안관</span>`:`<button class="rolechip" id="roleBtn">🎭 꾹 눌러 역할 보기</button>`}
+     <div class="myh">${myR==='S'?`<span class="rolechip sh">⭐ 보안관</span>`:`<button class="rolechip" id="roleBtn">🎭 역할 확인</button>`}
        <button class="mych" data-a="pinfo" data-i="${ME}">${CHR[M.ch].i} ${CHR[M.ch].n}</button>${M.alive?hearts(M.hp,M.max):'<span class="rip">쓰러짐</span>'}<span class="eqs me">${eqChips(M,true)}</span><span class="rg">🎯${range(M)}</span></div>
      <div class="hand">${hand||'<span class="empty">카드 없음</span>'}</div>
-     <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
+     <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&['end'].includes(UI.sheet.k)&&!$('#sheet'))drawSheet(true);
   const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},off=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,off));rb.addEventListener('contextmenu',e=>e.preventDefault())}
   hgTick();
@@ -1129,7 +1141,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${CHR[P.ch].i} ${esc(pname(i))}</h2>
       <p class="sh-sub">${r&&(i!==ME||r==='S'||V.phase==='end'||!P.alive)?`${RO[r].i} ${RO[r].n} · `:''}${CHR[P.ch].n} · 체력 ${P.hp}/${P.max}${i!==ME&&P.alive&&V.players[ME].alive?` · 나와의 거리 ${dist(V,ME,i)}`:''}</p>
       <div class="kl">${CHR[P.ch].d}</div>
-      ${P.eq.length?`<h4 style="margin:10px 0 4px">놓인 카드</h4>${P.eq.map(c=>`<div class="hrow">${CD[c.k].i} <b>${CD[c.k].n}</b> — ${CD[c.k].d}</div>`).join('')}`:''}
+      ${P.eq.length?`<h4 style="margin:10px 0 4px">적용 중인 카드·효과</h4>${P.eq.map(c=>`<div class="hrow">${CD[c.k].i} <b>${CD[c.k].n}</b> — ${CD[c.k].d}</div>`).join('')}`:''}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='cinfo'){const c=UI.sheet.d;center=true;h=`<div class="sheet" style="text-align:center"><div style="font-size:46px">${CD[c].i}</div><h2 style="justify-content:center">${CD[c].n}</h2><p class="sh-sub">${CD[c].d}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pick'){const {to}=UI.sheet.d,T=V.players[to];center=true;
