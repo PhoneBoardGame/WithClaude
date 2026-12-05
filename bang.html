@@ -212,6 +212,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rb.gs{background:rgba(0,0,0,.55);border:2px dashed;box-shadow:none}
 .mrow{display:flex;gap:6px;flex-wrap:wrap}.mrow button{flex:1;padding:9px 4px;border-radius:10px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font-weight:800;font-size:13px}
 .mrow button.on{border-color:var(--c);background:color-mix(in srgb,var(--c) 35%,transparent)}
+.sheet.intro{max-height:86vh;overflow-y:auto}
+.ilist{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.icard{display:flex;align-items:flex-start;gap:8px;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px;position:relative}
+.icard.me{box-shadow:inset 0 0 0 1.5px rgba(110,231,255,.7)}
+.icard .io{font-size:11px;font-weight:900;color:var(--mute);width:14px;padding-top:6px}
+.icard .ii{font-size:28px;line-height:1}
+.icard .it{flex:1;min-width:0}.icard .it b{font-size:14px}.icard .it small{display:block;font-size:11px;color:var(--mute);font-weight:700}
+.icard .it p{margin:3px 0 0;font-size:12px;line-height:1.35}
+.icard .ok{position:absolute;right:10px;top:8px;color:#7be07b;font-weight:900}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -711,6 +720,7 @@ function newGame(names,ais,opts,lvs){
     players:names.map((nm,i)=>{const ch=chs[i],hp=CHR[ch].hp+(roles[i]==='S'?1:0);return {name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,role:roles[i],ch,hp,max:hp,hand:[],eq:[],alive:true}})};
   G.sheriff=roles.indexOf('S');
   G.players.forEach(P=>{for(let j=0;j<P.hp;j++)P.hand.push(draw1(G))});
+  G.intro=G.players.map(P=>P.ai);
   addLog(G,{k:'start'});startTurn(G,G.sheriff);return G;
 }
 function draw1(G){if(!G.deck.length){if(!G.disc.length)return null;const top=G.disc.pop();G.deck=shuffle(G.disc);G.disc=[top];addLog(G,{k:'reshuffle'})}return G.deck.pop()}
@@ -809,6 +819,8 @@ const isMissLike=(P,c)=>c.k==='missed'||(P.ch==='calamity'&&c.k==='bang');
 function act(G,p,a){const r=act0(G,p,a);if(r===true&&G.phase==='turn'&&!G.pend&&!G.players[G.cur].alive){G.step='play';G.kit=null;startTurn(G,nextAlive(G,G.cur))}return r}
 function act0(G,p,a){
   const P=G.players[p];if(!P)return '알 수 없는 플레이어';if(G.phase==='end')return '게임이 끝났습니다';if(!P.alive)return '이미 쓰러졌습니다';
+  if(G.intro){if(a.t!=='ready')return '모두 인물을 확인할 때까지 기다려 주세요';G.intro[p]=true;addLog(G,{k:'ready',p});if(G.intro.every(x=>x))G.intro=null;return true}
+  if(a.t==='ready')return true;
   if(G.pend){const x=G.pend;if(x.who!==p)return '응답을 기다리는 중입니다';return respond(G,p,a,x)}
   if(G.cur!==p)return '내 차례가 아닙니다';
   if(G.step==='draw'){if(a.t!=='draw')return '먼저 카드를 뽑으세요';drawPhase(G,p,a);suzy(G,p);return true}
@@ -1124,6 +1136,8 @@ function render(){
      <div class="hand">${hand||'<span class="empty">카드 없음</span>'}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&['end'].includes(UI.sheet.k)&&!$('#sheet'))drawSheet(true);
+  if(V.intro&&!watch){if(!UI.sheet||UI.sheet.k!=='intro')openSheet('intro');else drawSheet(true)}
+  else if(UI.sheet&&UI.sheet.k==='intro')closeSheet();
   const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},off=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,off));rb.addEventListener('contextmenu',e=>e.preventDefault())}
   hgTick();
 }
@@ -1153,6 +1167,10 @@ function drawSheet(keep){
       ${i!==ME&&!(r&&(r==='S'||V.phase==='end'||!P.alive))?`<h4 style="margin:10px 0 4px">예상 역할</h4><div class="mrow">${['D','O','R'].map(x=>`<button class="${UI.memo&&UI.memo[i]===x?'on':''}" data-a="memo" data-i="${i}" data-r="${x}" style="--c:${RO[x].c}">${RO[x].i} ${RO[x].n}</button>`).join('')}</div>`:''}
       ${P.eq.length?`<h4 style="margin:10px 0 4px">적용 중인 카드·효과</h4>${P.eq.map(c=>`<div class="hrow">${CD[c.k].i} <b>${CD[c.k].n}</b> — ${CD[c.k].d}</div>`).join('')}`:''}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='intro'){center=true;const ord=[...Array(V.n).keys()].map(k=>(V.sheriff+k)%V.n),done=V.intro?V.intro.filter(x=>x).length:V.n,mine=!V.intro||V.intro[ME];
+    h=`<div class="sheet intro"><h2 style="justify-content:center">🤠 이번 판의 인물</h2><p class="sh-sub" style="text-align:center">보안관부터 차례 순서입니다.</p>
+      <div class="ilist">${ord.map((i,k)=>{const P=V.players[i];return `<div class="icard ${i===ME?'me':''}"><span class="io">${k+1}</span><span class="ii">${CHR[P.ch].i}</span><div class="it"><b>${i===ME?'나':esc(pname(i))}${i===V.sheriff?' <span class="srb">⭐ 보안관</span>':''}</b><small>${CHR[P.ch].n} · ❤️${P.max}</small><p>${CHR[P.ch].d}</p></div>${V.intro&&V.intro[i]?'<span class="ok">✓</span>':''}</div>`}).join('')}</div>
+      ${mine?`<p class="sh-sub" style="text-align:center;margin:10px 0 0">다른 플레이어를 기다리는 중… (${done}/${V.n})</p>`:`<div class="acts"><button class="pri" data-a="ready">확인 완료 (${done}/${V.n})</button></div>`}</div>`}
   else if(k==='cinfo'){const c=UI.sheet.d;center=true;h=`<div class="sheet" style="text-align:center"><div style="font-size:46px">${CD[c].i}</div><h2 style="justify-content:center">${CD[c].n}</h2><p class="sh-sub">${CD[c].d}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pick'){const {to}=UI.sheet.d,T=V.players[to];center=true;
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${esc(pname(to))}의 카드</h2><p class="sh-sub">놓인 카드를 고르거나, 손패에서 무작위로 고릅니다.</p>
@@ -1185,6 +1203,7 @@ function evText(e){const N=p=>esc(pname(p)),J=p=>p===ME?'':'님';
   switch(e.k){
     case 'turn':return [`${CHR[(G).players[e.p].ch].i} ${N(e.p)}${J(e.p)}의 차례`,'',650];
     case 'draw':return null;
+    case 'ready':return null;
     case 'check':return [`판정: ${cardTxt(e.c)}${e.b?`<small>(다른 1장: ${RANKS[e.b.r]}${SUITS[e.b.s]})</small>`:''}<br><small>${e.what==='barrel'?'🛢️ 술통':e.what==='jail'?'⛓️ 감옥':'🧨 다이너마이트'} → ${e.what==='dyna'?(e.ok?'터짐!':'안 터짐'):e.ok?'성공':'실패'}</small>`,e.what==='dyna'?(e.ok?'red':''):e.ok?'blue':'red',1200];
     case 'boom':return [`🧨 쾅! ${N(e.p)} 체력 −3`,'red',1200];
     case 'dynapass':return [`🧨 다이너마이트가 ${N(e.q)}에게 넘어갑니다`,'',900];
@@ -1246,14 +1265,14 @@ function afterChange(prev){setDeadline();saveG();fxFrom(prev);schedule();if(NET)
 const actor=()=>G.phase==='end'?null:G.pend?G.pend.who:G.cur;
 function setDeadline(){
   if(!G||!isHost())return;const a=actor();
-  if(!G.opts.tl||a==null||G.players[a].ai){G.deadline=null;return}
+  if(!G.opts.tl||a==null||G.players[a].ai||G.intro){G.deadline=null;return}
   const k=G.seq+':'+a;if(G.dlKey!==k){G.dlKey=k;G.deadline=Date.now()+G.opts.tl*1000}
 }
 function botDo(a,lv){let x=botAct(G,a,lv);if(x&&doAct(a,x))return;x=botAct(G,a,1);if(x&&doAct(a,x))return;doAct(a,G.pend?{t:'resp',ids:[]}:G.step==='discard'?{t:'discard',ids:G.players[a].hand.slice(0,G.players[a].hand.length-Math.max(0,G.players[a].hp)).map(c=>c.id)}:{t:'end'})}
 function schedule(){
   if(!G||!isHost()){botT.forEach(clearTimeout);botT=[];return}
   botT.forEach(clearTimeout);botT=[];
-  if(ANIM||G.phase==='end')return;
+  if(ANIM||G.phase==='end'||G.intro)return;
   const a=actor();if(a==null||!G.players[a].ai)return;
   const fast=window.BOT_FAST?.03:1,s=G.seq;
   botT.push(setTimeout(()=>{if(!G||G.seq!==s||ANIM)return;botDo(a)},(G.pend?600+Math.random()*500:650+Math.random()*600)*fast));
@@ -1272,7 +1291,7 @@ function hgTick(){
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a;
-  if(a==='dimx'){if(e.target===b&&UI.sheet&&UI.sheet.k!=='end'){closeSheet();if(G)render()}return}
+  if(a==='dimx'){if(e.target===b&&UI.sheet&&!['end','intro'].includes(UI.sheet.k)){closeSheet();if(G)render()}return}
   sfx('tap');
   if(NET&&netClick(a,b))return;
   const live=G&&!(NET&&NET.watch)&&!ANIM&&G.phase!=='end',M=G&&G.players[ME];
@@ -1291,11 +1310,12 @@ document.addEventListener('click',e=>{
   case 'rules':openSheet('rules');break;
   case 'count':openSheet('count');break;
   case 'pinfo':openSheet('pinfo',+b.dataset.i);break;
+  case 'ready':doAct(ME,{t:'ready'});break;
   case 'memo':{UI.memo=UI.memo||{};const i=+b.dataset.i,x=b.dataset.r;UI.memo[i]=UI.memo[i]===x?null:x;render();drawSheet(true);break}
   case 'cinfo':openSheet('cinfo',b.dataset.k);break;
   case 'eqi':e.stopPropagation();openSheet('cinfo',b.dataset.k);break;
   case 'showend':openSheet('end');break;
-  case 'sheetx':closeSheet();break;
+  case 'sheetx':closeSheet();if(G&&G.intro)render();break;
   case 'menu':pxMenu();break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
@@ -1448,7 +1468,7 @@ function hostOnMsg(d){
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
   if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
-    const ok=['play','end','discard','sid','draw','kit','pick','resp'];if(ok.includes(a.t))doAct(seat,{t:a.t,id:a.id==null?undefined:a.id|0,to:a.to==null?undefined:a.to|0,tc:a.tc==null?undefined:a.tc|0,as:a.as==='bang'?'bang':undefined,from:a.from==null?undefined:a.from|0,disc:!!a.disc,ids:Array.isArray(a.ids)?a.ids.map(x=>x|0):[]})}
+    const ok=['ready','play','end','discard','sid','draw','kit','pick','resp'];if(ok.includes(a.t))doAct(seat,{t:a.t,id:a.id==null?undefined:a.id|0,to:a.to==null?undefined:a.to|0,tc:a.tc==null?undefined:a.tc|0,as:a.as==='bang'?'bang':undefined,from:a.from==null?undefined:a.from|0,disc:!!a.disc,ids:Array.isArray(a.ids)?a.ids.map(x=>x|0):[]})}
 }
 function netStart(opts){
   if(NET.role!=='host')return;
