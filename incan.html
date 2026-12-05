@@ -181,6 +181,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hr .cl{display:flex;gap:3px}.hr .cl i{width:14px;height:18px;border-radius:3px;background:#a04030}
 .hr .cl i.out{opacity:.3}.hr .cl i.rm{background:#1e130a;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.25)}
 .hr b{min-width:34px;text-align:right}
+svg.iic{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;overflow:visible}.cd.h svg.iic{width:1.35em;height:1.35em}.cd.a svg.iic{width:1.2em;height:1.2em}
+.cd.g small svg.iic{width:1.6em;height:1.6em}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -799,6 +801,21 @@ function botDec(G,p,lvOver){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={setTune,newGame,act,botDec,deckInfo,rankOf,inPl,HZ,HZI};
 
+/* ---------- 잉카의 황금 그림: 함정 5종, 보석, 유물, 텐트 ---------- */
+const INCART={
+h0:`<path d="M10 50 Q4 40 14 36 Q26 32 30 40 Q34 48 46 44 Q56 40 52 30 Q50 22 40 22" stroke="#4a9a3a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M10 50 Q4 40 14 36 Q26 32 30 40 Q34 48 46 44 Q56 40 52 30" stroke="#8ad050" stroke-width="2" fill="none" stroke-dasharray="3 4"/><ellipse cx="36" cy="20" rx="9" ry="7" fill="#5aaa3a"/><circle cx="33" cy="17" r="2" fill="#ffe040"/><circle cx="39" cy="17" r="2" fill="#ffe040"/><ellipse cx="33" cy="17" rx=".6" ry="1.6" fill="#111"/><ellipse cx="39" cy="17" rx=".6" ry="1.6" fill="#111"/><path d="M36 26 v5 l-2 3 M36 31 l2 3" stroke="#e03040" stroke-width="1.4" fill="none"/>`,
+h1:`<path d="M32 2 V18" stroke="#ddd" stroke-width="1"/><g stroke="#2a1a1a" stroke-width="3" stroke-linecap="round" fill="none"><path d="M26 30 Q12 20 6 28 M26 34 Q10 34 4 44 M28 38 Q16 46 14 58 M30 40 Q26 50 26 60 M38 30 Q52 20 58 28 M38 34 Q54 34 60 44 M36 38 Q48 46 50 58 M34 40 Q38 50 38 60"/></g><ellipse cx="32" cy="42" rx="11" ry="10" fill="#3a2020"/><path d="M28 40 L32 46 L36 40 L32 36Z" fill="#e03030"/><circle cx="32" cy="27" r="9" fill="#4a2a2a"/><circle cx="28.5" cy="26" r="2.4" fill="#ff5040"/><circle cx="35.5" cy="26" r="2.4" fill="#ff5040"/><circle cx="31" cy="30" r="1.2" fill="#ff5040"/><circle cx="33" cy="30" r="1.2" fill="#ff5040"/>`,
+h2:`<path d="M20 60 V24 Q20 8 32 8 Q44 8 44 24 V60Z" fill="#d8ccb0"/>${[16,24,32,40,48,56].map((y,i)=>`<path d="M20 ${y} L44 ${y-4+(i%2)*6}" stroke="#a8987a" stroke-width="2"/>`).join('')}<rect x="24" y="18" width="16" height="6" fill="#2a1a10"/><circle cx="28" cy="21" r="2" fill="#80ff60"/><circle cx="36" cy="21" r="2" fill="#80ff60"/><path d="M44 34 L56 30 M20 34 L8 30" stroke="#d8ccb0" stroke-width="6" stroke-linecap="round"/><path d="M48 48 Q54 52 52 58" stroke="#c8bca0" stroke-width="2" fill="none"/>`,
+h3:`<path d="M32 4 Q42 18 40 26 Q48 20 46 12 Q58 26 54 42 Q50 58 32 60 Q14 58 10 42 Q6 28 16 18 Q16 28 22 30 Q18 16 32 4Z" fill="#f05a20"/><path d="M32 22 Q40 32 38 38 Q44 36 44 30 Q50 40 46 50 Q40 58 32 58 Q22 58 18 50 Q16 42 22 36 Q24 42 28 42 Q24 32 32 22Z" fill="#ffb030"/><path d="M32 40 Q38 48 34 56 Q26 56 26 50 Q26 44 32 40Z" fill="#fff0a0"/>`,
+h4:`<path d="M6 58 L14 36 L26 42 L22 58Z" fill="#7a6a5a"/><path d="M24 58 L30 32 L44 30 L50 46 L44 58Z" fill="#9a8a78"/><path d="M14 36 L26 42 L30 32 L44 30" stroke="#5a4a3a" stroke-width="1.2" fill="none"/><path d="M38 14 L48 8 L56 18 L50 26 L40 24Z" fill="#8a7a68"/><path d="M14 10 L22 6 L26 14 L18 18Z" fill="#8a7a68"/><path d="M50 30 l4 2 M18 22 l-2 4 M46 30 l-2 4" stroke="#c8b8a0" stroke-width="1.6" stroke-linecap="round"/><path d="M4 58 H60" stroke="#4a3a2a" stroke-width="2"/>`,
+gem:`<path d="M14 22 L22 10 H42 L50 22 L32 54Z" fill="#3ad0a0"/><path d="M14 22 H50 L32 54Z" fill="#20a880"/><path d="M22 10 L26 22 L32 10 L38 22 L42 10" stroke="#a0ffe0" stroke-width="1.4" fill="none"/><path d="M26 22 L32 54 L38 22" stroke="#0a7a5a" stroke-width="1.2" fill="none"/><path d="M20 18 L24 12" stroke="#fff" stroke-width="2" stroke-linecap="round"/>`,
+art:`<path d="M22 8 H42 V14 Q52 22 50 38 Q48 54 32 58 Q16 54 14 38 Q12 22 22 14Z" fill="#c8782a"/><rect x="20" y="6" width="24" height="5" rx="2" fill="#a05a1a"/><path d="M15 30 H49 M15 40 H49" stroke="#7a3a10" stroke-width="2"/>${[20,28,36,44].map(x=>`<path d="M${x} 32 l3 3 -3 3 -3 -3z" fill="#f0c040"/>`).join('')}<path d="M24 46 Q32 52 40 46" stroke="#f0c040" stroke-width="2" fill="none"/>`,
+tent:`<path d="M6 54 L32 10 L58 54Z" fill="#d89a3a"/><path d="M32 10 L24 54 H40Z" fill="#8a4a14"/><path d="M32 10 L18 54 M32 10 L46 54" stroke="#b8781a" stroke-width="1.4"/><path d="M32 10 V4" stroke="#5a3a1a" stroke-width="1.5"/><path d="M32 4 l6 2 -6 2z" fill="#e03030"/><path d="M2 54 H62" stroke="#6a4a2a" stroke-width="2"/>`,
+};
+(function(){const d=document.createElement('div');d.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(INCART).map(k=>`<symbol id="ic-${k}" viewBox="0 0 64 64">${INCART[k]}</symbol>`).join('')}</defs></svg>`;document.body.appendChild(d)})();
+const IIC=k=>`<svg class="iic" aria-hidden="true"><use href="#ic-${k}"/></svg>`;
+for(let i=0;i<5;i++)HZI[i]=IIC('h'+i);
+
 /* ===================== 화면 ===================== */
 const SKEY='incan-solo-v1',CKEY='incan-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이'];
@@ -822,7 +839,7 @@ function toast(t){const d=document.createElement('div');d.className='toast';d.te
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
 function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
-const gm=n=>`<span class="gm">💎${n}</span>`,tn=n=>`<span class="gm t">⛺${n}</span>`;
+const gm=n=>`<span class="gm">${IIC('gem')}${n}</span>`,tn=n=>`<span class="gm t">${IIC('tent')}${n}</span>`;
 const cntOn=V=>V.opts.count!==false;
 
 /* ---------- 소리 ---------- */
@@ -857,9 +874,9 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 
 /* ---------- 그리기 ---------- */
 function cardHTML(x,i,o){o=o||{};const c=x.c;let h='',cls='';
-  if(c.t==='g'){cls='g';h=`<small>💎</small><b>${c.v}</b>${x.left?`<span class="lf">+${x.left}</span>`:''}`}
+  if(c.t==='g'){cls='g';h=`<small>${IIC('gem')}</small><b>${c.v}</b>${x.left?`<span class="lf">+${x.left}</span>`:''}`}
   else if(c.t==='h'){cls='h'+(o.dis?' dis':'');h=HZI[c.h]}
-  else{cls='a'+(x.taken||x.lost?' gone':'');h=`🏺<small>${x.taken?x.v+'점':'유물'}</small>`}
+  else{cls='a'+(x.taken||x.lost?' gone':'');h=`${IIC('art')}<small>${x.taken?x.v+'점':'유물'}</small>`}
   return `<span class="cd ${cls} ${o.newc?'new':''}" ${i>=0?`data-ci="${i}"`:''} ${o.hide?'style="visibility:hidden"':''}>${h}</span>`}
 
 function deckHTML(N){const k=N?Math.min(6,Math.ceil(N/6)):0;let h='';for(let i=0;i<k;i++)h+=`<span class="bk" style="left:${i}px;top:${-i*1.5}px"></span>`;
@@ -988,9 +1005,9 @@ function drawSheet(keep){
       return `<div class="hr ${V.haz[x]?'on':''}"><span>${HZI[x]} ${HZ[x]}</span><span class="cl">${cells}</span><b>${I.hz[x]}장</b></div>`}).join('');
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2>
       <p class="sh-sub">덱에 남은 카드 <b>${I.N}장</b> · 다음 카드에 쫓겨날 확률 <b>${Math.round(I.p*100)}%</b></p>
-      <h4 class="ch">💎 보석 카드 <small>남은 ${I.gN}장 · 합 ${I.gS} · 흐린 카드는 이번 신전에 나옴</small></h4><div class="gcs">${gems}</div>
+      <h4 class="ch">${IIC('gem')} 보석 카드 <small>남은 ${I.gN}장 · 합 ${I.gS} · 흐린 카드는 이번 신전에 나옴</small></h4><div class="gcs">${gems}</div>
       <h4 class="ch">⚠️ 위험 카드 <small>흐린 칸 = 이번 신전에 나옴, 어두운 칸 = 게임에서 빠짐</small></h4><div class="hzs">${hz}</div>
-      ${V.opts.art?`<h4 class="ch">🏺 유물 <small>덱에 ${I.a}장 · 가져간 유물 ${V.artTaken||0}개</small></h4>`:''}
+      ${V.opts.art?`<h4 class="ch">${IIC('art')} 유물 <small>덱에 ${I.a}장 · 가져간 유물 ${V.artTaken||0}개</small></h4>`:''}
       <button class="sub" data-a="sheetx">닫기</button></div>`;
   }else if(k==='confirm'){
     center=true;
@@ -1067,7 +1084,7 @@ function step(){
     let dur=650;
     if(e.c.t==='g'&&e.share>0){setTimeout(()=>{const from=rectOf(`[data-ci="${V.path.length-1}"]`);e.ins.forEach((i,k)=>fly('💎'+e.share,from,rectOf(`[data-pl="${i}"]`),550,k*40));sfx('gem')},480*F());dur=1150}
     else if(e.c.t==='h'){sfx('haz');if(!e.dis)bubble(`${HZI[e.c.h]} ${HZ[e.c.h]}!`,true,700*F());dur=e.dis?500:900}
-    else if(e.c.t==='a'){sfx('art');bubble('🏺 유물 등장!',false,700*F());dur=900}
+    else if(e.c.t==='a'){sfx('art');bubble(IIC('art')+' 유물 등장!',false,700*F());dur=900}
     setTimeout(step,dur*F());return}
   if(e.k==='dis'){
     const g=$('.game');if(g){g.classList.add('shake')}sfx('dis');vib([200,80,200]);
