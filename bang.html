@@ -255,6 +255,12 @@ svg.lines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:
 .cg2.rec div{font-size:11.5px;padding:4px 7px;border-radius:8px;background:rgba(255,255,255,.05);line-height:1.35}
 .ph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.ph2 h4{margin:0 0 4px;font-size:13px}
 .ph2 .hx{font-size:11.5px;padding:4px 6px;border-radius:7px;background:rgba(255,255,255,.05);margin-bottom:3px;line-height:1.35}
+
+.cg2{grid-template-columns:repeat(3,1fr)}
+.cgi{flex-direction:column;align-items:stretch;gap:0;padding:4px 7px}.cgi span{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cgi b{text-align:right;font-size:13px}
+.recl{display:flex;flex-direction:column;gap:3px}.recl div{font-size:12px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05);line-height:1.4}
+.recl .rs,.ph2 .rs{color:#ffd9a0}
+.ph2{grid-template-columns:1fr}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1248,7 +1254,7 @@ function drawSheet(keep){
     const grp=[['b','🟫 사용 카드'],['e','🟦 앞에 놓는 카드'],['g','🔫 총']];
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2><p class="sh-sub">숫자는 <b>아직 안 보인 수</b>/전체입니다(버린 더미와 놓인 카드 제외). 덱을 다시 섞으면 버린 더미가 비워집니다.</p>
       ${grp.map(([t,nm])=>`<h4 class="cgh">${nm}</h4><div class="cg2">${Object.keys(DECKN).filter(k=>CD[k].t===t).map(k=>{const u=DECKN[k]-(seen[k]||0)-(eq[k]||0);return `<div class="cgi ${u?'':'z'}"><span>${CD[k].i} ${CD[k].n}</span><b>${u}<small>/${DECKN[k]}</small></b></div>`}).join('')}</div>`).join('')}
-      <h4 class="cgh">🕘 최근 행동</h4><div class="cg2 rec">${recent(V,null,16).map(x=>`<div>${x}</div>`).join('')||'<div class="hint">아직 없음</div>'}</div>
+      <h4 class="cgh">🕘 최근 행동</h4><div class="recl">${recent(V,null,12).map(x=>`<div>${x}</div>`).join('')||'<div class="hint">아직 없음</div>'}</div>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='confirm'){center=true;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p>
@@ -1275,21 +1281,26 @@ function drawLines(){const ring=$('.ring');if(!ring||!G||G.phase==='end'||G.intr
 function floatAt(i,txt,cls){const ring=$('.ring'),P=nodePos(i);if(!ring||!P)return;const d=document.createElement('div');d.className='flt '+(cls||'');d.textContent=txt;d.style.left=P.x+'px';d.style.top=(P.y-30)+'px';ring.appendChild(d);setTimeout(()=>d.remove(),1600)}
 const ckHTML=(c,cls)=>`<span class="hc ${CD[c.k].t} ckc ${cls||''}">${sr(c)}<span class="ci">${CD[c.k].i}</span><span class="cn">${CD[c.k].n}</span></span>`;
 
-/* 최근 행동 (로그에서) */
-function recent(V,f,n){const N=p=>p===ME?'나':esc(V.players[p].name),out=[];
-  for(let i=V.log.length-1;i>=0&&out.length<n;i--){const e=V.log[i];let by=null,to=null,t='';
-    if(e.k==='play'){const k=e.as||e.c.k;by=e.p;to=e.to;t=`${N(e.p)} ${CD[k].i}${CD[k].n}${e.to!=null?' → '+N(e.to):''}`}
-    else if(e.k==='equip'){by=e.p;t=`${N(e.p)} ${CD[e.c.k].i}${CD[e.c.k].n} 장착`}
-    else if(e.k==='stole'||e.k==='discarded'){by=e.p;to=e.q;t=`${N(e.p)} ${e.k==='stole'?'🫳':'💃'} ${N(e.q)}의 ${e.c?CD[e.c.k].n:'손패 1장'} ${e.k==='stole'?'가져감':'버림'}`}
-    else if(e.k==='hit'){to=e.p;by=e.from;t=`${N(e.p)} 💔−${e.d}${e.from!=null&&e.from!==e.p?' ('+N(e.from)+')':''}`}
-    else if(e.k==='miss'){to=e.p;t=`${N(e.p)} 🛡️피함${e.by==='barrel'?'(술통)':''}`}
-    else if(e.k==='dead'){to=e.p;by=e.by;t=`💀 ${N(e.p)} 쓰러짐`}
-    else if(e.k==='jailed'){to=e.p;t=`${N(e.p)} ⛓️건너뜀`}
-    else if(e.k==='boom'){to=e.p;t=`${N(e.p)} 🧨쾅!`}
-    else continue;
-    if(f){if(f.by!=null&&by!==f.by)continue;if(f.to!=null&&(to!==f.to||by===f.to&&e.k==='play'))continue}
-    out.push(t)}
-  return out}
+/* 최근 행동 (로그에서) — 공격과 그 대응을 한 줄로 묶음 */
+function recent(V,f,n){const N=p=>p===ME?'나':esc(V.players[p].name),G2=[];let cur=null;
+  const close=()=>{if(cur){G2.push(cur);cur=null}};
+  for(const e of V.log){
+    if(e.k==='play'){close();const k=e.as||e.c.k;cur={by:e.p,tos:new Set(e.to!=null?[e.to]:[]),main:`${N(e.p)} ${CD[k].i}${CD[k].n}${e.to!=null?' → '+N(e.to):''}`,to:e.to,res:[]};if(k==='jail'||k==='beer'||k==='saloon'||k==='stage'||k==='wells'){close()}continue}
+    if(e.k==='boom'){close();cur={by:null,tos:new Set([e.p]),main:`🧨 ${N(e.p)} 다이너마이트 쾅!`,to:e.p,res:[]};continue}
+    const nm=p=>cur&&cur.to===p?'':N(p);
+    let r=null,who=null;
+    if(e.k==='miss'){who=e.p;r=`${nm(e.p)}🛡️${e.by==='barrel'?'술통':'피함'}`}
+    else if(e.k==='hit'){who=e.p;r=`${nm(e.p)}💔−${e.d}`}
+    else if(e.k==='beer'){who=e.p;r=`${nm(e.p)}🍺버팀`}
+    else if(e.k==='dead'){who=e.p;r=`💀${N(e.p)} 쓰러짐`}
+    else if(e.k==='stole'||e.k==='discarded'){who=e.q;r=`${e.c?CD[e.c.k].i+CD[e.c.k].n:'손패 1장'} ${e.k==='stole'?'가져감':'버림'}`}
+    else if(e.k==='dodge'||e.k==='duelb'){who=e.p;r=`${N(e.p)}💥`}
+    if(r){if(cur){cur.res.push(r);cur.tos.add(who)}else G2.push({by:null,tos:new Set([who]),main:r,res:[]});continue}
+    if(e.k==='equip'){close();G2.push({by:e.p,tos:new Set(),main:`${N(e.p)} ${CD[e.c.k].i}${CD[e.c.k].n} 장착`,res:[]});continue}
+    if(e.k==='jailed'){close();G2.push({by:null,tos:new Set([e.p]),main:`${N(e.p)} ⛓️감옥에서 건너뜀`,res:[]});continue}
+    if(e.k==='turn')close()}
+  close();
+  return G2.filter(g=>!f||(f.by!=null?g.by===f.by:(g.tos.has(f.to)&&g.by!==f.to))).slice(-n).reverse().map(g=>g.main+(g.res.length?` <span class="rs">· ${g.res.join(' · ')}</span>`:''))}
 /* ---------- 연출 ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 let ANIM=null;
