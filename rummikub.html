@@ -168,6 +168,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tbl .tl b{font-size:calc(var(--tw)*.62)}.tbl .tl .jk{font-size:calc(var(--tw)*.72)}
 .tbl .set .plus{width:calc(var(--tw)*.8);height:calc(var(--tw)*1.23);font-size:calc(var(--tw)*.5)}
 .tbl .set{padding:3px;gap:2px}
+
+.rank2 div{flex-wrap:wrap}
+.rank2 .eh{flex-basis:100%;display:flex;flex-wrap:wrap;gap:2px;margin-top:2px}
+.rank2 .eh .tl{width:20px;height:26px}.rank2 .eh .tl b{font-size:12.5px}.rank2 .eh .tl .jk{font-size:14px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -920,7 +924,7 @@ function drawSheet(keep){
   else if(k==='end'){center=true;const N=G.rank.length,D=.45,fin=(N*D+.3).toFixed(2),w=G.winner,emptied=hN(G.players[w])===0;
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${w===ME?'🏆':'🀄'}</div><h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${w===ME?'승리했습니다!':esc(G.players[w].name)+' 승리!'}</h2>
       <p class="sh-sub rv" style="animation-delay:${fin}s">${emptied?'손패를 모두 비웠습니다':'더미가 떨어져 남은 타일 합으로 정했습니다'}</p>
-      <div class="rank2">${G.rank.map((p,i)=>`<div class="${i===0?'w':''} rv" style="animation-delay:${((N-1-i)*D).toFixed(2)}s"><span class="en">${i+1}. ${esc(p===ME?'나':G.players[p].name)}</span><span>남은 ${hN(G.players[p])}개 · 합 ${handSum(G.players[p])}</span></div>`).join('')}</div>
+      <div class="rank2">${G.rank.map((p,i)=>`<div class="${i===0?'w':''} rv" style="animation-delay:${((N-1-i)*D).toFixed(2)}s"><span class="en">${i+1}. ${esc(p===ME?'나':G.players[p].name)}</span><span>남은 ${hN(G.players[p])}개 · 합 ${handSum(G.players[p])}</span>${G.players[p].hand.length?`<span class="eh">${sortHand(G.players[p].hand).map(t=>tileHTML(t,'',false)).join('')}</span>`:''}</div>`).join('')}</div>
       <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
@@ -932,7 +936,7 @@ function packTable(){const tb=$('#tbl'),mid=$('#mid');if(!tb||!mid||!UI.tsets||!
   const W=tb.clientWidth-16,H=mid.clientHeight-8-16,GX=6,GY=6;
   const items=UI.tsets.map((x,i)=>({i,n:x.n}));
   let best=null;
-  for(let tw=30;tw>=12;tw-=1){const th=Math.round(tw*1.31),sw=Math.round(tw*.8),wOf=n=>n*(tw+2)+sw+6,rowH=th+6;
+  for(let tw=26;tw>=12;tw-=1){const th=Math.round(tw*1.31),sw=Math.round(tw*.8),wOf=n=>n*(tw+2)+sw+6,rowH=th+6;
     const order=items.slice().sort((a,b)=>b.n-a.n||a.i-b.i),rows=[];
     for(const it of order){const w=wOf(it.n);let r=rows.find(r=>r.w+GX+w<=W);if(r){r.w+=GX+w;r.its.push(it)}else rows.push({w,its:[it]})}
     const h=rows.length*rowH+(rows.length-1)*GY;best={tw,rows};if(h<=H)break}
