@@ -898,6 +898,7 @@ function render(){
      <div class="hand">${hand.map(t=>tileHTML(t,[sel.has(t.id)?'sel':'',fresh.has(t.id)?'new':''].join(' '),my?undefined:false)).join('')}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   packTable();
+  if(!ANIM&&!(UI.fresh&&UI.fresh.size))UI.handIds=new Set(M.hand.map(t=>t.id));
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
   hgTick();
 }
@@ -953,7 +954,7 @@ function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');
 function evText(e){const N=p=>p===ME?'나':esc(G.players[p].name);
   switch(e.k){
     case 'play':UI.fresh=new Set(e.ids);clearTimeout(UI.frT);UI.frT=setTimeout(()=>{UI.fresh=null},2600);return [e.first?`🎉 ${N(e.p)} 첫 등록! (${e.cnt}개)`:`${N(e.p)}: 타일 <b>${e.cnt}개</b> 내려놓음`,e.first?'gold':'',1100];
-    case 'draw':return [`${N(e.p)} 1개 뽑음`,'',700];
+    case 'draw':if(e.p===ME&&UI.handIds){const nw=G.players[ME].hand.filter(t=>!UI.handIds.has(t.id)).map(t=>t.id);if(nw.length){UI.fresh=new Set(nw);clearTimeout(UI.frT);UI.frT=setTimeout(()=>{UI.fresh=null},2600);setTimeout(render,0)}}return [`${N(e.p)} 1개 뽑음`,'',700];
     case 'nodraw':return [`${N(e.p)} 넘김 (더미 없음)`,'',800];
     case 'end':return [`🏆 ${N(e.p)} 승리!`,'gold',1500];
   }return null}
