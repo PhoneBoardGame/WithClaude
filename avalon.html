@@ -638,6 +638,33 @@ const PXM=(()=>{
   const start=()=>{new MutationObserver(go).observe(document.body,{childList:true,subtree:true,characterData:true});go();addEventListener('resize',go)};
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+/* 뒤로가기 확인: 게임 중에 뒤로가기를 누르면 바로 나가지 않고 확인 창을 띄움 */
+(()=>{
+  if(window.__pbgBack)return;window.__pbgBack=1;
+  const web=()=>{try{return typeof BUILD==='undefined'||BUILD==='web'}catch(e){return true}};
+  const inGame=()=>{try{if(window.PBG_inGame)return !!window.PBG_inGame()}catch(e){}
+    try{if(typeof G!=='undefined')return !!G}catch(e){}
+    const g=document.getElementById('game');return !!(g&&!g.classList.contains('hidden'))};
+  let armed=false,dlg=null,leaving=false;
+  try{const rs=history.replaceState.bind(history);history.replaceState=function(st,t,u){if(history.state&&history.state.pbgGuard&&!(st&&st.pbgGuard))st=Object.assign({},st||{},{pbgGuard:1});return rs(st,t,u)}}catch(e){}
+  const arm=()=>{if(armed||leaving||!web())return;if(history.state&&history.state.pxm)return;try{history.pushState({pbgGuard:1},'');armed=true}catch(e){}};
+  const hide=()=>{if(dlg){dlg.remove();dlg=null}};
+  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{location.href='index.html'},400)};
+  const show=()=>{hide();
+    dlg=document.createElement('div');dlg.className='pxm-back';dlg.style.zIndex=10000;
+    dlg.innerHTML='<div class="pxm-sheet pxm-ask" role="dialog"><h2>로비로 돌아가시겠습니까?</h2><p class="pxm-info">게임을 눌러 방으로 재진입할 수 있습니다.</p><button class="pxm-item" data-bg="yes" style="justify-content:center">로비로</button><button class="pxm-close" data-bg="no">취소</button></div>';
+    dlg.addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(e.target===dlg||(b&&b.dataset.bg==='no')){hide();return}if(b&&b.dataset.bg==='yes')leave()});
+    document.body.appendChild(dlg)};
+  addEventListener('popstate',()=>{
+    if(leaving||!armed)return;
+    if(history.state&&history.state.pbgGuard)return; // 메뉴 등 위에 쌓인 창이 닫힘
+    if(history.state&&history.state.pxm)return;
+    armed=false;
+    if(dlg){hide();arm();return}            // 확인 창이 떠 있을 때 뒤로가기 = 취소
+    if(inGame()){show();arm()}else history.back();
+  });
+  setInterval(()=>{if(!armed&&inGame())arm()},700);
+})();
 </script>
 <!--PX-END-->
 </head>
