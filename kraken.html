@@ -998,6 +998,12 @@ const KR = (() => {
           // 해적(시간 끌기): 빈 상자를 노림 — 티가 나는 행동
           score = 0.5 * (1 - pT) + 0.2 * pT - 1.2 * pK;
         }
+        // 같은 팀 협력: 해적은 해적 같아 보이는(의심받는) 사람에게 지목권을 넘겨 감싸 주고,
+        // 탐험대는 믿을 만한 사람이 추천한 카드를 참고
+        if (L > 0) {
+          if (me.role === 'P' && !hunt) score += 0.35 * Math.min(1.5, pl.sus);
+          if (me.role === 'E') Object.keys(s.recs || {}).forEach(r => { const rc = s.recs[r]; if (+r === pid || !rc || rc.pl !== pl.id) return; const R = s.players[+r]; score += 0.3 / (1 + (R ? R.sus : 0) * 2); });
+        }
         score += (rng() - 0.5) * [[0.8, 0.06, 0.02], [0.8, 0.22, 0.1]][me.role === 'E' ? 0 : 1][L];
         scored.push({ pl: pl.id, u, score });
       });
@@ -1006,7 +1012,9 @@ const KR = (() => {
         const idxs = s.players[plId].hand.map((h, i) => (h.up ? -1 : i)).filter(i => i >= 0);
         return { pl: plId, idx: idxs[Math.floor(rng() * idxs.length)] };
       };
-      const final = randCard(scored[0].pl);
+      let final = randCard(scored[0].pl);
+      // 탐험대: 그 사람 카드 중 믿을 만한 사람이 추천한 카드가 있으면 그 카드
+      if (me.role === 'E' && L > 0) { const rs = Object.keys(s.recs || {}).filter(r => +r !== pid && s.recs[r] && s.recs[r].pl === final.pl && s.players[+r] && s.players[+r].sus < 0.6); if (rs.length) { const rc = s.recs[rs[0]], h = s.players[rc.pl].hand[rc.idx]; if (h && !h.up) final = { pl: rc.pl, idx: rc.idx }; } }
       const hovers = [];
       const nh = Math.floor(rng() * 3); // 0~2번 다른 카드에서 고민
       for (let i = 0; i < nh; i++) {

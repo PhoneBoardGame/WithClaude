@@ -709,7 +709,8 @@ function applyClue(G,to,k,x){
   });
   const fi=clueFocus(P,idx,prevCl),ch=(()=>{for(let i=P.hand.length-1;i>=0;i--)if(!prevCl[i])return i;return -1})();
   const pp=probs(G,to,fi);
-  P.hand[fi].f=(fi===ch&&k==='v'&&x===5&&pp.play<1)?'save':pp.play>0?'play':'save';
+  // 약속: 버릴 차례 카드에 준 5 또는 2 숫자 단서는 (지금 바로 낼 수 있는 게 확실하지 않으면) 지키기 단서
+  P.hand[fi].f=(fi===ch&&k==='v'&&(x===5||x===2)&&pp.play<1)?'save':pp.play>0||delayedOK(G,to,pp.L)?'play':'save';
   return idx;
 }
 function act(G,p,a,x){
@@ -773,10 +774,15 @@ function probs(G,p,i,cnt){
    ① 단서를 받은 카드는 '쓸모 있는 카드'다 → 이미 쌓였거나 쓸 수 없게 된 카드는 후보에서 뺀다.
    ② '내라'는 단서(focus=play)를 받은 카드는 지금 낼 수 있는 카드다 → 낼 수 있는 후보만 남긴다.
    ③ 버릴 때는 단서를 받지 않은 가장 오래된 카드(맨 오른쪽, chop)를 버린다. */
+/* 다른 사람들이 '낼 예정'으로 표시된 카드(내가 볼 수 있는 실제 카드)를 다 냈을 때의 불꽃 상태 */
+function fwAfter(G,p){const fw=Object.assign({},G.fw);let ch=true,g=0;
+  while(ch&&g++<10){ch=false;G.players.forEach((Q,q)=>{if(q===p)return;Q.hand.forEach(c=>{if(c.cl&&c.f==='play'&&fw[c.c]===c.v-1){fw[c.c]=c.v;ch=true}})})}return fw}
+function delayedOK(G,p,L){if(!L)return false;const fw=fwAfter(G,p);return L.some(o=>fw[o.c]===o.v-1&&G.fw[o.c]!==o.v-1)}
 function probsI(G,p,i,cnt){
   const k=G.players[p].hand[i];let L=possList(G,p,i,cnt);
   if(k.cl){const L2=L.filter(o=>!isDead(G,o.c,o.v));if(L2.length)L=L2}
-  if(k.f==='play'){const L3=L.filter(o=>playable(G,o.c,o.v));if(L3.length)L=L3}
+  // '낼 단서'는 지금 낼 수 있거나, 다른 사람이 낼 예정인 카드 바로 다음 숫자(미리 알려 준 카드)로 읽음
+  if(k.f==='play'){const fw=fwAfter(G,p);const L3=L.filter(o=>playable(G,o.c,o.v)||fw[o.c]===o.v-1);if(L3.length)L=L3}
   let W=0,pl=0,dd=0,cr=0;
   for(const o of L){W+=o.w;if(playable(G,o.c,o.v))pl+=o.w;if(isDead(G,o.c,o.v))dd+=o.w;if(isCrit(G,o.c,o.v))cr+=o.w}
   return W?{play:pl/W,dead:dd/W,crit:cr/W,L}:{play:0,dead:0,crit:0,L};
@@ -815,7 +821,7 @@ function rateClue(G,p,cl){
       if(isDead(S,c.c,c.v))return -100;          // 쓸모없는 카드에 단서 → 나중에 잘못 읽힘
       if(marked.has(c.c+c.v)||touchedIds.filter(x=>x===c.c+c.v).length>1)return -100; // 같은 카드 두 장에 표시
 
-      if(!wp){sc+=isCrit(S,c.c,c.v)?3:1.2}  // 나중에 쓸 카드 지키기
+      if(!wp){const fw=fwAfter(S,to);sc+=fw[c.c]===c.v-1&&S.players[to].hand[i].f==='play'?6:isCrit(S,c.c,c.v)?3:1.2}  // 다음 숫자 미리 알려 주기 / 나중에 쓸 카드 지키기
     }
     // 낼 줄 알았던 카드가 더 이상 '확실'하지 않게 되면 손해
     if(before[i]&&!wp)sc-=3;

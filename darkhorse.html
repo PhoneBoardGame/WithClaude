@@ -1019,6 +1019,9 @@ const DH = (() => {
     }
     const before = s.order.slice();
     s.order = applyCard(s.order, c, opt || {});
+    // 마권 추측용 기록: 누가 어떤 말을 앞으로(+)/뒤로(−) 보냈는지 (모두가 보는 정보)
+    s.push = s.push || {}; s.push[pid] = s.push[pid] || {};
+    for (let h = 1; h <= 7; h++) { const d = before.indexOf(h) - s.order.indexOf(h); if (d) s.push[pid][h] = (s.push[pid][h] || 0) + d; }
     p.hand.splice(idx, 1); p.played++; s.used.push(c);
     s.last = { by: pid, card: c, opt: opt || {}, before, after: s.order.slice() };
     s.log.push({ t: 'card', by: pid, card: c, opt: opt || {}, before, after: s.order.slice() });
@@ -1078,6 +1081,12 @@ const DH = (() => {
       if (r <= 1) return s.rng() < 0.4;
       return false;
     },
+    // q가 말 h의 마권을 가졌을 가능성(0~1): 앞으로 밀어 준 말일수록 높음
+    belief(s, pid, q, h) {
+      const mine = s.players[pid].tickets.filter(x => x === h).length, left = 2 - mine; if (left <= 0) return 0;
+      const pu = (s.push && s.push[q] && s.push[q][h]) || 0, base = s.players[q].tickets.length / 13;
+      return Math.max(0.02, Math.min(0.95, base * Math.exp(pu * 0.45)));
+    },
     // 카드 고르기: 내 점수가 가장 많이 오르는 수를 고름
     choose(s, pid) {
       const p = s.players[pid], rng = s.rng;
@@ -1098,7 +1107,11 @@ const DH = (() => {
           if (c.k === 'swap') {
             const mine = p.tickets.map(h => PTS[rankOf(s.order, h) - 1]);
             gain = est - mine[opt.give] - 0.5;
-          } else gain = val(applyCard(s.order, c, opt)) - base;
+          } else {
+            const no = applyCard(s.order, c, opt); gain = val(no) - base;
+            // 한 수 더: 남이 밀어 주는 말(그 사람 마권일 가능성)이 앞으로 가면 손해로 셈
+            if (LV(p) > 0) s.players.forEach(q => { if (q.id === pid) return; for (let h = 1; h <= 7; h++) { const b = AI.belief(s, pid, q.id, h); if (b > 0.2) gain -= 0.25 * b * (PTS[no.indexOf(h)] - PTS[s.order.indexOf(h)]); } });
+          }
           gain += (rng() - 0.5) * [3, 0.6, 0.1][LV(p)];
           if (!best || gain > best.gain) best = { card: c, opt, gain };
         });
@@ -1106,7 +1119,10 @@ const DH = (() => {
       // 교환 상대는 무작위로 (같은 사람에게 몰리지 않게)
       if (best.card.k === 'swap') {
         const others = s.players.filter(q => q.id !== pid);
-        best.opt = { target: others[Math.floor(rng() * others.length)].id, give: best.opt.give };
+        // 마권 추측: 좋은 말(앞선 말)을 들고 있을 것 같은 사람과 교환 (상대는 둘 중 나쁜 쪽을 준다고 봄)
+        let tg = others[Math.floor(rng() * others.length)].id;
+        if (LV(p) > 0) { let bv = -1e9; others.forEach(q => { let ev = 0, W = 0; for (let h = 1; h <= 7; h++) { const b = AI.belief(s, pid, q.id, h); ev += b * PTS[s.order.indexOf(h)]; W += b; } const v = (W ? ev / W : 0) * 0.8 + rng() * 0.5; if (v > bv) { bv = v; tg = q.id; } }); }
+        best.opt = { target: tg, give: best.opt.give };
       }
       return best;
     },
@@ -2269,9 +2285,9 @@ const Sound = (() => {
       startTimer(() => {
         if (!S || S.phase !== 'setup' || S.turn !== ME || busy) return;
         layer.querySelector('.hsheet')?.remove();
-        const h = ui.setupHorse != null ? ui.setupHorse : pick(S.unplaced);
+        const a = DH.AI.place(S, ME), h = ui.setupHorse != null ? ui.setupHorse : a.horse;
         ui.setupHorse = null; toast('시간 초과! 자동으로 놓았어요');
-        doPlace(ME, h, Math.random() < 0.5 ? 'front' : 'back');
+        doPlace(ME, h, ui.setupHorse != null ? (Math.random() < 0.5 ? 'front' : 'back') : a.end);
       }, true);
       return;
     }
@@ -2282,9 +2298,9 @@ const Sound = (() => {
       startTimer(() => {
         if (!pending || pending.kind !== 'place' || pending.pid !== pid) return;
         pending = null;
-        const h = ui.setupHorse != null ? ui.setupHorse : pick(S.unplaced);
+        const a = DH.AI.place(S, pid);
         evTo(pid, 'toast', { text: '시간 초과! 자동으로 놓았어요' });
-        doPlace(pid, h, Math.random() < 0.5 ? 'front' : 'back');
+        doPlace(pid, a.horse, a.end);
       }, false);
       return;
     }
@@ -2353,7 +2369,7 @@ const Sound = (() => {
       Sound.play('turn'); Sound.vib([60, 40, 60]);
       startTimer(() => {
         if (!S || S.phase !== 'play' || S.turn !== ME || busy) return;
-        const c = pick(S.players[ME].hand), opt = pick(DH.options(S, ME, c));
+        const b = DH.AI.choose(S, ME), c = b.card, opt = b.opt;
         toast('시간 초과! 자동으로 카드를 냈어요');
         ui.sel = null; ui.swap = null; humanPlay(c, opt);
       }, true);
@@ -2366,7 +2382,7 @@ const Sound = (() => {
       startTimer(() => {
         if (!pending || pending.kind !== 'play' || pending.pid !== pid) return;
         pending = null;
-        const c = pick(p.hand), opt = pick(DH.options(S, pid, c));
+        const b = DH.AI.choose(S, pid), c = b.card, opt = b.opt;
         evTo(pid, 'toast', { text: '시간 초과! 자동으로 카드를 냈어요' });
         doPlay(pid, c, opt);
       }, false);

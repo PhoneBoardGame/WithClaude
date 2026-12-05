@@ -738,6 +738,8 @@ function evilProb(G,p,lv){ // p가 보기에 각 자리가 악일 확률
     G.quests.forEach(q=>{const k=q.team.filter(i=>S.includes(i)).length;if(q.fails>k){x=0;return}
       const pf=.75;let c=1;for(let i=1;i<=q.fails;i++)c=c*(k-i+1)/i;x*=c*Math.pow(pf,q.fails)*Math.pow(1-pf,k-q.fails)});
     if(x&&K.vote)G.votes.forEach(v=>{const dirty=v.team.some(i=>S.includes(i));S.forEach(i=>{const pa=dirty?.82:.4;x*=Math.pow(v.votes[i]?pa:1-pa,K.vote)})});
+    // 대표의 원정대 구성으로 진영 추리: 악 대표는 악을 섞은 원정대를, 선 대표는 (모르니) 덜 섞인 원정대를 내는 편
+    if(x&&K.vote)G.votes.forEach(v=>{if(v.leader===p)return;const dirty=v.team.some(i=>S.includes(i)&&i!==v.leader),le=S.includes(v.leader);x*=Math.pow(le?(dirty?.7:.3):(dirty?.45:.55),K.vote*.35)});
     return x});
   const tot=w.reduce((a,b)=>a+b,0)||1,pr=G.players.map(()=>0);
   sets.forEach((S,j)=>S.forEach(i=>pr[i]+=w[j]/tot));
@@ -758,6 +760,8 @@ function botAct(G,p,lvOver){
     const pr=evilProb(G,p,lv);pr[p]=0;
     const order=G.players.map((Q,i)=>i).sort((a,b)=>pr[a]-pr[b]);
     let team=[p].concat(order.filter(i=>i!==p).slice(0,sz-1));
+    // 퍼시벌: 멀린 후보 중 더 믿을 만한 쪽을 원정대에 넣어 멀린처럼 보이게(대신 의심받기)
+    if(P.role==='perc'&&lv>0){const two=Object.keys(kn).map(Number).sort((a,b)=>pr[a]-pr[b]);if(two.length&&!team.includes(two[0])&&sz>=2)team[team.length-1]=two[0]}
     // 멀린 연기: 초반에 아는 악을 한 명 섞어 정체를 숨김
     if(P.role==='merlin'&&lv>0&&G.quest<=1&&sz>=3&&Math.random()<K.mh*1.5){const kev=Object.keys(kn).map(Number);if(kev.length)team[team.length-1]=kev[Math.floor(Math.random()*kev.length)]}
     return {t:'team',team};

@@ -782,10 +782,12 @@ function botJudge(G,p){
     const s=.12+.06*k+Math.random()*.1;
     return Math.random()<1-Math.pow(1-s,1/Math.max(1,m*.8))?'d':'b';
   }
-  let s=L===2?[0,.18,.38,.4,.36][k]:[0,.12,.2,.3,.42][k];
+  let s=L===2?[0,.18,.38,.4,.36][k]:[0,.12,.2,.3,.33][k];
   if(R.pos+k>PLANKS)s+=.15;                 // 건너는 선언은 의심 더
   if(R.pos>=6)s+=.05;
-  const lr=lieRate(G,G.cur);if(lr!=null)s+=(lr-.35)*(L===2?.5:.3);
+  const lr=lieRate(G,G.cur);if(lr!=null)s+=(lr-.35)*(L===2?.5:.4);
+  // 이 판에서 이 사람이 같은 숫자(특히 4)를 불렀을 때 거짓말이었던 비율을 배움
+  const hk=G.hist.filter(x=>x.p===G.cur&&x.res!=='believed'&&x.claim===k);if(hk.length){const pri=[0,.1,.25,.35,.45][k],r=(hk.filter(x=>x.res==='lie').length+pri*2)/(hk.length+2);s+=(r-pri)*.6}
   if(me.pos!=null&&me.pos>=6)s-=.12;          // 내 말이 앞에 있으면 잃기 아까움
   if(me.pos==null)s-=.18;                      // 시상대 말을 잃을 수 있음
   if(me.pos!=null&&me.pos+k>PLANKS)s+=.08;    // 맞히면 내가 건넘

@@ -702,6 +702,8 @@ function act(G,p,a,x){
   if(a==='pass'||a==='chal'||a==='block'){
     if(G.phase!=='resp'||!G.pend||!G.pend.wait.includes(p))return '지금은 할 수 없어요';
     const st=G.pend.stage;
+    // 의심 성향 기록: 의심할 수 있었던 횟수와 실제로 의심한 횟수
+    if(st==='chal'||st==='bchal'){G.chs=G.chs||G.players.map(()=>({o:0,c:0}));G.chs[p].o++;if(a==='chal')G.chs[p].c++}
     if(a==='pass'){G.pend.wait=G.pend.wait.filter(q=>q!==p);G.pend.passed.push(p);if(!G.pend.wait.length)windowDone(G);return true}
     if(a==='chal'){if(st!=='chal'&&st!=='bchal')return '지금은 의심할 수 없어요';challenge(G,p,st);return true}
     if(st!=='block')return '지금은 막을 수 없어요';
@@ -828,9 +830,12 @@ function pHas(G,p,q,X){
 const lvOf=(G,p)=>G.players[p].lv==null?1:G.players[p].lv;
 function myRoles(G,p){const P=G.players[p];return hid(P).map(i=>P.cards[i].c)}
 function threat(G,q){const Q=G.players[q];return inf(Q)*10+Q.coins+(Q.claims.duke?2:0)+(Q.claims.assassin?2:0)}
+const chalRate=(G,q)=>{const s=G.chs&&G.chs[q];return s?(s.c+.3)/(s.o+3):.1};
 function botTurn(G,p){
   const P=G.players[p],lv=lvOf(G,p),have=myRoles(G,p),opp=aliveIds(G).filter(q=>q!==p);
-  const R=Math.random(),bluff=[.35,.22,.18][lv];
+  const R=Math.random();let bluff=[.35,.22,.18][lv];
+  // 잘 의심하는 사람이 있으면 블러핑을 줄임
+  if(lv>0){const mx=Math.max(...opp.map(q=>chalRate(G,q)));bluff*=Math.max(.3,1-mx*1.8)}
   const best=(f)=>opp.slice().sort((a,b)=>f(b)-f(a))[0];
   const top=best(q=>threat(G,q));
   if(P.coins>=10)return {a:'coup',t:top};
@@ -847,7 +852,10 @@ function botTurn(G,p){
     if(lv===0||pHas(G,p,opp[0],'duke')<.95)opts.push({a:'tax'});
     if(canAss)opts.push({a:'assassinate',t:assT});
     if(G.players[stT].coins>=2)opts.push({a:'steal',t:stT});
-    if(opts.length)return opts[Math.floor(Math.random()*opts.length)];
+    // 전에 주장한 역할로 일관되게 블러핑(처음 주장하는 역할은 덜 고름), 잘 의심하는 사람은 표적에서 뺌
+    if(opts.length){if(lv===0)return opts[Math.floor(Math.random()*opts.length)];
+      const w=opts.map(o=>{const cl=ACT[o.a].claim;let v=1+(P.claims[cl]?2.5:0);if(o.t!=null)v*=1-chalRate(G,o.t);return Math.max(.05,v)});
+      let r=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<opts.length;i++){r-=w[i];if(r<=0)return opts[i]}return opts[0]}
   }
   if(have.includes('ambassador')&&(lv===0||have.every(r=>VAL[r]<=3)))return {a:'exchange'};
   const dukeClaimed=opp.some(q=>G.players[q].claims.duke);
@@ -869,7 +877,7 @@ function botResp(G,p){
     const A=ACT[D.a],real=A.block.find(c=>have.includes(c));
     if(real)return ['block',{c:real}];
     if(D.a==='assassinate'&&D.t===p){const prb=lv===0?.4:inf(me)===1?(lv===2?.85:.7):.4;if(R<prb)return ['block',{c:'contessa'}];return ['pass']}
-    if(D.a==='steal'&&D.t===p&&me.coins>=2&&R<[.2,.15,.18][lv])return ['block',{c:R<.5?'captain':'ambassador'}];
+    if(D.a==='steal'&&D.t===p&&me.coins>=2&&R<[.2,.15,.18][lv]*(lv>0?Math.max(.3,1-chalRate(G,D.p)*1.8):1))return ['block',{c:lv>0&&me.claims.ambassador&&!me.claims.captain?'ambassador':lv>0&&me.claims.captain?'captain':R<.5?'captain':'ambassador'}];
     if(D.a==='aid'&&R<[.15,.08,.1][lv])return ['block',{c:'duke'}];
     return ['pass'];
   }

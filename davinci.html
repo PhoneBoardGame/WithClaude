@@ -812,10 +812,27 @@ function botTargets(G,p){
   }
   return res;
 }
+/* 연속 숫자 배치 확률: 같은 구간(양쪽 공개 패 사이)의 숨은 패들이 정렬되어 놓이는 경우의 수로 후보마다 가중치 */
+function Cn(n,k){if(k<0||k>n)return 0;let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r}
+function candW(G,p,o,K){
+  if(G.opts.joker)return o.c.map(()=>1);
+  const row=G.players[o.tp].hand,fix=j=>fixedFor(G,p,o.tp,row[j]);
+  let a=o.ti-1;const left=[];while(a>=0&&!fix(a)){left.push(row[a].c);a--}const lo=a>=0?keyOf(row[a]):-1;
+  let b=o.ti+1;const right=[];while(b<row.length&&!fix(b)){right.push(row[b].c);b++}const hi=b<row.length?keyOf(row[b]):24;
+  const free=[];for(let k=lo+1;k<hi;k++)if(!K.s.has(k))free.push(k);
+  return o.c.map(v=>{if(v==='J')return .3;const kv=v*2+(o.col==='w'?1:0);let w=1;
+    for(const col of ['b','w']){const par=col==='w'?1:0,nl=left.filter(c=>c===col).length,nr=right.filter(c=>c===col).length;
+      const less=free.filter(k=>k<kv&&(k&1)===par).length,more=free.filter(k=>k>kv&&(k&1)===par).length;w*=Cn(less,nl)*Cn(more,nr)}
+    return w});
+}
 function botPick(G,p){
   const T=botTargets(G,p);if(!T.length)return null;
   const L=LV(G,p);
   T.forEach(o=>{o.sz=o.c.length||99});
+  // 중간·어려움: 배치 경우의 수로 후보 확률을 계산해 가장 확실한 패와 숫자를 고름
+  if(L>0){const K=knownSet(G,p);let bo=null,bp=-1;T.forEach(o=>{if(!o.c.length)return;const w=candW(G,p,o,K),W=w.reduce((x,y)=>x+y,0)||1;o.pw=w.map(x=>x/W);const mx=Math.max(...o.pw);if(mx>bp){bp=mx;bo=o}});
+    if(bo){let v;if(L===2)v=bo.c[bo.pw.indexOf(bp)];else{let r=Math.random();v=bo.c[bo.c.length-1];for(let i=0;i<bo.c.length;i++){r-=bo.pw[i];if(r<=0){v=bo.c[i];break}}}
+      return {tp:bo.tp,ti:bo.ti,v,sz:1/Math.max(bp,1e-6)}}}
   const m=Math.min(...T.map(o=>o.sz));
   // 하: 절반은 아무 패나 고름
   const best=(L===0&&Math.random()<.8)?shuffle(T.slice())[0]:shuffle(T.filter(o=>o.sz===m))[0];

@@ -1265,6 +1265,10 @@ function guessWeights(s,j){
     if(t==='guard'||u[t]<=0||exOf(j).includes(t))continue;
     let x=u[t]*(1+0.25*Math.min(held,3)/3*V(t)/maxV);
     if(countessTell(j)&&(t==='king'||t==='prince'))x*=5;
+    // 낸 카드 순서로 손패 추정: 보통 낮은 카드를 내고 높은 카드를 남기므로, 마지막에 낸 카드보다 높은 카드일 가능성 ↑
+    {const d=G.R.discards[j],last=d[d.length-1];if(last&&!(G.R.taint&&G.R.taint[j])&&last!=='princess'){x*=V(t)>=V(last)?1.4:.6;
+      // 같은 카드를 연달아 냈다면 그 카드가 또 있을 가능성은 낮음
+      if(d.length>=2&&d[d.length-2]===last&&t===last)x*=.5}}
     w[t]=x;
   }
   return w;
