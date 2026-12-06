@@ -1925,7 +1925,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     popup('<h2>친구 초대하기</h2><p>휴대폰 카메라로 QR을 찍으면 이 로비로 들어와요</p>'+qrSvg(link)+'<div class="code">'+L.code+'</div><div class="link">'+esc(link)+'</div><div class="row"><button class="sec" data-copy>링크 복사</button><button class="pri" data-x>닫기</button></div>',
       function(d){d.querySelector('[data-x]').onclick=function(){d.remove()};d.querySelector('[data-copy]').onclick=function(){try{navigator.clipboard.writeText(link).then(function(){toast('링크를 복사했어요')},function(){toast('복사하지 못했어요. 링크를 길게 눌러 복사해 주세요')})}catch(e){toast('링크를 길게 눌러 복사해 주세요')}}});
   }
-  /* 튜토리얼은 로비 위에 창으로 띄워서, 보는 동안에도 방장의 '게임 시작'을 받을 수 있게 */
+  /* 게임 설명은 로비 위에 창으로 띄워서, 보는 동안에도 방장의 '게임 시작'을 받을 수 있게 */
   function openTut(g){var f=document.createElement('div');f.className='tutfr';f.innerHTML='<iframe src="tutorial.html#'+g+'" title="게임 설명"></iframe>';$('#ovl').innerHTML='';$('#ovl').appendChild(f)}
   function closeTut(){var f=document.querySelector('.tutfr');if(f)f.remove()}
   window.addEventListener('message',function(e){if(e.data==='pbg-close-tutorial')closeTut()});

@@ -1419,7 +1419,7 @@ function rulesHTML(){
     <li>보너스(예측을 맞혔을 때만): 가져간 14 카드 +10(검정 14는 +20), 해적으로 인어 잡기 +20, 스컬킹으로 해적 잡기 +30, 인어로 스컬킹 잡기 +40.</li></ul>`;
 }
 function rulesRow(){
-  return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#skullking">🎓 튜토리얼</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`;
+  return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#skullking">🎓 게임 설명</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`;
 }
 /* ---------- 시트 ---------- */
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}

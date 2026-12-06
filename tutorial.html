@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081a30">
-<title>튜토리얼 · 휴대폰에서 즐기는 보드게임</title>
+<title>게임 설명 · 휴대폰에서 즐기는 보드게임</title>
 <style>
 .cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
 
@@ -64,7 +64,7 @@ const GAMES={
   ['move','말이 움직여요','고른 대로 말이 움직이고, 하단에 기록이 남습니다. <b>낙마</b>는 그 등수의 말을 꼴찌로 보내고, <b>두 칸·세 칸</b>은 앞쪽 말은 뒤로, 뒤쪽 말은 앞으로만 움직입니다.'],
   ['swap','마권 교환','<b>마권 교환</b> 카드로 다른 플레이어와 마권을 1장씩 맞바꿉니다. 내가 줄 마권은 내가, 상대가 줄 마권은 상대가 고릅니다. 받은 마권은 교환 후에 확인할 수 있습니다.'],
   ['token','다크호스 토큰','우측 하단 🐴 더미를 누르면 <b>다크호스 토큰</b>을 가져갈 수 있습니다. 경주가 끝났을 때 다크호스가 <b>3등 이내면 +5점, 아니면 −3점</b>입니다. 1인 1개이며, 내 차례에 손에 카드가 2장 이상 있을 때만 가져갈 수 있습니다.'],
-  ['tools','남은 카드 · 점수판','상단의 <b>🃏 남은 카드</b>에서 이미 나온 카드를 확인할 수 있고, 하단의 <b>🎫 내 마권</b>, <b>🏆 점수판</b>에서 현재 예상 점수를 볼 수 있습니다. ☰ 메뉴에는 소리 설정과 튜토리얼이 있습니다.'],
+  ['tools','남은 카드 · 점수판','상단의 <b>🃏 남은 카드</b>에서 이미 나온 카드를 확인할 수 있고, 하단의 <b>🎫 내 마권</b>, <b>🏆 점수판</b>에서 현재 예상 점수를 볼 수 있습니다. ☰ 메뉴에는 소리 설정과 게임 설명이 있습니다.'],
   ['score','점수 공개','모든 플레이어가 카드를 다 쓰면 경주가 끝납니다. 한 명씩 <b>마권과 토큰</b>을 공개하며 점수를 더하고, 현재 1위에게 👑가 표시됩니다.'],
   ['result','우승!','점수가 가장 높은 플레이어가 우승합니다. <b>다시 하기</b>를 누르면 같은 멤버로 한 판 더 할 수 있습니다. 플레이해보시겠습니까?']
  ]},
@@ -329,7 +329,7 @@ if(!GM)location.replace('index.html');
 let i=0;
 const $=id=>document.getElementById(id);
 document.documentElement.style.setProperty('--c1',GM.c1);document.documentElement.style.setProperty('--acc',GM.acc);
-$('ttl').textContent=GM.name+' 튜토리얼';
+$('ttl').textContent=GM.name+' 게임 설명';
 const N=GM.slides.length;
 /* 효과음: 게임 선택 페이지의 효과음 설정을 따름 */
 let ac=null,sfxOn=true;try{sfxOn=JSON.parse(localStorage.getItem('pbg-hub-snd')||'{}').sfx!==false}catch(e){}

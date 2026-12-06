@@ -1590,7 +1590,7 @@ function renderModeSelect(){
   <div class="panel"><h2>게임 방식</h2><div class="ss-modes">
     <button class="ss-mode ${qr?'':'on'}" data-a="lmode" data-v="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
     <button class="ss-mode ${qr?'on':''}" data-a="lmode" data-v="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
-  <div class="ss-rules" style="margin:0 16px"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#loveletter">🎓 튜토리얼</a>':''}</div>
+  <div class="ss-rules" style="margin:0 16px"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#loveletter">🎓 게임 설명</a>':''}</div>
   ${UI.rulesOpen?`<div class="panel ss-inl">${rulesHTML()}<h2>카드 목록</h2>${refTable()}</div>`:''}
   <div class="panel"><h2>내 이름</h2><input class="tin" data-oname maxlength="8" placeholder="이름 (비워 두면 '나')" value="${esc(O.name)}">
     <h2>판 선택</h2>

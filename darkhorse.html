@@ -744,7 +744,7 @@ const PXM=(()=>{
       <button class="mode ss-mode" data-mode="qr" disabled><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small><span class="tag">GitHub 버전</span></button>
     </div>
   </div>
-  <div class="ss-rules"><button class="ss-rt" id="rulesTog">📖 게임 규칙 보기<span class="arr">▸</span></button><button class="ss-tut" id="tutStart">🎓 튜토리얼</button></div>
+  <div class="ss-rules"><button class="ss-rt" id="rulesTog">📖 게임 규칙 보기<span class="arr">▸</span></button><button class="ss-tut" id="tutStart">🎓 게임 설명</button></div>
   <div class="ss-rbody rules hidden" id="rulesStart"></div>
   <div class="panel">
     <h3>설정</h3>
@@ -1394,7 +1394,7 @@ const Sound = (() => {
   $('#menuBtn').onclick = () => {
     Sound.init(); Sound.play('tap');
     const room = [], NEWG = { icon: '🔄', confirm: '새 경주를 시작할까요?', confirmSub: '지금 판은 사라져요.', yes: '새 경주', fn: () => { layer.innerHTML = ''; startGame(); } };
-    room.push({ icon: '🎓', label: '튜토리얼 보기', fn: () => openTutorial() });
+    room.push({ icon: '🎓', label: '게임 설명 보기', fn: () => openTutorial() });
     if (isHost()) {
       room.push({ ...NEWG, label: '같은 멤버로 새 경주' });
       room.push({ icon: '🚪', label: '방 설정으로 돌아가기', sub: '모두 대기실로 돌아가요', confirm: '모두 대기실로 갈까요?', confirmSub: '지금 판은 사라져요.', yes: '대기실로', fn: hostToLobby });
@@ -2109,11 +2109,11 @@ const Sound = (() => {
     if (NET_OK && room) { cfg.mode = 'qr'; $('#joinCode').value = room.toUpperCase().slice(0, 4); applyMode(); previewRoom(room.toUpperCase().slice(0, 4)); }
   })();
 
-  // ---------- 튜토리얼 ----------
+  // ---------- 게임 설명 ----------
   const TUT_WEB = 'https://phoneboardgame.github.io/WithClaude/tutorial.html#darkhorse';
   function openTutorial() {
     Sound.play('tap');
-    if (!NET_OK) { // Claude 안에서는 GitHub의 튜토리얼 페이지를 새 창으로
+    if (!NET_OK) { // Claude 안에서는 GitHub의 게임 설명 페이지를 새 창으로
       const a = document.createElement('a'); a.href = TUT_WEB; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
       return;
     }
@@ -2121,7 +2121,7 @@ const Sound = (() => {
     // 게임 중에는 창으로 띄워서 진행 중인 게임이 끊기지 않게
     layer.querySelector('.tutM')?.remove();
     const d = document.createElement('div'); d.className = 'dim center tutM';
-    d.innerHTML = `<div class="tutbox"><iframe src="tutorial.html?g=darkhorse" title="튜토리얼"></iframe><button class="tutx" data-a="x">✕</button></div>`;
+    d.innerHTML = `<div class="tutbox"><iframe src="tutorial.html?g=darkhorse" title="게임 설명"></iframe><button class="tutx" data-a="x">✕</button></div>`;
     d.onclick = e => { if (e.target.closest('[data-a=x]')) d.remove(); };
     layer.appendChild(d);
   }

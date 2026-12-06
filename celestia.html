@@ -2280,7 +2280,7 @@ function renderLobby(){
     <div class="panel"><div class="sec-title" style="margin-bottom:8px">게임 방식</div><div class="ss-modes">
       <button class="ss-mode ${qr?'':'on'}" data-lm="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
       <button class="ss-mode ${qr?'on':''}" data-lm="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
-    <div class="ss-rules" style="margin:0"><button class="ss-rt ${LOBBY.rules?'open':''}" id="rTog">📖 게임 규칙 보기<span class="arr">▸</span></button><a class="ss-tut" href="tutorial.html#celestia">🎓 튜토리얼</a></div>
+    <div class="ss-rules" style="margin:0"><button class="ss-rt ${LOBBY.rules?'open':''}" id="rTog">📖 게임 규칙 보기<span class="arr">▸</span></button><a class="ss-tut" href="tutorial.html#celestia">🎓 게임 설명</a></div>
     ${LOBBY.rules?`<div class="ss-rbody" style="margin:0">${celRules()}</div>`:''}
     <div class="panel" style="display:flex;flex-direction:column;gap:10px"><div class="sec-title">설정</div>
       <label class="field">내 이름 <input id="myname" maxlength="8" value="${esc(myName)}"></label>

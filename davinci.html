@@ -1108,7 +1108,7 @@ function rulesHTML(){
       <h4>카운팅</h4><ul><li>켜면: 📊 버튼으로 남은 숫자·드러난 숫자·추측 기록을 보고, 숫자를 고를 때 이미 나온 숫자는 빠져요.</li><li>끄면: 아무 표시 없이 기억으로만 싸워요.</li></ul>`;
 }
 function rulesRow(){
-  return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#davinci">🎓 튜토리얼</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`;
+  return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#davinci">🎓 게임 설명</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`;
 }
 /* ---------- 시트 ---------- */
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}

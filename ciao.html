@@ -1033,7 +1033,7 @@ function rulesHTML(){return `<h4>목표</h4>늪 위의 다리를 건너 말 <b>3
       <h4>의심하면</h4><ul><li>시계 방향으로 먼저인 <b>한 명</b>만 도전해요. 주사위를 공개!</li><li>거짓말이었으면: 외친 사람의 말이 늪으로(챠오 챠오!), 의심한 사람이 그 숫자만큼 전진.</li><li>진짜였으면: 의심한 사람의 말이 늪으로, 외친 사람이 전진.</li><li>늪에 빠진 말 대신 새 말이 1번 칸에서 다시 출발해요.</li></ul>
       <h4>시상대</h4><ul><li>먼저 건넌 말은 1점, 다음은 2점… 늦을수록 점수가 커요(최대 ${PODIUM}칸).</li><li>말을 다 쓴 사람도 시상대에 말이 있으면 의심할 수 있어요. 틀리면 시상대의 말(가장 높은 점수)을 잃어요.</li></ul>
       <h4>끝</h4><ul><li>누군가 3개를 건너면 즉시 승리.</li><li>시상대 ${PODIUM}칸이 다 차거나, 다리 위에 아무 말도 없으면 점수가 가장 높은 사람이 승리.</li></ul>`}
-function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#ciao">🎓 튜토리얼</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
+function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#ciao">🎓 게임 설명</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 /* ---------- 시트 ---------- */
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
