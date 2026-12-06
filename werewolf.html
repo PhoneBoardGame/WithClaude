@@ -730,7 +730,7 @@ function act(G,p,a){
     if(a.t==='skip'&&(r==='robber'||r==='troublemaker'||r==='werewolf')){P.know.push({k:'skip',r});G.night.push({r,p,skip:1});P.done=true;addLog(G,{k:'acted'});return true}
     return '할 수 없는 행동'}
   if(G.phase==='day'){
-    if(a.t==='claim'){const c=sanitizeClaim(G,p,a.c);if(!c)return '잘못된 주장';P.claim=c;G.claims.push({p,c,at:Date.now()});addLog(G,{k:'claim',p,c});return true}
+    if(a.t==='claim'){const c=sanitizeClaim(G,p,a.c);if(!c)return '잘못된 주장';if(P.claim)c.again=P.claim.r===c.r?1:2;P.claim=c;G.claims.push({p,c,at:Date.now()});addLog(G,{k:'claim',p,c});return true}
     if(a.t==='sus'){if(!G.players[a.p]||a.p===p)return '대상을 고르세요';G.claims.push({p,c:{k:'sus',p:a.p},at:Date.now()});addLog(G,{k:'sus',p,q:a.p});return true}
     if(a.t==='ready'){P.ready=!P.ready;if(P.ai)P.readyAI=P.ready;addLog(G,{k:'ready',p,v:P.ready});return true}
     return '할 수 없는 행동'}
@@ -766,7 +766,9 @@ const teamOf=r=>RL[r].t;
    - 의심: 가능한 카드 배치를 여러 번 무작위로 만들어 보고(내가 아는 사실과 맞는 것만), 주장이 거짓일 확률을 무게로 매겨,
      각 사람이 '지금' 늑대인간 카드를 가졌을 확률을 계산함. 마을 팀 역할은 거짓말을 거의 하지 않는다고 봄.
    - 주장: 마을 팀은 사실대로 말함. 늑대 팀은 안전한 역할(혼자일 때 본 가운데 카드, 아무도 주장 안 한 역할)로 꾸며 말함.
-   - 쉬움: 의심 계산을 거의 하지 않음. 중간: 표본 150개. 어려움: 표본 500개 + 남들 주장을 본 뒤 맞춰 거짓말. */
+   - 해명: 의심받거나 주장이 어긋나면 마을 팀은 같은 주장을 다시 하고 어긋난 사람을 의심함. 늑대 팀은 버티며 되받아치거나 역할을 바꿔 말함(중간 이상).
+   - 늑대 팀 투표: 늑대가 아닌 사람 중 모두가 가장 의심하는 사람에게 표를 모음(중간 이상, 늑대끼리 같은 표적).
+   - 쉬움: 의심 계산을 거의 하지 않음. 중간: 표본 150개. 어려움: 표본 500개 + 늦게 주장해 남들 주장을 더 보고 거짓말. */
 const BOTP=[{ns:0,noise:.5,wait:[3,10]},{ns:150,noise:.12,wait:[3,14]},{ns:500,noise:.03,wait:[6,20]}];
 function myFacts(G,p){return G.players[p].know}
 function sampleWorlds(G,p,N){const P=G.players[p],deck=G.deck.slice(),n=G.n,out=[];
@@ -831,6 +833,42 @@ function makeClaim(G,p,lv){const P=G.players[p],me=myBelief(G,p),R=a=>a[Math.flo
   if(r==='drunk')c.c=Math.floor(Math.random()*3);
   if(r==='insomniac')c.now='insomniac';
   return c}
+// 공개된 정보로 본 '모두가 의심하는 정도'
+const deckCnt=(G,r)=>G.deck.filter(x=>x===r).length;
+function overClaimed(G,i){const c=G.players[i].claim;if(!c||c.r==='villager')return false;return G.players.filter(Q=>Q.claim&&Q.claim.r===c.r).length>deckCnt(G,c.r)}
+function pubSus(G,i){let s=0;for(const x of G.claims){if(x.p===i)continue;const c=x.c;if(c.k==='sus'&&c.p===i)s+=1;if(c.r==='seer'&&c.p===i&&c.saw&&teamOf(c.saw)!=='v')s+=2}
+  if(overClaimed(G,i))s+=1.5;return s}
+const hashN=(a,b)=>{let h=(a^(b*2654435761))>>>0;h=Math.imul(h^(h>>>15),2246822507)>>>0;return (h%1000)/1000};
+// 늑대 팀 공동 표적: 늑대가 아닌 사람 중 가장 의심받는 사람(늑대끼리 같은 사람을 고르도록 같은 난수 사용)
+function wolfTarget(G,p,wolves,lv){let best=-1,bv=-9;for(let i=0;i<G.n;i++){if(i===p||wolves.includes(i))continue;const v=pubSus(G,i)+(lv>=2?hashN(G.startAt|0,i)*.6:Math.random()*1.5);if(v>bv){bv=v;best=i}}return best}
+// 나를 겨냥한 위협(의심, 예언자가 나를 늑대라고 함, 같은 역할 주장 충돌, 내 카드에 대한 다른 말)
+function threats(G,p){const out=[],my=G.players[p].claim;if(!my)return out;
+  G.claims.forEach((x,k)=>{if(x.p===p)return;const c=x.c,q=G.players[x.p].claim;
+    if(c.k==='sus'&&c.p===p)out.push({key:'s'+k,from:x.p,lvl:1});
+    else if(c.r==='seer'&&c.p===p&&c.saw&&c.saw!==my.r)out.push({key:'e'+k,from:x.p,lvl:teamOf(c.saw)!=='v'?3:2});
+    else if(c.r==='robber'&&c.p===p&&c.got&&c.got!==my.r)out.push({key:'b'+k,from:x.p,lvl:2})});
+  if(my.r!=='villager'&&overClaimed(G,p))G.players.forEach((Q,j)=>{if(j!==p&&Q.claim&&Q.claim.r===my.r)out.push({key:'c'+my.r+j,from:j,lvl:2})});
+  return out}
+function defend(G,p,lv,now){const P=G.players[p];if(lv<1||!P.claim)return;P.seenT=P.seenT||{};P.defQ=P.defQ||[];
+  if((P.defN||0)>=2||P.defQ.length)return;
+  const me=myBelief(G,p),evil=me==='werewolf'||me==='minion',wolves=(P.know.find(k=>k.k==='wolves')||{ps:[]}).ps;
+  const T=threats(G,p).filter(t=>!P.seenT[t.key]);if(!T.length)return;
+  T.forEach(t=>P.seenT[t.key]=1);if(me==='tanner')return;// 무두장이는 의심받는 게 좋음
+  const t=T.sort((a,b)=>b.lvl-a.lvl)[0],R=a=>a[Math.floor(Math.random()*a.length)];
+  if(t.lvl<2&&Math.random()<.6)return;
+  const at=now+(2500+Math.random()*4500)*(lv===2?.8:1);
+  if(!evil){// 마을: 같은 주장을 다시 하고, 나와 어긋난 말을 한 사람을 의심
+    P.defQ.push({at,a:{t:'claim',c:Object.assign({},P.claim)}});
+    if(t.lvl>=2&&!wolves.includes(t.from))P.defQ.push({at:at+2500,a:{t:'sus',p:t.from}})}
+  else{// 늑대 팀: 버티며 되받아치거나, 다른 역할로 말을 바꿈
+    const counter=!wolves.includes(t.from)?t.from:-1;
+    if(t.lvl>=2&&Math.random()<(lv===2?.35:.5)){const claimed=new Set(G.players.map(Q=>Q.claim&&Q.claim.r).filter(Boolean));
+      const opts=['villager','drunk','troublemaker','insomniac','hunter'].filter(r=>G.deck.includes(r)&&r!==P.claim.r&&(r==='villager'||!claimed.has(r)));
+      const r=R(opts.length?opts:['villager']),c={r};const others=G.players.map((_,j)=>j).filter(j=>j!==p);
+      if(r==='troublemaker'){const s2=shuffle(others.slice());c.a=s2[0];c.b=s2[1]}if(r==='drunk')c.c=Math.floor(Math.random()*3);if(r==='insomniac')c.now='insomniac';
+      P.defQ.push({at,a:{t:'claim',c}})}
+    else{P.defQ.push({at,a:{t:'claim',c:Object.assign({},P.claim)}});if(counter>=0)P.defQ.push({at:at+2500,a:{t:'sus',p:counter}})}}
+  P.defN=(P.defN||0)+1;P.ready=false;P.readyAI=false}
 function botAct(G,p,now,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv];
   if(G.phase==='night'){if(P.done)return null;const r=G.order[G.step];if(P.start!==r)return null;
     if(!P.thinkAt)P.thinkAt=now+1500+Math.random()*3000;if(now<P.thinkAt)return null;P.thinkAt=0;
@@ -843,14 +881,16 @@ function botAct(G,p,now,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.l
     return null}
   if(G.phase==='day'){
     if(!P.claim){if(!P.claimAt)P.claimAt=G.until-G.opts.disc*1000+(K.wait[0]+Math.random()*(K.wait[1]-K.wait[0]))*1000;if(now>=P.claimAt)return {t:'claim',c:makeClaim(G,p,lv)};return null}
+    defend(G,p,lv,now);
+    if(P.defQ&&P.defQ.length){if(now>=P.defQ[0].at){const d=P.defQ.shift();const a=d.a;P.lastDef=now;if(a.t==='claim'&&P.claim)a.c=Object.assign({},a.c);return a}return null}
     if(!P.susDone&&now>P.claimAt+6000+Math.random()*4000){P.susDone=true;const pr=wolfProb(G,p,lv);const me=myBelief(G,p),evil=me==='werewolf'||me==='minion';
-      const wolves=(P.know.find(k=>k.k==='wolves')||{ps:[]}).ps;let best=-1,bv=-9;pr.forEach((v,i)=>{if(i===p||evil&&wolves.includes(i))return;const x=evil?-v+Math.random()*.3:v;if(x>bv){bv=x;best=i}});
+      const wolves=(P.know.find(k=>k.k==='wolves')||{ps:[]}).ps;let best=-1,bv=-9;if(evil&&lv>=1)best=wolfTarget(G,p,wolves,lv);else pr.forEach((v,i)=>{if(i===p||evil&&wolves.includes(i))return;const x=evil?-v+Math.random()*.3:v;if(x>bv){bv=x;best=i}});
       if(best>=0&&(evil||pr[best]>.3))return {t:'sus',p:best};return null}
-    if(!P.ready&&G.players.filter(Q=>Q.claim).length===G.n&&now>P.claimAt+15000)return {t:'ready'};
+    if(!P.ready&&G.players.filter(Q=>Q.claim).length===G.n&&now>P.claimAt+15000&&now>(P.lastDef||0)+8000)return {t:'ready'};
     return null}
   if(G.phase==='vote'){if(P.vote!=null)return null;if(!P.thinkAt)P.thinkAt=now+1000+Math.random()*3500;if(now<P.thinkAt)return null;P.thinkAt=0;
     const pr=wolfProb(G,p,lv),me=myBelief(G,p),evil=me==='werewolf'||me==='minion',wolves=(P.know.find(k=>k.k==='wolves')||{ps:[]}).ps;
-    let best=-1,bv=-9;pr.forEach((v,i)=>{if(i===p)return;let x=v;if(evil){if(wolves.includes(i))return;x=v>.5?-1:Math.random()+(1-v)*.5}if(me==='tanner')x=Math.random();if(x>bv){bv=x;best=i}});
+    let best=-1,bv=-9;if(evil&&lv>=1)best=wolfTarget(G,p,wolves,lv);else pr.forEach((v,i)=>{if(i===p)return;let x=v;if(evil){if(wolves.includes(i))return;x=Math.random()+(1-v)*.5}if(me==='tanner')x=Math.random();if(x>bv){bv=x;best=i}});
     if(best<0)best=(p+1)%G.n;return {t:'vote',p:best}}
   return null}
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,tick,botAct,RL,BOTP,teamOf};
@@ -1040,7 +1080,7 @@ function _renderSetup(){
 }
 /* 주장 문장 */
 function claimText(c){if(!c)return '';if(c.k==='sus')return `🤔 <b>${NN(c.p)}</b>님이 수상합니다`;
-  let t=`${RI(c.r)} <b>${RN(c.r)}</b>입니다`;
+  let t=`${c.again===1?'정말로 ':c.again===2?'사실은 ':''}${RI(c.r)} <b>${RN(c.r)}</b>입니다`;
   if(c.r==='seer'&&c.p!=null)t+=` — ${NN(c.p)}의 카드는 ${RI(c.saw)}${RN(c.saw)}`;
   if(c.r==='seer'&&c.cs&&c.cs.length)t+=` — 가운데 ${c.cs.map(x=>`${x.c+1}번 ${RI(x.r)}${RN(x.r)}`).join(', ')}`;
   if(c.r==='robber'&&c.p!=null)t+=` — ${NN(c.p)}와 바꿔 ${RI(c.got)}${RN(c.got)}가 됨`;
