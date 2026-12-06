@@ -1006,6 +1006,7 @@ portraitSprite('ww',WW);Object.keys(WW).forEach(k=>{if(RL[k])RL[k].i=PIC('ww',k)
 /* ---------- 그리기 ---------- */
 const RI=r=>r&&RL[r]?RL[r].i:'❔',RN=r=>r&&RL[r]?RL[r].n:'?';
 const ig=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c%28?'이':'가'};
+const wa=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'과':'와'};
 const NN=p=>p===ME?'나':esc(G.players[p].name);
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>투표 시간</b><span>시간이 지나면 무작위로 투표됩니다.</span></div>
   <div class="segs">${[0,30,60].map(s=>`<button class="${(cur||0)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s?s+'초':'40초'}</button>`).join('')}</div></div>`}
@@ -1056,16 +1057,31 @@ function knowText(k){switch(k.k){
   case 'drunk':return `가운데 ${k.c+1}번 카드와 바꿈(새 카드는 모름)`;
   case 'final':return `밤이 끝날 때 내 카드: ${RI(k.r)} ${RN(k.r)}`;
   case 'skip':return '능력을 쓰지 않음';}return ''}
+function pendAct(){const st=G.order[G.step],sel=UI.sel||[],cs=UI.cs||[];
+  if(st==='seer'){if(sel.length===1)return {t:'see',p:sel[0]};if(cs.length===2)return {t:'see2',c:cs.slice().sort()}}
+  if(st==='robber'&&sel.length===1)return {t:'rob',p:sel[0]};
+  if(st==='troublemaker'&&sel.length===2)return {t:'swap',a:sel[0],b:sel[1]};
+  if(st==='werewolf'&&cs.length===1)return {t:'peek',c:cs[0]};
+  if(st==='drunk'&&cs.length===1)return {t:'drunk',c:cs[0]};
+  return null}
+function pendQ(a){switch(a.t){
+  case 'see':return `${NN(a.p)}의 카드를 보시겠습니까?`;
+  case 'see2':return `가운데 ${a.c[0]+1}번, ${a.c[1]+1}번 카드를 보시겠습니까?`;
+  case 'rob':return `${NN(a.p)}의 카드와 내 카드를 바꾸시겠습니까?`;
+  case 'swap':{const x=NN(a.a);return `${x}${wa(x)} ${NN(a.b)}의 카드를 서로 바꾸시겠습니까?`}
+  case 'peek':return `가운데 ${a.c+1}번 카드를 보시겠습니까?`;
+  case 'drunk':return `가운데 ${a.c+1}번 카드와 내 카드를 바꾸시겠습니까?`;}return ''}
 function timeLeft(){return G&&G.until?Math.max(0,Math.ceil((G.until-Date.now())/1000)):0}
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,M=V.players[ME],watch=NET&&NET.watch,ph=V.phase,step=ph==='night'?V.order[V.step]:null;
   const myStep=!watch&&ph==='night'&&M.start===step&&!M.done;
+  {const pk=ph+':'+V.step;if(UI.pk!==pk){UI.pk=pk;UI.sel=[];UI.cs=[]}}
   const sel=UI.sel||[];
   // 고를 수 있는 대상
   let canP=()=>false,canC=()=>false;
-  if(myStep){if(step==='seer'){canP=i=>i!==ME&&!(UI.cs&&UI.cs.length);canC=()=>true}
+  if(myStep){if(step==='seer'){canP=i=>i!==ME;canC=()=>true}
     if(step==='robber')canP=i=>i!==ME;if(step==='troublemaker')canP=i=>i!==ME;if(step==='drunk')canC=()=>true;if(step==='werewolf')canC=()=>true}
   if(!watch&&ph==='vote'&&M.vote==null)canP=i=>i!==ME;
   if(!watch&&ph==='day'&&UI.susMode)canP=i=>i!==ME;
@@ -1092,11 +1108,13 @@ function render(){
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
   else if(ph==='night'){
-    if(myStep){
+    const pa=myStep?pendAct():null;
+    if(pa){help=`<b>${pendQ(pa)}</b>`;ctl=`<div class="acts2"><button data-a="nclear">다시 고르기</button><button class="go" data-a="nok">✅ 확인</button></div>`}
+    else if(myStep){
       if(step==='werewolf'){help='늑대인간은 나 혼자입니다. 가운데 카드 1장을 볼 수 있습니다.';ctl=`<div class="acts2"><button data-a="nskip">보지 않기</button></div>`}
-      if(step==='seer'){help=UI.cs&&UI.cs.length?'가운데 카드를 1장 더 고르세요':'다른 사람 1명, 또는 가운데 카드 2장을 고르세요';ctl=UI.cs&&UI.cs.length?`<div class="acts2"><button data-a="cclear">다시 고르기</button></div>`:''}
+      if(step==='seer'){help=UI.cs&&UI.cs.length?'가운데 카드를 1장 더 고르세요':'다른 사람 1명, 또는 가운데 카드 2장을 고르세요';ctl=UI.cs&&UI.cs.length?`<div class="acts2"><button data-a="nclear">다시 고르기</button></div>`:''}
       if(step==='robber'){help='카드를 바꿀 사람을 고르세요. 새 카드를 확인합니다.';ctl=`<div class="acts2"><button data-a="nskip">바꾸지 않기</button></div>`}
-      if(step==='troublemaker'){help=sel.length?'한 사람 더 고르세요':'카드를 서로 바꿀 두 사람을 고르세요';ctl=`<div class="acts2">${sel.length?'<button data-a="sclear">다시 고르기</button>':''}<button data-a="nskip">바꾸지 않기</button></div>`}
+      if(step==='troublemaker'){help=sel.length?'한 사람 더 고르세요':'카드를 서로 바꿀 두 사람을 고르세요';ctl=`<div class="acts2">${sel.length?'<button data-a="nclear">다시 고르기</button>':''}<button data-a="nskip">바꾸지 않기</button></div>`}
       if(step==='drunk'){help='내 카드와 바꿀 가운데 카드를 고르세요. 새 카드는 볼 수 없습니다.'}}
     else ctl=`<div class="waitp">${M.know.length&&M.start===step?esc(knowText(M.know[M.know.length-1]).replace(/<[^>]+>/g,'')):'🌙 밤입니다…'}</div>`}
   else if(ph==='look')ctl=`<div class="waitp">곧 밤이 시작됩니다…</div>`;
@@ -1258,16 +1276,21 @@ document.addEventListener('click',e=>{
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'disc':CFG.disc=+b.dataset.s;saveCfg();renderSetup();break;
   case 'pc':{const i=+b.dataset.i;
-    if(myStep&&i!==ME){if(step==='seer'&&!(UI.cs&&UI.cs.length)){doAct(ME,{t:'see',p:i});break}
-      if(step==='robber'){doAct(ME,{t:'rob',p:i});break}
-      if(step==='troublemaker'){UI.sel=UI.sel||[];if(UI.sel.includes(i))UI.sel=UI.sel.filter(x=>x!==i);else UI.sel.push(i);if(UI.sel.length===2){const [x,y]=UI.sel;doAct(ME,{t:'swap',a:x,b:y})}else render();break}}
+    if(myStep&&i!==ME&&['seer','robber','troublemaker'].includes(step)){UI.sel=UI.sel||[];
+      if(UI.sel.includes(i))UI.sel=UI.sel.filter(x=>x!==i);
+      else if(step==='troublemaker'){UI.sel.push(i);if(UI.sel.length>2)UI.sel.shift()}
+      else{UI.sel=[i];UI.cs=[]}
+      render();break}
     if(ph==='vote'&&M.vote==null&&i!==ME){UI.vsel=UI.vsel===i?null:i;render();break}
     if(ph==='day'&&UI.susMode&&i!==ME){UI.susMode=false;doAct(ME,{t:'sus',p:i});break}
     openSheet('pview',i);break}
-  case 'cc':{const c=+b.dataset.c;if(!myStep)break;
-    if(step==='werewolf'){doAct(ME,{t:'peek',c});break}
-    if(step==='drunk'){doAct(ME,{t:'drunk',c});break}
-    if(step==='seer'){UI.cs=UI.cs||[];if(UI.cs.includes(c))UI.cs=UI.cs.filter(x=>x!==c);else UI.cs.push(c);if(UI.cs.length===2)doAct(ME,{t:'see2',c:UI.cs.slice()});else render()}break}
+  case 'cc':{const c=+b.dataset.c;if(!myStep||!['werewolf','drunk','seer'].includes(step))break;UI.cs=UI.cs||[];
+    if(UI.cs.includes(c))UI.cs=UI.cs.filter(x=>x!==c);
+    else if(step==='seer'){UI.sel=[];UI.cs.push(c);if(UI.cs.length>2)UI.cs.shift()}
+    else UI.cs=[c];
+    render();break}
+  case 'nclear':UI.sel=[];UI.cs=[];render();break;
+  case 'nok':{if(!myStep)break;const a=pendAct();if(a){UI.sel=[];UI.cs=[];doAct(ME,a)}break}
   case 'cclear':UI.cs=[];render();break;
   case 'sclear':UI.sel=[];render();break;
   case 'nskip':if(myStep)doAct(ME,{t:'skip'});break;
