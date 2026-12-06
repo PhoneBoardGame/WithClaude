@@ -175,6 +175,8 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .nl svg{width:18px;height:18px;vertical-align:-4px;border-radius:4px}
 .nl .nr svg{width:22px;height:22px}
 .nl small{color:var(--mute)}
+
+.vto{margin-left:5px;font-size:11px;color:var(--mute);font-weight:600;white-space:nowrap}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1088,7 +1090,7 @@ function render(){
   const R=V.result;
   const cells=V.players.map((P,i)=>{const cl=P.claim,dead=R&&R.dead.includes(i);
     const cls=[i===ME?'me':'',canP(i)?'tg':'',sel.includes(i)||UI.vsel===i?'sel':'',dead?'dead':'',R&&R.wins[i]?'won':''].join(' ');
-    const sub=ph==='end'?`<span class="fr">${RI(P.start)}→${RI(P.card)}</span><span class="vt">🗳${R.cnt[i]}</span>`:
+    const sub=ph==='end'?`<span class="fr">${RI(P.start)}→${RI(P.card)}</span><span class="vt">🗳${R.cnt[i]}${P.vote!=null?` 👉${NN(P.vote)}`:''}</span>`:
       cl?`<span class="cl">${RI(cl.r)} ${RN(cl.r)}</span>`:'<span class="cl q">…</span>';
     const mark=ph==='vote'&&P.vote!=null?'<span class="ok">✔</span>':ph==='day'&&P.ready?'<span class="ok">✋</span>':'';
     return `<button class="pc ${cls}" data-a="pc" data-i="${i}" data-pl="${i}">${mark}<span class="nm">${dead?'💀':''}${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${sub}</button>`}).join('');
@@ -1201,7 +1203,7 @@ function drawSheet(keep){
     const order=V.players.map((_,i)=>i).sort((a,b)=>(R.wins[b]-R.wins[a])||a-b);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.wins[ME]?'🏆':'🌙'}</div><h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${R.village?'마을 승리!':R.wolfTeam?'늑대 팀 승리!':R.tannerDied?'무두장이 승리!':'승자 없음'}</h2>
       <p class="sh-sub rv" style="animation-delay:${fin}s">${R.wins[ME]?'이겼습니다':'졌습니다'} · ${R.dead.length?`처형: ${R.dead.map(NN).join(', ')}`:'아무도 처형되지 않음'}${R.noWolf?' · 늑대인간이 모두 가운데에 있었습니다':''}</p>
-      <div class="rank2">${order.map((p,k2)=>`<div class="${R.wins[p]?'w':''} ${R.dead.includes(p)?'l':''} rv" style="animation-delay:${(k2*D).toFixed(2)}s"><span class="en">${R.dead.includes(p)?'💀 ':''}${NN(p)}</span><span>${RI(V.players[p].start)}${RN(V.players[p].start)} → <b>${RI(V.players[p].card)}${RN(V.players[p].card)}</b> · 🗳${R.cnt[p]}</span></div>`).join('')}</div>
+      <div class="rank2">${order.map((p,k2)=>`<div class="${R.wins[p]?'w':''} ${R.dead.includes(p)?'l':''} rv" style="animation-delay:${(k2*D).toFixed(2)}s"><span class="en">${R.dead.includes(p)?'💀 ':''}${NN(p)}${V.players[p].vote!=null?`<small class="vto">👉${NN(V.players[p].vote)}</small>`:''}</span><span>${RI(V.players[p].start)}${RN(V.players[p].start)} → <b>${RI(V.players[p].card)}${RN(V.players[p].card)}</b> · 🗳${R.cnt[p]}</span></div>`).join('')}</div>
       <p class="sh-sub rv" style="animation-delay:${fin}s">가운데: ${V.center.map(r=>RI(r)+RN(r)).join(' · ')}</p>
       <div class="rv" style="animation-delay:${fin}s">${nightHTML(V)}</div>
       <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
