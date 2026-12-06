@@ -203,7 +203,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .game .hl{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .game .tags{display:flex;gap:4px;flex-wrap:nowrap;overflow:hidden}
 .game .tags .tag{flex:none;font-size:11px;font-weight:800;color:#ffe7a3;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.22);white-space:nowrap}
-.game .tags .tag.cut{display:none}
+.game .tags .tag.cut,.game .tags .tag.hide{display:none}
 .game .desc{margin-top:5px}
 .list.grid .game .tags{display:none}
 </style>
@@ -237,63 +237,63 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
     <div class="game kraken" data-game="kraken">
       <a class="main" href="kraken.html">
       <span class="ic">🐙</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>노 터치 크라켄</b><span class="tags"><span class="tag">마피아</span><span class="tag">블러핑</span><span class="tag">팀전</span></span></span><span class="nt"><span class="np">👥 4~8명</span><span>⏱ 10~20분</span></span></span><span class="desc">보물은 찾고, 크라켄은 피하라!</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>노 터치 크라켄</b><span class="tags"><span class="tag">마피아</span><span class="tag">블러핑</span><span class="tag">팀전</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 4~8명</span><span>⏱ 10~20분</span></span></span><span class="desc">보물은 찾고, 크라켄은 피하라!</span></span></a>
       <div class="acts"><a class="go" href="kraken.html">플레이</a><a class="tut" href="tutorial.html#kraken">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game love" data-game="loveletter">
       <a class="main" href="loveletter.html">
       <span class="ic">💌</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>러브레터</b><span class="tags"><span class="tag">추리</span><span class="tag">견제</span><span class="tag">탈락전</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 15~30분</span></span></span><span class="desc">공주의 편지를 받을 사람은 누구?</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>러브레터</b><span class="tags"><span class="tag">추리</span><span class="tag">견제</span><span class="tag">탈락전</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 15~30분</span></span></span><span class="desc">공주의 편지를 받을 사람은 누구?</span></span></a>
       <div class="acts"><a class="go" href="loveletter.html">플레이</a><a class="tut" href="tutorial.html#loveletter">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game celestia" data-game="celestia">
       <a class="main" href="celestia.html">
       <span class="ic"><svg viewBox="0 0 40 40" width="38" height="38"><ellipse cx="20" cy="13" rx="15" ry="8" fill="#e8d6a0"/><path d="M6 13 H34" stroke="#b89a50" stroke-width="1"/><path d="M10 9 Q20 5 30 9" stroke="#b89a50" stroke-width="1" fill="none"/><path d="M12 19 L14 26 M28 19 L26 26" stroke="#6a4a2a" stroke-width="1.4"/><path d="M11 26 H29 L26 32 H14Z" fill="#8a5a2a"/><path d="M33 13 l5 -3 v6z" fill="#c03a2a"/></svg></span>
-      <span class="tx"><span class="hd"><span class="hl"><b>셀레스티아</b><span class="tags"><span class="tag">배짱</span><span class="tag">눈치</span><span class="tag">모험</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 20~40분</span></span></span><span class="desc">끝까지 비행선에 남을 용기는?</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>셀레스티아</b><span class="tags"><span class="tag">배짱</span><span class="tag">눈치</span><span class="tag">모험</span><span class="tag hide">카운팅</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 20~40분</span></span></span><span class="desc">끝까지 비행선에 남을 용기는?</span></span></a>
       <div class="acts"><a class="go" href="celestia.html">플레이</a><a class="tut" href="tutorial.html#celestia">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game dhorse" data-game="darkhorse">
       <a class="main" href="darkhorse.html">
       <span class="ic">🏇</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>다크호스</b><span class="tags"><span class="tag">경주</span><span class="tag">베팅</span><span class="tag">견제</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span></span><span class="desc">몰래 쥔 마권, 내 말을 1등으로!</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>다크호스</b><span class="tags"><span class="tag">경주</span><span class="tag">베팅</span><span class="tag">견제</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span></span><span class="desc">몰래 쥔 마권, 내 말을 1등으로!</span></span></a>
       <div class="acts"><a class="go" href="darkhorse.html">플레이</a><a class="tut" href="tutorial.html#darkhorse">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game davinci" data-game="davinci">
       <a class="main" href="davinci.html">
       <span class="ic"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="4" y="7" width="15" height="26" rx="3" fill="#1e1e24" stroke="#555" stroke-width="1"/><text x="11.5" y="25" font-size="12" font-weight="900" text-anchor="middle" fill="#fff" font-family="Arial,sans-serif">3</text><rect x="21" y="7" width="15" height="26" rx="3" fill="#f4f4f0" stroke="#bbb" stroke-width="1"/><text x="28.5" y="25" font-size="12" font-weight="900" text-anchor="middle" fill="#1e1e24" font-family="Arial,sans-serif">8</text></svg></span>
-      <span class="tx"><span class="hd"><span class="hl"><b>다빈치 코드</b><span class="tags"><span class="tag">추리</span><span class="tag">숫자</span><span class="tag">기억력</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 10~20분</span></span></span><span class="desc">숨겨진 숫자를 추리해 코드를 깨라!</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>다빈치 코드</b><span class="tags"><span class="tag">추리</span><span class="tag">숫자</span><span class="tag">기억력</span><span class="tag hide">탈락전</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 10~20분</span></span></span><span class="desc">숨겨진 숫자를 추리해 코드를 깨라!</span></span></a>
       <div class="acts"><a class="go" href="davinci.html">플레이</a><a class="tut" href="tutorial.html#davinci">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game ciao" data-game="ciao">
       <a class="main" href="ciao.html">
       <span class="ic">🌉</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>챠오챠오</b><span class="tags"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">경주</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 15~25분</span></span></span><span class="desc">나만 본 주사위, 거짓말할까?</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>챠오챠오</b><span class="tags"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">경주</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 15~25분</span></span></span><span class="desc">나만 본 주사위, 거짓말할까?</span></span></a>
       <div class="acts"><a class="go" href="ciao.html">플레이</a><a class="tut" href="tutorial.html#ciao">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game skullking" data-game="skullking">
       <a class="main" href="skullking.html">
       <span class="ic">🏴‍☠️</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>스컬킹</b><span class="tags"><span class="tag">트릭테이킹</span><span class="tag">예측</span><span class="tag">눈치</span></span></span><span class="nt"><span class="np">👥 2~8명</span><span>⏱ 30~60분</span></span></span><span class="desc">몇 판 이길지, 정확히 맞혀라!</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>스컬킹</b><span class="tags"><span class="tag">트릭테이킹</span><span class="tag">예측</span><span class="tag">눈치</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~8명</span><span>⏱ 30~60분</span></span></span><span class="desc">몇 판 이길지, 정확히 맞혀라!</span></span></a>
       <div class="acts"><a class="go" href="skullking.html">플레이</a><a class="tut" href="tutorial.html#skullking">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game coyote" data-game="coyote">
       <a class="main" href="coyote.html">
       <span class="ic">🐺</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>코요테</b><span class="tags"><span class="tag">블러핑</span><span class="tag">눈치</span><span class="tag">암산</span></span></span><span class="nt"><span class="np">👥 2~10명</span><span>⏱ 10~25분</span></span></span><span class="desc">합계를 넘기지 말고 불러라!</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>코요테</b><span class="tags"><span class="tag">블러핑</span><span class="tag">눈치</span><span class="tag">암산</span><span class="tag hide">탈락전</span><span class="tag hide">카운팅</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 2~10명</span><span>⏱ 10~25분</span></span></span><span class="desc">합계를 넘기지 말고 불러라!</span></span></a>
       <div class="acts"><a class="go" href="coyote.html">플레이</a><a class="tut" href="tutorial.html#coyote">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game coup" data-game="coup">
       <a class="main" href="coup.html">
       <span class="ic">⚜️</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>쿠</b><span class="tags"><span class="tag">블러핑</span><span class="tag">심리전</span><span class="tag">탈락전</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span></span><span class="desc">역할을 사칭하고, 의심하고, 살아남아라</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>쿠</b><span class="tags"><span class="tag">블러핑</span><span class="tag">심리전</span><span class="tag">탈락전</span><span class="tag hide">카운팅</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span></span><span class="desc">역할을 사칭하고, 의심하고, 살아남아라</span></span></a>
       <div class="acts"><a class="go" href="coup.html">플레이</a><a class="tut" href="tutorial.html#coup">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -307,7 +307,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
     <div class="game flip7" data-game="flip7">
       <a class="main" href="flip7.html">
       <span class="ic">🃏</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>플립 7</b><span class="tags"><span class="tag">배짱</span><span class="tag">확률</span><span class="tag">견제</span></span></span><span class="nt"><span class="np">👥 2~8명</span><span>⏱ 15~30분</span></span></span><span class="desc">같은 숫자를 두 번 뒤집지 마라</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>플립 7</b><span class="tags"><span class="tag">배짱</span><span class="tag">확률</span><span class="tag">견제</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~8명</span><span>⏱ 15~30분</span></span></span><span class="desc">같은 숫자를 두 번 뒤집지 마라</span></span></a>
       <div class="acts"><a class="go" href="flip7.html">플레이</a><a class="tut" href="tutorial.html#flip7">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -321,70 +321,70 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
     <div class="game hanabi" data-game="hanabi">
       <a class="main" href="hanabi.html">
       <span class="ic">🎆</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>하나비</b><span class="tags"><span class="tag">협동</span><span class="tag">추리</span><span class="tag">단서</span></span></span><span class="nt"><span class="np">👥 2~5명</span><span>⏱ 20~30분</span></span></span><span class="desc">단서를 모아 불꽃놀이를 완성하라</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>하나비</b><span class="tags"><span class="tag">협동</span><span class="tag">추리</span><span class="tag">단서</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~5명</span><span>⏱ 20~30분</span></span></span><span class="desc">단서를 모아 불꽃놀이를 완성하라</span></span></a>
       <div class="acts"><a class="go" href="hanabi.html">플레이</a><a class="tut" href="tutorial.html#hanabi">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game nothanks" data-game="nothanks">
       <a class="main" href="nothanks.html">
       <span class="ic">🙅</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>노 땡스!</b><span class="tags"><span class="tag">눈치</span><span class="tag">경매</span><span class="tag">숫자</span></span></span><span class="nt"><span class="np">👥 3~7명</span><span>⏱ 15~20분</span></span></span><span class="desc">칩을 내고 넘길까, 카드를 떠안을까</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>노 땡스!</b><span class="tags"><span class="tag">눈치</span><span class="tag">경매</span><span class="tag">숫자</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 3~7명</span><span>⏱ 15~20분</span></span></span><span class="desc">칩을 내고 넘길까, 카드를 떠안을까</span></span></a>
       <div class="acts"><a class="go" href="nothanks.html">플레이</a><a class="tut" href="tutorial.html#nothanks">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game sixnimmt" data-game="sixnimmt">
       <a class="main" href="sixnimmt.html">
       <span class="ic">🐮</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>젝스님트</b><span class="tags"><span class="tag">동시 진행</span><span class="tag">눈치</span><span class="tag">숫자</span></span></span><span class="nt"><span class="np">👥 2~10명</span><span>⏱ 15~30분</span></span></span><span class="desc">여섯 번째 카드는 가져가세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>젝스님트</b><span class="tags"><span class="tag">동시 진행</span><span class="tag">눈치</span><span class="tag">숫자</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~10명</span><span>⏱ 15~30분</span></span></span><span class="desc">여섯 번째 카드는 가져가세요</span></span></a>
       <div class="acts"><a class="go" href="sixnimmt.html">플레이</a><a class="tut" href="tutorial.html#sixnimmt">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game liars" data-game="liars">
       <a class="main" href="liars.html">
       <span class="ic">🎲</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>라이어스 다이스</b><span class="tags"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">확률</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 15~30분</span></span></span><span class="desc">몇 개라고? 라이어!</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>라이어스 다이스</b><span class="tags"><span class="tag">블러핑</span><span class="tag">주사위</span><span class="tag">확률</span><span class="tag hide">탈락전</span><span class="tag hide">카운팅</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 15~30분</span></span></span><span class="desc">몇 개라고? 라이어!</span></span></a>
       <div class="acts"><a class="go" href="liars.html">플레이</a><a class="tut" href="tutorial.html#liars">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game incan" data-game="incan">
       <a class="main" href="incan.html">
       <span class="ic">🛕</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>잉카의 황금</b><span class="tags"><span class="tag">동시 진행</span><span class="tag">운 시험</span><span class="tag">눈치</span></span></span><span class="nt"><span class="np">👥 3~8명</span><span>⏱ 20~30분</span></span></span><span class="desc">한 걸음 더? 이제 돌아갈까?</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>잉카의 황금</b><span class="tags"><span class="tag">동시 진행</span><span class="tag">운 시험</span><span class="tag">눈치</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 3~8명</span><span>⏱ 20~30분</span></span></span><span class="desc">한 걸음 더? 이제 돌아갈까?</span></span></a>
       <div class="acts"><a class="go" href="incan.html">플레이</a><a class="tut" href="tutorial.html#incan">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game sushi" data-game="sushi">
       <a class="main" href="sushi.html">
       <span class="ic">🍣</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>스시 고!</b><span class="tags"><span class="tag">드래프트</span><span class="tag">세트 모으기</span><span class="tag">동시 진행</span></span></span><span class="nt"><span class="np">👥 2~5명</span><span>⏱ 15~20분</span></span></span><span class="desc">골라 먹고, 옆으로 넘기세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>스시 고!</b><span class="tags"><span class="tag">드래프트</span><span class="tag">세트 모으기</span><span class="tag">동시 진행</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~5명</span><span>⏱ 15~20분</span></span></span><span class="desc">골라 먹고, 옆으로 넘기세요</span></span></a>
       <div class="acts"><a class="go" href="sushi.html">플레이</a><a class="tut" href="tutorial.html#sushi">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game mind" data-game="mind">
       <a class="main" href="mind.html">
       <span class="ic">🧠</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>더 마인드</b><span class="tags"><span class="tag">협동</span><span class="tag">실시간</span><span class="tag">숫자</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 15~20분</span></span></span><span class="desc">말없이, 작은 수부터</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>더 마인드</b><span class="tags"><span class="tag">협동</span><span class="tag">실시간</span><span class="tag">숫자</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 15~20분</span></span></span><span class="desc">말없이, 작은 수부터</span></span></a>
       <div class="acts"><a class="go" href="mind.html">플레이</a><a class="tut" href="tutorial.html#mind">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game citadels" data-game="citadels">
       <a class="main" href="citadels.html">
       <span class="ic">🏰</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>시타델</b><span class="tags"><span class="tag">인물 드래프트</span><span class="tag">블러핑</span><span class="tag">건설</span></span></span><span class="nt"><span class="np">👥 4~7명</span><span>⏱ 30~60분</span></span></span><span class="desc">인물을 고르고, 도시를 세우세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>시타델</b><span class="tags"><span class="tag">인물 드래프트</span><span class="tag">블러핑</span><span class="tag">건설</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 4~7명</span><span>⏱ 30~60분</span></span></span><span class="desc">인물을 고르고, 도시를 세우세요</span></span></a>
       <div class="acts"><a class="go" href="citadels.html">플레이</a><a class="tut" href="tutorial.html#citadels">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game avalon" data-game="avalon">
       <a class="main" href="avalon.html">
       <span class="ic">⚔️</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>레지스탕스 아발론</b><span class="tags"><span class="tag">정체 숨기기</span><span class="tag">블러핑</span><span class="tag">팀전</span></span></span><span class="nt"><span class="np">👥 5~10명</span><span>⏱ 30~45분</span></span></span><span class="desc">원정을 성공시키거나, 실패시키세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>레지스탕스 아발론</b><span class="tags"><span class="tag">정체 숨기기</span><span class="tag">블러핑</span><span class="tag">팀전</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 5~10명</span><span>⏱ 30~45분</span></span></span><span class="desc">원정을 성공시키거나, 실패시키세요</span></span></a>
       <div class="acts"><a class="go" href="avalon.html">플레이</a><a class="tut" href="tutorial.html#avalon">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game bang" data-game="bang">
       <a class="main" href="bang.html">
       <span class="ic">💥</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>뱅!</b><span class="tags"><span class="tag">정체 숨기기</span><span class="tag">거리</span><span class="tag">대결</span></span></span><span class="nt"><span class="np">👥 4~7명</span><span>⏱ 20~40분</span></span></span><span class="desc">보안관을 지키거나, 쓰러뜨리세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>뱅!</b><span class="tags"><span class="tag">정체 숨기기</span><span class="tag">거리</span><span class="tag">대결</span><span class="tag hide">탈락전</span><span class="tag hide">카운팅</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 4~7명</span><span>⏱ 20~40분</span></span></span><span class="desc">보안관을 지키거나, 쓰러뜨리세요</span></span></a>
       <div class="acts"><a class="go" href="bang.html">플레이</a><a class="tut" href="tutorial.html#bang">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -405,14 +405,14 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
     <div class="game roach" data-game="roach">
       <a class="main" href="roach.html">
       <span class="ic">🪳</span>
-      <span class="tx"><span class="hd"><span class="hl"><b>바퀴벌레 포커</b><span class="tags"><span class="tag">블러핑</span><span class="tag">눈치</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 15~20분</span></span></span><span class="desc">진짜일까, 거짓말일까? 벌레 4마리를 피하세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>바퀴벌레 포커</b><span class="tags"><span class="tag">블러핑</span><span class="tag">눈치</span><span class="tag hide">카운팅</span><span class="tag hide">우정 파괴</span><span class="tag hide">인간 불신</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 15~20분</span></span></span><span class="desc">진짜일까, 거짓말일까? 벌레 4마리를 피하세요</span></span></a>
       <div class="acts"><a class="go" href="roach.html">플레이</a><a class="tut" href="tutorial.html#roach">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game rummikub" data-game="rummikub">
       <a class="main" href="rummikub.html">
       <span class="ic"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="9" y="4" width="22" height="32" rx="4" fill="#f6efdc" stroke="#c8b890" stroke-width="1.2"/><text x="20" y="26" font-size="17" font-weight="900" text-anchor="middle" fill="#d0302a" font-family="Arial,sans-serif">7</text><circle cx="20" cy="31" r="1.6" fill="#d0302a"/></svg></span>
-      <span class="tx"><span class="hd"><span class="hl"><b>루미큐브</b><span class="tags"><span class="tag">숫자 조합</span><span class="tag">퍼즐</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 30~60분</span></span></span><span class="desc">숫자 타일을 묶어 손패를 먼저 비우세요</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>루미큐브</b><span class="tags"><span class="tag">숫자 조합</span><span class="tag">퍼즐</span><span class="tag hide">카운팅</span></span></span><span class="nt"><span class="np">👥 2~4명</span><span>⏱ 30~60분</span></span></span><span class="desc">숫자 타일을 묶어 손패를 먼저 비우세요</span></span></a>
       <div class="acts"><a class="go" href="rummikub.html">플레이</a><a class="tut" href="tutorial.html#rummikub">튜토리얼</a></div>
       <div class="reqs"></div>
     </div>
@@ -2109,7 +2109,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 })();
 </script>
 <script>
-(function(){function fit(){document.querySelectorAll('.game .tags').forEach(function(t){var a=t.querySelectorAll('.tag');a.forEach(function(x){x.classList.remove('cut')});for(var i=a.length-1;i>0&&t.scrollWidth>t.clientWidth+1;i--)a[i].classList.add('cut')})}
+(function(){function fit(){document.querySelectorAll('.game .tags').forEach(function(t){var a=t.querySelectorAll('.tag:not(.hide)');a.forEach(function(x){x.classList.remove('cut')});for(var i=a.length-1;i>0&&t.scrollWidth>t.clientWidth+1;i--)a[i].classList.add('cut')})}
 window.addEventListener('resize',fit);window.addEventListener('load',fit);document.addEventListener('DOMContentLoaded',fit);setTimeout(fit,300)})();
 </script>
 </body>
