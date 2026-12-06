@@ -154,6 +154,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sheet.claim h4{margin:10px 0 5px;font-size:13px}
 .hx{font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.06);margin-bottom:3px;line-height:1.4}
 svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;display:inline-block}.peekp .pr .ri svg.pic{width:64px;height:64px;border-radius:12px;vertical-align:0;display:block}.cc .ri svg.pic{width:30px;height:30px}.pc .fr svg.pic{width:1.5em;height:1.5em}
+
+.dk{display:flex;flex-direction:column;gap:5px}
+.dr{display:flex;gap:8px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:12px;padding:5px 9px}
+.dn{flex:none;width:20px;height:20px;border-radius:50%;background:rgba(255,255,255,.14);font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;margin-top:5px}
+.di{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.di svg{width:34px;height:34px;border-radius:8px}
+.dt{flex:1;min-width:0;font-size:13.5px}
+.dt small{display:block;color:#e6e1f3;font-size:12.5px;line-height:1.4;margin-top:1px}
+.tm{display:inline-block;margin-left:6px;font-size:10.5px;padding:1px 6px;border-radius:8px;font-weight:700;vertical-align:1px}
+.tm.tw{background:#7a2230;color:#ffd3d9}.tm.tv{background:#24563a;color:#cff5dc}.tm.tt{background:#5a4a20;color:#ffeaa8}
+.dwin{margin-top:10px;font-size:12.5px;line-height:1.6;color:#e6e1f3;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
+.dwin small{color:var(--mute)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1085,7 +1097,7 @@ function render(){
     else{help=UI.vsel!=null?`${NN(UI.vsel)}에게 투표할까요?`:'투표할 사람을 위에서 누르세요';ctl=`<div class="acts2"><button class="go" data-a="vote" ${UI.vsel==null?'disabled':''}>🗳 투표하기</button></div>`}}
   const peek=`<div class="peekp" id="peekp"><div class="pr"><span class="ri">${RI(M.start)}</span><div><b>${RN(M.start)}</b><small>${RL[M.start]?RL[M.start].d:''}</small></div></div>${M.know.map(k=>`<div class="kn">🌙 ${knowText(k)}</div>`).join('')}</div>`;
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>한밤의 늑대인간</b> · ${V.n}명</span></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>🌙 ${V.n}명</b></span><button class="ib" data-a="deck" style="padding:0 7px;font-size:13px;flex:none">📖 게임 규칙</button></div>
    <div class="ban ${ph}">${ban}</div>
    <div class="pcs n${V.n>6?3:2}">${cells}</div>
    <div class="ctr"><span class="lbl">가운데</span>${center}</div>
@@ -1106,6 +1118,12 @@ function rulesHTML(){
     <h4>승리 (마지막에 가진 카드 기준)</h4><ul><li>🧑‍🌾 마을 팀: 늑대인간이 1명이라도 처형되면 승리. 늑대인간이 아무도 없으면 아무도 처형되지 않아야 승리.</li><li>🐺 늑대 팀(늑대인간·하수인): 늑대인간이 아무도 처형되지 않으면 승리.</li><li>${RI('tanner')} 무두장이: 자신이 처형되면 혼자 승리(이때 늑대 팀은 짐).</li><li>${RI('hunter')} 사냥꾼: 처형되면 자신이 투표한 사람도 처형됩니다.</li></ul>`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
+function deckHTML(V){const cnt={};V.deck.forEach(r=>cnt[r]=(cnt[r]||0)+1);
+  const ord=[...NIGHT,'hunter','tanner','villager'].filter(r=>cnt[r]);
+  const TM={w:['늑대 팀','tw'],v:['마을 팀','tv'],t:['혼자','tt']};
+  return `<p class="sh-sub">${V.n}명 · 카드 <b>${V.deck.length}장</b> (${V.n}장은 플레이어, <b>3장은 가운데</b>)<br>밤에는 아래 <b>번호 순서</b>대로 깨어납니다. 능력은 <b>처음 받은 역할</b> 기준입니다.</p>
+  <div class="dk">${ord.map(r=>{const k=NIGHT.indexOf(r),t=TM[RL[r].t];return `<div class="dr"><span class="dn">${k>=0?k+1:'–'}</span><span class="di">${RI(r)}</span><div class="dt"><b>${RN(r)}${cnt[r]>1?` ×${cnt[r]}`:''}</b><span class="tm ${t[1]}">${t[0]}</span><small>${RL[r].d}</small></div></div>`}).join('')}</div>
+  <div class="dwin"><b>승리</b> 마을 팀: 늑대인간 1명 이상 처형 · 늑대 팀: 늑대인간이 아무도 처형되지 않음${cnt.tanner?' · 무두장이: 자신이 처형됨':''}<br><small>마지막에 가진 카드 기준입니다.</small></div>`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 const uniqRoles=()=>[...new Set(G.deck)];
@@ -1113,6 +1131,7 @@ function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 한밤의 늑대인간 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  else if(k==='deck')h=`<div class="sheet deck"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📖 이번 게임 역할</h2>${deckHTML(V)}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='claim'){const c=UI.cl||{},others=V.players.map((_,i)=>i).filter(i=>i!==ME);
     const chipsP=(f,multi)=>`<div class="chips">${others.map(i=>`<button class="${(multi?(c[f]||[]).includes(i):c[f]===i)?'on':''}" data-a="clp" data-f="${f}" data-i="${i}" ${multi?'data-m="1"':''}>${NN(i)}</button>`).join('')}</div>`;
     const chipsR=f=>`<div class="chips">${uniqRoles().map(r=>`<button class="${c[f]===r?'on':''}" data-a="clr" data-f="${f}" data-r="${r}">${RI(r)} ${RN(r)}</button>`).join('')}</div>`;
@@ -1201,6 +1220,7 @@ document.addEventListener('click',e=>{
   case 'tvib':CFG.vib=CFG.vib===false;saveCfg();if(CFG.vib)vib(60);if(G)render();else renderSetup();break;
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
+  case 'deck':openSheet('deck');break;
   case 'pview':openSheet('pview',+b.dataset.i);break;
   case 'showend':openSheet('end');break;
   case 'sheetx':closeSheet();break;
