@@ -1710,8 +1710,11 @@ function render(){
   const V=G,M=V.players[ME],watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME,T=tableN(V);
   const H=handOf(M),R=V.result;
   const canFlip=j=>myT&&ph==='flip'&&j!==ME&&!V.players[j].out&&V.players[j].rev<V.players[j].stack.length;
-  const seats=V.players.map((P,i)=>{
-    const st=P.stack.map((d,k)=>{const fromTop=P.stack.length-1-k,rv=fromTop<P.rev;return disc(rv?d:(i===ME&&d!=='x'?d:'x'),(rv?'rv':i===ME?'mine':'')+(k===P.stack.length-1&&canFlip(i)?' nx':''))}).join('');
+  // 아직 연출이 안 끝난 뒤집기는 엎어 둔 채로 보여 주고, 새로 뒤집힌 받침만 뒤집는 모션
+  const pend={};if(ANIM)ANIM.q.forEach(e=>{if(e.k==='flip')pend[e.o]=(pend[e.o]||0)+1});
+  if(!UI.rvSeen||UI.rvSeen.r!==V.startAt+':'+V.round)UI.rvSeen={r:V.startAt+':'+V.round,s:{}};
+  const seats=V.players.map((P,i)=>{const rvN=Math.max(0,P.rev-(pend[i]||0));
+    const st=P.stack.map((d,k)=>{const fromTop=P.stack.length-1-k,rv=fromTop<rvN,kk=i+':'+fromTop,nw=rv&&!UI.rvSeen.s[kk];if(nw)UI.rvSeen.s[kk]=1;return disc(rv?d:(i===ME&&d!=='x'?d:'x'),(rv?(nw?'rv':'rvd'):i===ME?'mine':'')+(k===P.stack.length-1&&canFlip(i)?' nx':''))}).join('');
     const tot=P.f==null?P.tot:totOf(P),stars=`<span class="wn">${[0,1].map(k=>k<P.wins?'⭐':'<i>☆</i>').join('')}</span>`;
     const tag=P.out?'<span class="tg2 out">탈락</span>':ph==='bid'||ph==='flip'?(V.bidder===i?`<span class="tg2 bd">🗣 ${V.bid}</span>`:P.pass?'<span class="tg2">패스</span>':''):ph==='place'?(P.stack.length?'<span class="tg2 ok">✔</span>':'<span class="tg2">…</span>'):'';
     const cls=[i===ME?'me':'',cur===i&&ph!=='end'?'cur':'',canFlip(i)?'tg':'',P.out?'dead':'',R&&R.w===i?'won':''].join(' ');
@@ -1790,7 +1793,7 @@ function evText(e){
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
   const t=evText(e);
-  if(t){if(t[3])sfx(t[3]);if(e.p!=null)flash(e.k==='flip'?e.o:e.p);if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,60)}else setTimeout(step,0)}
+  if(t){if(t[3])sfx(t[3]);if(e.p!=null)flash(e.k==='flip'?e.o:e.p);if(e.k==='flip')render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,60)}else setTimeout(step,0)}
 function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')){setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');const N=G.n;for(let i=0;i<N;i++)setTimeout(()=>sfx('flip'),i*300);setTimeout(()=>sfx('win'),N*300)}},500)}
   else if(actor(G)===ME&&!(NET&&NET.watch)){vib(50)}schedule()}
