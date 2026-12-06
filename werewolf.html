@@ -166,6 +166,15 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .tm.tw{background:#7a2230;color:#ffd3d9}.tm.tv{background:#24563a;color:#cff5dc}.tm.tt{background:#5a4a20;color:#ffeaa8}
 .dwin{margin-top:10px;font-size:12.5px;line-height:1.6;color:#e6e1f3;background:rgba(255,255,255,.06);border-radius:12px;padding:8px 10px}
 .dwin small{color:var(--mute)}
+
+.ngt{text-align:left;margin:4px 0 10px;background:rgba(255,255,255,.05);border-radius:12px;padding:6px 9px}
+.ngt h4{margin:2px 0 4px;font-size:13px;color:var(--gold)}
+.nl{display:flex;gap:7px;align-items:flex-start;font-size:12.5px;line-height:1.45;padding:3px 0;border-top:1px solid rgba(255,255,255,.07)}
+.ngt h4+.nl{border-top:0}
+.nr{flex:none;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:16px}
+.nl svg{width:18px;height:18px;vertical-align:-4px;border-radius:4px}
+.nl .nr svg{width:22px;height:22px}
+.nl small{color:var(--mute)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -665,7 +674,7 @@ function newGame(names,ais,opts,lvs){
   const deck=shuffle(DECKS[n].split(' '));
   const players=names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,start:deck[i],card:deck[i],know:[],done:false,claim:null,vote:null,ready:false}));
   const G={n,opts:o,players,center:deck.slice(n),deck:DECKS[n].split(' '),order:NIGHT.filter(r=>deck.includes(r)),step:-1,phase:'look',until:Date.now()+8000,
-    claims:[],seq:0,log:[],startAt:Date.now(),dead:null,win:null,result:null};
+    claims:[],night:[],seq:0,log:[],startAt:Date.now(),dead:null,win:null,result:null};
   addLog(G,{k:'start'});return G;
 }
 const actorsOf=(G,r)=>G.players.map((P,i)=>i).filter(i=>G.players[i].start===r);
@@ -674,12 +683,13 @@ function beginStep(G,now){
   G.step++;
   if(G.step>=G.order.length){G.phase='day';G.until=now+G.opts.disc*1000;G.players.forEach(P=>{P.ready=false});addLog(G,{k:'day'});return}
   const r=G.order[G.step],acts=actorsOf(G,r);
+  if(!acts.length)G.night.push({r,none:1});
   G.players.forEach(P=>P.done=true);
   // 자동으로 얻는 정보
-  if(r==='werewolf'){const w=wolvesStart(G);w.forEach(i=>{G.players[i].know.push({k:'wolves',ps:w.filter(x=>x!==i)})});if(w.length===1)G.players[w[0]].done=false}
-  if(r==='minion')acts.forEach(i=>G.players[i].know.push({k:'wolves',ps:wolvesStart(G),minion:true}));
-  if(r==='mason'){acts.forEach(i=>G.players[i].know.push({k:'masons',ps:acts.filter(x=>x!==i)}))}
-  if(r==='insomniac')acts.forEach(i=>G.players[i].know.push({k:'final',r:G.players[i].card}));
+  if(r==='werewolf'){const w=wolvesStart(G);w.forEach(i=>{G.players[i].know.push({k:'wolves',ps:w.filter(x=>x!==i)})});if(w.length===1)G.players[w[0]].done=false;else if(w.length)G.night.push({r,ps:w})}
+  if(r==='minion')acts.forEach(i=>{G.players[i].know.push({k:'wolves',ps:wolvesStart(G),minion:true});G.night.push({r,p:i,ps:wolvesStart(G)})});
+  if(r==='mason'){acts.forEach(i=>G.players[i].know.push({k:'masons',ps:acts.filter(x=>x!==i)}));if(acts.length)G.night.push({r,ps:acts})}
+  if(r==='insomniac')acts.forEach(i=>{G.players[i].know.push({k:'final',r:G.players[i].card});G.night.push({r,p:i,got:G.players[i].card})});
   if(ACTIVE[r])acts.forEach(i=>G.players[i].done=false);
   // 그 역할이 아무에게도 없어도 같은 시간만큼 기다림(누가 무엇인지 드러나지 않게)
   const base=ACTIVE[r]||(r==='werewolf')?9000:5000;
@@ -709,13 +719,13 @@ function act(G,p,a){
   const P=G.players[p];if(!P)return '알 수 없는 플레이어';if(G.phase==='end')return '게임이 끝났습니다';
   if(G.phase==='night'){const r=G.order[G.step];if(P.start!==r||P.done)return '지금은 할 수 있는 일이 없습니다';
     const ok=j=>j!==p&&G.players[j];
-    if(r==='werewolf'&&a.t==='peek'){if(wolvesStart(G).length!==1)return '혼자인 늑대인간만 볼 수 있습니다';const c=a.c|0;if(c<0||c>2)return '가운데 카드를 고르세요';P.know.push({k:'center',cs:[{c,r:G.center[c]}]});P.done=true;addLog(G,{k:'acted'});return true}
-    if(r==='seer'&&a.t==='see'){if(!ok(a.p))return '다른 사람을 고르세요';P.know.push({k:'saw',p:a.p,r:G.players[a.p].card});P.done=true;addLog(G,{k:'acted'});return true}
-    if(r==='seer'&&a.t==='see2'){const cs=(a.c||[]).map(x=>x|0);if(cs.length!==2||cs[0]===cs[1]||cs.some(x=>x<0||x>2))return '가운데 카드 2장을 고르세요';P.know.push({k:'center',cs:cs.map(c=>({c,r:G.center[c]}))});P.done=true;addLog(G,{k:'acted'});return true}
-    if(r==='robber'&&a.t==='rob'){if(!ok(a.p))return '다른 사람을 고르세요';const Q=G.players[a.p];[P.card,Q.card]=[Q.card,P.card];P.know.push({k:'robbed',p:a.p,r:P.card});P.done=true;addLog(G,{k:'acted'});return true}
-    if(r==='troublemaker'&&a.t==='swap'){if(!ok(a.a)||!ok(a.b)||a.a===a.b)return '다른 두 사람을 고르세요';const A=G.players[a.a],B=G.players[a.b];[A.card,B.card]=[B.card,A.card];P.know.push({k:'swapped',a:a.a,b:a.b});P.done=true;addLog(G,{k:'acted'});return true}
-    if(r==='drunk'&&a.t==='drunk'){const c=a.c|0;if(c<0||c>2)return '가운데 카드를 고르세요';[P.card,G.center[c]]=[G.center[c],P.card];P.know.push({k:'drunk',c});P.done=true;addLog(G,{k:'acted'});return true}
-    if(a.t==='skip'&&(r==='robber'||r==='troublemaker'||r==='werewolf')){P.know.push({k:'skip',r});P.done=true;addLog(G,{k:'acted'});return true}
+    if(r==='werewolf'&&a.t==='peek'){if(wolvesStart(G).length!==1)return '혼자인 늑대인간만 볼 수 있습니다';const c=a.c|0;if(c<0||c>2)return '가운데 카드를 고르세요';P.know.push({k:'center',cs:[{c,r:G.center[c]}]});G.night.push({r,p,cs:[{c,r:G.center[c]}]});P.done=true;addLog(G,{k:'acted'});return true}
+    if(r==='seer'&&a.t==='see'){if(!ok(a.p))return '다른 사람을 고르세요';P.know.push({k:'saw',p:a.p,r:G.players[a.p].card});G.night.push({r,p,q:a.p,got:G.players[a.p].card});P.done=true;addLog(G,{k:'acted'});return true}
+    if(r==='seer'&&a.t==='see2'){const cs=(a.c||[]).map(x=>x|0);if(cs.length!==2||cs[0]===cs[1]||cs.some(x=>x<0||x>2))return '가운데 카드 2장을 고르세요';P.know.push({k:'center',cs:cs.map(c=>({c,r:G.center[c]}))});G.night.push({r,p,cs:cs.map(c=>({c,r:G.center[c]}))});P.done=true;addLog(G,{k:'acted'});return true}
+    if(r==='robber'&&a.t==='rob'){if(!ok(a.p))return '다른 사람을 고르세요';const Q=G.players[a.p];[P.card,Q.card]=[Q.card,P.card];P.know.push({k:'robbed',p:a.p,r:P.card});G.night.push({r,p,q:a.p,got:P.card});P.done=true;addLog(G,{k:'acted'});return true}
+    if(r==='troublemaker'&&a.t==='swap'){if(!ok(a.a)||!ok(a.b)||a.a===a.b)return '다른 두 사람을 고르세요';const A=G.players[a.a],B=G.players[a.b];[A.card,B.card]=[B.card,A.card];P.know.push({k:'swapped',a:a.a,b:a.b});G.night.push({r,p,a:a.a,b:a.b});P.done=true;addLog(G,{k:'acted'});return true}
+    if(r==='drunk'&&a.t==='drunk'){const c=a.c|0;if(c<0||c>2)return '가운데 카드를 고르세요';[P.card,G.center[c]]=[G.center[c],P.card];P.know.push({k:'drunk',c});G.night.push({r,p,c,got:P.card});P.done=true;addLog(G,{k:'acted'});return true}
+    if(a.t==='skip'&&(r==='robber'||r==='troublemaker'||r==='werewolf')){P.know.push({k:'skip',r});G.night.push({r,p,skip:1});P.done=true;addLog(G,{k:'acted'});return true}
     return '할 수 없는 행동'}
   if(G.phase==='day'){
     if(a.t==='claim'){const c=sanitizeClaim(G,p,a.c);if(!c)return '잘못된 주장';P.claim=c;G.claims.push({p,c,at:Date.now()});addLog(G,{k:'claim',p,c});return true}
@@ -1124,6 +1134,23 @@ function deckHTML(V){const cnt={};V.deck.forEach(r=>cnt[r]=(cnt[r]||0)+1);
   return `<p class="sh-sub">${V.n}명 · 카드 <b>${V.deck.length}장</b> (${V.n}장은 플레이어, <b>3장은 가운데</b>)<br>밤에는 아래 <b>번호 순서</b>대로 깨어납니다. 능력은 <b>처음 받은 역할</b> 기준입니다.</p>
   <div class="dk">${ord.map(r=>{const k=NIGHT.indexOf(r),t=TM[RL[r].t];return `<div class="dr"><span class="dn">${k>=0?k+1:'–'}</span><span class="di">${RI(r)}</span><div class="dt"><b>${RN(r)}${cnt[r]>1?` ×${cnt[r]}`:''}</b><span class="tm ${t[1]}">${t[0]}</span><small>${RL[r].d}</small></div></div>`}).join('')}</div>
   <div class="dwin"><b>승리</b> 마을 팀: 늑대인간 1명 이상 처형 · 늑대 팀: 늑대인간이 아무도 처형되지 않음${cnt.tanner?' · 무두장이: 자신이 처형됨':''}<br><small>마지막에 가진 카드 기준입니다.</small></div>`}
+function nightHTML(V){const L=V.night||[];if(!L.length)return '';
+  const C=r=>`${RI(r)}<b>${RN(r)}</b>`,NS=a=>a.map(NN).join('·');
+  const row=e=>{let t;const r=e.r;
+    if(e.none)t='가운데에 있어 아무도 깨어나지 않았습니다';
+    else if(e.skip)t=`${NN(e.p)} — ${r==='werewolf'?'가운데 카드를 보지 않았습니다':'능력을 쓰지 않았습니다'}`;
+    else if(r==='werewolf'&&e.ps)t=`${NS(e.ps)} — 서로 확인했습니다`;
+    else if(r==='mason')t=e.ps.length>1?`${NS(e.ps)} — 서로 확인했습니다`:`${NN(e.ps[0])} — 혼자였습니다`;
+    else if(r==='minion')t=`${NN(e.p)} — ${e.ps.length?`늑대인간 ${NS(e.ps)} 확인`:'늑대인간이 없음을 확인'}`;
+    else if(e.cs){e=Object.assign({},e,{cs:e.cs.slice().sort((x,y)=>x.c-y.c)});t=`${NN(e.p)} — 가운데 ${e.cs.map(x=>x.c+1).join('·')}번 확인 → ${e.cs.map(x=>C(x.r)).join(', ')}`}
+    else if(r==='seer')t=`${NN(e.p)} — ${NN(e.q)}의 카드 확인 → ${C(e.got)}`;
+    else if(r==='robber')t=`${NN(e.p)} — ${NN(e.q)}의 카드와 바꿈 → 새 카드 ${C(e.got)}`;
+    else if(r==='troublemaker')t=`${NN(e.p)} — ${NN(e.a)} ↔ ${NN(e.b)} 카드를 바꿈`;
+    else if(r==='drunk')t=`${NN(e.p)} — 가운데 ${e.c+1}번과 바꿈 → ${C(e.got)} <small>(본인은 모름)</small>`;
+    else if(r==='insomniac')t=`${NN(e.p)} — 내 카드 다시 확인 → ${C(e.got)}`;
+    else t='';
+    return `<div class="nl"><span class="nr">${RI(r)}</span><div><b>${RN(r)}</b> ${t}</div></div>`};
+  return `<div class="ngt"><h4>🌙 밤에 일어난 일</h4>${L.map(row).join('')}</div>`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 const uniqRoles=()=>[...new Set(G.deck)];
@@ -1158,6 +1185,7 @@ function drawSheet(keep){
       <p class="sh-sub rv" style="animation-delay:${fin}s">${R.wins[ME]?'이겼습니다':'졌습니다'} · ${R.dead.length?`처형: ${R.dead.map(NN).join(', ')}`:'아무도 처형되지 않음'}${R.noWolf?' · 늑대인간이 모두 가운데에 있었습니다':''}</p>
       <div class="rank2">${order.map((p,k2)=>`<div class="${R.wins[p]?'w':''} ${R.dead.includes(p)?'l':''} rv" style="animation-delay:${(k2*D).toFixed(2)}s"><span class="en">${R.dead.includes(p)?'💀 ':''}${NN(p)}</span><span>${RI(V.players[p].start)}${RN(V.players[p].start)} → <b>${RI(V.players[p].card)}${RN(V.players[p].card)}</b> · 🗳${R.cnt[p]}</span></div>`).join('')}</div>
       <p class="sh-sub rv" style="animation-delay:${fin}s">가운데: ${V.center.map(r=>RI(r)+RN(r)).join(' · ')}</p>
+      <div class="rv" style="animation-delay:${fin}s">${nightHTML(V)}</div>
       <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
@@ -1315,7 +1343,7 @@ const roomPub=()=>({code:NET.code,players:NET.room.players.map(p=>({pid:p.pid,na
 function seatOf(pid){return G?G.players.findIndex(p=>p.pid===pid):-1}
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-80);c.gid=G.startAt;
-  if(G.phase!=='end'){c.center=[null,null,null];c.players.forEach((P,i)=>{P.card=null;if(i!==seat){P.start=null;P.know=[]}});c.deckHidden=true}
+  if(G.phase!=='end'){c.center=[null,null,null];c.players.forEach((P,i)=>{P.card=null;if(i!==seat){P.start=null;P.know=[]}});c.deckHidden=true;c.night=[]}
   return c;
 }
 function netBroadcast(){
