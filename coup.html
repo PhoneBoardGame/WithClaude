@@ -1032,7 +1032,7 @@ reg('celestia',{ended:function(){return hasG()&&G.phase==='end'&&!!document.quer
 reg('loveletter',{ended:function(){return hasG()&&G.screen==='gameEnd'&&!!G.champs},gid:function(){return null},
   seats:function(){return G.players.map(function(x){return {name:x.name,ai:!!x.bot,lv:x.bot?x.lv:null}})},
   me:function(){return (typeof O!=='undefined'&&O.me!=null)?O.me:0},
-  mode:function(){return MODE==='online'?'multi':MODE==='solo'?'solo':'local'},multi:function(){return {code:(typeof O!=='undefined'?O.code:''),host:G.players[0].name}},
+  mode:function(){return MODE==='online'?'multi':'solo'},multi:function(){return {code:(typeof O!=='undefined'?O.code:''),host:G.players[0].name}},
   result:function(){var t=function(i){return G.players[i].tokens};var o=G.players.map(function(_,i){return i});o.sort(function(a,b){return t(b)-t(a)});var r=ranksFrom(o,t,o.length);return {ranks:r,wins:G.players.map(function(_,i){return G.champs.indexOf(i)>=0})}},
   detail:function(i){return '♥ '+G.players[i].tokens},salt:function(){return G.roundNo},
   anchor:function(){if(UI&&UI.peekEnd)return null;var b=document.querySelector('[data-a="peekend"]')||document.querySelector('[data-a="home"]');return b?{el:b.parentNode,before:document.querySelector('[data-a="again"]')||b,style:'width:calc(100% - 32px);margin:12px 16px 4px'}:null}});
