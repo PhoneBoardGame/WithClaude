@@ -1317,7 +1317,7 @@ var CSS='\
 .pbga-ta{width:100%;height:90px;border-radius:12px;border:0;padding:10px;font-size:13px;font-family:monospace;margin:6px 0 10px}\
 .pbga-ok{background:rgba(95,227,154,.12);border:1px solid rgba(95,227,154,.4);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#d9f5e4;margin-top:8px}\
 .pbga-ok.bad{background:rgba(255,120,120,.12);border-color:rgba(255,120,120,.4);color:#ffd7d7}\
-#pbga-btn{position:relative}#pbga-btn .bd{position:absolute;top:-6px;right:-6px;background:#ffd23f;color:#3a2600;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;line-height:1.3}';
+#pbga-btn,.pbga-gb{position:relative}.pbga-gb .bd{position:absolute;top:-5px;right:-5px;background:#ffd23f;color:#3a2600;font-size:9.5px;font-weight:900;border-radius:8px;padding:0 4px;line-height:1.4}#pbga-btn .bd{position:absolute;top:-6px;right:-6px;background:#ffd23f;color:#3a2600;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;line-height:1.3}';
 function css(){if(document.getElementById('pbga-css'))return;var s=document.createElement('style');s.id='pbga-css';s.textContent=CSS;document.head.appendChild(s)}
 var OV=null,VW={open:null,sub:null,msg:null};
 function close(){if(OV){OV.remove();OV=null}}
@@ -1341,6 +1341,13 @@ function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return d
       if(!d&&a.hid)return '<div class="pbga-a off hid"><span class="lv">'+cups(a.lv)+'</span><span class="t"><b>???'+(a.hid!=='l'?'('+esc(a.hid)+')':'')+'</b><small>숨겨진 도전과제</small></span><span class="st">🔒</span></div>';
       return '<div class="pbga-a '+(d?'done':'off')+'"><span class="lv">'+cups(a.lv)+'</span><span class="t"><b>'+esc(a.nm)+(!d&&!ready(a.id)?'<span class="pbga-soon">준비 중</span>':'')+'</b><small>'+esc(d?a.tx:a.cd)+'</small>'+(d?'<em>'+esc(a.cd)+' · '+dstr(d)+' 달성</em>':'')+'</span><span class="st">'+(d?'✅':'⬜')+'</span></div>'}).join('')+'</div>'}});
   return h+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn pri" data-ga="close">닫기</button></div>'}
+function gameH(g){var done=ld(),s=ACH.filter(function(a){return a.g===g}),n=s.filter(function(a){return done[a.id]}).length,coop=s.some(function(a){return a.coop});
+  var h=X+'<h2>🏆 '+esc(gname(g))+' 도전과제'+(coop?' <small style="font-size:12px;color:#c9bfae">(협동 · AI 제외)</small>':'')+'</h2><p class="pbgs-sub">AI와 연습한 판은 AI가 모두 어려움일 때만 인정됩니다</p>'+
+   '<div class="pbga-prog"><b>달성 '+n+' / '+s.length+'</b><div class="pbga-bar"><i style="width:'+Math.round(n/Math.max(1,s.length)*100)+'%"></i></div></div><div class="pbga-l" style="border-radius:12px">'+s.map(function(a){var d=done[a.id];
+    if(!d&&a.hid)return '<div class="pbga-a off hid"><span class="lv">'+cups(a.lv)+'</span><span class="t"><b>???'+(a.hid!=='l'?'('+esc(a.hid)+')':'')+'</b><small>숨겨진 도전과제</small></span><span class="st">🔒</span></div>';
+    return '<div class="pbga-a '+(d?'done':'off')+'"><span class="lv">'+cups(a.lv)+'</span><span class="t"><b>'+esc(a.nm)+'</b><small>'+esc(d?a.tx:a.cd)+'</small>'+(d?'<em>'+esc(a.cd)+' · '+dstr(d)+' 달성</em>':'')+'</span><span class="st">'+(d?'✅':'⬜')+'</span></div>'}).join('')+'</div>'+
+   '<p class="pbgs-note">전체 도전과제와 다른 브라우저로 옮기기는 게임 목록(로비)의 🏆에서 볼 수 있습니다</p>';
+  return h+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn pri" data-ga="close">닫기</button></div>'}
 function code(){var o=ld(),k=Object.keys(o);var s=k.map(function(id){return id+'.'+Math.floor(o[id]/864e5).toString(36)}).join(',');return 'PBG-ACH-1:'+btoa(unescape(encodeURIComponent(s)))}
 function parse(t){t=String(t||'').trim();var m=t.match(/PBG-ACH-1:([A-Za-z0-9+/=]+)/);if(!m)return null;try{var s=decodeURIComponent(escape(atob(m[1])));var o={};s.split(',').forEach(function(x){var p=x.split('.');if(BY[p[0]])o[p[0]]=(parseInt(p[1],36)||0)*864e5+43200000});return o}catch(e){return null}}
 function expH(){var c=code(),n=Object.keys(ld()).length;VW.code=c;return X+'<h2>📤 다른 브라우저로 옮기기</h2><p class="pbgs-sub">이 코드를 다른 브라우저의 <b>📥 가져오기</b>에 붙여 넣으세요. 이름 같은 개인정보는 들어 있지 않습니다.</p><div class="pbga-code">'+esc(c)+'</div>'+
@@ -1349,7 +1356,7 @@ function expH(){var c=code(),n=Object.keys(ld()).length;VW.code=c;return X+'<h2>
   '<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn" data-ga="back">‹ 돌아가기</button></div>'}
 function impH(){return X+'<h2>📥 가져오기</h2><p class="pbgs-sub">다른 브라우저에서 복사한 코드를 붙여 넣으세요. 지금 기록과 합치며, 이미 달성한 과제는 지워지지 않습니다.</p><textarea class="pbga-ta" id="pbga-in" placeholder="PBG-ACH-1:…"></textarea><button class="pbgs-btn pri" data-ga="doimp">가져오기</button>'+
   (VW.msg?'<div class="pbga-ok '+(VW.bad?'bad':'')+'">'+VW.msg+'</div>':'')+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn" data-ga="back">‹ 돌아가기</button></div>'}
-function render(){sheet(VW.sub==='exp'?expH():VW.sub==='imp'?impH():main())}
+function render(){sheet(VW.game?gameH(VW.game):VW.sub==='exp'?expH():VW.sub==='imp'?impH():main())}
 function copy(t){var ok=function(){VW.msg='✅ 복사했습니다';VW.keep=true;render()};try{navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok()})}catch(e){fb(t);ok()}}
 function fb(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
 function act(a,v){
@@ -1367,9 +1374,17 @@ function openA(){try{navigator.storage&&navigator.storage.persist&&navigator.sto
 function lobby(){var bar=document.querySelector('.sndbar');if(!bar)return;css();
   var b=document.getElementById('pbga-btn');if(!b){b=document.createElement('button');b.id='pbga-btn';b.type='button';b.setAttribute('aria-label','도전과제');b.innerHTML='🏆<span class="bd"></span>';bar.insertBefore(b,bar.firstChild);b.addEventListener('click',openA)}
   var n=Object.keys(ld()).length,bd=b.querySelector('.bd');bd.textContent=n;bd.style.display=n?'':'none'}
+function gid(){var m=(location.pathname.split('/').pop()||'').replace(/(_web)?\.html$/,'');return window.PBGS_ID||m}
+function gameBtns(){var g=gid();if(!ACH.some(function(a){return a.g===g}))return;var n=ACH.filter(function(a){return a.g===g&&ld()[a.id]}).length;
+  document.querySelectorAll('.sndb').forEach(function(bx){var b=bx.querySelector('.pbga-gb'),par=bx.parentElement;
+    var ing=bx.closest('.topbar,.top,.tb,.bar,header.g')||(par&&par.querySelector('[data-a="menu"],[data-a="rules"],.menu-btn,.hamb'));if(ing){if(b)b.remove();return}
+    if(!b){css();b=document.createElement('button');b.type='button';b.className='pbga-gb';b.setAttribute('aria-label','도전과제');b.title='도전과제';b.innerHTML='🏆<span class="bd"></span>';
+    b.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();VW={game:g};render()},true);bx.insertBefore(b,bx.firstChild)}
+    var bd=b.querySelector('.bd');if(bd.textContent!==String(n))bd.textContent=n;bd.style.display=n?'':'none'})}
 window.PBGA={ready:ready,run:run,open:openA,list:ACH,lobby:lobby,award:award};
 function init(){if(document.querySelector('.sndbar')&&/index|^$/.test((location.pathname.split('/').pop()||'').replace('.html','')||'')){lobby();window.addEventListener('focus',lobby);document.addEventListener('visibilitychange',lobby)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 })();
 </script>
 <!--PBGS-END-->
