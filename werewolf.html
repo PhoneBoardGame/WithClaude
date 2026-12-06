@@ -1099,7 +1099,7 @@ function knowText(k){switch(k.k){
   case 'masons':return k.ps.length?`다른 프리메이슨: ${k.ps.map(NN).join(', ')}`:'다른 프리메이슨이 없습니다';
   case 'saw':return `${NN(k.p)}의 카드: ${RI(k.r)} ${RN(k.r)}`;
   case 'center':return k.cs.map(x=>`가운데 ${x.c+1}번: ${RI(x.r)} ${RN(x.r)}`).join(' · ');
-  case 'robbed':return `${NN(k.p)}와 바꿈 → 내 새 카드: ${RI(k.r)} ${RN(k.r)}`;
+  case 'robbed':return `${NN(k.p)}${wa(NN(k.p))} 바꿈 → 내 새 카드: ${RI(k.r)} ${RN(k.r)}`;
   case 'swapped':{const x=NN(k.a);return `${x}${wa(x)} ${NN(k.b)}의 카드를 바꿈`}
   case 'drunk':return `가운데 ${k.c+1}번 카드와 바꿈(새 카드는 모름)`;
   case 'final':return `밤이 끝날 때 내 카드: ${RI(k.r)} ${RN(k.r)}`;
