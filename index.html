@@ -174,6 +174,9 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .game .lvl{display:block;text-align:center;font-size:10.5px;font-weight:900;letter-spacing:.2px;padding:2px 0;border-radius:8px;white-space:nowrap}
 .game .lvl.lv0{color:#9ff3c8}.game .lvl.lv1{color:#c8f39f}.game .lvl.lv2{color:#ffe08a}.game .lvl.lv3{color:#ffb07a}.game .lvl.lv4{color:#ff8a8a}
 .list.grid .game .lvl{display:none}
+.game .icw{flex:0 0 50px;width:50px;display:flex;flex-direction:column;align-items:center;gap:4px;overflow:visible}
+.game .icw .lvl{padding:0;font-size:10.5px;width:max-content;max-width:none}
+.list.grid .game .icw{flex:0 0 auto;align-self:center}
 
 .vbr{display:flex;align-items:center;gap:6px}
 .sortb{font:inherit;font-size:12.5px;font-weight:900;min-width:52px;padding:9px 10px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;line-height:1}
@@ -2339,8 +2342,8 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
       var M=GMETA[g]||{},nN=inRoom?L.members.length:0,bad=inRoom&&M.min&&(nN<M.min||nN>M.max);
       if(bad)h=h.replace(/<(button|a) class="(go|req[^"]*)"/g,'<$1 disabled class="$2"').replace(/href="[^"]*\.html" data-a="play"/,'data-a="play"');
       h+='<a class="tut" href="tutorial.html#'+g+'" data-a="tut" data-g="'+g+'">게임 설명</a>';
-      if(M.d!=null)h+='<span class="lvl lv'+M.d+'">'+LVN[M.d]+'</span>';
       setH(acts,h);
+      if(M.d!=null&&!card.querySelector('.icw')){var ic=card.querySelector('.ic');if(ic){var w=document.createElement('span');w.className='icw';ic.parentNode.insertBefore(w,ic);w.appendChild(ic);var lv=document.createElement('span');lv.className='lvl lv'+M.d;lv.textContent=LVN[M.d];w.appendChild(lv)}}
       card.classList.toggle('nofit',!!bad);
       var np=card.querySelector('.np');if(np){np.classList.toggle('bad',!!bad);np.title=bad?'지금 '+nN+'명이라 할 수 없어요':''}
       var who=inRoom?L.members.filter(function(m){return (m.req||[]).indexOf(g)>=0}).map(function(m){return m.name}):[];
