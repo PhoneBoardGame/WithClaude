@@ -1200,7 +1200,7 @@ function deckHTML(V){const cnt={};V.deck.forEach(r=>cnt[r]=(cnt[r]||0)+1);
   const ord=[...NIGHT,'hunter','tanner','villager'].filter(r=>cnt[r]);
   const TM={w:['늑대 팀','tw'],v:['마을 팀','tv'],t:['혼자','tt']};
   return `<p class="sh-sub">${V.n}명 · 카드 <b>${V.deck.length}장</b> (${V.n}장은 플레이어, <b>3장은 가운데</b>)<br>밤에는 아래 <b>번호 순서</b>대로 깨어납니다. 능력은 <b>처음 받은 역할</b> 기준입니다.</p>
-  <div class="dk">${ord.map(r=>{const k=NIGHT.indexOf(r),t=TM[RL[r].t];return `<div class="dr"><span class="dn">${k>=0?k+1:'–'}</span><span class="di">${RI(r)}</span><div class="dt"><b>${RN(r)}${cnt[r]>1?` ×${cnt[r]}`:''}</b><span class="tm ${t[1]}">${t[0]}</span><small>${RL[r].d}</small></div></div>`}).join('')}</div>
+  <div class="dk">${ord.map(r=>{const nr=ord.filter(x=>NIGHT.includes(x)),k=nr.indexOf(r),t=TM[RL[r].t];return `<div class="dr"><span class="dn">${k>=0?k+1:'–'}</span><span class="di">${RI(r)}</span><div class="dt"><b>${RN(r)}${cnt[r]>1?` ×${cnt[r]}`:''}</b><span class="tm ${t[1]}">${t[0]}</span><small>${RL[r].d}</small></div></div>`}).join('')}</div>
   <div class="dwin"><b>승리</b> 마을 팀: 늑대인간 1명 이상 처형 · 늑대 팀: 늑대인간이 아무도 처형되지 않음${cnt.tanner?' · 무두장이: 자신이 처형됨':''}<br><small>마지막에 가진 카드 기준입니다.</small></div>`}
 function nightHTML(V){const L=V.night||[];if(!L.length)return '';
   const C=r=>`${RI(r)}<b>${RN(r)}</b>`,NS=a=>a.map(NN).join('·');
