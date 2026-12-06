@@ -177,6 +177,11 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .nl small{color:var(--mute)}
 
 .vto{margin-left:5px;font-size:11px;color:var(--mute);font-weight:600;white-space:nowrap}
+
+.truth{display:block;width:100%;text-align:left;background:linear-gradient(135deg,#3a3570,#2a2650);border:1px solid #8f86e0;border-radius:14px;padding:9px 12px;color:#fff;margin:2px 0 4px}
+.truth b{font-size:14px}.truth small{display:block;font-size:12px;color:#d9d4f5;margin-top:3px;line-height:1.45}
+.truth small svg{width:16px;height:16px;vertical-align:-3px;border-radius:3px}
+.orl{text-align:center;font-size:11.5px;color:var(--mute);margin:6px 0 0}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1083,8 +1088,8 @@ function claimText(c){if(!c)return '';if(c.k==='sus')return `🤔 <b>${NN(c.p)}<
   let t=`${c.again===1?'정말로 ':c.again===2?'사실은 ':''}${RI(c.r)} <b>${RN(c.r)}</b>입니다`;
   if(c.r==='seer'&&c.p!=null)t+=` — ${NN(c.p)}의 카드는 ${RI(c.saw)}${RN(c.saw)}`;
   if(c.r==='seer'&&c.cs&&c.cs.length)t+=` — 가운데 ${c.cs.map(x=>`${x.c+1}번 ${RI(x.r)}${RN(x.r)}`).join(', ')}`;
-  if(c.r==='robber'&&c.p!=null)t+=` — ${NN(c.p)}와 바꿔 ${RI(c.got)}${RN(c.got)}가 됨`;
-  if(c.r==='troublemaker'&&c.a!=null)t+=` — ${NN(c.a)}와 ${NN(c.b)}를 바꿈`;
+  if(c.r==='robber'&&c.p!=null){const x=NN(c.p),y=RN(c.got);t+=` — ${x}${wa(x)} 바꿔 ${RI(c.got)}${y}${ig(y)} 됨`}
+  if(c.r==='troublemaker'&&c.a!=null){const x=NN(c.a);t+=` — ${x}${wa(x)} ${NN(c.b)}의 카드를 바꿈`}
   if(c.r==='drunk'&&c.c!=null)t+=` — 가운데 ${c.c+1}번과 바꿈`;
   if(c.r==='insomniac'&&c.now)t+=` — 지금 내 카드는 ${RI(c.now)}${RN(c.now)}`;
   if(c.r==='mason'&&c.ps)t+=c.ps.length?` — 짝은 ${c.ps.map(NN).join(', ')}`:' — 짝이 없음';
@@ -1095,10 +1100,13 @@ function knowText(k){switch(k.k){
   case 'saw':return `${NN(k.p)}의 카드: ${RI(k.r)} ${RN(k.r)}`;
   case 'center':return k.cs.map(x=>`가운데 ${x.c+1}번: ${RI(x.r)} ${RN(x.r)}`).join(' · ');
   case 'robbed':return `${NN(k.p)}와 바꿈 → 내 새 카드: ${RI(k.r)} ${RN(k.r)}`;
-  case 'swapped':return `${NN(k.a)}와 ${NN(k.b)}의 카드를 바꿈`;
+  case 'swapped':{const x=NN(k.a);return `${x}${wa(x)} ${NN(k.b)}의 카드를 바꿈`}
   case 'drunk':return `가운데 ${k.c+1}번 카드와 바꿈(새 카드는 모름)`;
   case 'final':return `밤이 끝날 때 내 카드: ${RI(k.r)} ${RN(k.r)}`;
   case 'skip':return '능력을 쓰지 않음';}return ''}
+function truthClaim(){const P=G.players[ME],s0=P.start,c={r:s0};
+  for(const k of P.know){if(k.k==='saw')Object.assign(c,{p:k.p,saw:k.r});if(k.k==='center'&&s0==='seer')c.cs=k.cs;if(k.k==='robbed')Object.assign(c,{p:k.p,got:k.r});if(k.k==='swapped')Object.assign(c,{a:k.a,b:k.b});if(k.k==='final')c.now=k.r;if(k.k==='drunk')c.c=k.c;if(k.k==='masons')c.ps=k.ps}
+  return c}
 function pendAct(){const st=G.order[G.step],sel=UI.sel||[],cs=UI.cs||[];
   if(st==='seer'){if(sel.length===1)return {t:'see',p:sel[0]};if(cs.length===2)return {t:'see2',c:cs.slice().sort()}}
   if(st==='robber'&&sel.length===1)return {t:'rob',p:sel[0]};
@@ -1232,6 +1240,8 @@ function drawSheet(keep){
     if(c.r==='insomniac')form=`<h4>밤이 끝날 때 내 카드</h4>${chipsR('now')}`;
     if(c.r==='mason')form=`<h4>다른 프리메이슨 (없으면 비워 두기)</h4>${chipsP('ps',true)}`;
     h=`<div class="sheet claim"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📢 주장하기</h2><p class="sh-sub">진짜를 말해도, 거짓말을 해도 됩니다. 모두에게 보입니다.</p>
+      <button class="truth" data-a="cltruth"><b>🌙 밤에 한 일 그대로 말하기</b><small>${claimText(truthClaim())}</small></button>
+      <div class="orl">또는 직접 고르기</div>
       <h4>내 역할은…</h4>${chipsR('r')}${form}
       <div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="clsend" ${c.r?'':'disabled'}>말하기</button></div></div>`}
   else if(k==='pview'){center=true;const i=UI.sheet.d,P=V.players[i],my=V.claims.filter(x=>x.p===i),about=V.claims.filter(x=>x.p!==i&&(x.c.p===i||x.c.a===i||x.c.b===i));
@@ -1341,6 +1351,7 @@ document.addEventListener('click',e=>{
   case 'clp':{const f=b.dataset.f,i=+b.dataset.i;if(b.dataset.m){const a2=UI.cl[f]||[];UI.cl[f]=a2.includes(i)?a2.filter(x=>x!==i):a2.concat(i);if(f==='ab'&&UI.cl[f].length>2)UI.cl[f].shift()}else UI.cl[f]=i;drawSheet(true);break}
   case 'clc':UI.cl[b.dataset.f]=+b.dataset.c;drawSheet(true);break;
   case 'clm':UI.cl.mode=b.dataset.v;drawSheet(true);break;
+  case 'cltruth':closeSheet();doAct(ME,{t:'claim',c:truthClaim()});break;
   case 'clsend':{const c=UI.cl,o={r:c.r};
     if(c.r==='seer'){if(c.mode==='c'){o.cs=[[c.c1,c.r1],[c.c2,c.r2]].filter(x=>x[0]!=null&&x[1]).map(x=>({c:x[0],r:x[1]}))}else if(c.p!=null&&c.saw){o.p=c.p;o.saw=c.saw}}
     if(c.r==='robber'&&c.p!=null&&c.got){o.p=c.p;o.got=c.got}
