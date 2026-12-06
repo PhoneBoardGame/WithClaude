@@ -226,6 +226,15 @@ svg.tl{display:block;width:100%;height:100%}
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 .ri2{font-size:16px}.rank2 b{width:18px;color:var(--gold)}
 .bub .rvc svg{width:70px;height:70px;margin:0 auto}
 .feed{-webkit-mask-image:linear-gradient(transparent,#000 16px);mask-image:linear-gradient(transparent,#000 16px)}
+.fst{display:inline-block;font-size:10px;font-weight:900;background:var(--gold);color:#2a1d00;border-radius:6px;padding:0 4px;margin-right:3px;vertical-align:1px}
+.pl{position:relative}.pl .fst{position:absolute;right:3px;top:3px;margin:0}
+.pl .gs{position:absolute;right:3px;bottom:2px;font-size:10px;font-weight:900;border-radius:6px;padding:0 3px}
+.pl .gs.M{background:rgba(74,138,208,.7)}.pl .gs.S{background:rgba(192,64,42,.8)}
+.grow{display:flex;gap:6px}.grow button{flex:1;padding:9px 0;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:800;font-size:14px}
+.grow button.on.M{background:#2a5a9a;border-color:#6aaaf0}.grow button.on.S{background:#7a1a10;border-color:#f07a6a}
+.ph2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.ph2 h4{margin:0 0 4px;font-size:13px}
+.hint{font-size:12px;color:var(--mute)}
+.tbig svg{width:90px;height:90px;margin:4px auto 8px;display:block}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1443,6 +1452,7 @@ const BUILD='web';
    길 카드는 180도로 돌릴 수 있고, 맞닿는 면이 모두 맞아야 하며 출발 카드와 길로 이어져야 함.
    3라운드 동안 금 조각을 모아 가장 많이 모은 사람이 승리. */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function hl(G,e){addLog(G,e);G.hist.push(e)}
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>300)G.log.splice(0,G.log.length-300)}
 const RD=a=>a[Math.floor(Math.random()*a.length)];
 const BW=11,BH=7,SX=1,SY=3,GX=9,GYS=[1,3,5];
@@ -1470,7 +1480,7 @@ function newGame(names,ais,opts,lvs){
   addLog(G,{k:'start'});newRound(G,Date.now());return G;
 }
 function newRound(G,now){
-  G.round++;G.phase='play';G.bd={};G.last=null;G.rres=null;G.turnN=0;G.sus=Array(G.n).fill(0);
+  G.round++;G.phase='play';G.bd={};G.last=null;G.rres=null;G.turnN=0;G.first=G.cur;G.hist=[];G.pn=0;G.sus=Array(G.n).fill(0);
   G.bd[K(SX,SY)]={m:15,s:'start'};
   const gi=Math.floor(Math.random()*3);G.goals=GYS.map((y,i)=>({x:GX,y,gold:i===gi,open:false}));
   const [s,m]=ROLEN[G.n],roles=shuffle([...Array(s).fill('S'),...Array(m).fill('M')]);
@@ -1514,21 +1524,21 @@ function act(G,p,a){
   if(actor(G)!==p)return '내 차례가 아닙니다';
   const i=a.i|0,c=P.hand[i];if(!c)return '카드를 고르세요';
   const R=reach(G.bd),E0=pubE(G,R);
-  if(a.t==='disc'){P.hand.splice(i,1);addLog(G,{k:'disc',p});return endTurn(G,p,now)}
+  if(a.t==='disc'){P.hand.splice(i,1);hl(G,{k:'disc',p});return endTurn(G,p,now)}
   if(a.t==='path'){if(c.k!=='p')return '길 카드가 아닙니다';if(!toolsOk(P))return '도구가 부서져 길을 놓을 수 없습니다';
     const m=a.r?rot(c.m):c.m,x=a.x|0,y=a.y|0;if(!canPlace(G,x,y,m,R))return '여기에는 놓을 수 없습니다';
-    G.bd[K(x,y)]={m,dead:c.dead?1:0,by:p};P.hand.splice(i,1);G.last={x,y};addLog(G,{k:'place',p,x,y,m,dead:!!c.dead});
+    G.pn=(G.pn||0)+1;G.bd[K(x,y)]={m,dead:c.dead?1:0,by:p,ord:G.pn};P.hand.splice(i,1);G.last={x,y};hl(G,{k:'place',p,x,y,m,dead:!!c.dead,ord:G.pn});
     noteSus(G,p,pubE(G,reach(G.bd))-E0,c.dead?.5:0);
     if(checkGoals(G,p))return true;return endTurn(G,p,now)}
   if(a.t==='brk'){if(c.k!=='b')return '부수기 카드가 아닙니다';const j=a.p|0,Q=G.players[j];if(!Q||j===p)return '다른 사람을 고르세요';if(Q.br[c.t])return '이미 부서진 도구입니다';
-    Q.br[c.t]=1;P.hand.splice(i,1);addLog(G,{k:'brk',p,o:j,t:c.t});G.sus[p]+=G.sus[j]>1?-.6:.7;return endTurn(G,p,now)}
+    Q.br[c.t]=1;P.hand.splice(i,1);hl(G,{k:'brk',p,o:j,t:c.t});G.sus[p]+=G.sus[j]>1?-.6:.7;return endTurn(G,p,now)}
   if(a.t==='fix'){if(c.k!=='f')return '고치기 카드가 아닙니다';const j=a.p|0,Q=G.players[j];if(!Q)return '대상을 고르세요';
     const t=a.tool&&c.ts.includes(a.tool)&&Q.br[a.tool]?a.tool:c.ts.find(t2=>Q.br[t2]);if(!t)return '고칠 도구가 없습니다';
-    Q.br[t]=0;P.hand.splice(i,1);addLog(G,{k:'fix',p,o:j,t});if(j!==p)G.sus[p]+=G.sus[j]>1.5?.5:-.2;return endTurn(G,p,now)}
+    Q.br[t]=0;P.hand.splice(i,1);hl(G,{k:'fix',p,o:j,t});if(j!==p)G.sus[p]+=G.sus[j]>1.5?.5:-.2;return endTurn(G,p,now)}
   if(a.t==='rock'){if(c.k!=='r')return '낙석 카드가 아닙니다';const x=a.x|0,y=a.y|0,b=G.bd[K(x,y)];if(!b||b.s)return '길 카드를 고르세요';
-    delete G.bd[K(x,y)];P.hand.splice(i,1);G.last=null;addLog(G,{k:'rock',p,x,y});noteSus(G,p,pubE(G,reach(G.bd))-E0,0);return endTurn(G,p,now)}
+    delete G.bd[K(x,y)];P.hand.splice(i,1);G.last=null;hl(G,{k:'rock',p,x,y,o:b.by,ord:b.ord,dead:!!b.dead});noteSus(G,p,pubE(G,reach(G.bd))-E0,0);return endTurn(G,p,now)}
   if(a.t==='map'){if(c.k!=='m')return '지도 카드가 아닙니다';const g=a.g|0;if(!G.goals[g]||G.goals[g].open)return '닫힌 목적지를 고르세요';
-    P.know[g]=G.goals[g].gold?1:0;P.hand.splice(i,1);addLog(G,{k:'map',p,g,res:P.know[g]});return endTurn(G,p,now)}
+    P.know[g]=G.goals[g].gold?1:0;P.hand.splice(i,1);hl(G,{k:'map',p,g,res:P.know[g]});return endTurn(G,p,now)}
   return '알 수 없는 행동입니다';
 }
 function noteSus(G,p,dE,bias){if(dE>0.01)G.sus[p]+=Math.min(1.5,dE*.8)+bias;else if(dE<-0.01)G.sus[p]-=Math.min(1,-dE*.4);else G.sus[p]+=bias*.6}
@@ -1779,7 +1789,8 @@ function render(){
   // 사람들
   const pls=V.players.map((P,j)=>{const br=['P','L','C'].filter(t=>P.br[t]).map(t=>`<span class="bt">${TOOLS[t].i}</span>`).join('');
     const role=(ph!=='play'&&V.rres)?ROLE[V.rres.roles[j]]:null;
-    return `<button class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${tg.pl.has(j)?'tg':''}" data-a="pl" data-i="${j}" data-pl="${j}"><span class="nm">${role?role.i:''}${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="r2"><span class="hc2">🂠${P.hand==null?P.hn:P.hand.length}</span>${br||'<span class="okt">🛠</span>'}</span></button>`}).join('');
+    const gs=!role&&j!==ME?guessOf(j):null,first=ph==='play'&&j===V.first&&V.turnN<V.n;
+    return `<button class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${tg.pl.has(j)?'tg':''}" data-a="pl" data-i="${j}" data-pl="${j}">${first?'<span class="fst">선</span>':''}${gs?`<span class="gs ${gs}">${ROLE[gs].i}?</span>`:''}<span class="nm">${role?role.i:''}${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="r2"><span class="hc2">🂠${P.hand==null?P.hn:P.hand.length}</span>${br||'<span class="okt">🛠</span>'}</span></button>`}).join('');
   // 판
   let cells='';const L=V.last;
   for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const k=K(x,y),b=V.bd[k],gi=goalAt(V,x,y);let inner='',cls='';
@@ -1820,6 +1831,32 @@ function render(){
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
 }
+/* 예상 역할 (내 휴대폰에만 저장) */
+function gKey(){return 'sabo-guess:'+G.startAt+':'+G.round}
+function guesses(){try{return JSON.parse(sessionStorage.getItem(gKey())||'{}')}catch(e){return {}}}
+function guessOf(j){return guesses()[j]||null}
+function setGuess(j,v){const o=guesses();if(o[j]===v||!v)delete o[j];else o[j]=v;try{sessionStorage.setItem(gKey(),JSON.stringify(o))}catch(e){}}
+const TE=t=>TOOLS[t].i+TOOLS[t].n+(t==='L'?'을':'를');
+const plain=h=>String(h).replace(/<[^>]+>/g,'');
+const NG=p=>{const n=plain(NN(p));return NN(p)+ig(n)};
+function ordTxt(o){return o?` <small class="vto">${o}번째</small>`:''}
+/* 한 행동 / 당한 행동 */
+function histOf(V,j){const by=[],to=[];
+  for(const e of V.hist||[]){
+    if(e.p===j){let t='';
+      if(e.k==='place')t=`${e.dead?'🚧 막힌 길':'🛤️ 길'}을 놓음${ordTxt(e.ord)}`;
+      else if(e.k==='brk')t=`🔨 ${NN(e.o)}의 ${TE(e.t)} 부숨`;
+      else if(e.k==='fix')t=`🔧 ${e.o===j?'자기':NN(e.o)+'의'} ${TE(e.t)} 고침`;
+      else if(e.k==='rock')t=`💥 낙석: ${e.o==null?'':e.o===j?'자기가 놓은 ':NN(e.o)+'의 '}${e.dead?'막힌 길':'길'}을 없앰${ordTxt(e.ord)}`;
+      else if(e.k==='map')t=`🗺️ ${GN[e.g]} 목적지를 봄${e.res!=null&&e.p===ME?` — ${e.res?'💰 금':'🪨 석탄'}`:''}`;
+      else if(e.k==='disc')t='🗑 카드 1장을 엎어 버림';
+      if(t)by.push(t)}
+    else{let t='';
+      if(e.k==='brk'&&e.o===j)t=`🔨 ${NG(e.p)} ${TE(e.t)} 부숨`;
+      else if(e.k==='fix'&&e.o===j)t=`🔧 ${NG(e.p)} ${TE(e.t)} 고쳐 줌`;
+      else if(e.k==='rock'&&e.o===j)t=`💥 ${NG(e.p)} 놓았던 ${e.dead?'막힌 길':'길'}을 무너뜨림${ordTxt(e.ord)}`;
+      if(t)to.push(t)}}
+  return {by:by.reverse(),to:to.reverse()}}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function roundRows(V,D){const r=V.rres;return V.players.map((P,j)=>`<div class="${r.gain[j]?'w':''} rv" style="animation-delay:${(j*D).toFixed(2)}s"><span class="ri2">${ROLE[r.roles[j]].i}</span><span class="en">${NN(j)} <small class="vto">${ROLE[r.roles[j]].n}</small></span><span class="gg">${r.gain[j]?'+'+r.gain[j]+' 💰':''}</span></div>`).join('')}
@@ -1841,6 +1878,19 @@ function drawSheet(keep){
       <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
+  else if(k==='tile'){center=true;const {x,y}=UI.sheet.d,b=V.bd[K(x,y)],gi=goalAt(V,x,y);let ic='',t='',sub='';
+    if(b&&b.s==='start'){ic=tileSVG(15,0,'start');t='출발 카드'}
+    else if(b&&(b.s==='gold'||b.s==='coal')){ic=tileSVG(15,0,b.s);t=`${GN[gi]} 목적지 — ${b.s==='gold'?'💰 금':'🪨 석탄'}`}
+    else if(b){ic=tileSVG(b.m,b.dead);t=`${b.by===ME?'내가':b.by==null?'':NG(b.by)} 놓은 ${b.dead?'막힌 길':'길'}`;sub=b.ord?`이번 라운드 ${b.ord}번째로 놓은 카드`:''}
+    else if(gi>=0){ic=tileSVG(0,0,'back');t=`${GN[gi]} 목적지 (뒤집히지 않음)`;const kn=V.players[ME].know[gi];sub=kn!=null?`지도로 봤습니다: ${kn?'💰 금':'🪨 석탄'}`:'지도 카드로 몰래 볼 수 있습니다'}
+    h=`<div class="sheet tinfo" style="text-align:center"><div class="tbig">${ic}</div><h2 style="justify-content:center">${t}</h2>${sub?`<p class="sh-sub">${sub}</p>`:''}<button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='pview'){center=true;const j=UI.sheet.d,P=V.players[j],H=histOf(V,j),known=V.phase!=='play'&&V.rres?V.rres.roles[j]:null,gs=guessOf(j);
+    const br=['P','L','C'].filter(t=>P.br[t]).map(t=>TOOLS[t].i+TOOLS[t].n).join(', ');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${j===V.first&&V.phase==='play'&&V.turnN<V.n?' <span class="fst">선</span>':''}</h2>
+      <p class="sh-sub">${known?`${ROLE[known].i} ${ROLE[known].n} · `:j===ME?`${ROLE[P.role].i} ${ROLE[P.role].n} · `:''}손패 ${P.hand==null?P.hn:P.hand.length}장 · ${br?'부서진 도구: '+br:'도구 모두 멀쩡함'}</p>
+      ${j!==ME&&!known?`<h4 style="margin:8px 0 4px">예상 역할 <small class="vto">내 화면에만 표시됩니다</small></h4><div class="grow">${['M','S'].map(r=>`<button class="${gs===r?'on '+r:''}" data-a="guess" data-i="${j}" data-r="${r}">${ROLE[r].i} ${ROLE[r].n}${gs===r?'?':''}</button>`).join('')}</div>`:''}
+      <div class="ph2"><div><h4>🗡 한 행동</h4>${H.by.map(x=>`<div class="hx">${x}</div>`).join('')||'<div class="hint">없음</div>'}</div><div><h4>🎯 당한 행동</h4>${H.to.map(x=>`<div class="hx">${x}</div>`).join('')||'<div class="hint">없음</div>'}</div></div>
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='fixpick'){center=true;const d=UI.sheet.d;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">어느 도구를 고칠까요?</h2><div class="acts">${d.ts.map(t=>`<button class="pri" data-a="fixt" data-t="${t}">${TOOLS[t].i} ${TOOLS[t].n}</button>`).join('')}</div><button class="sub" data-a="sheetx">취소</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
@@ -1916,12 +1966,15 @@ document.addEventListener('click',e=>{
   case 'hc':{const i=+b.dataset.i;if(actor(G)!==ME)break;if(UI.sel===i){const c=G.players[ME].hand[i];if(c.k==='p'){UI.rot=UI.rot?0:1;sfx('flip')}else UI.sel=null}else{UI.sel=i;UI.rot=0}render();break}
   case 'rot':UI.rot=UI.rot?0:1;sfx('flip');render();break;
   case 'disc':if(UI.sel!=null)doAct(ME,{t:'disc',i:UI.sel});break;
-  case 'cell':{if(UI.sel==null||actor(G)!==ME)break;const x=+b.dataset.x,y=+b.dataset.y,c=G.players[ME].hand[UI.sel];
+  case 'cell':{const x=+b.dataset.x,y=+b.dataset.y,info=()=>{if(G.bd[K(x,y)]||goalAt(G,x,y)>=0){openSheet('tile',{x,y});return true}return false};
+    if(UI.sel==null||actor(G)!==ME||!b.matches('.ok,.rk')){if(!info()&&UI.sel!=null&&actor(G)===ME&&G.players[ME].hand[UI.sel].k==='p')toast('여기에는 놓을 수 없습니다');break}
+    const c=G.players[ME].hand[UI.sel];
     if(c.k==='p'){if(b.classList.contains('ok'))doAct(ME,{t:'path',i:UI.sel,x,y,r:UI.rot?1:0});else toast('여기에는 놓을 수 없습니다')}
     else if(c.k==='r'){if(b.classList.contains('rk'))doAct(ME,{t:'rock',i:UI.sel,x,y})}
     else if(c.k==='m'){const g=goalAt(G,x,y);if(g>=0&&!G.goals[g].open)doAct(ME,{t:'map',i:UI.sel,g})}
     break}
-  case 'pl':{const j=+b.dataset.i;if(UI.sel==null||actor(G)!==ME)break;const c=G.players[ME].hand[UI.sel],Q=G.players[j];
+  case 'guess':{setGuess(+b.dataset.i,b.dataset.r);drawSheet(true);render();break}
+  case 'pl':{const j=+b.dataset.i;if(UI.sel==null||actor(G)!==ME||!b.classList.contains('tg')){openSheet('pview',j);break}const c=G.players[ME].hand[UI.sel],Q=G.players[j];
     if(c.k==='b'){if(j===ME){toast('다른 사람을 고르세요');break}if(Q.br[c.t]){toast('이미 부서진 도구입니다');break}doAct(ME,{t:'brk',i:UI.sel,p:j})}
     else if(c.k==='f'){const ts=c.ts.filter(t=>Q.br[t]);if(!ts.length){toast('고칠 도구가 없습니다');break}if(ts.length>1){UI.fixp=j;openSheet('fixpick',{ts});break}doAct(ME,{t:'fix',i:UI.sel,p:j,tool:ts[0]})}
     break}
