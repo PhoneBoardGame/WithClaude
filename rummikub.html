@@ -958,6 +958,8 @@ reg('splendor',T({result:function(){return {order:G.rank}}}));
 reg('spyfall',T({result:function(){var R=G.result;return {wins:G.players.map(function(_,p){return (p===G.spy)===!!R.spyWin})}},team:function(i){return i===G.spy?'스파이':'시민'},detail:function(i){return i===G.spy?'스파이':'시민'}}));
 reg('werewolf',T({result:function(){return {wins:G.result.wins.slice()}},team:function(i){var t=RL[G.players[i].card].t;return t==='w'?'늑대 팀':t==='t'?'무두장이':'마을 팀'},
   detail:function(i){var P=G.players[i];return RL[P.start].n+' → '+RL[P.card].n}}));
+reg('skull',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var P=G.players[i];return (P.wins?'⭐'.repeat(P.wins):'')+(P.out?' 탈락':' 받침 '+(P.f+P.s))}}));
+reg('saboteur',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].gold+'💰'},opt:function(){return G.opts&&G.opts.rounds===1?'1라운드':''}}));
 reg('skullking',T({result:function(){return byKey(function(p){return G.players[p].score},true)()},detail:function(i){return G.players[i].score+'점'}}));
 /* 예전 단일 파일 게임: 내부 변수를 window.__PBG()로 꺼냄 */
 function P(){try{return window.__PBG?window.__PBG():null}catch(e){return null}}
@@ -1975,13 +1977,13 @@ function renderRoom(){
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
   }
-  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">시타델! · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">루미큐브 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
     ${NET.status&&R?`<div class="card" style="color:#ffb4b4;font-size:13px;text-align:center">${esc(NET.status)}</div>`:''}${body}${CPY}</div>`;
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 /* 참가 이름 받기 */
 function renderJoin(code){
-  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo"><h1>시타델!</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo"><h1>루미큐브</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
     <div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="jname" maxlength="8" placeholder="친구들에게 보일 이름" value="${esc(CFG.name==='나'?'':CFG.name)}"></div></div>
     <button class="big" data-a="joingo" data-code="${esc(code)}">입장하기</button>
     <button class="sub" data-a="joinx">처음으로</button>${CPY}</div>`;

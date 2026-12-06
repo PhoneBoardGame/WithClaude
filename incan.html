@@ -968,6 +968,8 @@ reg('splendor',T({result:function(){return {order:G.rank}}}));
 reg('spyfall',T({result:function(){var R=G.result;return {wins:G.players.map(function(_,p){return (p===G.spy)===!!R.spyWin})}},team:function(i){return i===G.spy?'스파이':'시민'},detail:function(i){return i===G.spy?'스파이':'시민'}}));
 reg('werewolf',T({result:function(){return {wins:G.result.wins.slice()}},team:function(i){var t=RL[G.players[i].card].t;return t==='w'?'늑대 팀':t==='t'?'무두장이':'마을 팀'},
   detail:function(i){var P=G.players[i];return RL[P.start].n+' → '+RL[P.card].n}}));
+reg('skull',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var P=G.players[i];return (P.wins?'⭐'.repeat(P.wins):'')+(P.out?' 탈락':' 받침 '+(P.f+P.s))}}));
+reg('saboteur',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].gold+'💰'},opt:function(){return G.opts&&G.opts.rounds===1?'1라운드':''}}));
 reg('skullking',T({result:function(){return byKey(function(p){return G.players[p].score},true)()},detail:function(i){return G.players[i].score+'점'}}));
 /* 예전 단일 파일 게임: 내부 변수를 window.__PBG()로 꺼냄 */
 function P(){try{return window.__PBG?window.__PBG():null}catch(e){return null}}
