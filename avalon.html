@@ -934,8 +934,9 @@ var ADS={};
 function reg(id,a){a.id=id;ADS[id]=a}
 function cur(){var id=pageId();return ADS[id]||null}
 function tick(){var A=cur();if(!A)return;var on=false;try{on=!!A.ended()}catch(e){}
-  if(!on){EDGE.was=false;EDGE.key=null;return}
+  if(!on){EDGE.was=false;EDGE.key=null;try{window.PBGA&&PBGA.run(A,false)}catch(e){}return}
   try{record(A)}catch(e){console.warn('pbgs',e)}
+  try{window.PBGA&&PBGA.run(A,true,build(A))}catch(e){}
   EDGE.was=true;
   try{var an=A.anchor&&A.anchor();if(an&&an.el&&!an.el.querySelector('.pbgs-row')){css();var r=document.createElement('div');r.className='pbgs-row';if(an.style)r.style.cssText=an.style;
     r.innerHTML='<button class="pbgs-btn acc" type="button">📊 승률·전적</button><button class="pbgs-btn" type="button">📤 공유</button>';
@@ -1033,7 +1034,251 @@ function lobby(){if(pageId()!=='index')return;
     if(ex.firstChild.textContent!==txt)ex.firstChild.textContent=txt},800)}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',lobby);else lobby();
 
-window.PBGS={reg:reg,room:function(key,id){VIEW={k:'room',id:id,key:key,open:null};render()},solo:function(id){VIEW={k:'solo',id:id,tab:'10'};render()},open:function(){var A=cur();if(A)showFor(A)},summary:function(key){VIEW={k:'sum',key:key,tab:''};render()},_overall:overall,_table:tableOf};
+window.PBGS={_css:css,_gname:gname,_gico:gico,reg:reg,room:function(key,id){VIEW={k:'room',id:id,key:key,open:null};render()},solo:function(id){VIEW={k:'solo',id:id,tab:'10'};render()},open:function(){var A=cur();if(A)showFor(A)},summary:function(key){VIEW={k:'sum',key:key,tab:''};render()},_overall:overall,_table:tableOf};
+})();
+
+/* ===== 도전과제 (PBGA) ===== */
+(function(){
+'use strict';
+var KA='pbga:done';
+// [게임, id, 난이도, 이름, 표시 문구, 조건, 숨김('l' 운 / 인원 문자열), 협동]
+var L=[
+['loveletter','ll_romeo',3,'로미오와 줄리엣','내 마지막 왕자로 공주를 찾았습니다.','마지막 라운드에서 왕자로 상대가 공주를 버리게 한다'],
+['loveletter','ll_detective',2,'명탐정','경비병은 틀리지 않습니다.','한 게임에서 경비병 추측 3번 연속 적중'],
+['loveletter','ll_loyal',2,'일편단심','공주는 제 손을 떠나지 않았습니다.','첫 손패로 공주를 받아 라운드 끝까지 들고 살아남아 그 라운드 승리'],
+['loveletter','ll_god',1,'신의 한 수','아무것도 모른 채 맞혔습니다.','라운드 첫 행동이 경비병이고, 아무 정보 없이 추측을 맞힌다','l'],
+['loveletter','ll_shutout',3,'완봉승','공주의 마음은 처음부터 제 것이었습니다.','상대에게 토큰을 하나도 내주지 않고 승리','2명'],
+['kraken','kr_lie',1,'새빨간 거짓말','제 상자는 비어 있습니다.','해적일 때 보물 2장 이상을 가지고 "0개"라고 선언하고 해적 승리'],
+['kraken','kr_key',1,'마지막 열쇠','마지막 한 장이 보물이었습니다.','마지막 라운드의 마지막 공개로 남은 보물을 찾아 탐험대 승리'],
+['kraken','kr_stone',2,'황금 보기를 돌같이 하라','게임이 끝날 때까지 단 한 번도 보물상자가 들어온 적이 없습니다.','한 게임 동안 내 손패에 보물이 한 장도 들어오지 않는다','l'],
+['celestia','ce_term',3,'종착역','셀레스티아에 도착했습니다.','마지막 도시까지 비행선에서 내리지 않는다'],
+['celestia','ce_crash',2,'함께 추락','아무도 내리지 않았습니다.','첫 섬을 제외하고, 모두 탑승한 채로 추락한다'],
+['celestia','ce_wind',2,'순풍','한 번도 흔들리지 않았습니다.','한 판 동안 비행선이 한 번도 추락하지 않는다','l'],
+['celestia','ce_full',2,'만원 비행선','아무도 내리지 않고 셋째 섬까지.','6명 모두 탑승한 채 세 번째 도시 이상 도착','6명'],
+['darkhorse','dh_dark',3,'진짜 다크호스','꼴찌가 1등이 되었습니다.','꼴찌로 출발한 말에 내 마권이 있고, 그 말이 1등'],
+['darkhorse','dh_swap',2,'바꿔치기','바꾼 마권이 정답이었습니다.','교환으로 받은 마권의 말이 1등'],
+['darkhorse','dh_allin',2,'올인','같은 말에 전부 걸었습니다.','같은 말의 마권 2장을 들고, 그 말이 1등','l'],
+['davinci','dv_hacker',3,'해커','코드를 연달아 풀었습니다.','한 차례에 4번 연속 맞힌다'],
+['davinci','dv_joker',2,'조커 사냥꾼','조커를 모두 찾아냈습니다.','한 게임에서 조커 2장을 모두 맞힌다'],
+['davinci','dv_last',2,'마지막 한 자리','한 장으로 버텼습니다.','숨은 패가 1장 남은 상태에서 승리'],
+['davinci','dv_wall',3,'철벽 보안','제 코드는 하나도 풀리지 않았습니다.','내 패를 하나도 공개당하지 않고 승리','2명'],
+['ciao','ci_poker',3,'포커페이스','아무도 몰랐습니다.','거짓말 3번 이상, 한 번도 들키지 않고 승리'],
+['ciao','ci_honest',2,'정직이 최선','거짓말은 필요 없었습니다.','한 번도 거짓말하지 않고 승리'],
+['skullking','sk_mermaid',2,'인어의 노래','스컬킹을 잡았습니다.','인어로 스컬킹이 나온 판을 가져온다'],
+['skullking','sk_prophet',3,'예언자','모든 라운드를 맞혔습니다.','한 게임 전체 라운드 비드 적중'],
+['skullking','sk_zero',2,'무(無)의 미학','열 장 중 한 장도 먹지 않았습니다.','마지막 라운드에서 0 비드 성공'],
+['skullking','sk_flag',1,'백기 투항','모두가 도망쳤습니다.','한 판에서 모든 사람이 도망 카드를 낸다','l'],
+['coyote','cy_exact',3,'한 끗 차이','정확히 그 숫자였습니다.','내가 부른 숫자가 실제 합계와 똑같은데 상대가 코요테를 외쳐 탈락'],
+['coyote','cy_thread',2,'실낱같은 생명','마지막 하나로 버텼습니다.','생명 1개 상태로 3라운드 이상 버티고 우승'],
+['coyote','cy_safe',3,'무사 생환','아무도 저를 잡지 못했습니다.','생명을 하나도 잃지 않고 우승','8명 이상'],
+['coup','cp_steel',3,'강철 심장','백작부인은 없었습니다.','백작부인이 없는데 백작부인으로 암살을 막고 의심받지 않는다'],
+['coup','cp_david',2,'다윗과 골리앗','한 장으로 이겼습니다.','1:1에서 내 카드 1장, 상대 2장일 때 승리'],
+['coup','cp_duke',1,'공작의 두 손','처음부터 부자였습니다.','첫 손패 2장이 모두 공작','l'],
+['coup','cp_last',3,'최후의 1인','상처 하나 없이 살아남았습니다.','카드를 한 장도 잃지 않고 승리','6명'],
+['lasvegas','lv_king',3,'카지노 왕','거리를 휩쓸었습니다.','한 라운드에서 카지노 4곳 이상 1등'],
+['lasvegas','lv_tie',2,'동귀어진','다 같이 빈손입니다.','내 주사위로 동점을 만들어 1등 후보를 무효로 만든다'],
+['lasvegas','lv_god',2,'신은 주사위 놀이를 하지 않는다고?','모든 주사위가 같은 눈입니다.','주사위 4개 이상을 굴려 모두 같은 눈이 나온다','l'],
+['flip7','f7_edge',3,'벼랑 끝 7','12를 들고 해냈습니다.','12를 가진 채로 숫자 7장 달성'],
+['flip7','f7_save',2,'구원 투수','두 번째 기회가 저를 살렸습니다.','세컨드 찬스로 버스트를 막고 같은 라운드에 7장 달성'],
+['flip7','f7_lucky',2,'럭키 세븐','일곱 장이 연달아 다른 숫자였습니다.','라운드 처음 받은 7장이 행동·보너스 카드 없이 모두 다른 숫자','l'],
+['mahe','mh_bus',2,'만석 버스','업혀서 도착했습니다.','거북이 3마리 이상 쌓인 맨 위로 결승선 통과'],
+['hanabi','hb_perfect',3,'완벽한 밤하늘','모든 불꽃이 올랐습니다.','25점','',1],
+['hanabi','hb_close',2,'아슬아슬','한 번만 더 틀렸으면…','실수 2번인 상태에서 20점 이상','',1],
+['hanabi','hb_duo',3,'단둘이 불꽃놀이','둘이서 하늘을 채웠습니다.','사람 2명으로 25점','2명',1],
+['nothanks','nt_run',2,'줄줄이 사탕','다섯 장이 한 줄입니다.','연속 숫자 5장 이상을 한 줄로 모은다'],
+['nothanks','nt_rich',2,'칩 부자','칩이 넘쳐납니다.','칩 20개 이상으로 1등'],
+['sixnimmt','sx_zero',3,'무소유','소 한 마리도 없습니다.','한 게임을 소머리 0으로 끝낸다'],
+['sixnimmt','sx_augeas',2,'아우게이아스의 외양간','소 떼를 끌어안고도 이겼습니다.','55 카드(소머리 7)를 가져가고도 1등'],
+['sixnimmt','sx_bull',1,'성난 황소','한 번에 소 떼가 몰려왔습니다.','한 번에 소머리 15개 이상을 가져간다','l'],
+['sixnimmt','sx_noah',3,'노아의 방주','소 떼 속에서 살아남았습니다.','소머리 5개 이하로 1등','10명'],
+['liars','ld_eye',3,'신의 눈','딱 맞았습니다. 세 번이나.','한 게임에서 "딱 맞아" 3번 성공'],
+['liars','ld_last',2,'마지막 주사위','하나로 끝까지.','주사위 1개로 남아 우승'],
+['liars','ld_five',1,'다섯 쌍둥이','컵 안이 모두 같았습니다.','내 주사위 5개가 모두 같은 눈','l'],
+['liars','ld_duel',3,'결투자','주사위 하나 잃지 않았습니다.','주사위를 하나도 잃지 않고 승리','2명'],
+['incan','ic_indy',2,'인디아나 존슨','유물은 제 차지입니다.','혼자 돌아가면서 유물 2개 이상 얻는다'],
+['incan','ic_brave',3,'간 큰 탐험가','끝까지 남았습니다.','위험 카드가 4종류 공개된 라운드에서 끝까지 남아 살아 돌아온다'],
+['incan','ic_curse',1,'저주받은 신전','들어가자마자 무너졌습니다.','라운드의 처음 두 장이 같은 위험 카드','l'],
+['incan','ic_lone',2,'마지막 탐험가','모두 떠난 신전에 홀로 남았습니다.','다른 7명이 모두 돌아간 뒤 혼자 남아 살아 돌아온다','8명'],
+['sushi','su_wasabi',2,'와사비 마스터','매운맛 오징어 세 접시.','한 게임에서 와사비 위에 오징어 3번'],
+['sushi','su_star',3,'미슐랭 1스타','마키도 푸딩도 최고였습니다.','마키 1등과 푸딩 1등을 함께 차지하고 승리'],
+['sushi','su_omakase',2,'오마카세','둘만의 만찬이었습니다.','한 라운드에 30점 이상','2명'],
+['mind','md_tele',3,'텔레파시','말하지 않아도 압니다.','생명을 잃지 않고 레벨 6 이상','',1],
+['mind','md_nostar',2,'수리검 없이','도움은 필요 없었습니다.','수리검을 한 번도 쓰지 않고 클리어','',1],
+['mind','md_four',3,'네 개의 마음','넷이 하나였습니다.','사람 4명으로 레벨 8 클리어','4명',1],
+['citadels','ct_phoenix',3,'불사조','두 번 죽어도 왕입니다.','2번 이상 암살당하고 승리'],
+['citadels','ct_city',2,'완벽한 도시','다섯 빛깔로 가장 먼저.','가장 먼저 8개를 지으면서 다섯 색 보너스까지 얻는다'],
+['avalon','av_merlin',3,'멀린의 침묵','끝까지 들키지 않았습니다.','멀린으로 선 승리, 암살 실패'],
+['avalon','av_eye',2,'암살자의 눈','멀린은 너였어.','암살자로 멀린 지목 성공'],
+['avalon','av_two',3,'두 얼굴','실패표는 제가 넣었습니다.','악으로 원정 실패를 2번 만들고도 그 원정대에 다시 뽑힌다'],
+['avalon','av_round',3,'원탁의 기사단','한 번도 흔들리지 않았습니다.','원정 실패 없이 3연속 성공으로 선 승리','10명'],
+['bang','bg_ren',3,'최후의 배신자','마지막에 웃는 자.','배신자로 승리'],
+['bang','bg_justice',2,'정의의 보안관','무법자는 제가 처리했습니다.','보안관으로 무법자를 모두 직접 처치하고 승리'],
+['bang','bg_outlaw',2,'황야의 무법자','보안관은 제 손에 쓰러졌습니다.','무법자로 보안관을 직접 처치','7명'],
+['codenames','cn_four',3,'한 마디에 넷','단서 하나로 네 단어.','단서 한 번으로 4단어 이상 맞힌다'],
+['splendor','sp_noble',3,'귀족의 사랑','세 귀족이 찾아왔습니다.','한 게임에서 귀족 3명 방문'],
+['splendor','sp_nogem',2,'보석 없이','카드만으로 샀습니다.','보석을 하나도 쓰지 않고 3티어 카드 구매'],
+['splendor','sp_crush',2,'압도적 격차','상대는 따라오지 못했습니다.','상대가 5점 이하일 때 승리','2명'],
+['roach','rc_truth',2,'진실의 입','거짓말은 하지 않았습니다.','건넬 때 항상 사실대로 말하고 승리'],
+['rummikub','rk_rummi',3,'루미큐브!','한 번에 모두 내려놓았습니다.','손패 전부를 한 차례에 내고 승리'],
+['rummikub','rk_nojoker',2,'조커 없이','실력으로 이겼습니다.','조커를 한 번도 쓰지 않고 승리'],
+['rummikub','rk_born',1,'타고난 패','처음부터 조커가 둘이었습니다.','첫 손패에 조커 2장','l'],
+['werewolf','ww_tanner',2,'자폭 성공','계획대로입니다.','무두장이로 처형된다'],
+['werewolf','ww_actor',3,'연기대상','저는 예언자입니다.','늑대인간으로 예언자라고 주장하고 늑대 팀 승리'],
+['werewolf','ww_night',2,'밤이 바꾼 운명','일어나 보니 늑대였습니다.','마을 팀으로 시작해 밤사이 늑대인간이 되고 이긴다'],
+['werewolf','ww_nowolf',1,'늑대 없는 밤','늑대는 처음부터 없었습니다.','늑대인간 카드 2장이 모두 가운데에 있다','l'],
+['werewolf','ww_square',2,'광장의 재판','제 표가 늑대를 찾았습니다.','내가 투표한 사람이 늑대인간으로 처형되고 마을 팀 승리','10명'],
+['spyfall','sf_spy',3,'완벽한 스파이','여기가 어딘지 알았습니다.','스파이로 장소를 맞혀 승리'],
+['spyfall','sf_sharp',2,'날카로운 질문','첫 투표에 잡았습니다.','시민으로 첫 투표에서 스파이를 찾는다']
+];
+var ORDER=['werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall'];
+var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
+var BY={};ACH.forEach(function(a){BY[a.id]=a});
+function ld(){try{return JSON.parse(localStorage.getItem(KA)||'{}')||{}}catch(e){return {}}}
+function sv(o){try{localStorage.setItem(KA,JSON.stringify(o))}catch(e){}}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function cups(n){return '🏆'.repeat(n)}
+/* --- 판정 --- */
+function V(x){return typeof x==='number'?x:(x&&(x.v!=null?x.v:x.n))}
+var hasG=function(){return typeof G!=='undefined'&&G&&G.players};
+var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hum,win,rank,st,end}
+ ww_tanner:function(c){return c.end&&RL[c.P.card].t==='t'&&c.G.result.dead.indexOf(c.me)>=0},
+ ww_actor:function(c){return c.end&&c.P.start==='werewolf'&&c.P.claim&&c.P.claim.r==='seer'&&c.win},
+ ww_night:function(c){return c.end&&RL[c.P.start].t==='v'&&c.P.card==='werewolf'&&c.win},
+ ww_nowolf:function(c){return c.end&&c.G.center.filter(function(x){return x==='werewolf'}).length>=2},
+ ww_square:function(c){var P=c.P;return c.end&&c.n===10&&P.vote!=null&&c.G.result.dead.indexOf(P.vote)>=0&&c.G.players[P.vote].card==='werewolf'&&RL[P.card].t==='v'&&c.win},
+ sx_zero:function(c){return c.end&&c.P.score===0},
+ sx_noah:function(c){return c.end&&c.n===10&&c.P.score<=5&&c.rank===1},
+ nt_run:function(c){if(!c.end)return false;var a=c.P.cards.map(V).sort(function(x,y){return x-y}),run=1,best=1;for(var i=1;i<a.length;i++){run=a[i]===a[i-1]+1?run+1:1;if(run>best)best=run}return best>=5},
+ nt_rich:function(c){return c.end&&c.P.chips>=20&&c.rank===1},
+ ld_last:function(c){return c.end&&c.rank===1&&c.P.cnt===1},
+ ld_duel:function(c){return c.end&&c.n===2&&c.rank===1&&c.P.cnt===5},
+ ld_five:function(c){var d=c.P.dice||[];return d.length===5&&d.every(function(x){return x!=null&&V(x)===V(d[0])})},
+ f7_edge:function(c){var P=c.P;return !!P.f7&&(P.nums||[]).map(V).indexOf(12)>=0},
+ hb_perfect:function(c){return c.end&&score(c.G)>=25},
+ hb_close:function(c){return c.end&&c.G.fuse===MAX_FUSE-1&&score(c.G)>=20},
+ hb_duo:function(c){return c.end&&c.n===2&&c.hum===2&&score(c.G)>=25},
+ md_tele:function(c){var G=c.G,s=c.st;if(s.pl!=null&&G.lives<s.pl)s.lost=1;s.pl=G.lives;return !s.lost&&(G.level>6||(G.phase==='win'&&G.level>=6))},
+ md_nostar:function(c){var G=c.G,s=c.st;if(s.ps!=null&&G.stars<s.ps)s.used=1;s.ps=G.stars;return !s.used&&G.phase==='win'},
+ md_four:function(c){var G=c.G;return c.n===4&&c.hum===4&&(G.level>8||(G.phase==='win'&&G.level>=8))},
+ sk_prophet:function(c){var rs=c.P.rs||[];return c.end&&rs.length>=8&&rs.every(function(r){return r.bid===r.won})},
+ sk_zero:function(c){var rs=c.P.rs||[],r=rs[rs.length-1];return c.end&&rs.length>=10&&r&&r.bid===0&&r.won===0},
+ su_omakase:function(c){return c.end&&c.n===2&&(c.P.rs||[]).some(function(x){return V(x)>=30||(x&&x.total>=30)})},
+ av_merlin:function(c){return c.end&&RN[c.P.role]==='멀린'&&c.G.why==='암살자가 멀린을 찾지 못했습니다'},
+ av_eye:function(c){return c.end&&RN[c.P.role]==='암살자'&&c.G.why==='암살자가 멀린을 찾아냈습니다'},
+ av_round:function(c){return c.end&&c.n===10&&c.G.winner==='good'&&c.G.results.length===3&&c.G.results.every(function(x){return x==='S'})},
+ cp_last:function(c){return c.end&&c.n===6&&c.win&&c.P.cards.every(function(x){return !x.dead})},
+ dv_last:function(c){return c.end&&c.win&&c.P.hand.filter(function(t){return !t.up}).length===1},
+ dv_wall:function(c){return c.end&&c.n===2&&c.win&&c.P.hand.every(function(t){return !t.up})},
+ lv_god:function(c){var r=c.G.roll;return !!(r&&r.p===c.me&&r.vals&&r.vals.length>=4&&r.vals.every(function(v){return V(v)===V(r.vals[0])}))},
+ rk_born:function(c){var s=c.st;if(s.chk)return false;s.chk=1;var h=c.P.hand||[];return h.filter(function(t){return t&&t.j}).length>=2},
+ sf_spy:function(c){return c.end&&c.me===c.G.spy&&c.G.result.spyWin&&c.G.result.how==='guess'},
+ bg_ren:function(c){return c.end&&c.P.role==='R'&&c.win},
+ sp_noble:function(c){return (c.P.nobles||[]).length>=3}
+};
+function ready(id){return !!D[id]}
+/* --- 판정 실행 --- */
+var ST={key:null,st:{}};
+function eligible(seats){var ai=seats.filter(function(s){return s.ai});return ai.every(function(s){return s.lv===2})}
+var Q=[];
+function award(id){var o=ld();if(o[id])return;o[id]=Date.now();sv(o);Q.push(id);showToast()}
+function run(A,ended,rec){
+  if(!hasG()&&A.id!=='kraken'&&A.id!=='darkhorse')return;
+  var g=hasG()?G:null;if(!g)return;
+  var key=A.id+':'+(g.startAt||g.gid||'x');if(ST.key!==key){ST.key=key;ST.st={}}
+  var seats;try{seats=A.seats()}catch(e){return}
+  var me=A.me();if(me==null||!g.players[me])return;
+  var coopAny=ACH.some(function(a){return a.g===A.id&&a.coop});
+  if(!coopAny&&!eligible(seats))return;
+  var c={G:g,me:me,P:g.players[me],n:seats.length,hum:seats.filter(function(s){return !s.ai}).length,end:!!ended,st:null,win:false,rank:null};
+  if(ended&&rec){var p=rec.ps[me];if(p){c.win=p.w;c.rank=p.r}}
+  var done=ld();
+  ACH.forEach(function(a){if(a.g!==A.id||done[a.id]||!D[a.id])return;c.st=ST.st[a.id]||(ST.st[a.id]={});var ok=false;try{ok=D[a.id](c)}catch(e){}if(ok)award(a.id)});
+}
+/* --- 알림 --- */
+var TB=false;
+function showToast(){if(TB||!Q.length||!document.body)return;css();TB=true;var a=BY[Q.shift()];
+  var d=document.createElement('div');d.className='pbga-toast'+(a.hid?' hid':'');d.innerHTML='<span class="i">'+(a.hid?'🔓':'🏆')+'</span><span><b>'+(a.hid?'숨겨진 도전과제 발견! ':'')+cups(a.lv)+' '+esc(a.nm)+(a.hid?'':' 달성!')+'</b><small>'+esc(a.tx)+'</small></span>';
+  document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
+  setTimeout(function(){d.classList.add('out')},3600);setTimeout(function(){d.remove();TB=false;showToast()},4100)}
+/* --- 도전과제 창 --- */
+var CSS='\
+.pbga-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483002;width:min(92vw,380px);background:linear-gradient(135deg,#3b2f10,#22190a);border:1px solid #ffd23f;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#fff;font-family:inherit;animation:pbgain .3s ease;transition:opacity .4s,transform .4s}\
+.pbga-toast.hid{border-color:#b98cff;background:linear-gradient(135deg,#2b1f45,#170f28)}\
+.pbga-toast.out{opacity:0;transform:translate(-50%,-14px)}\
+@keyframes pbgain{from{opacity:0;transform:translate(-50%,-16px)}to{opacity:1;transform:translate(-50%,0)}}\
+.pbga-toast .i{font-size:28px}.pbga-toast b{color:#ffd23f;font-size:13.5px;display:block}.pbga-toast.hid b{color:#d9c2ff}.pbga-toast small{font-size:12px;color:#f1e6c8}\
+.pbga-warn{background:rgba(255,190,80,.12);border:1px solid rgba(255,190,80,.4);border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#f3e3c6}.pbga-warn b{color:#ffd88a}\
+.pbga-prog{margin:12px 0 6px;display:flex;align-items:center;gap:10px}.pbga-prog b{font-size:15px}\
+.pbga-bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.pbga-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#f4a83a)}\
+.pbga-lv{display:flex;gap:6px;font-size:11.5px;color:#c9bfae;margin-bottom:6px;flex-wrap:wrap}.pbga-lv span{background:rgba(255,255,255,.06);padding:3px 8px;border-radius:8px}\
+.pbga-g{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:5px;font-size:13.5px;width:100%;border:0;color:inherit;font-family:inherit;text-align:left}\
+.pbga-g b{flex:1}.pbga-g small{color:#c9bfae;font-weight:600;font-size:11.5px}.pbga-g .c{font-size:12px;color:#c9bfae;font-weight:800}.pbga-g .c.full{color:#ffd23f}\
+.pbga-g.open{border-radius:12px 12px 0 0;background:rgba(255,255,255,.11)}\
+.pbga-l{background:rgba(255,255,255,.05);border-radius:0 0 12px 12px;padding:2px 10px 6px}\
+.pbga-a{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.06)}.pbga-a:last-child{border:0}\
+.pbga-a .lv{width:46px;flex:none;font-size:11px;letter-spacing:-2px;padding-top:2px}\
+.pbga-a .t{flex:1;min-width:0}.pbga-a .t b{font-size:13px;display:block}.pbga-a .t small{display:block;font-size:11.5px;color:#d8d0e6;line-height:1.45}.pbga-a .t em{display:block;font-style:normal;font-size:10.5px;color:#c9bfae;margin-top:1px}\
+.pbga-a .st{flex:none;font-size:15px;padding-top:2px}\
+.pbga-a.off .lv{filter:grayscale(1) opacity(.45)}.pbga-a.off .t b{color:#cfc6dc}.pbga-a.hid .t b{color:#9d93ad;letter-spacing:1px}.pbga-a.hid .t small{color:#8a8199}.pbga-a.done .t b{color:#ffd23f}\
+.pbga-soon{display:inline-block;font-size:10px;padding:0 5px;border-radius:6px;background:rgba(255,255,255,.1);color:#c9bfae;margin-left:4px;vertical-align:1px;letter-spacing:0}\
+.pbga-code{background:#0f0b18;border:1px dashed rgba(255,255,255,.3);border-radius:12px;padding:12px;font-family:monospace;font-size:12.5px;word-break:break-all;color:#ffe9a8;margin:6px 0 10px;user-select:all;-webkit-user-select:all;max-height:30vh;overflow:auto}\
+.pbga-ta{width:100%;height:90px;border-radius:12px;border:0;padding:10px;font-size:13px;font-family:monospace;margin:6px 0 10px}\
+.pbga-ok{background:rgba(95,227,154,.12);border:1px solid rgba(95,227,154,.4);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#d9f5e4;margin-top:8px}\
+.pbga-ok.bad{background:rgba(255,120,120,.12);border-color:rgba(255,120,120,.4);color:#ffd7d7}\
+#pbga-btn{position:relative}#pbga-btn .bd{position:absolute;top:-6px;right:-6px;background:#ffd23f;color:#3a2600;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;line-height:1.3}';
+function css(){if(document.getElementById('pbga-css'))return;var s=document.createElement('style');s.id='pbga-css';s.textContent=CSS;document.head.appendChild(s)}
+var OV=null,VW={open:null,sub:null,msg:null};
+function close(){if(OV){OV.remove();OV=null}}
+function sheet(h){css();if(window.PBGS&&PBGS._css)PBGS._css();if(!OV){OV=document.createElement('div');OV.id='pbgs-ov';document.body.appendChild(OV);
+  OV.addEventListener('click',function(e){if(e.target===OV)return close();var b=e.target.closest('[data-ga]');if(b){e.stopPropagation();act(b.dataset.ga,b.dataset.v)}})}
+  OV.innerHTML='<div class="pbgs-sh">'+h+'</div>'}
+function gname(id){return window.PBGS&&PBGS._gname?PBGS._gname(id):id}
+function gico(id){return window.PBGS&&PBGS._gico?PBGS._gico(id):'🎲'}
+var X='<button class="pbgs-x" data-ga="close" aria-label="닫기">✕</button>';
+function dstr(t){var d=new Date(t);return (d.getMonth()+1)+'월 '+d.getDate()+'일'}
+function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return done[a.id]}).length;
+  var h=X+'<h2>🏆 도전과제</h2><p class="pbgs-sub">AI와 연습한 판은 AI가 모두 어려움일 때만 인정됩니다</p>'+
+   '<div class="pbga-warn">⚠️ <b>도전과제는 이 브라우저에만 저장됩니다.</b> 카톡에서 열면 카톡 안의 브라우저에, 크롬에서 열면 크롬에 따로 저장됩니다. 사이트 데이터를 지우거나 시크릿 모드로 하면 사라질 수 있고, 아이폰은 사이트를 오래(7일 이상) 열지 않으면 지워질 수 있습니다.</div>'+
+   '<div class="pbgs-acts"><button class="pbgs-btn" data-ga="exp">📤 다른 브라우저로 옮기기</button><button class="pbgs-btn" data-ga="imp">📥 가져오기</button></div>'+
+   '<div class="pbga-prog"><b>달성 '+got+' / '+tot+'</b><div class="pbga-bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div></div>';
+  var lv=[1,2,3].map(function(k){var s=ACH.filter(function(a){return a.lv===k});return '<span>'+cups(k)+' '+s.filter(function(a){return done[a.id]}).length+'/'+s.length+'</span>'}).join('');
+  var hs=ACH.filter(function(a){return a.hid});h+='<div class="pbga-lv">'+lv+'<span>🔒 '+hs.filter(function(a){return done[a.id]}).length+'/'+hs.length+'</span></div>';
+  ORDER.forEach(function(g){var s=ACH.filter(function(a){return a.g===g});if(!s.length)return;var n=s.filter(function(a){return done[a.id]}).length,op=VW.open===g,coop=s.some(function(a){return a.coop});
+    h+='<button class="pbga-g '+(op?'open':'')+'" data-ga="tog" data-v="'+g+'"><span>'+gico(g)+'</span><b>'+esc(gname(g))+(coop?' <small>(협동 · AI 제외)</small>':'')+(op?' ▴':'')+'</b><span class="c '+(n===s.length?'full':'')+'">'+n+' / '+s.length+(n===s.length?' ✨':'')+'</span></button>';
+    if(op){h+='<div class="pbga-l">'+s.map(function(a){var d=done[a.id];
+      if(!d&&a.hid)return '<div class="pbga-a off hid"><span class="lv">'+cups(a.lv)+'</span><span class="t"><b>???'+(a.hid!=='l'?'('+esc(a.hid)+')':'')+'</b><small>숨겨진 도전과제</small></span><span class="st">🔒</span></div>';
+      return '<div class="pbga-a '+(d?'done':'off')+'"><span class="lv">'+cups(a.lv)+'</span><span class="t"><b>'+esc(a.nm)+(!d&&!ready(a.id)?'<span class="pbga-soon">준비 중</span>':'')+'</b><small>'+esc(d?a.tx:a.cd)+'</small>'+(d?'<em>'+esc(a.cd)+' · '+dstr(d)+' 달성</em>':'')+'</span><span class="st">'+(d?'✅':'⬜')+'</span></div>'}).join('')+'</div>'}});
+  h+='<p class="pbgs-note">"준비 중" 표시는 아직 자동 판정이 들어가지 않은 도전과제입니다</p>';
+  return h+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn pri" data-ga="close">닫기</button></div>'}
+function code(){var o=ld(),k=Object.keys(o);var s=k.map(function(id){return id+'.'+Math.floor(o[id]/864e5).toString(36)}).join(',');return 'PBG-ACH-1:'+btoa(unescape(encodeURIComponent(s)))}
+function parse(t){t=String(t||'').trim();var m=t.match(/PBG-ACH-1:([A-Za-z0-9+/=]+)/);if(!m)return null;try{var s=decodeURIComponent(escape(atob(m[1])));var o={};s.split(',').forEach(function(x){var p=x.split('.');if(BY[p[0]])o[p[0]]=(parseInt(p[1],36)||0)*864e5+43200000});return o}catch(e){return null}}
+function expH(){var c=code(),n=Object.keys(ld()).length;VW.code=c;return X+'<h2>📤 다른 브라우저로 옮기기</h2><p class="pbgs-sub">이 코드를 다른 브라우저의 <b>📥 가져오기</b>에 붙여 넣으세요. 이름 같은 개인정보는 들어 있지 않습니다.</p><div class="pbga-code">'+esc(c)+'</div>'+
+  '<button class="pbgs-s k" data-ga="sh"><span class="i">💬</span><span><b>카톡·메시지로 보내기</b><small>휴대폰 공유 창이 열립니다</small></span></button>'+
+  '<button class="pbgs-s" data-ga="cp"><span class="i">📋</span><span><b>코드 복사</b><small>'+n+'개 달성 기록</small></span></button>'+(VW.msg?'<div class="pbga-ok">'+VW.msg+'</div>':'')+
+  '<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn" data-ga="back">‹ 돌아가기</button></div>'}
+function impH(){return X+'<h2>📥 가져오기</h2><p class="pbgs-sub">다른 브라우저에서 복사한 코드를 붙여 넣으세요. 지금 기록과 합치며, 이미 달성한 과제는 지워지지 않습니다.</p><textarea class="pbga-ta" id="pbga-in" placeholder="PBG-ACH-1:…"></textarea><button class="pbgs-btn pri" data-ga="doimp">가져오기</button>'+
+  (VW.msg?'<div class="pbga-ok '+(VW.bad?'bad':'')+'">'+VW.msg+'</div>':'')+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn" data-ga="back">‹ 돌아가기</button></div>'}
+function render(){sheet(VW.sub==='exp'?expH():VW.sub==='imp'?impH():main())}
+function copy(t){var ok=function(){VW.msg='✅ 복사했습니다';render()};try{navigator.clipboard.writeText(t).then(ok,function(){fb(t);ok()})}catch(e){fb(t);ok()}}
+function fb(t){var a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy')}catch(e){}a.remove()}
+function act(a,v){
+  if(a==='close')return close();
+  if(a==='tog'){VW.open=VW.open===v?null:v;return render()}
+  if(a==='exp'||a==='imp'){VW.sub=a;VW.msg=null;VW.bad=false;return render()}
+  if(a==='back'){VW.sub=null;VW.msg=null;return render()}
+  if(a==='cp')return copy(VW.code);
+  if(a==='sh'){var t='보드게임 도전과제 옮기기 코드입니다. 도전과제 창의 📥 가져오기에 붙여 넣으세요.\n'+VW.code;if(navigator.share)navigator.share({text:t}).catch(function(){});else copy(t);return}
+  if(a==='doimp'){var el=document.getElementById('pbga-in'),o=parse(el&&el.value);if(!o){VW.msg='코드를 읽지 못했습니다. PBG-ACH-1: 로 시작하는 코드 전체를 붙여 넣어 주세요.';VW.bad=true;return render()}
+    var cur=ld(),n=0;Object.keys(o).forEach(function(id){if(!cur[id]){cur[id]=o[id];n++}});sv(cur);VW.bad=false;VW.msg='✅ '+n+'개를 새로 가져왔습니다. 지금 달성 '+Object.keys(cur).length+' / '+ACH.length;return render()}
+}
+function openA(){try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}VW={open:null,sub:null,msg:null};render()}
+/* --- 로비 버튼 --- */
+function lobby(){var bar=document.querySelector('.sndbar');if(!bar)return;css();
+  var b=document.getElementById('pbga-btn');if(!b){b=document.createElement('button');b.id='pbga-btn';b.type='button';b.setAttribute('aria-label','도전과제');b.innerHTML='🏆<span class="bd"></span>';bar.insertBefore(b,bar.firstChild);b.addEventListener('click',openA)}
+  var n=Object.keys(ld()).length,bd=b.querySelector('.bd');bd.textContent=n;bd.style.display=n?'':'none'}
+window.PBGA={run:run,open:openA,list:ACH,lobby:lobby,award:award};
+function init(){if(document.querySelector('.sndbar')&&/index|^$/.test((location.pathname.split('/').pop()||'').replace('.html','')||'')){lobby();window.addEventListener('focus',lobby);document.addEventListener('visibilitychange',lobby)}}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 <!--PBGS-END-->
