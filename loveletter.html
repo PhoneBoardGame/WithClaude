@@ -1664,8 +1664,8 @@ portraitSprite('ll',LL);Object.keys(TYPES).forEach(k=>{if(LL[k])TYPES[k].icon=PI
 const DESC={
   spy:'효과 없음. 라운드 종료 시 살아남은 사람 중 나 혼자만 스파이를 냈거나 버렸다면 토큰 +1.',
   guard:'다른 플레이어 1명을 고르고 경비병이 아닌 카드를 추측. 맞히면 그 플레이어 탈락.',
-  priest:'다른 플레이어 1명의 손 카드를 몰래 봅니다.',
-  baron:'다른 플레이어 1명과 손 카드를 몰래 비교. 숫자가 낮은 쪽이 탈락(같으면 무효).',
+  priest:'다른 플레이어 1명의 손 카드를 본인만 확인합니다.',
+  baron:'다른 플레이어 1명과 손 카드를 비교(두 사람만 확인). 숫자가 낮은 쪽이 탈락(같으면 무효).',
   handmaid:'내 다음 차례가 올 때까지 다른 카드 효과의 대상이 되지 않습니다.',
   prince:'플레이어 1명(나 포함)을 골라 손 카드를 버리고 새로 1장 뽑게 합니다.',
   chancellor:'덱에서 2장을 뽑아 3장 중 1장만 남기고, 2장은 덱 맨 아래에 놓습니다.',
@@ -1975,7 +1975,7 @@ function chooseTarget(j){
   const R=G.R,i=G.cur;
   if(T.card==='priest'){
     T.reveal=[{label:`${nm(j)}의 카드`,card:R.hands[j][0]}];
-    T.msg=`${P(j,'의','의')} 카드를 몰래 확인했습니다.`;learn(i,j,R.hands[j][0]);dset(i,`${nm(j)}의 카드 확인`);
+    T.msg=`${P(j,'의','의')} 카드를 확인했습니다.`;learn(i,j,R.hands[j][0]);dset(i,`${nm(j)}의 카드 확인`);
     addLog(`${P(i,'이','가')} 사제로 ${P(j,'의','의')} 카드를 봤습니다.`);
     note(j,`${P(i,'이','가')} 사제로 내 카드를 봤습니다.`);
   }else if(T.card==='baron'){

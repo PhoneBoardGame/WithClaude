@@ -1816,7 +1816,7 @@ function render(){
   else if(ph==='night')mid=`<div class="msg">밤이 되었습니다<small>아래 <b>역할 보기</b>를 꾹 눌러 내 역할을 확인하세요</small></div>`;
   else if(ph==='team')mid=`<div class="msg">${V.quest+1}번째 원정 · <b style="color:var(--gold)">${sz}명</b><small>${V.leader===ME?'원정대를 고르세요. 이름을 눌러 넣고 뺍니다':`대표 ${L}님이 원정대를 고르는 중… (${sel.length}/${sz})`}</small></div>`;
   else if(ph==='vote')mid=`<div class="msg">${L}님의 원정대에 찬성합니까?<small>과반이 찬성해야 원정을 떠납니다</small></div>`;
-  else if(ph==='quest')mid=`<div class="msg">원정 중…<small>원정대가 몰래 성공/실패 카드를 냅니다</small></div>`;
+  else if(ph==='quest')mid=`<div class="msg">원정 중…<small>원정대가 성공/실패 카드를 냅니다</small></div>`;
   else if(ph==='assassin')mid=`<div class="msg">원정 3번 성공!<small>${M.role==='assassin'?'멀린이라고 생각하는 사람을 누르세요':'암살자가 멀린을 찾는 중…'}</small></div>`;
   else if(ph==='end')mid=`<div class="msg">${V.winner==='good'?'🛡 선의 승리':'🗡 악의 승리'}<small>${esc(V.why||'')}</small></div>`;
   // 아래
@@ -1844,7 +1844,7 @@ function rulesHTML(){
   return `<h4>목표</h4><b>선</b>은 원정 3번 성공, <b>악</b>은 원정 3번 실패를 노립니다. 악 인원은 5·6명 2명, 7~9명 3명, 10명 4명입니다.
     <h4>밤</h4>악은 서로를 압니다. 멀린은 악을 압니다. 퍼시벌은 멀린과 모르가나를 알지만, 둘 중 누가 멀린인지는 모릅니다.
     <h4>원정대 정하기</h4>대표(👑)가 정해진 인원만큼 원정대를 고르고, 모두 <b>찬성/반대</b>를 동시에 투표합니다(공개). 과반이 찬성하면 원정을 떠나고, 아니면 대표가 다음 사람에게 넘어갑니다. <b>5번 연속 부결</b>되면 악이 승리합니다.
-    <h4>원정</h4>원정대는 몰래 <b>성공/실패</b> 카드를 냅니다. 선은 성공만 낼 수 있습니다. 실패가 1장이라도 있으면 원정 실패입니다(7명 이상의 4번째 원정은 2장 필요).
+    <h4>원정</h4>원정대는 <b>성공/실패</b> 카드를 냅니다. 누가 어떤 카드를 냈는지는 공개되지 않고, 결과만 공개됩니다. 선은 성공만 낼 수 있습니다. 실패가 1장이라도 있으면 원정 실패입니다(7명 이상의 4번째 원정은 2장 필요).
     <h4>암살</h4>원정이 3번 성공하면, 암살자가 멀린을 한 명 지목합니다. 맞히면 악이 승리합니다.`;
 }
 function rulesRow(){

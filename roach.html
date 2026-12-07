@@ -1681,7 +1681,7 @@ function render(){
     else if(UI.tgt==null){ctl=`<div class="waitp">${BI(UI.selT)} ${BNm(UI.selT)}를 누구에게 건넬까요? <b>위에서 플레이어를 누르세요</b></div>`}
     else{help=`${esc(V.players[UI.tgt].name)}에게 뭐라고 말할까요? (실제: ${BI(UI.selT)} ${BNm(UI.selT)})`;ctl=claimGrid()+`<div class="acts2"><button data-a="gcancel">취소</button><button class="go" data-a="give" ${UI.claim==null?'disabled':''}>${UI.claim==null?'말할 벌레를 고르세요':`“${BI(UI.claim)} ${BNm(UI.claim)}입니다” 건네기`}</button></div>`}}
   else if(myResp&&!pd.peek){const can=passTargets(V).length>0;help=`${esc(V.players[pd.from].name)}님이 <b>${BI(pd.claim)} ${BNm(pd.claim)}</b>라고 합니다`;
-    ctl=`<div class="acts2"><button class="tr" data-a="call" data-v="1">⭕ 진짜다</button><button class="ly" data-a="call" data-v="0">❌ 거짓말이다</button></div><div class="acts2"><button data-a="peek" ${can?'':'disabled'}>👀 몰래 보고 넘기기${can?'':' (넘길 사람 없음)'}</button></div>`}
+    ctl=`<div class="acts2"><button class="tr" data-a="call" data-v="1">⭕ 진짜다</button><button class="ly" data-a="call" data-v="0">❌ 거짓말이다</button></div><div class="acts2"><button data-a="peek" ${can?'':'disabled'}>👀 보고 넘기기${can?'':' (넘길 사람 없음)'}</button></div>`}
   else if(myResp&&pd.peek){
     if(UI.tgt==null){ctl=`<div class="waitp">실제 카드는 ${BI(pd.card.t)} <b>${BNm(pd.card.t)}</b>. 넘길 사람을 위에서 누르세요</div>`}
     else{help=`${esc(V.players[UI.tgt].name)}에게 뭐라고 말할까요? (실제: ${BI(pd.card.t)} ${BNm(pd.card.t)})`;ctl=claimGrid()+`<div class="acts2"><button data-a="tcancel2">다시 고르기</button><button class="go" data-a="pass" ${UI.claim==null?'disabled':''}>${UI.claim==null?'말할 벌레를 고르세요':`“${BI(UI.claim)} ${BNm(UI.claim)}입니다” 넘기기`}</button></div>`}}
@@ -1699,7 +1699,7 @@ function rulesHTML(){
   return `<h4>준비</h4>벌레 8종류(${BUG.map(b=>b.i).join('')}) 8장씩, 모두 64장을 똑같이 나눠 가집니다.
     <h4>내 차례</h4>손패 1장을 뒤집어 다른 사람에게 건네며 <b>“이건 ○○입니다”</b>라고 말합니다. 진짜를 말해도, 거짓말을 해도 됩니다.
     <h4>받은 사람</h4><ul><li><b>진짜다 / 거짓말이다</b>를 고릅니다. 맞히면 건넨 사람이, 틀리면 내가 그 카드를 앞에 펼칩니다.</li>
-    <li>또는 <b>몰래 보고 넘기기</b>: 카드를 확인하고, 아직 이 카드를 보지 않은 사람에게 다시 말하며 넘깁니다. 모두 봤다면 맞혀야 합니다.</li></ul>
+    <li>또는 <b>보고 넘기기</b>: 카드를 본인만 확인하고, 아직 이 카드를 보지 않은 사람에게 다시 말하며 넘깁니다. 모두 봤다면 맞혀야 합니다.</li></ul>
     <h4>다음 차례</h4>카드를 앞에 펼친 사람이 다음 차례가 됩니다.
     <h4>패배</h4>같은 벌레를 <b>4장</b> 앞에 펼치거나, 내 차례에 손패가 없으면 집니다. 나머지는 모두 이깁니다(펼친 카드가 적을수록 높은 순위).`;
 }
@@ -1738,7 +1738,7 @@ function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');
 function evText(e){const N=p=>p===ME?'나':esc(G.players[p].name),S=t=>`“${BI(t)} ${BNm(t)}”`;
   switch(e.k){
     case 'give':return [`${N(e.p)} → ${N(e.to)}<br>${S(e.claim)}`,'',1300];
-    case 'peek':return [`👀 ${N(e.p)} 몰래 확인`,'',700];
+    case 'peek':return [`👀 ${N(e.p)} 확인`,'',700];
     case 'pass':return [`${N(e.p)} → ${N(e.to)} 넘김<br>${S(e.claim)}`,'',1300];
     case 'call':return [`${N(e.p)}: ${e.truth?'⭕ 진짜다!':'❌ 거짓말이다!'}`,'',1000];
     case 'reveal':return [`<span class="rvc">${BI(e.t)}</span>실제로는 <b>${BNm(e.t)}</b> — ${e.t===e.claim?'진짜였습니다':'거짓말이었습니다'}<br>${e.right?`${N(e.p)} 맞힘!`:`${N(e.p)} 틀림!`} <b>${N(e.taker)}</b> 가져감`,e.right?'gold':'bad',2100];

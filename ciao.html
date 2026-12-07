@@ -1741,7 +1741,7 @@ function zoneHTML(){
       return `<div class="zone"><div class="cupbox">${dieHTML(d,'reveal')}<div class="say" style="text-align:left">${d==='X'?'<b style="color:#ff8a8a">✖</b>가 나왔어요!<br><small>아무 숫자나 말해야 해요 (거짓말)</small>':'내 주사위는 <b>'+d+'</b><br><small>그대로 말해도, 부풀려도 돼요</small>'}</div></div>
         <div class="nums">${[1,2,3,4].map(k=>`<button class="nb ${UI.pick===k?'on':''}" data-a="pick" data-k="${k}">${k}</button>`).join('')}</div>
         <div class="acts"><button class="pri" data-a="claim" ${UI.pick&&!UI.wait?'':'disabled'}>${UI.pick?'“'+UI.pick+'!” 외치기':'말할 숫자를 고르세요'}</button></div></div>`}
-    return `<div class="zone"><div class="cupbox"><div class="cup ${shaking?'shake':''}"></div></div><div class="say"><b>${pname(G.cur)}</b>님이 주사위를 몰래 보고 있어요<span class="think"></span></div></div>`;
+    return `<div class="zone"><div class="cupbox"><div class="cup ${shaking?'shake':''}"></div></div><div class="say"><b>${pname(G.cur)}</b>님이 주사위를 확인하고 있어요<span class="think"></span></div></div>`;
   }
   if(ph==='judge'){
     const bub=`<div style="display:flex;align-items:center;gap:10px"><span class="say">${pname(G.cur)}:</span><span class="bubble">${G.claim}!</span></div>`;
@@ -1796,7 +1796,7 @@ function drawSheet(keep){
     const end=G.phase==='end';
     const rows=G.hist.slice().reverse().map(x=>{
       const die=x.die==null?'<span class="die sm" style="opacity:.4">?</span>':dieHTML(x.die,'sm');
-      const res=x.res==='believed'?(x.die==null?'<span class="r mu">모두 믿음</span>':x.die===x.claim?'<span class="r ok">믿음 · 진짜</span>':'<span class="r no">믿음 · 몰래 거짓말!</span>')
+      const res=x.res==='believed'?(x.die==null?'<span class="r mu">모두 믿음</span>':x.die===x.claim?'<span class="r ok">믿음 · 진짜</span>':'<span class="r no">믿음 · 사실은 거짓말!</span>')
         :x.res==='lie'?`<span class="r ok">${pname(x.ch)} 의심 성공</span>`:`<span class="r no">${pname(x.ch)} 의심 실패</span>`;
       return `<div><span class="t">${x.turn}차례</span><span class="dot" style="background:${col(x.p)}"></span><b>${pname(x.p)}</b> “${x.claim}” ${die}${res}</div>`}).join('');
     h=`<div class="sheet"><h2>${end?'🎲 주사위 기록 (모두 공개)':'📋 지금까지 기록'}</h2><p class="sh-sub">${end?'게임이 끝나서 아무도 의심하지 않았던 주사위까지 공개해요.':'의심받아 공개된 주사위와 내 주사위만 보여요. 나머지는 게임이 끝나면 공개돼요.'}</p>

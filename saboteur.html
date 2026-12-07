@@ -239,6 +239,8 @@ svg.tl{display:block;width:100%;height:100%}
 .cl.gn.ok{box-shadow:inset 0 0 0 2px var(--gold)}
 .ghost svg{opacity:.45;filter:grayscale(.5)}
 .gonel{text-align:left;margin:6px 0 4px}.gonel .hx{display:flex;align-items:center;gap:8px}.gonel .hx svg{width:26px;height:26px;flex:none;border-radius:3px;opacity:.75}
+.cl .mpc{position:absolute;left:-2px;bottom:-3px;font-size:10px;font-weight:900;filter:drop-shadow(0 1px 1px #000);color:#fff}
+.mapl{margin:8px 0 0;padding:7px 10px;border-radius:10px;background:rgba(58,106,176,.25);font-size:13px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1452,7 +1454,7 @@ const BUILD='web';
    출발 카드에서 길 카드를 이어 목적지 카드 3장(금 1, 석탄 2) 중 금에 닿으면 광부 승리.
    덱과 손패가 모두 떨어질 때까지 금에 닿지 못하면 방해꾼 승리.
    차례: 카드 1장을 쓰거나(길 놓기·행동) 1장을 엎어 버리고, 덱에서 1장 뽑음.
-   행동 카드: 도구 부수기(⛏ 곡괭이·🔦 등불·🛒 수레, 하나라도 부서지면 길을 놓을 수 없음), 고치기, 낙석(길 카드 1장 제거), 지도(목적지 1장 몰래 보기).
+   행동 카드: 도구 부수기(⛏ 곡괭이·🔦 등불·🛒 수레, 하나라도 부서지면 길을 놓을 수 없음), 고치기, 낙석(길 카드 1장 제거), 지도(목적지 1장 본인만 확인).
    길 카드는 180도로 돌릴 수 있고, 맞닿는 면이 모두 맞아야 하며 출발 카드와 길로 이어져야 함.
    3라운드 동안 금 조각을 모아 가장 많이 모은 사람이 승리. */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
@@ -1752,14 +1754,14 @@ function _renderSetup(){
   <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'⛏️ 게임 시작'}</button>${CPY}</div>`;
 }
 function rulesHTML(){
-  return `<h4>역할</h4>라운드마다 비밀 역할을 받습니다. <b>⛏️ 광부</b>는 금을 찾아야 하고, <b>😈 방해꾼</b>은 광부를 몰래 방해합니다. 역할 카드 1장은 아무도 받지 않으므로 방해꾼이 몇 명인지 확실하지 않습니다.
+  return `<h4>역할</h4>라운드마다 비밀 역할을 받습니다. <b>⛏️ 광부</b>는 금을 찾아야 하고, <b>😈 방해꾼</b>은 정체를 숨긴 채 광부를 방해합니다. 역할 카드 1장은 아무도 받지 않으므로 방해꾼이 몇 명인지 확실하지 않습니다.
     <h4>목표</h4>왼쪽 <b>출발</b> 카드에서 길을 이어 오른쪽 <b>목적지 3장</b>(금 1장, 석탄 2장) 중 금에 닿으면 <b>광부 승리</b>입니다. 덱과 모두의 손패가 떨어질 때까지 금에 닿지 못하면 <b>방해꾼 승리</b>입니다.
     <h4>내 차례</h4>카드 1장을 쓰거나, 1장을 <b>엎어서 버린 뒤</b> 덱에서 1장을 뽑습니다.
     <ul><li><b>길 카드</b>: 맞닿는 면이 모두 맞아야 하고, 출발 카드와 길로 이어져야 합니다. 카드를 한 번 더 누르면 <b>180도 돌아갑니다</b>. 가운데가 막힌 <b>막힌 길</b>은 길을 끊습니다.</li>
     <li><b>도구 부수기</b>(⛏️ 곡괭이 · 🔦 등불 · 🛒 수레): 다른 사람 1명의 도구를 부숩니다. 도구가 하나라도 부서지면 길 카드를 놓을 수 없습니다.</li>
     <li><b>고치기</b>: 부서진 도구를 고칩니다. 나 자신이나 다른 사람 모두 고칠 수 있습니다.</li>
     <li><b>💥 낙석</b>: 출발·목적지를 뺀 길 카드 1장을 없앱니다.</li>
-    <li><b>🗺️ 지도</b>: 목적지 1장을 나만 몰래 봅니다.</li></ul>
+    <li><b>🗺️ 지도</b>: 목적지 1장을 본인만 확인합니다.</li></ul>
     <h4>금 나누기</h4>광부가 이기면 인원수만큼 금 조각(1~3)을 뽑아, 금을 찾은 사람부터 반시계 방향으로 광부들이 큰 것부터 나눠 가집니다. 방해꾼이 이기면 방해꾼마다 금을 받습니다(1명 4개, 2~3명 3개, 4명 2개).
     <h4>승리</h4>정한 라운드가 끝났을 때 금을 가장 많이 모은 사람이 승리합니다.`;
 }
@@ -1770,7 +1772,7 @@ function logText(e){switch(e.k){
   case 'brk':return `🔨 ${NN(e.p)} → ${NN(e.o)}의 ${TOOLS[e.t].i}${TOOLS[e.t].n} 부숨`;
   case 'fix':return `🔧 ${NN(e.p)} → ${e.o===e.p?'자기':NN(e.o)+'의'} ${TOOLS[e.t].i}${TOOLS[e.t].n} 고침`;
   case 'rock':return `💥 ${NN(e.p)} 낙석으로 길 1장을 없앰`;
-  case 'map':return `🗺️ ${NN(e.p)} ${GN[e.g]} 목적지를 몰래 봄${e.res!=null&&e.p===ME?` — ${e.res?'💰 금!':'🪨 석탄'}`:''}`;
+  case 'map':return `🗺️ ${NN(e.p)} ${GN[e.g]} 목적지를 확인함${e.res!=null&&e.p===ME?` — ${e.res?'💰 금!':'🪨 석탄'}`:''}`;
   case 'disc':return `🗑 ${NN(e.p)} 카드 1장을 버림`;
   case 'goal':return `${e.gold?'💰':'🪨'} ${GN[e.g]} 목적지는 <b>${e.gold?'금!':'석탄'}</b>`;
   case 'rend':return e.win==='M'?'⛏️ <b>광부 승리!</b>':'😈 <b>방해꾼 승리!</b>';
@@ -1799,7 +1801,7 @@ function render(){
   let cells='';const L=V.last;
   for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const k=K(x,y),b=V.bd[k],gi=goalAt(V,x,y);let inner='',cls='';
     if(b)inner=tileSVG(b.m,b.dead,b.s);
-    else if(gi>=0){const kn=M.know[gi];inner=tileSVG(0,0,'back')+(kn!=null?`<span class="kn">${kn?'💰':'🪨'}</span>`:'');cls='gb'}
+    else if(gi>=0){const kn=M.know[gi],mc=mapUsers(V,gi).length;inner=tileSVG(0,0,'back')+(kn!=null?`<span class="kn">${kn?'💰':'🪨'}</span>`:'')+(mc?`<span class="mpc">🗺️${mc>1?mc:''}</span>`:'');cls='gb'}
     if(!b&&V.gone&&V.gone[k])cls+=' gn';
     if(tg.cells.has(k))cls+=' ok';if(tg.rock.has(k))cls+=' rk';if(gi>=0&&tg.goal.has(gi))cls+=' ok';if(L&&L.x===x&&L.y===y)cls+=' nw';
     cells+=`<button class="cl ${cls}" data-a="cell" data-x="${x}" data-y="${y}">${inner}</button>`}
@@ -1821,7 +1823,7 @@ function render(){
     else if(c.k==='b')help='도구를 부술 사람을 위에서 고르세요';
     else if(c.k==='f')help=tg.pl.size?'고쳐 줄 사람을 위에서 고르세요':'고칠 도구가 부서진 사람이 없습니다';
     else if(c.k==='r')help='없앨 길 카드를 판에서 고르세요';
-    else if(c.k==='m')help='몰래 볼 목적지를 고르세요';
+    else if(c.k==='m')help='확인할 목적지를 고르세요';
     ctl=`<div class="acts2">${c&&c.k==='p'?'<button data-a="rot">🔄 돌리기</button>':''}<button data-a="disc" ${c?'':'disabled'}>🗑 엎어서 버리기</button></div>`}
   else ctl=`<div class="waitp">${NN(cur)}의 차례입니다</div>`;
   const role=ROLE[M.role]||{i:'❔',n:'?',c:''};
@@ -1846,6 +1848,8 @@ const plain=h=>String(h).replace(/<[^>]+>/g,'');
 const NG=p=>{const n=plain(NN(p));return NN(p)+ig(n)};
 function ordTxt(o){return o?` <small class="vto">${o}번째</small>`:''}
 /* 한 행동 / 당한 행동 */
+function mapUsers(V,gi){const r=[];for(const e of V.hist||[])if(e.k==='map'&&e.g===gi&&!r.includes(e.p))r.push(e.p);return r}
+function mapsOf(V,j){const r=[];for(const e of V.hist||[])if(e.k==='map'&&e.p===j&&!r.includes(e.g))r.push(e.g);return r}
 function histOf(V,j){const by=[],to=[];
   for(const e of V.hist||[]){
     if(e.p===j){let t='';
@@ -1887,8 +1891,9 @@ function drawSheet(keep){
     if(b&&b.s==='start'){ic=tileSVG(15,0,'start');t='출발 카드'}
     else if(b&&(b.s==='gold'||b.s==='coal')){ic=tileSVG(15,0,b.s);t=`${GN[gi]} 목적지 — ${b.s==='gold'?'💰 금':'🪨 석탄'}`}
     else if(b){ic=tileSVG(b.m,b.dead);t=`${b.by===ME?'내가':b.by==null?'':NG(b.by)} 놓은 ${b.dead?'막힌 길':'길'}`;sub=b.ord?`이번 라운드 ${b.ord}번째로 놓은 카드`:''}
-    else if(gi>=0){ic=tileSVG(0,0,'back');t=`${GN[gi]} 목적지 (뒤집히지 않음)`;const kn=V.players[ME].know[gi];sub=kn!=null?`지도로 봤습니다: ${kn?'💰 금':'🪨 석탄'}`:'지도 카드로 몰래 볼 수 있습니다'}
+    else if(gi>=0){ic=tileSVG(0,0,'back');t=`${GN[gi]} 목적지 (뒤집히지 않음)`;const kn=V.players[ME].know[gi];sub=kn!=null?`내가 지도로 확인함: ${kn?'💰 금':'🪨 석탄'}`:'지도 카드로 본인만 확인할 수 있습니다'}
     const gl=(V.gone&&V.gone[K(x,y)])||[];
+    if(gi>=0){const mu=mapUsers(V,gi);sub=(sub?sub+'<br>':'')+(mu.length?`🗺️ 확인한 플레이어: <b>${mu.map(NN).join(', ')}</b>`:'아직 지도로 확인한 사람이 없습니다')}
     if(!b&&gl.length&&gi<0){const g=gl[gl.length-1];ic=`<span class="ghost">${tileSVG(g.m,g.dead)}</span>`;t='낙석으로 무너진 자리';sub=''}
     const goneH=gl.length?`<div class="gonel">${gl.map(g=>`<div class="hx">${tileSVG(g.m,g.dead)}<span>${g.by===ME?'내가':g.by==null?'':NG(g.by)} 놓은 ${g.dead?'막힌 길':'길'}${ordTxt(g.ord)} → 💥 ${g.rb===ME?'내가':NG(g.rb)} 낙석으로 무너뜨림</span></div>`).join('')}</div>`:'';
     h=`<div class="sheet tinfo" style="text-align:center"><div class="tbig">${ic}</div><h2 style="justify-content:center">${t}</h2>${sub?`<p class="sh-sub">${sub}</p>`:''}${goneH}<button class="sub" data-a="sheetx">닫기</button></div>`}
@@ -1897,6 +1902,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${j===V.first&&V.phase==='play'&&V.turnN<V.n?' <span class="fst">선</span>':''}</h2>
       <p class="sh-sub">${known?`${ROLE[known].i} ${ROLE[known].n} · `:j===ME?`${ROLE[P.role].i} ${ROLE[P.role].n} · `:''}손패 ${P.hand==null?P.hn:P.hand.length}장 · ${br?'부서진 도구: '+br:'도구 모두 멀쩡함'}</p>
       ${j!==ME&&!known?`<h4 style="margin:8px 0 4px">예상 역할 <small class="vto">내 화면에만 표시됩니다</small></h4><div class="grow">${['M','S'].map(r=>`<button class="${gs===r?'on '+r:''}" data-a="guess" data-i="${j}" data-r="${r}">${ROLE[r].i} ${ROLE[r].n}${gs===r?'?':''}</button>`).join('')}</div>`:''}
+      ${(()=>{const ms=mapsOf(V,j);return ms.length?`<div class="mapl">🗺️ 위치: <b>${ms.map(g=>GN[g]).join(', ')}</b> 확인함</div>`:''})()}
       <div class="ph2"><div><h4>🗡 한 행동</h4>${H.by.map(x=>`<div class="hx">${x}</div>`).join('')||'<div class="hint">없음</div>'}</div><div><h4>🎯 당한 행동</h4>${H.to.map(x=>`<div class="hx">${x}</div>`).join('')||'<div class="hint">없음</div>'}</div></div>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='fixpick'){center=true;const d=UI.sheet.d;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">어느 도구를 고칠까요?</h2><div class="acts">${d.ts.map(t=>`<button class="pri" data-a="fixt" data-t="${t}">${TOOLS[t].i} ${TOOLS[t].n}</button>`).join('')}</div><button class="sub" data-a="sheetx">취소</button></div>`}
@@ -1916,7 +1922,7 @@ function evText(e){
     case 'brk':return [`🔨 ${NN(e.p)} → ${NN(e.o)}<br><b style="font-size:26px">${TOOLS[e.t].i}</b> ${TOOLS[e.t].n} 고장!`,'bad',1000,'haz'];
     case 'fix':return [`🔧 ${NN(e.p)} → ${e.o===e.p?'자기':NN(e.o)}<br><b style="font-size:26px">${TOOLS[e.t].i}</b> ${TOOLS[e.t].n} 수리`,'',900,'leave'];
     case 'rock':return [`💥 낙석!<br><small>${NN(e.p)}${ig(NN(e.p).replace(/<[^>]+>/g,''))} 길 1장을 무너뜨렸습니다</small>`,'bad',1000,'dis'];
-    case 'map':return e.p===ME&&e.res!=null?[`🗺️ ${GN[e.g]} 목적지는<br><b style="font-size:24px">${e.res?'💰 금!':'🪨 석탄'}</b>`,'gold',1500,'art']:[`🗺️ ${NN(e.p)}${ig(NN(e.p).replace(/<[^>]+>/g,''))} ${GN[e.g]} 목적지를 몰래 봤습니다`,'',900,'turn'];
+    case 'map':return e.p===ME&&e.res!=null?[`🗺️ ${GN[e.g]} 목적지는<br><b style="font-size:24px">${e.res?'💰 금!':'🪨 석탄'}</b>`,'gold',1500,'art']:[`🗺️ ${NN(e.p)}${ig(NN(e.p).replace(/<[^>]+>/g,''))} ${GN[e.g]} 목적지를 확인했습니다`,'',900,'turn'];
     case 'disc':return [`🗑 ${NN(e.p)} 버림`,'',500,'tap'];
     case 'goal':return [`<span class="rvc">${tileSVG(15,0,e.gold?'gold':'coal')}</span>${GN[e.g]} 목적지: ${e.gold?'금!':'석탄'}`,e.gold?'gold':'',1400,e.gold?'art':'haz'];
     case 'rend':return [e.win==='M'?'⛏️ 광부 승리!':'😈 방해꾼 승리!','gold',1300,'fanfare'];
@@ -1970,7 +1976,7 @@ document.addEventListener('click',e=>{
   case 'rounds':CFG.rounds=+b.dataset.v;saveCfg();renderSetup();break;
   case 'showround':openSheet('round');break;
   case 'next':closeSheet();if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
-  case 'role':{const M=G.players[ME];toast(M.role==='S'?'😈 방해꾼: 광부들이 금에 닿지 못하게 몰래 막으세요':'⛏️ 광부: 다른 광부와 함께 금까지 길을 이으세요');break}
+  case 'role':{const M=G.players[ME];toast(M.role==='S'?'😈 방해꾼: 광부들이 금에 닿지 못하게 막으세요':'⛏️ 광부: 다른 광부와 함께 금까지 길을 이으세요');break}
   case 'hc':{const i=+b.dataset.i;if(actor(G)!==ME)break;if(UI.sel===i){const c=G.players[ME].hand[i];if(c.k==='p'){UI.rot=UI.rot?0:1;sfx('flip')}else UI.sel=null}else{UI.sel=i;UI.rot=0}render();break}
   case 'rot':UI.rot=UI.rot?0:1;sfx('flip');render();break;
   case 'disc':if(UI.sel!=null)doAct(ME,{t:'disc',i:UI.sel});break;
