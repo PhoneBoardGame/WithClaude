@@ -1113,7 +1113,7 @@ window.PBGS={_css:css,_gname:gname,_gico:gico,reg:reg,room:function(key,id){VIEW
 var KA='pbga:done';
 // [게임, id, 난이도, 이름, 표시 문구, 조건, 숨김('l' 운 / 인원 문자열), 협동]
 var L=[
-['loveletter','ll_romeo',3,'로미오와 줄리엣','내 마지막 왕자로 공주를 찾았습니다.','마지막 라운드에서 왕자로 상대가 공주를 버리게 한다'],
+['loveletter','ll_romeo',3,'정략 결혼','내 마지막 왕자로 공주를 찾았습니다.','마지막 라운드에서 왕자로 상대가 공주를 버리게 한다'],
 ['loveletter','ll_detective',2,'명탐정','경비병은 틀리지 않습니다.','한 게임에서 경비병 추측 3번 연속 적중'],
 ['loveletter','ll_loyal',2,'일편단심','공주는 제 손을 떠나지 않았습니다.','첫 손패로 공주를 받아 라운드 끝까지 들고 살아남아 그 라운드 승리'],
 ['loveletter','ll_god',1,'신의 한 수','아무것도 모른 채 맞혔습니다.','라운드 첫 행동이 경비병이고, 아무 정보 없이 추측을 맞힌다','l'],
@@ -1192,6 +1192,16 @@ var L=[
 ['rummikub','rk_rummi',3,'루미큐브!','한 번에 모두 내려놓았습니다.','손패 전부를 한 차례에 내고 승리'],
 ['rummikub','rk_nojoker',2,'조커 없이','실력으로 이겼습니다.','조커를 한 번도 쓰지 않고 승리'],
 ['rummikub','rk_born',1,'타고난 패','처음부터 조커가 둘이었습니다.','첫 손패에 조커 2장','l'],
+['saboteur','sb_eureka',1,'유레카','금은 내가 찾았습니다.','광부로 금에 닿는 길을 직접 놓는다'],
+['saboteur','sb_crime',2,'완전 범죄','아무도 나를 의심하지 않았습니다.','방해꾼으로 이기고, 그 라운드에 내 도구가 한 번도 부서지지 않는다'],
+['saboteur','sb_alone',2,'나 홀로 광산에','이 광산의 방해꾼은 나 하나였습니다.','방해꾼이 나 혼자인 라운드에서 방해꾼 승리'],
+['saboteur','sb_elim',2,'소거법','석탄이 아니면 금이겠죠.','지도로 석탄 목적지 2장을 모두 확인하고, 그 라운드에 광부 승리'],
+['saboteur','sb_empty',2,'빈손의 영웅','도구는 없어도 동료는 있었습니다.','곡괭이·등불·수레가 모두 부서진 채로 광부 승리'],
+['saboteur','sb_sisyphus',2,'시시포스의 바위','놓으면 무너지고, 또 놓으면 또 무너지고.','한 라운드에 내가 놓은 길이 낙석으로 3번 무너진다'],
+['saboteur','sb_double',2,'이중 스파이','양쪽 모두에서 금을 챙겼습니다.','한 게임에서 광부와 방해꾼을 모두 맡고 금 1등'],
+['saboteur','sb_midas',3,'마이더스의 손','손대는 곳마다 금이 나옵니다.','한 게임에서 금 10개 이상'],
+['saboteur','sb_third',1,'삼세판','석탄, 석탄, 그리고 금!','석탄 목적지 2장이 모두 열린 뒤에 금을 찾는다','l'],
+['saboteur','sb_peace',1,'평화로운 광산','방해꾼은 처음부터 없었습니다.','라운드가 끝나고 보니 방해꾼이 아무도 없었다','l'],
 ['werewolf','ww_tanner',2,'자폭 성공','계획대로입니다.','무두장이로 처형된다'],
 ['werewolf','ww_actor',3,'연기대상','저는 예언자입니다.','늑대인간으로 예언자라고 주장하고 늑대 팀 승리'],
 ['werewolf','ww_night',2,'밤이 바꾼 운명','일어나 보니 늑대였습니다.','마을 팀으로 시작해 밤사이 늑대인간이 되고 이긴다'],
@@ -1200,7 +1210,7 @@ var L=[
 ['spyfall','sf_spy',3,'완벽한 스파이','여기가 어딘지 알았습니다.','스파이로 장소를 맞혀 승리'],
 ['spyfall','sf_sharp',2,'날카로운 질문','첫 투표에 잡았습니다.','시민으로 첫 투표에서 스파이를 찾는다']
 ];
-var ORDER=['werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={};ACH.forEach(function(a){BY[a.id]=a});
 var KS='pbga:seen',NEWV={};
@@ -1215,6 +1225,8 @@ function cups(n){return '🏆'.repeat(n)}
 function V(x){return typeof x==='number'?x:(x&&(x.v!=null?x.v:x.n))}
 var hasG=function(){return typeof G!=='undefined'&&G&&G.players};
 var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hum,win,rank,st,end}
+ sb_midas:function(c){return c.end&&c.P.gold>=10},
+ sb_double:function(c){var r=c.S.sbRl||{};return c.end&&r.M&&r.S&&c.rank===1},
  ww_tanner:function(c){return c.end&&RL[c.P.card].t==='t'&&c.G.result.dead.indexOf(c.me)>=0},
  ww_actor:function(c){return c.end&&c.P.start==='werewolf'&&c.P.claim&&c.P.claim.r==='seer'&&c.win},
  ww_night:function(c){return c.end&&RL[c.P.start].t==='v'&&c.P.card==='werewolf'&&c.win},
@@ -1252,6 +1264,18 @@ var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hu
 
 function inc(S,k){S[k]=(S[k]||0)+1;return S[k]}
 var LOGH={
+ saboteur:function(e,c){var S=c.S,me=c.me;
+   if(e.k==='round'){S.sbBr=0;S.sbRk=0;S.sbMap={};S.sbDone=0;return}
+   if(e.k==='brk'&&e.o===me){S.sbBr=1;return}
+   if(e.k==='rock'&&e.o===me&&e.p!==me){if(inc(S,'sbRk')>=3)c.aw('sb_sisyphus');return}
+   if(e.k==='map'&&e.p===me&&e.res===0){S.sbMap=S.sbMap||{};S.sbMap[e.g]=1;return}
+   if(e.k==='rend'){var G=c.G,rr=G.rres;if(!rr||!rr.roles)return;var role=rr.roles[me],nS=rr.roles.filter(function(r){return r==='S'}).length;
+     S.sbRl=S.sbRl||{};S.sbRl[role]=1;
+     if(!nS)c.aw('sb_peace');
+     if(e.win==='M'){if(e.p===me)c.aw('sb_eureka');
+       if(G.goals&&G.goals.every(function(g){return g.open}))c.aw('sb_third');
+       if(role==='M'){if(Object.keys(S.sbMap||{}).length>=2)c.aw('sb_elim');var b=c.P.br||{};if(b.P&&b.L&&b.C)c.aw('sb_empty')}}
+     else if(role==='S'){if(!S.sbBr)c.aw('sb_crime');if(nS===1)c.aw('sb_alone')}}},
  davinci:function(e,c){var S=c.S;if(e.k!=='guess'||e.p!==c.me)return;if(e.turn!==S.dvT){S.dvT=e.turn;S.run=0}
    if(e.ok){if(inc(S,'run')>=4)c.aw('dv_hacker');if(e.v==='J'&&inc(S,'jk')>=2)c.aw('dv_joker')}else S.run=0},
  skullking:function(e,c){var S=c.S;S.tr=S.tr||[];if(e.k==='round'){S.tr=[];return}if(e.k==='play'){S.tr.push(e);return}
@@ -1347,7 +1371,7 @@ var D2={
  dh_allin:function(c){var g=c.G,w=g.order&&g.order[0];return g.phase==='over'&&c.P.tickets.filter(function(h){return h===w}).length>=2}
 };
 Object.keys(D2).forEach(function(k){D[k]=D2[k]});
-var HAND={ll_detective:1,ll_loyal:1,ll_god:1,ce_term:1,ce_crash:1,ce_full:1,dv_hacker:1,dv_joker:1,sk_mermaid:1,sk_flag:1,cy_exact:1,cp_steel:1,cp_duke:1,lv_king:1,lv_tie:1,f7_save:1,f7_lucky:1,mh_bus:1,sx_bull:1,ld_eye:1,ic_indy:1,ic_brave:1,ic_curse:1,ic_lone:1,su_wasabi:1,av_two:1,bg_outlaw:1,cn_four:1,sp_nogem:1};
+var HAND={sb_eureka:1,sb_crime:1,sb_alone:1,sb_elim:1,sb_empty:1,sb_sisyphus:1,sb_third:1,sb_peace:1,ll_detective:1,ll_loyal:1,ll_god:1,ce_term:1,ce_crash:1,ce_full:1,dv_hacker:1,dv_joker:1,sk_mermaid:1,sk_flag:1,cy_exact:1,cp_steel:1,cp_duke:1,lv_king:1,lv_tie:1,f7_save:1,f7_lucky:1,mh_bus:1,sx_bull:1,ld_eye:1,ic_indy:1,ic_brave:1,ic_curse:1,ic_lone:1,su_wasabi:1,av_two:1,bg_outlaw:1,cn_four:1,sp_nogem:1};
 function ready(id){return !!(D[id]||HAND[id])}
 /* --- 판정 실행 --- */
 var ST={key:null,st:{}};
