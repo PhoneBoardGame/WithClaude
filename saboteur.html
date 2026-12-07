@@ -267,6 +267,15 @@ svg.tl{display:block;width:100%;height:100%}
 .fly.fg2 b{font-size:13px;font-weight:900;color:#5a3a00}
 .pl.gl2{animation:gl2 .5s ease}@keyframes gl2{40%{box-shadow:0 0 14px rgba(255,210,63,.95);border-color:var(--gold)}}
 .ban.wp{flex-direction:row!important;justify-content:center}.ban.wp .bt b,.ban.wp .bt small{display:block}
+.midrow{flex:1 1 auto;min-height:0;display:flex;gap:6px;padding:4px 8px 0}
+.midrow .feed{flex:1;min-width:0;padding:0}
+.rolew{position:relative;flex:0 0 32%;display:flex;flex-direction:column;justify-content:flex-end}
+.rolebtn{width:100%;border:1.5px solid rgba(255,220,170,.3);border-radius:14px;padding:10px 6px;background:rgba(255,255,255,.07);color:inherit;font:inherit;font-weight:900;font-size:13px;line-height:1.35;-webkit-user-select:none;user-select:none;touch-action:none}
+.rolebtn:active{background:rgba(255,255,255,.14)}
+.peekp{display:none;position:absolute;left:0;bottom:100%;width:min(300px,calc(100vw - 16px));margin-bottom:8px;padding:12px;border-radius:16px;background:#22160a;border:1px solid rgba(255,220,170,.4);box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:30}
+.peekp.on{display:block}
+.peekp .pr{display:flex;gap:10px;align-items:center}.peekp .pr .ri{font-size:40px}.peekp .pr b{font-size:17px}.peekp .pr small{display:block;font-size:12px;color:var(--mute);line-height:1.4}
+.peekp .kn{margin-top:6px;font-size:13px;padding:6px 9px;border-radius:9px;background:rgba(255,255,255,.07)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1868,10 +1877,14 @@ function render(){
    <div class="ban wp ${ph}"><div class="bt">${ban}</div>${piles}</div>
    <div class="pls n${Math.min(5,Math.ceil(V.n/2)<3?V.n:Math.ceil(V.n/2))}">${pls}</div>
    <div class="bdw" id="mid"><div class="bd">${cells}</div></div>
-   <div class="feed">${feed}</div>
-   <div class="mine ${myT?'my':''}"><div class="me-h"><button class="rolec ${role.c}" data-a="role">${role.i} ${role.n}</button><span class="mygold">💰 ${M.gold-((UI.pendG&&UI.pendG[ME])||0)}</span><small>${M.know.map((k,i)=>k==null?'':`${GN[i]} ${k?'💰':'🪨'}`).filter(Boolean).join(' · ')}</small></div>
+   <div class="midrow"><div class="rolew"><button class="rolebtn" id="rolebtn">🎭 꾹 눌러<br>내 역할 보기</button>
+     <div class="peekp ${UI.peek?'on':''}" id="peekp"><div class="pr"><span class="ri">${role.i}</span><div><b>${role.n}</b><small>${M.role==='S'?'광부들이 금에 닿지 못하게 막으세요. 정체는 숨기세요.':'다른 광부와 함께 금까지 길을 이으세요.'}</small></div></div>
+     ${M.know.some(k=>k!=null)?`<div class="kn">🗺️ ${M.know.map((k,i)=>k==null?'':`${GN[i]} ${k?'💰 금':'🪨 석탄'}`).filter(Boolean).join(' · ')}</div>`:''}</div></div>
+     <div class="feed">${feed}</div></div>
+   <div class="mine ${myT?'my':''}">
      <div class="hand">${hand}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
+  bindPeek();
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
 }
 /* 예상 역할 (내 휴대폰에만 저장) */
@@ -1902,6 +1915,10 @@ function histOf(V,j){const by=[],to=[];
       else if(e.k==='rock'&&e.o===j)t=`💥 ${NG(e.p)} 놓았던 ${e.dead?'막힌 길':'길'}을 무너뜨림${ordTxt(e.ord)}`;
       if(t)to.push(t)}}
   return {by:by.reverse(),to:to.reverse()}}
+function bindPeek(){const b=$('#rolebtn');if(!b)return;const on=e=>{e.preventDefault();UI.peek=true;const p=$('#peekp');if(p)p.classList.add('on')};
+  b.addEventListener('pointerdown',on);b.addEventListener('contextmenu',e=>e.preventDefault())}
+function peekOff(){if(!UI.peek)return;UI.peek=false;const p=$('#peekp');if(p)p.classList.remove('on')}
+['pointerup','pointercancel'].forEach(ev=>document.addEventListener(ev,peekOff));
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function roundRows(V,D){const r=V.rres;return V.players.map((P,j)=>`<div class="${r.gain[j]?'w':''} rv" style="animation-delay:${(j*D).toFixed(2)}s"><span class="ri2">${ROLE[r.roles[j]].i}</span><span class="en">${NN(j)} <small class="vto">${ROLE[r.roles[j]].n}</small></span><span class="gg">${r.gain[j]?'+'+r.gain[j]+' 💰':''}</span></div>`).join('')}
