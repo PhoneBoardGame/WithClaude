@@ -250,6 +250,10 @@ svg.tl{display:block;width:100%;height:100%}
 .cgi span small{display:block;font-size:11px;color:var(--mute);font-weight:700;margin-top:1px}
 .cgi b{font-size:17px;color:var(--gold)}.cgi b small{font-size:11px;color:var(--mute)}
 .cgi.z{opacity:.45}
+.pl .nl{display:flex;align-items:center;gap:3px;min-width:0}.pl .nl .nm{flex:1;min-width:0}
+.pl .pg{flex:none;font-size:10.5px;font-weight:900;color:var(--gold)}
+.cl .rvg svg{opacity:.5;filter:saturate(.6)}
+.goldat{text-align:center;margin:2px 0 8px;font-size:14px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1811,11 +1815,12 @@ function render(){
   const pls=V.players.map((P,j)=>{const br=['P','L','C'].filter(t=>P.br[t]).map(t=>`<span class="bt">${TOOLS[t].i}</span>`).join('');
     const role=(ph!=='play'&&V.rres)?ROLE[V.rres.roles[j]]:null;
     const gs=!role&&j!==ME?guessOf(j):null,first=ph==='play'&&j===V.first&&V.turnN<V.n;
-    return `<button class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${tg.pl.has(j)?'tg':''}" data-a="pl" data-i="${j}" data-pl="${j}">${first?'<span class="fst">선</span>':''}${gs?`<span class="gs ${gs}">${ROLE[gs].i}?</span>`:''}<span class="nm">${role?role.i:''}${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="r2"><span class="hc2">🂠${P.hand==null?P.hn:P.hand.length}</span>${br||'<span class="okt">🛠</span>'}</span></button>`}).join('');
+    return `<button class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${tg.pl.has(j)?'tg':''}" data-a="pl" data-i="${j}" data-pl="${j}">${first?'<span class="fst">선</span>':''}${gs?`<span class="gs ${gs}">${ROLE[gs].i}?</span>`:''}<span class="nl"><span class="nm">${role?role.i:''}${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${P.gold?`<span class="pg">💰${P.gold}</span>`:''}</span><span class="r2"><span class="hc2">🂠${P.hand==null?P.hn:P.hand.length}</span>${br||'<span class="okt">🛠</span>'}</span></button>`}).join('');
   // 판
   let cells='';const L=V.last;
   for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const k=K(x,y),b=V.bd[k],gi=goalAt(V,x,y);let inner='',cls='';
     if(b)inner=tileSVG(b.m,b.dead,b.s);
+    else if(gi>=0&&ph!=='play'&&V.goals[gi].gold!=null){inner=`<span class="rvg">${tileSVG(15,0,V.goals[gi].gold?'gold':'coal')}</span>`;cls='gb'}
     else if(gi>=0){const kn=M.know[gi],mc=mapUsers(V,gi).length;inner=tileSVG(0,0,'back')+(kn!=null?`<span class="kn">${kn?'💰':'🪨'}</span>`:'')+(mc?`<span class="mpc">🗺️${mc>1?mc:''}</span>`:'');cls='gb'}
     if(!b&&V.gone&&V.gone[k])cls+=' gn';
     if(tg.cells.has(k))cls+=' ok';if(tg.rock.has(k))cls+=' rk';if(gi>=0&&tg.goal.has(gi))cls+=' ok';if(L&&L.x===x&&L.y===y)cls+=' nw';
@@ -1891,6 +1896,7 @@ function drawSheet(keep){
   else if(k==='round'){center=true;const r=V.rres,D=.15;
     h=`<div class="sheet endbox rvl"><div class="crown rv">${r.win==='M'?'💰':'😈'}</div><h2 class="rv" style="justify-content:center">${r.win==='M'?'광부 승리!':'방해꾼 승리!'}</h2>
       <p class="sh-sub rv">${V.round}라운드 · ${r.win==='M'?(r.p>=0?NN(r.p)+ig(NN(r.p).replace(/<[^>]+>/g,''))+' 금을 찾았습니다':'금을 찾았습니다'):'금에 닿지 못했습니다'}</p>
+      ${(()=>{const gi=V.goals.findIndex(g=>g.gold);return gi>=0?`<p class="goldat rv">💰 금은 <b>${GN[gi]}</b>에 있었습니다</p>`:''})()}
       <div class="rank2">${roundRows(V,D)}</div>
       ${!NET||NET.role==='host'?`<div class="acts"><button class="pri" data-a="next">⛏️ 다음 라운드</button></div><p class="sh-sub" style="margin-top:8px">잠시 뒤 자동으로 시작합니다</p>`:'<p class="sh-sub">곧 다음 라운드가 시작됩니다</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div>`}
@@ -1906,6 +1912,7 @@ function drawSheet(keep){
     if(b&&b.s==='start'){ic=tileSVG(15,0,'start');t='출발 카드'}
     else if(b&&(b.s==='gold'||b.s==='coal')){ic=tileSVG(15,0,b.s);t=`${GN[gi]} 목적지 — ${b.s==='gold'?'💰 금':'🪨 석탄'}`}
     else if(b){ic=tileSVG(b.m,b.dead);t=`${b.by===ME?'내가':b.by==null?'':NG(b.by)} 놓은 ${b.dead?'막힌 길':'길'}`;sub=b.ord?`이번 라운드 ${b.ord}번째로 놓은 카드`:''}
+    else if(gi>=0&&V.phase!=='play'&&V.goals[gi].gold!=null){ic=`<span class="ghost">${tileSVG(15,0,V.goals[gi].gold?'gold':'coal')}</span>`;t=`${GN[gi]} 목적지 — ${V.goals[gi].gold?'💰 금':'🪨 석탄'}`;sub='길이 닿지 않아 라운드가 끝난 뒤 공개되었습니다'}
     else if(gi>=0){ic=tileSVG(0,0,'back');t=`${GN[gi]} 목적지 (뒤집히지 않음)`;const kn=V.players[ME].know[gi];sub=kn!=null?`내가 지도로 확인함: ${kn?'💰 금':'🪨 석탄'}`:'지도 카드로 본인만 확인할 수 있습니다'}
     const gl=(V.gone&&V.gone[K(x,y)])||[];
     if(gi>=0){const mu=mapUsers(V,gi);sub=(sub?sub+'<br>':'')+(mu.length?`🗺️ 확인한 플레이어: <b>${mu.map(NN).join(', ')}</b>`:'아직 지도로 확인한 사람이 없습니다')}
@@ -2083,9 +2090,9 @@ function seatOf(pid){return G?G.players.findIndex(p=>p.pid===pid):-1}
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));c.log=c.log.slice(-60);c.gid=G.startAt;
   c.dn=G.deck.length;c.deck=null;c.goldDeck=null;
-  c.goals.forEach(g=>{if(!g.open)g.gold=null});
-  c.players.forEach((P,i)=>{if(i===seat)return;P.hn=P.hand.length;P.hand=null;P.know=[null,null,null];if(G.phase==='play')P.role=null;if(G.phase!=='end'){P.gold=null;P.golds=[]}});
-  c.log.forEach(e=>{if(e.k==='map'&&e.p!==seat)delete e.res});
+  if(G.phase==='play')c.goals.forEach(g=>{if(!g.open)g.gold=null});
+  c.players.forEach((P,i)=>{if(i===seat)return;P.hn=P.hand.length;P.hand=null;P.know=[null,null,null];if(G.phase==='play')P.role=null;});
+  c.log.forEach(e=>{if(e.k==='map'&&e.p!==seat)delete e.res});(c.hist||[]).forEach(e=>{if(e.k==='map'&&e.p!==seat)delete e.res});
   return c;
 }
 function netBroadcast(){
