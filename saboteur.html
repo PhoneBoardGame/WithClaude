@@ -241,6 +241,15 @@ svg.tl{display:block;width:100%;height:100%}
 .gonel{text-align:left;margin:6px 0 4px}.gonel .hx{display:flex;align-items:center;gap:8px}.gonel .hx svg{width:26px;height:26px;flex:none;border-radius:3px;opacity:.75}
 .cl .mpc{position:absolute;left:-2px;bottom:-3px;font-size:10px;font-weight:900;filter:drop-shadow(0 1px 1px #000);color:#fff}
 .mapl{margin:8px 0 0;padding:7px 10px;border-radius:10px;background:rgba(58,106,176,.25);font-size:13px}
+.deckp.rl{margin:2px 2px 8px;color:#e8d8b8}.deckp.rl b{color:var(--gold)}
+.cntb2{margin-left:auto}
+.me-h{display:flex;align-items:center;gap:8px}.me-h .mygold{font-size:13px}
+.cgh{margin:12px 0 6px;font-size:13px}
+.cg2{display:grid;grid-template-columns:1fr;gap:4px}
+.cgi{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:10px;background:rgba(255,255,255,.07);font-size:13.5px;font-weight:800}
+.cgi span small{display:block;font-size:11px;color:var(--mute);font-weight:700;margin-top:1px}
+.cgi b{font-size:17px;color:var(--gold)}.cgi b small{font-size:11px;color:var(--mute)}
+.cgi.z{opacity:.45}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1482,7 +1491,7 @@ function mkDeck(){const d=[];let id=0;const add=(n,o)=>{for(let k=0;k<n;k++)d.pu
   [['P','L'],['P','C'],['L','C']].forEach(ts=>add(1,{k:'f',ts}));
   add(3,{k:'r'});add(6,{k:'m'});return shuffle(d)}
 function newGame(names,ais,opts,lvs){
-  const n=names.length,o=Object.assign({tl:0,rounds:3},opts||{});
+  const n=names.length,o=Object.assign({tl:0,rounds:3,cnt:1},opts||{});
   const players=names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,role:null,hand:[],br:{P:0,L:0,C:0},gold:0,know:[null,null,null],golds:[]}));
   const gd=[];for(let k=0;k<16;k++)gd.push(1);for(let k=0;k<8;k++)gd.push(2);for(let k=0;k<4;k++)gd.push(3);
   const G={n,opts:o,players,seq:0,log:[],startAt:Date.now(),round:0,phase:'play',cur:Math.floor(Math.random()*n),deck:[],bd:{},goals:[],
@@ -1544,7 +1553,7 @@ function act(G,p,a){
     Q.br[c.t]=1;P.hand.splice(i,1);hl(G,{k:'brk',p,o:j,t:c.t});G.sus[p]+=G.sus[j]>1?-.6:.7;return endTurn(G,p,now)}
   if(a.t==='fix'){if(c.k!=='f')return '고치기 카드가 아닙니다';const j=a.p|0,Q=G.players[j];if(!Q)return '대상을 고르세요';
     const t=a.tool&&c.ts.includes(a.tool)&&Q.br[a.tool]?a.tool:c.ts.find(t2=>Q.br[t2]);if(!t)return '고칠 도구가 없습니다';
-    Q.br[t]=0;P.hand.splice(i,1);hl(G,{k:'fix',p,o:j,t});if(j!==p)G.sus[p]+=G.sus[j]>1.5?.5:-.2;return endTurn(G,p,now)}
+    Q.br[t]=0;P.hand.splice(i,1);hl(G,{k:'fix',p,o:j,t,ts:c.ts.length});if(j!==p)G.sus[p]+=G.sus[j]>1.5?.5:-.2;return endTurn(G,p,now)}
   if(a.t==='rock'){if(c.k!=='r')return '낙석 카드가 아닙니다';const x=a.x|0,y=a.y|0,b=G.bd[K(x,y)];if(!b||b.s)return '길 카드를 고르세요';
     (G.gone[K(x,y)]=G.gone[K(x,y)]||[]).push({m:b.m,dead:b.dead,by:b.by,ord:b.ord,rb:p});delete G.bd[K(x,y)];P.hand.splice(i,1);G.last=null;hl(G,{k:'rock',p,x,y,o:b.by,ord:b.ord,dead:!!b.dead});noteSus(G,p,pubE(G,reach(G.bd))-E0,0);return endTurn(G,p,now)}
   if(a.t==='map'){if(c.k!=='m')return '지도 카드가 아닙니다';const g=a.g|0;if(!G.goals[g]||G.goals[g].open)return '닫힌 목적지를 고르세요';
@@ -1731,20 +1740,22 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
   <div class="segs">${[0,30,60].map(s=>`<button class="${(cur||0)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function rdRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>라운드</b><span>라운드마다 역할을 새로 받습니다. 금 조각을 가장 많이 모은 사람이 승리합니다.</span></div>
   <div class="segs">${[1,3].map(s=>`<button class="${(cur||3)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-k="rounds" data-v="${s}" data-s="${s}"`}>${s}라운드</button>`).join('')}</div></div>`}
-function roomOpts(o,host){return rdRow(o.rounds,'ropt',!host)+tlRow(o.tl,'rtl',!host)}
-function defOpts(){return {tl:CFG.tl,rounds:CFG.rounds||3}}
+const roleLine=n=>`<p class="deckp rl">⛏️ 광부 <b>${ROLEN[n][1]}</b>장 · 😈 방해꾼 <b>${ROLEN[n][0]}</b>장 · 손패 <b>${HANDN(n)}</b>장<br>역할 카드 1장은 제외됩니다.</p>`;
+function cntRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>📊 카운팅</b><span>게임 중에 나온 카드 종류와 남은 수를 볼 수 있습니다.</span></div>
+  <div class="segs">${[1,0].map(v=>`<button class="${(cur==null?1:cur)===v?'on':''}" ${dis?'disabled':`data-a="${act}" data-k="cnt" data-v="${v}"`}>${v?'켜기':'끄기'}</button>`).join('')}</div></div>`}
+function roomOpts(o,host){const n=NET&&NET.room&&NET.room.players?NET.room.players.length:0;return (n>=3&&n<=10?`<div style="margin:-4px 0 8px">${roleLine(n)}</div>`:'')+rdRow(o.rounds,'ropt',!host)+tlRow(o.tl,'rtl',!host)+cntRow(o.cnt,'ropt',!host)}
+function defOpts(){return {tl:CFG.tl,rounds:CFG.rounds||3,cnt:CFG.cnt==null?1:CFG.cnt}}
 function renderSetup(){
   if(NET){renderRoom();return}
   const old=document.querySelector('.setup'),keep=old?old.scrollTop:0;_renderSetup();const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${rdRow(CFG.rounds,'rounds')}${tlRow(CFG.tl,'tl')}
-    ${qr?'':`<p class="deckp">이번 인원의 역할: ⛏️ 광부 ${ROLEN[n][1]}장 · 😈 방해꾼 ${ROLEN[n][0]}장 (1장은 아무도 받지 않음) · 손패 ${HANDN(n)}장</p>`}</div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${rdRow(CFG.rounds,'rounds')}${tlRow(CFG.tl,'tl')}${cntRow(CFG.cnt,'cnt')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
-    :`<div class="card"><h3>참가자 <small>${n}명 · ${MINP}~${MAXP}명</small></h3>
+    :`<div class="card"><h3>참가자 <small>${n}명 · ${MINP}~${MAXP}명</small></h3>${roleLine(n)}
     <div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
     ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}">${lvHTML(CFG.lv[i],'lv',i)}<button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button></div>`;
@@ -1758,7 +1769,7 @@ function _renderSetup(){
   <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'⛏️ 게임 시작'}</button>${CPY}</div>`;
 }
 function rulesHTML(){
-  return `<h4>역할</h4>라운드마다 비밀 역할을 받습니다. <b>⛏️ 광부</b>는 금을 찾아야 하고, <b>😈 방해꾼</b>은 정체를 숨긴 채 광부를 방해합니다. 역할 카드 1장은 아무도 받지 않으므로 방해꾼이 몇 명인지 확실하지 않습니다.
+  return `<h4>역할</h4>라운드마다 비밀 역할을 받습니다. <b>⛏️ 광부</b>는 금을 찾아야 하고, <b>😈 방해꾼</b>은 정체를 숨긴 채 광부를 방해합니다. 역할 카드 1장은 제외되므로 방해꾼이 몇 명인지 확실하지 않습니다.
     <h4>목표</h4>왼쪽 <b>출발</b> 카드에서 길을 이어 오른쪽 <b>목적지 3장</b>(금 1장, 석탄 2장) 중 금에 닿으면 <b>광부 승리</b>입니다. 덱과 모두의 손패가 떨어질 때까지 금에 닿지 못하면 <b>방해꾼 승리</b>입니다.
     <h4>내 차례</h4>카드 1장을 쓰거나, 1장을 <b>엎어서 버린 뒤</b> 덱에서 1장을 뽑습니다.
     <ul><li><b>길 카드</b>: 맞닿는 면이 모두 맞아야 하고, 출발 카드와 길로 이어져야 합니다. 카드를 한 번 더 누르면 <b>180도 돌아갑니다</b>. 가운데가 막힌 <b>막힌 길</b>은 길을 끊습니다.</li>
@@ -1832,12 +1843,12 @@ function render(){
   else ctl=`<div class="waitp">${NN(cur)}의 차례입니다</div>`;
   const role=ROLE[M.role]||{i:'❔',n:'?',c:''};
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>⛏️ 사보타지</b></span><span class="mygold">💰 ${M.gold}</span></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>⛏️ 사보타지</b></span>${V.opts.cnt!==0?'<button class="ib cntb2" data-a="count" aria-label="카운팅">📊</button>':''}</div>
    <div class="ban ${ph}">${ban}</div>
    <div class="pls n${Math.min(5,Math.ceil(V.n/2)<3?V.n:Math.ceil(V.n/2))}">${pls}</div>
    <div class="bdw" id="mid"><div class="bd">${cells}</div></div>
    <div class="feed">${feed}</div>
-   <div class="mine ${myT?'my':''}"><div class="me-h"><button class="rolec ${role.c}" data-a="role">${role.i} ${role.n}</button><small>${M.know.map((k,i)=>k==null?'':`${GN[i]} ${k?'💰':'🪨'}`).filter(Boolean).join(' · ')}</small></div>
+   <div class="mine ${myT?'my':''}"><div class="me-h"><button class="rolec ${role.c}" data-a="role">${role.i} ${role.n}</button><span class="mygold">💰 ${M.gold}</span><small>${M.know.map((k,i)=>k==null?'':`${GN[i]} ${k?'💰':'🪨'}`).filter(Boolean).join(' · ')}</small></div>
      <div class="hand">${hand}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
@@ -1909,6 +1920,19 @@ function drawSheet(keep){
       ${(()=>{const ms=mapsOf(V,j);return ms.length?`<div class="mapl">🗺️ 위치: <b>${ms.map(g=>GN[g]).join(', ')}</b> 확인함</div>`:''})()}
       <div class="ph2"><div><h4>🗡 한 행동</h4>${H.by.map(x=>`<div class="hx">${x}</div>`).join('')||'<div class="hint">없음</div>'}</div><div><h4>🎯 당한 행동</h4>${H.to.map(x=>`<div class="hx">${x}</div>`).join('')||'<div class="hint">없음</div>'}</div></div>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='count'){const n=V.n,H=V.hist||[],cnt=(f)=>H.filter(f).length;
+    const rows=[['🛤️ 길',31,cnt(e=>e.k==='place'&&!e.dead)],['🚧 막힌 길',9,cnt(e=>e.k==='place'&&e.dead)],
+      ['🔨 도구 파괴',9,cnt(e=>e.k==='brk'),['P','L','C'].map(t=>`${TOOLS[t].i}${3-cnt(e=>e.k==='brk'&&e.t===t)}`).join(' ')],
+      ['🔧 도구 수리',9,cnt(e=>e.k==='fix'),`한 가지 ${6-cnt(e=>e.k==='fix'&&e.ts===1)}/6 · 두 가지 ${3-cnt(e=>e.k==='fix'&&e.ts===2)}/3`],
+      ['💥 낙석',3,cnt(e=>e.k==='rock')],['🗺️ 지도',6,cnt(e=>e.k==='map')]];
+    const disc=cnt(e=>e.k==='disc');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2>
+      <h4 class="cgh">👥 ${n}명 설정</h4>${roleLine(n)}
+      <p class="sh-sub" style="margin-top:6px">${V.round}/${V.opts.rounds}라운드 · 덱 ${V.deck==null?V.dn:V.deck.length}장 남음 · 엎어 버린 카드 ${disc}장</p>
+      <h4 class="cgh">🃏 카드 <small class="vto">아직 안 나온 수 / 전체</small></h4>
+      <div class="cg2">${rows.map(([nm,tot,used,sub])=>`<div class="cgi ${tot-used?'':'z'}"><span>${nm}${sub?`<small>${sub}</small>`:''}</span><b>${tot-used}<small>/${tot}</small></b></div>`).join('')}</div>
+      <p class="sh-sub" style="margin-top:8px">엎어 버린 카드는 무엇인지 알 수 없어 세지 않습니다. 이번 라운드 기준입니다.</p>
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='fixpick'){center=true;const d=UI.sheet.d;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">어느 도구를 고칠까요?</h2><div class="acts">${d.ts.map(t=>`<button class="pri" data-a="fixt" data-t="${t}">${TOOLS[t].i} ${TOOLS[t].n}</button>`).join('')}</div><button class="sub" data-a="sheetx">취소</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
@@ -1978,6 +2002,8 @@ document.addEventListener('click',e=>{
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'rounds':CFG.rounds=+b.dataset.v;saveCfg();renderSetup();break;
+  case 'count':openSheet('count');break;
+  case 'cnt':CFG.cnt=+b.dataset.v;saveCfg();renderSetup();break;
   case 'showround':openSheet('round');break;
   case 'next':closeSheet();if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
   case 'role':{const M=G.players[ME];toast(M.role==='S'?'😈 방해꾼: 광부들이 금에 닿지 못하게 막으세요':'⛏️ 광부: 다른 광부와 함께 금까지 길을 이으세요');break}
