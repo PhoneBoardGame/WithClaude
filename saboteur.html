@@ -254,6 +254,19 @@ svg.tl{display:block;width:100%;height:100%}
 .pl .pg{flex:none;font-size:10.5px;font-weight:900;color:var(--gold)}
 .cl .rvg svg{opacity:.5;filter:saturate(.6)}
 .goldat{text-align:center;margin:2px 0 8px;font-size:14px}
+.ban.wp{display:flex;align-items:center;gap:6px;text-align:center}.ban.wp .bt{flex:1;min-width:0}
+.piles{display:flex;gap:8px;flex:none}
+.pw{display:flex;flex-direction:column;align-items:center;gap:1px}.pw b{font-size:10.5px;color:var(--mute);line-height:1}
+.stk2{position:relative;display:block;width:22px;height:30px}
+.stk2 i{position:absolute;left:calc(var(--k)*-1.5px);top:calc(var(--k)*-1.5px);width:22px;height:30px;border-radius:4px;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.stk2.dk i{background:linear-gradient(160deg,#4a3420,#2a1a0c);border:1.5px solid #9a7a4a}
+.stk2.gd i{background:linear-gradient(160deg,#ffe27a,#c8901a);border:1.5px solid #fff0b0}
+.fly{position:fixed;z-index:9000;pointer-events:none;width:22px;height:30px;margin:-15px 0 0 -11px;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.6)}
+.fly.fd2{background:linear-gradient(160deg,#4a3420,#2a1a0c);border:1.5px solid #9a7a4a}
+.fly.fg2{background:linear-gradient(160deg,#ffe27a,#c8901a);border:1.5px solid #fff0b0;display:flex;align-items:center;justify-content:center}
+.fly.fg2 b{font-size:13px;font-weight:900;color:#5a3a00}
+.pl.gl2{animation:gl2 .5s ease}@keyframes gl2{40%{box-shadow:0 0 14px rgba(255,210,63,.95);border-color:var(--gold)}}
+.ban.wp{flex-direction:row!important;justify-content:center}.ban.wp .bt b,.ban.wp .bt small{display:block}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1565,22 +1578,22 @@ function act(G,p,a){
   return '알 수 없는 행동입니다';
 }
 function noteSus(G,p,dE,bias){if(dE>0.01)G.sus[p]+=Math.min(1.5,dE*.8)+bias;else if(dE<-0.01)G.sus[p]-=Math.min(1,-dE*.4);else G.sus[p]+=bias*.6}
-function endTurn(G,p,now){const P=G.players[p];if(G.deck.length)P.hand.push(G.deck.shift());G.turnN++;
+function endTurn(G,p,now){const P=G.players[p];if(G.deck.length){P.hand.push(G.deck.shift());addLog(G,{k:'draw',p})}G.turnN++;
   if(G.players.every(Q=>!Q.hand.length)){endRound(G,'S',-1);return true}
   for(let k=1;k<=G.n;k++){const j=(p+k)%G.n;if(G.players[j].hand.length){G.cur=j;break}}
   setDL(G,now);return true}
 function endRound(G,win,p){
-  G.phase='roundend';G.deadline=0;const n=G.n,gain=Array(n).fill(0);
+  G.phase='roundend';G.deadline=0;const n=G.n,gain=Array(n).fill(0),dist=[];
   if(win==='M'){const ms=G.players.map((_,i)=>i).filter(i=>G.players[i].role==='M');
     const draw=G.goldDeck.splice(0,Math.min(n,G.goldDeck.length)).sort((a,b)=>b-a);
     // 금을 찾은 사람부터 반시계 방향으로 광부들이 차례로 큰 것부터 가져감
     const order=[];let s=p>=0&&G.players[p].role==='M'?p:null;
     if(s==null){for(let k=1;k<=n;k++){const j=(p-k+n*2)%n;if(G.players[j].role==='M'){s=j;break}}}
     for(let k=0;k<n;k++){const j=(s-k+n)%n;if(G.players[j].role==='M')order.push(j)}
-    draw.forEach((v,k)=>{const j=order[k%order.length];gain[j]+=v})}
-  else{const ss=G.players.map((_,i)=>i).filter(i=>G.players[i].role==='S');const v=SABGOLD[ss.length]||2;ss.forEach(j=>gain[j]+=v)}
+    draw.forEach((v,k)=>{const j=order[k%order.length];gain[j]+=v;dist.push([j,v])})}
+  else{const ss=G.players.map((_,i)=>i).filter(i=>G.players[i].role==='S');const v=SABGOLD[ss.length]||2;ss.forEach(j=>{gain[j]+=v;dist.push([j,v])})}
   gain.forEach((v,j)=>{G.players[j].gold+=v;G.players[j].golds.push(v)});
-  G.rres={win,p,gain,roles:G.players.map(P=>P.role)};addLog(G,{k:'rend',win,p,gain});
+  G.rres={win,p,gain,roles:G.players.map(P=>P.role)};addLog(G,{k:'rend',win,p,gain,dist});
   G.cur=p>=0?(p+1)%n:G.cur;G.until=Date.now()+15000;
   if(G.round>=G.opts.rounds)finish(G);
 }
@@ -1815,7 +1828,7 @@ function render(){
   const pls=V.players.map((P,j)=>{const br=['P','L','C'].filter(t=>P.br[t]).map(t=>`<span class="bt">${TOOLS[t].i}</span>`).join('');
     const role=(ph!=='play'&&V.rres)?ROLE[V.rres.roles[j]]:null;
     const gs=!role&&j!==ME?guessOf(j):null,first=ph==='play'&&j===V.first&&V.turnN<V.n;
-    return `<button class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${tg.pl.has(j)?'tg':''}" data-a="pl" data-i="${j}" data-pl="${j}">${first?'<span class="fst">선</span>':''}${gs?`<span class="gs ${gs}">${ROLE[gs].i}?</span>`:''}<span class="nl"><span class="nm">${role?role.i:''}${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${P.gold?`<span class="pg">💰${P.gold}</span>`:''}</span><span class="r2"><span class="hc2">🂠${P.hand==null?P.hn:P.hand.length}</span>${br||'<span class="okt">🛠</span>'}</span></button>`}).join('');
+    return `<button class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${tg.pl.has(j)?'tg':''}" data-a="pl" data-i="${j}" data-pl="${j}">${first?'<span class="fst">선</span>':''}${gs?`<span class="gs ${gs}">${ROLE[gs].i}?</span>`:''}<span class="nl"><span class="nm">${role?role.i:''}${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${(()=>{const g=P.gold-((UI.pendG&&UI.pendG[j])||0);return g?`<span class="pg">💰${g}</span>`:''})()}</span><span class="r2"><span class="hc2">🂠${P.hand==null?P.hn:P.hand.length}</span>${br||'<span class="okt">🛠</span>'}</span></button>`}).join('');
   // 판
   let cells='';const L=V.last;
   for(let y=0;y<BH;y++)for(let x=0;x<BW;x++){const k=K(x,y),b=V.bd[k],gi=goalAt(V,x,y);let inner='',cls='';
@@ -1830,6 +1843,9 @@ function render(){
   if(ph==='play')ban=`<b>${myT?'<span class="hot">내 차례</span>':NN(cur)+'의 차례'}${tm}</b><small>${V.round}/${V.opts.rounds}라운드 · 덱 ${V.deck==null?V.dn:V.deck.length}장</small>`;
   else if(ph==='roundend')ban=`<b>${V.rres.win==='M'?'⛏️ 광부 승리!':'😈 방해꾼 승리!'}</b><small>${V.round}라운드 끝</small>`;
   else ban=`<b>🏆 ${V.result.ord.filter(p=>V.result.rank[p]===1).map(NN).join(', ')} 승리!</b><small>금 ${V.players[V.result.ord[0]].gold}개</small>`;
+  const dn=V.deck==null?V.dn:V.deck.length,gn=(V.goldDeck==null?V.gn:V.goldDeck.length)+(UI.pendN||0);
+  const pile=(n,cls,max)=>`<span class="stk2 ${cls}">${Array.from({length:Math.max(n?1:0,Math.min(max,Math.ceil(n/8)))},(_,k)=>`<i style="--k:${k}"></i>`).join('')}</span>`;
+  const piles=`<div class="piles"><span class="pw" id="dpile">${pile(dn,'dk',4)}<b>${dn}</b></span><span class="pw" id="gpile">${pile(gn,'gd',4)}<b>${gn}</b></span></div>`;
   const feed=V.log.filter(e=>logText(e)).slice(-4).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
   // 내 손패
   const hand=M.hand.map((cd,i)=>`<button class="hcd ${UI.sel===i?'sel':''} ${cd.k==='p'&&!toolsOk(M)?'no':''}" data-a="hc" data-i="${i}">${cardHTML(cd,UI.sel===i&&UI.rot)}</button>`).join('');
@@ -1849,11 +1865,11 @@ function render(){
   const role=ROLE[M.role]||{i:'❔',n:'?',c:''};
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>⛏️ 사보타지</b></span>${V.opts.cnt!==0?'<button class="ib cntb2" data-a="count" aria-label="카운팅">📊</button>':''}</div>
-   <div class="ban ${ph}">${ban}</div>
+   <div class="ban wp ${ph}"><div class="bt">${ban}</div>${piles}</div>
    <div class="pls n${Math.min(5,Math.ceil(V.n/2)<3?V.n:Math.ceil(V.n/2))}">${pls}</div>
    <div class="bdw" id="mid"><div class="bd">${cells}</div></div>
    <div class="feed">${feed}</div>
-   <div class="mine ${myT?'my':''}"><div class="me-h"><button class="rolec ${role.c}" data-a="role">${role.i} ${role.n}</button><span class="mygold">💰 ${M.gold}</span><small>${M.know.map((k,i)=>k==null?'':`${GN[i]} ${k?'💰':'🪨'}`).filter(Boolean).join(' · ')}</small></div>
+   <div class="mine ${myT?'my':''}"><div class="me-h"><button class="rolec ${role.c}" data-a="role">${role.i} ${role.n}</button><span class="mygold">💰 ${M.gold-((UI.pendG&&UI.pendG[ME])||0)}</span><small>${M.know.map((k,i)=>k==null?'':`${GN[i]} ${k?'💰':'🪨'}`).filter(Boolean).join(' · ')}</small></div>
      <div class="hand">${hand}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
@@ -1960,11 +1976,14 @@ function evText(e){
     case 'map':return e.p===ME&&e.res!=null?[`🗺️ ${GN[e.g]} 목적지는<br><b style="font-size:24px">${e.res?'💰 금!':'🪨 석탄'}</b>`,'gold',1500,'art']:[`🗺️ ${NN(e.p)}${ig(NN(e.p).replace(/<[^>]+>/g,''))} ${GN[e.g]} 목적지를 확인했습니다`,'',900,'turn'];
     case 'disc':return [`🗑 ${NN(e.p)} 버림`,'',500,'tap'];
     case 'goal':return [`<span class="rvc">${tileSVG(15,0,e.gold?'gold':'coal')}</span>${GN[e.g]} 목적지: ${e.gold?'금!':'석탄'}`,e.gold?'gold':'',1400,e.gold?'art':'haz'];
-    case 'rend':return [e.win==='M'?'⛏️ 광부 승리!':'😈 방해꾼 승리!','gold',1300,'fanfare'];
+    case 'rend':return [e.win==='M'?'⛏️ 광부 승리!':'😈 방해꾼 승리!','gold',1200,'fanfare'];
+    case 'draw':return [null,null,0,null];
     case 'end':return [null,null,0,null];
   }return null}
-function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
+function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}const re=evs.find(e=>e.k==='rend');if(re&&re.dist){UI.pendG={};re.dist.forEach(([j,v])=>UI.pendG[j]=(UI.pendG[j]||0)+v);UI.pendN=re.win==='M'?re.dist.length:0}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
+  if(e.k==='draw'){flyDraw();setTimeout(step,40);return}
+  if(e.k==='rend'&&e.dist){const t=evText(e);sfx(t[3]);bubble(t[0],t[1],t[2]*F());setTimeout(()=>flyGold(e,step),(t[2]*.7)*F());return}
   const t=evText(e);
   if(t){if(t[3])sfx(t[3]);if(e.o!=null)flash(e.o);if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,60)}else setTimeout(step,0)}
 function afterAnim(){
@@ -1972,6 +1991,21 @@ function afterAnim(){
   if(k&&!(UI.sheet&&UI.sheet.k===k)&&UI.shown!==k+G.round){UI.shown=k+G.round;setTimeout(()=>{if(G&&!ANIM&&(G.phase==='end'?'end':G.phase==='roundend'?'round':null)===k){openSheet(k);if(k==='end')setTimeout(()=>sfx('win'),G.n*250)}},500)}
   else if(G.phase==='play'&&UI.sheet&&UI.sheet.k==='round')closeSheet();
   if(actor(G)===ME&&!(NET&&NET.watch)){vib(50)}schedule()}
+/* 덱에서 1장 뽑기, 금 나누기 */
+function flyEl(cls,html,from,to,ms,cb){const a=from.getBoundingClientRect(),d=document.createElement('div');d.className='fly '+cls;d.innerHTML=html||'';
+  d.style.left=(a.left+a.width/2)+'px';d.style.top=(a.top+a.height/2)+'px';document.body.appendChild(d);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.transition=`transform ${ms}ms cubic-bezier(.4,.1,.3,1),opacity ${ms}ms`;
+    if(to){const b=to.getBoundingClientRect();d.style.transform=`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px) scale(.8)`}
+    else{d.style.transform='translateY(70px) scale(.9)';d.style.opacity='0'}}));
+  setTimeout(()=>{d.remove();cb&&cb()},ms+30)}
+function flyDraw(){const s=document.querySelector('#dpile .stk2');if(!s)return;flyEl('fd2','',s,null,650*F())}
+function flyGold(e,done){const L=e.dist.slice();let k=0;
+  const next=()=>{if(k>=L.length){setTimeout(()=>{UI.pendG=null;UI.pendN=0;render();done()},500*F());return}
+    const [j,v]=L[k++],to=document.querySelector(`.pl[data-i="${j}"]`),src=document.querySelector('#gpile .stk2');sfx('gem');
+    const fin=()=>{if(UI.pendG)UI.pendG[j]-=v;if(e.win==='M'&&UI.pendN)UI.pendN--;render();const c=document.querySelector(`.pl[data-i="${j}"]`);if(c){c.classList.remove('gl2');void c.offsetWidth;c.classList.add('gl2')}};
+    if(src&&to)flyEl('fg2',`<b>${v}</b>`,src,to,520*F(),fin);else fin();
+    setTimeout(next,300*F())};
+  next()}
 let botT=[];
 function doAct(p,a){
   if(NET&&NET.role==='guest'){if(p!==ME)return false;netSend({t:'act',a});UI.sel=null;UI.rot=0;return true}
@@ -2089,7 +2123,7 @@ const roomPub=()=>({code:NET.code,players:NET.room.players.map(p=>({pid:p.pid,na
 function seatOf(pid){return G?G.players.findIndex(p=>p.pid===pid):-1}
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));c.log=c.log.slice(-60);c.gid=G.startAt;
-  c.dn=G.deck.length;c.deck=null;c.goldDeck=null;
+  c.dn=G.deck.length;c.deck=null;c.gn=G.goldDeck.length;c.goldDeck=null;
   if(G.phase==='play')c.goals.forEach(g=>{if(!g.open)g.gold=null});
   c.players.forEach((P,i)=>{if(i===seat)return;P.hn=P.hand.length;P.hand=null;P.know=[null,null,null];if(G.phase==='play')P.role=null;});
   c.log.forEach(e=>{if(e.k==='map'&&e.p!==seat)delete e.res});(c.hist||[]).forEach(e=>{if(e.k==='map'&&e.p!==seat)delete e.res});
