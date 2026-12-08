@@ -225,6 +225,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .tmr{color:var(--gold);margin-left:4px}
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 b{width:18px;color:var(--gold)}
 .acts .cf{background:linear-gradient(180deg,#ffe07a,#f2b632);color:#1a1400;border:0;border-radius:12px;font-size:20px}.acts .cf:disabled{opacity:.35}
+.st i.sq{opacity:.55;border:1.5px dashed #fff}.st b u{text-decoration:none;opacity:.55;font-size:.85em;margin-left:1px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1667,13 +1668,14 @@ function timeLeft(){return G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.n
 function tokens(P,mine){return `<span class="tks">${[0,1,2,3].map(k=>`<span class="tk ${P.used[k]?'used':''}" title="${ACTN[k]}">${AI_[k]}</span>`).join('')}</span>`}
 function boardHTML(V){const O=V.players[1-ME],M=V.players[ME];const mv=UI.mv||[];
   return `<div class="gb">${GV.map((v,g)=>{const f=V.fav[g];
-    const stack=n=>n?`<span class="st" style="--gc:${GC[g]}">${'<i></i>'.repeat(Math.min(n,5))}<b>${n}</b></span>`:'<span class="st emp"></span>';
+    const stack=(n,sc)=>{sc=sc||0;if(!n&&!sc)return '<span class="st emp"></span>';const a=Math.min(n,5),b=Math.min(sc,5-a);
+      return `<span class="st" style="--gc:${GC[g]}">${'<i></i>'.repeat(a)}${'<i class="sq"></i>'.repeat(b)}<b>${n}${sc?`<u>+${sc}</u>`:''}</b></span>`};
+    const mySec=(M.secret||[]).filter(x=>x===g).length;
     return `<div class="gcol ${mv.includes(g)?'mv':''}"><div class="side opp">${stack(O.won[g])}</div>
       <div class="fm top">${f===1-ME?'<span class="mk">💮</span>':''}</div>
       <div class="gk" style="--gc:${GC[g]}"><i>${GI[g]}</i><b>${v}</b></div>
-      <div class="fm mid">${f<0?'<span class="mk dim">💮</span>':''}</div>
       <div class="fm bot">${f===ME?'<span class="mk">💮</span>':''}</div>
-      <div class="side me">${stack(M.won[g])}</div></div>`}).join('')}</div>`}
+      <div class="side me">${stack(M.won[g],mySec)}</div></div>`}).join('')}</div>`}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME&&!ANIM,M=V.players[ME],O=V.players[1-ME];
