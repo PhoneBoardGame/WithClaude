@@ -1552,7 +1552,7 @@ function act(G,p,a){
   return 'bad';
 }
 /* ---------- AI ---------- */
-const BOTP=[{err:.15,vague:.15,spyV:.1,spyRand:.45,guessAt:.97,accAt:2,susNoise:1.2,wait:[3,7]},{err:.05,vague:.25,spyV:.25,spyRand:.12,guessAt:.9,accAt:1.2,susNoise:.6,wait:[3,8]},{err:.02,vague:.3,spyV:.3,spyRand:0,guessAt:.85,accAt:1.1,susNoise:.25,wait:[4,9]}];
+const BOTP=[{err:.12,vague:.1,hide:.38,spyV:.1,spyRand:.45,guessAt:.97,accAt:2,susNoise:1.2,wait:[3,7]},{err:.05,vague:.08,hide:.46,spyV:.25,spyRand:.12,guessAt:.9,accAt:1.2,susNoise:.6,wait:[3,8]},{err:.02,vague:.06,hide:.5,spyV:.3,spyRand:0,guessAt:.85,accAt:1.1,susNoise:.25,wait:[4,9]}];
 function rnd(a,b){return a+Math.random()*(b-a)}
 /* 스파이 관점: 다른 사람들의 대답으로 장소 확률 */
 function locPost(G,skip){const w=LOCS.map((_,i)=>G.pool.includes(i)?1:0);G.qs.forEach(r=>{if(r.to===skip||r.a<0)return;LOCS.forEach((L,i)=>{w[i]*=L[2][r.q]===r.a?1:.15})});const s=w.reduce((a,b)=>a+b,0);return w.map(x=>x/s)}
@@ -1571,7 +1571,7 @@ function botAct(G,p,now,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.l
     const s=susOf(G,p).map((v,i)=>v+rnd(-K.susNoise,K.susNoise));s[p]=-99;return {t:'fvote',p:s.indexOf(Math.max(...s))}}
   // 대답
   if(G.q&&G.q.to===p){if(!ready('ans'+G.seq))return null;const nOpt=QS[G.q.q][2].length;
-    if(!spy){const tr=LOCS[G.loc][2][G.q.q];if(Math.random()<K.vague)return {t:'ans',a:-1};return {t:'ans',a:Math.random()<K.err?Math.floor(Math.random()*nOpt):tr}}
+    if(!spy){const tr=LOCS[G.loc][2][G.q.q];const share=G.pool.filter(i=>LOCS[i][2][G.q.q]===tr).length/G.pool.length;if(share<(K.hide||0)||Math.random()<K.vague)return {t:'ans',a:-1};return {t:'ans',a:Math.random()<K.err?Math.floor(Math.random()*nOpt):tr}}
     if(Math.random()<K.spyV)return {t:'ans',a:-1};
     if(Math.random()<K.spyRand)return {t:'ans',a:Math.floor(Math.random()*nOpt)};
     const post=locPost(G,p),sc=Array(nOpt).fill(0);LOCS.forEach((L,i)=>sc[L[2][G.q.q]]+=post[i]);return {t:'ans',a:sc.indexOf(Math.max(...sc))}}
@@ -1789,7 +1789,7 @@ function render(){
   else if(myAns&&V.opts.free){help=`<b>${NN(V.q.by)}</b>의 질문에 <b>말로</b> 대답한 뒤 눌러 주세요`;ctl=`<div class="acts2"><button class="go" data-a="ans" data-v="-1">✅ 대답했어요</button></div>`}
   else if(myAns){const q=QS[V.q.q],tr=!amSpy?LOCS[V.loc][2][V.q.q]:-9;
     help=`<b>${NN(V.q.by)}</b>: “${q[1]}”`;
-    ctl=`<div class="ansg n${q[2].length+1}">${q[2].map((t,i)=>`<button data-a="ans" data-v="${i}" class="${CFG.help!==false&&i===tr?'tru':''}">${t}${CFG.help!==false&&i===tr?'<small>이 장소 기준</small>':''}</button>`).join('')}<button class="vg" data-a="ans" data-v="-1">애매하게<small>정보를 숨김</small></button></div>`}
+    ctl=`<div class="ansg n${q[2].length+1}">${q[2].map((t,i)=>`<button data-a="ans" data-v="${i}" class="${CFG.help!==false&&i===tr?'tru':''}">${t}${CFG.help!==false&&i===tr?'<small>이 장소 기준</small>':''}</button>`).join('')}<button class="vg" data-a="ans" data-v="-1">애매하게<small>${CFG.help!==false&&!amSpy&&V.pool.filter(i=>LOCS[i][2][V.q.q]===tr).length/V.pool.length<.4?'이번엔 추천 (답이 너무 분명함)':'정보를 숨김'}</small></button></div>`}
   else if(myAsk&&V.opts.free&&pick==='ask'){help=UI.ptgt==null?'질문할 사람을 위에서 누르세요 (방금 질문한 사람 제외)':`<b>${NN(UI.ptgt)}</b>에게 말로 질문하고 아래를 누르세요`;ctl=`<div class="acts2"><button data-a="pickx">취소</button><button class="go" data-a="askf" ${UI.ptgt==null?'disabled':''}>❓ ${UI.ptgt==null?'질문하기':NN(UI.ptgt)+'에게 질문'}</button></div>`}
   else if(myAsk){if(pick==='ask'){help=UI.ptgt==null?'질문할 사람을 위에서 누르세요 (방금 질문한 사람 제외)':`${NN(UI.ptgt)}님에게 할 질문을 고르세요`;
       ctl=UI.ptgt==null?`<div class="acts2"><button data-a="pickx">취소</button></div>`:`<div class="qg"><button class="qref" data-a="qref">🔄 질문 새로고침</button>${qPick(V,UI.ptgt).map(i=>`<button data-a="ask" data-q="${i}">${QS[i][1]}</button>`).join('')}</div>`}
