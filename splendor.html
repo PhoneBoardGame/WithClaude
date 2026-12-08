@@ -986,6 +986,7 @@ reg('carcassonne',T({result:function(){return {ranks:G.result.rank.slice()}},det
 reg('hanamikoji',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.s[i].c+'점 · 게이샤 '+G.result.s[i].n+'명'}}));
 reg('century',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i]+'점 · 점수 카드 '+G.players[i].pts.length+'장'}}));
 reg('thecrew',T({result:function(){var ok=G.result.win;return {wins:G.players.map(function(){return ok})}},detail:function(){return '미션 '+G.opts.mis+(G.result.win?' 성공':' 실패')}}));
+reg('wonders',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i].total+'점 · '+WDEF[G.players[i].w].n}}));
 reg('blokus',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var v=G.result.sc[i];return (v>0?'+':'')+v+'점'}}));
 reg('scout',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].total+'점'},opt:function(){return G.opts&&G.opts.rounds===1?'1라운드':''}}));
 reg('skull',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var P=G.players[i];return (P.wins?'⭐'.repeat(P.wins):'')+(P.out?' 탈락':' 받침 '+(P.f+P.s))}}));
