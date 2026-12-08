@@ -132,7 +132,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pc.tg{border-color:#7fe0c8;box-shadow:0 0 10px rgba(120,230,200,.4)}.pc.sel{background:rgba(255,210,63,.25);border-color:var(--gold)}
 .pc.spyc{background:rgba(255,80,60,.22);border-color:rgba(255,110,90,.7)}
 .pc.plf{animation:pfl .7s ease}@keyframes pfl{30%{background:rgba(255,230,150,.35)}}
-.feed{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:6px 10px 4px;position:relative}
+.feed{overflow:hidden;flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;gap:3px;padding:6px 10px 4px;position:relative}
 .fd{font-size:12px;line-height:1.35;padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.06)}.fd.now{background:rgba(255,210,63,.12)}.fd.q{color:var(--mute);text-align:center;background:none}
 .an{display:inline-block;padding:0 6px;border-radius:7px;background:rgba(127,224,200,.22);font-weight:900;color:#c8fff0}.an.vg{background:rgba(255,255,255,.1);color:var(--mute)}.an.q{background:none}
 .more{align-self:center;border:0;background:none;color:var(--mute);font:inherit;font-size:11.5px;font-weight:800;padding:2px 6px}
@@ -154,7 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ansg button.tru{background:linear-gradient(180deg,#3cbfa0,#1a7a64);box-shadow:0 3px 0 #0e4a3c}.ansg button.vg{background:rgba(255,255,255,.06);border:1px dashed rgba(255,255,255,.3)}
 .qg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .qg button{min-height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-weight:800;font-size:12px;padding:3px 6px;line-height:1.2}
-.qg button:last-child:nth-child(odd){grid-column:1/-1}
+.qg .qref{grid-column:1/-1;min-height:28px;background:rgba(127,224,200,.18);color:#bff0e2;font-size:11.5px}
 .rvbox{display:flex;gap:8px;margin:10px 0}.rvbox div{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;gap:2px}.rvbox small{color:var(--mute);font-size:11.5px}.rvbox b{font-size:16px}
 .hx{font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.06);margin-bottom:3px;line-height:1.4}
 
@@ -1421,9 +1421,22 @@ const QS=[
  ['danger','위험한 곳인가요?',['안전해요','조금','위험해요']],
  ['time','언제 가장 붐비나요?',['낮','밤','상관없어요']],
  ['smell','냄새는 어떤가요?',['좋아요','별로예요','특별히 없어요']],
+ ['water','물이 가까이 있나요?',['네','아니요']],
+ ['anim','동물을 볼 수 있나요?',['자주','가끔','거의 없어요']],
+ ['sit','사람들은 주로 어떻게 있나요?',['앉아 있어요','서거나 돌아다녀요','둘 다']],
+ ['temp','온도는 어떤가요?',['추워요','적당해요','더워요']],
+ ['light','밝기는 어떤가요?',['밝아요','어두워요','때에 따라']],
+ ['ticket','들어가려면 표나 예약이 필요한가요?',['네','아니요']],
+ ['staff','일하는 사람이 많나요?',['적어요','적당해요','많아요']],
+ ['alone','혼자 가도 괜찮은 곳인가요?',['괜찮아요','조금 어색해요','어색해요']],
+ ['mach','기계가 많나요?',['많아요','조금','거의 없어요']],
+ ['city','어디쯤 있나요?',['도시 안','자연 속','특별한 곳']],
+ ['often','사람들이 자주 가는 곳인가요?',['자주','가끔','거의 안 가요']],
+ ['photo','사진 찍기 좋은 곳인가요?',['네','그저 그래요','아니요']],
 ];
 /* 장소: [이름, 아이콘, 13가지 답(QS 순서)] */
-const POOLN=25;
+const POOLN=25,QSHOW=6;
+const QX='120120100221 122100200012 120101221001 012201012110 120110111012 122101101012 120120222011 111100220020 122101111022 122100010220 121101211122 122100101020 120100100211 011121122220 120101002012 022220112012 012120022120 120110111021 121101201002 002021011220 120100212010 101100112020 120111000002 020100101011 012111110221 122121210022 120100222020 021100102011 121120102020 122100200020 121101001002 022101110021 121000210120 122111020012 122100100002 012100211220 100120211020 001101011121 121200000002 111101202010 120101001000 020100100022 122101010021 121101101022 121101000012 001211022120 111201022120 111001002110 122101100222 122101122001 122100101012 001110111020 121201001001 121201210022 120101112022 122100210021 120121001012 111101012001 122111121222 002120011120 120201121011 122021010220 121000111020 120100002002'.split(' ');
 const LOCS=[
  ['비행기','✈️',[0,2,1,0,2,1,2,0,1,0,0,2,2]],
  ['병원','🏥',[0,1,0,1,2,1,1,0,1,1,1,2,1]],
@@ -1490,6 +1503,7 @@ const LOCS=[
  ['스케이트장','⛸️',[0,1,1,3,1,1,1,1,1,1,1,0,2]],
  ['스터디카페','📝',[0,1,0,0,2,1,1,1,2,1,0,2,2]],
 ];
+LOCS.forEach((L,i)=>{if(L[2].length===13)L[2].push(...QX[i].split('').map(Number))});
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>300)G.log.splice(0,G.log.length-300)}
 function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({disc:480,tl:0},opts||{});
@@ -1573,7 +1587,7 @@ function botAct(G,p,now,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.l
     const asked=G.qs.filter(r=>r.to===t).map(r=>r.q);let qs=QS.map((_,i)=>i).filter(i=>!asked.includes(i));if(!qs.length)qs=QS.map((_,i)=>i);
     return {t:'ask',p:t,q:qs[Math.floor(Math.random()*qs.length)]}}
   return null}
-if(typeof module!=='undefined'&&module.exports)module.exports={POOLN,newGame,act,tick,botAct,QS,LOCS,BOTP,locPost};
+if(typeof module!=='undefined'&&module.exports)module.exports={QSHOW,POOLN,newGame,act,tick,botAct,QS,LOCS,BOTP,locPost};
 
 /* ===================== 화면 ===================== */
 const SKEY='spyfall-solo-v1',CKEY='spyfall-cfg-v1';
@@ -1727,6 +1741,7 @@ function _renderSetup(){
 function timeLeft(){if(!G)return 0;const u=G.accuse?G.accuse.until:G.until;return u?Math.max(0,Math.ceil((u-Date.now())/1000)):0}
 function playLeft(){return G&&G.until?Math.max(0,Math.ceil((G.until-Date.now())/1000)):0}
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+function qPick(V,t){if(!UI.qset||UI.qset.t!==t||UI.qset.seq!==V.seq){const asked=V.qs.filter(r=>r.to===t).map(r=>r.q);let c=QS.map((_,i)=>i).filter(i=>!asked.includes(i)&&!(UI.qset&&UI.qset.t===t&&UI.qset.ref&&UI.qset.ids.includes(i)));if(c.length<QSHOW)c=QS.map((_,i)=>i).filter(i=>!(UI.qset&&UI.qset.ids.includes(i)));UI.qset={t,seq:V.seq,ids:shuffle(c).slice(0,QSHOW),ref:0}}return UI.qset.ids}
 function qaLine(r){if(r.q<0)return `<b>${NN(r.by)}</b> → <b>${NN(r.to)}</b> · 🗣 질문 <span class="an">대답함</span>`;return `<b>${NN(r.by)}</b> → <b>${NN(r.to)}</b> · ${QS[r.q][1]} <span class="an ${r.a<0?'vg':''}">${ANS(r.q,r.a)}</span>`}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
@@ -1777,7 +1792,7 @@ function render(){
     ctl=`<div class="ansg n${q[2].length+1}">${q[2].map((t,i)=>`<button data-a="ans" data-v="${i}" class="${CFG.help!==false&&i===tr?'tru':''}">${t}${CFG.help!==false&&i===tr?'<small>이 장소 기준</small>':''}</button>`).join('')}<button class="vg" data-a="ans" data-v="-1">애매하게<small>정보를 숨김</small></button></div>`}
   else if(myAsk&&V.opts.free&&pick==='ask'){help=UI.ptgt==null?'질문할 사람을 위에서 누르세요 (방금 질문한 사람 제외)':`<b>${NN(UI.ptgt)}</b>에게 말로 질문하고 아래를 누르세요`;ctl=`<div class="acts2"><button data-a="pickx">취소</button><button class="go" data-a="askf" ${UI.ptgt==null?'disabled':''}>❓ ${UI.ptgt==null?'질문하기':NN(UI.ptgt)+'에게 질문'}</button></div>`}
   else if(myAsk){if(pick==='ask'){help=UI.ptgt==null?'질문할 사람을 위에서 누르세요 (방금 질문한 사람 제외)':`${NN(UI.ptgt)}님에게 할 질문을 고르세요`;
-      ctl=UI.ptgt==null?`<div class="acts2"><button data-a="pickx">취소</button></div>`:`<div class="qg">${QS.map((q,i)=>`<button data-a="ask" data-q="${i}">${q[1]}</button>`).join('')}</div>`}
+      ctl=UI.ptgt==null?`<div class="acts2"><button data-a="pickx">취소</button></div>`:`<div class="qg"><button class="qref" data-a="qref">🔄 질문 새로고침</button>${qPick(V,UI.ptgt).map(i=>`<button data-a="ask" data-q="${i}">${QS[i][1]}</button>`).join('')}</div>`}
     else{help='질문하거나, 수상한 사람을 고발하세요';ctl=`<div class="acts2">${!M.acc?'<button data-a="acc">🚨 고발</button>':''}${amSpy?'<button data-a="guess">📍 장소 맞히기</button>':''}<button class="go" data-a="askst">❓ 질문하기</button></div>`}}
   else{ctl=`<div class="acts2">${!M.acc?'<button data-a="acc">🚨 고발</button>':''}${amSpy?'<button data-a="guess">📍 장소 맞히기</button>':''}</div>`;
     if(!M.acc||amSpy)help=V.q?'대답을 기다리는 중…':'다른 사람의 질문을 기다리는 중…';else ctl=`<div class="waitp">${V.q?'대답을 기다리는 중…':'다른 사람의 질문을 기다리는 중…'}</div>`}
@@ -1799,7 +1814,7 @@ function bindPeek(){const b=$('#rolebtn'),p=$('#peekp');if(!b||!p)return;const o
 function rulesHTML(){
   return `<h4>준비</h4>모두 같은 <b>장소 카드</b>를 받지만, 한 명은 <b>스파이 카드</b>를 받습니다. 스파이는 장소를 모릅니다. 내 카드는 <b>꾹 눌러</b> 확인합니다. 장소 목록은 매 판 <b>${LOCS.length}곳</b> 후보 중 <b>${POOLN}곳</b>이 무작위로 나옵니다.
     <h4>질문</h4>차례인 사람이 한 사람을 골라 질문하고, 대답한 사람이 다음 질문자가 됩니다(방금 질문한 사람에게 되묻기는 안 됩니다).
-    <ul><li><b>🗣 자유 대화</b>(QR 방 기본): 질문과 대답을 <b>말이나 채팅</b>으로 자유롭게 합니다. 앱에서는 질문할 사람을 고르고, 대답한 사람이 <b>대답했어요</b>를 누릅니다.</li><li><b>📋 정해진 질문</b>(AI와 연습): <b>정해진 질문</b> 중 하나를 묻고 <b>정해진 대답</b> 중 하나를 고릅니다.</li></ul>
+    <ul><li><b>🗣 자유 대화</b>(QR 방 기본): 질문과 대답을 <b>말이나 채팅</b>으로 자유롭게 합니다. 앱에서는 질문할 사람을 고르고, 대답한 사람이 <b>대답했어요</b>를 누릅니다.</li><li><b>📋 정해진 질문</b>(AI와 연습): 질문 ${QS.length}개 중 ${QSHOW}개가 보이고(<b>🔄 질문 새로고침</b>으로 바꾸기), 그중 하나를 묻고 <b>정해진 대답</b> 중 하나를 고릅니다.</li></ul>
     <ul><li>대답이 너무 분명하면 스파이가 장소를 알아챕니다.</li><li><b>애매하게</b> 대답하면 정보를 숨길 수 있지만, 자주 쓰면 의심받습니다.</li><li>장소 목록을 누르면 내 화면에서만 지워 둘 수 있습니다.</li></ul>
     <h4>고발</h4>내 차례에, 또는 언제든 한 판에 한 번 <b>고발</b>할 수 있습니다. 고발된 사람을 뺀 <b>모두가 찬성</b>하면 정체를 공개합니다. 스파이면 시민 승리, 아니면 스파이 승리입니다.
     <h4>스파이의 장소 맞히기</h4>스파이는 고발 투표 중이 아니면 언제든 <b>장소 맞히기</b>를 할 수 있습니다. 맞히면 스파이 승리, 틀리면 시민 승리입니다.
@@ -1900,6 +1915,7 @@ document.addEventListener('click',e=>{
     openSheet('pview',i);break}
   case 'askst':UI.pick='ask';UI.ptgt=null;render();break;
   case 'ask':if(UI.ptgt!=null)doAct(ME,{t:'ask',p:UI.ptgt,q:+b.dataset.q});break;
+  case 'qref':if(UI.qset){UI.qset.ref=1;UI.qset.seq=-1}render();break;
   case 'askf':if(UI.ptgt!=null)doAct(ME,{t:'ask',p:UI.ptgt,q:-1});break;
   case 'ans':doAct(ME,{t:'ans',a:+b.dataset.v});break;
   case 'acc':UI.pick='acc';UI.ptgt=null;UI.guess=false;render();break;
