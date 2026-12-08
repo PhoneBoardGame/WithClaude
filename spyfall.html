@@ -1480,9 +1480,9 @@ function resolveAccuse(G,now){const A=G.accuse,yes=G.players.filter((P,i)=>i!==A
 function act(G,p,a){
   const P=G.players[p];if(!P||!a)return 'bad';if(G.phase==='end')return 'over';
   if(a.t==='ask'){if(G.phase!=='play'||G.accuse||G.q||G.cur!==p)return 'no';const t=a.p;
-    if(!(t>=0&&t<G.n)||t===p||t===G.last)return 'tgt';if(!(a.q>=0&&a.q<QS.length))return 'q';
+    if(!(t>=0&&t<G.n)||t===p||t===G.last)return 'tgt';if(G.opts.free)a.q=-1;else if(!(a.q>=0&&a.q<QS.length))return 'q';
     G.q={by:p,to:t,q:a.q};addLog(G,{k:'ask',p,t,q:a.q});G.think=Date.now();return true}
-  if(a.t==='ans'){if(!G.q||G.q.to!==p||G.accuse)return 'no';const q=QS[G.q.q];if(!(a.a>=-1&&a.a<q[2].length))return 'a';
+  if(a.t==='ans'){if(!G.q||G.q.to!==p||G.accuse)return 'no';if(G.opts.free)a.a=-1;else{const q=QS[G.q.q];if(!(a.a>=-1&&a.a<q[2].length))return 'a'}
     const rec={by:G.q.by,to:p,q:G.q.q,a:a.a};G.qs.push(rec);addLog(G,Object.assign({k:'ans'},rec));G.last=G.q.by;G.cur=p;G.q=null;G.think=Date.now();return true}
   if(a.t==='accuse'){if(G.phase!=='play'||G.accuse||P.acc)return 'no';const t=a.p;if(!(t>=0&&t<G.n)||t===p)return 'tgt';
     P.acc=true;const now=Date.now();G.accuse={by:p,t,until:now+(G.opts.tl||25)*1000,paused:(G.opts.tl||25)*1000};G.players.forEach(Q=>Q.av=null);P.av=true;
@@ -1649,6 +1649,8 @@ const LN=l=>`${LOCS[l][1]} ${LOCS[l][0]}`;
 const ANS=(q,a)=>a<0?'애매해요…':QS[q][2][a];
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>투표 시간</b><span>고발 투표와 마지막 투표에 쓰는 시간입니다.</span></div>
   <div class="segs">${[0,15,30].map(s=>`<button class="${(cur||0)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s?s+'초':'25초'}</button>`).join('')}</div></div>`}
+function freeRow(cur,dis){return `<div class="opt" style="display:block"><div class="ol"><b>질문 방식</b><span>자유 대화는 질문과 대답을 말(또는 채팅)로 하고, 앱은 차례·타이머·투표만 맡습니다. AI는 정해진 질문 방식에서만 함께할 수 있습니다.</span></div>
+  <div class="segs">${[[1,'🗣 자유 대화'],[0,'📋 정해진 질문']].map(([v,t])=>`<button class="${cur===v?'on':''}" ${dis?'disabled':`data-a="rfree" data-v="${v}"`}>${t}</button>`).join('')}</div></div>`}
 function discRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>질문 시간</b><span>시간이 끝나면 모두 스파이를 투표합니다.</span></div>
   <div class="segs">${[360,480,600].map(s=>`<button class="${cur===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s/60}분</button>`).join('')}</div></div>`}
 function renderSetup(){
@@ -1669,15 +1671,15 @@ function _renderSetup(){
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
   <div class="logo"><div class="em">🕵️</div><h1>스파이폴</h1><p>모두 같은 장소에 있다. 단 한 명만 빼고.</p></div>
   <div class="card"><h3>게임 방식</h3><div class="ss-modes">
-    <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
-    <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
+    <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습 모드</b><small>정해진 질문으로 규칙 익히기</small></button>
+    <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>말로 자유롭게 묻고 답하기</small></button></div></div>
   ${rulesRow()}<div style="height:12px"></div>${people}${opts}
   <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🕵️ 게임 시작'}</button>${CPY}</div>`;
 }
 function timeLeft(){if(!G)return 0;const u=G.accuse?G.accuse.until:G.until;return u?Math.max(0,Math.ceil((u-Date.now())/1000)):0}
 function playLeft(){return G&&G.until?Math.max(0,Math.ceil((G.until-Date.now())/1000)):0}
 const fmtT=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-function qaLine(r){return `<b>${NN(r.by)}</b> → <b>${NN(r.to)}</b> · ${QS[r.q][1]} <span class="an ${r.a<0?'vg':''}">${ANS(r.q,r.a)}</span>`}
+function qaLine(r){if(r.q<0)return `<b>${NN(r.by)}</b> → <b>${NN(r.to)}</b> · 🗣 질문 <span class="an">대답함</span>`;return `<b>${NN(r.by)}</b> → <b>${NN(r.to)}</b> · ${QS[r.q][1]} <span class="an ${r.a<0?'vg':''}">${ANS(r.q,r.a)}</span>`}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,M=V.players[ME],watch=NET&&NET.watch,ph=V.phase,amSpy=V.spy===ME,R=V.result;
@@ -1699,11 +1701,11 @@ function render(){
   let ban='';const tl=playLeft();
   if(ph==='look')ban=`<b>🎴 카드를 확인하세요</b><small>아래 버튼을 꾹 누르면 장소(또는 스파이)가 보입니다 · <span id="tm2">${timeLeft()}</span>초</small>`;
   else if(V.accuse)ban=`<b>🚨 ${NN(V.accuse.by)}${V.accuse.by===ME?'':'님'}이 ${NN(V.accuse.t)}${V.accuse.t===ME?'':'님'}을 고발했습니다</b><small>나머지 모두 찬성하면 정체를 공개합니다 · <span id="tm">${timeLeft()}</span>초</small>`;
-  else if(ph==='play')ban=`<b>🕵️ 질문 시간 <span id="tm">${fmtT(tl)}</span></b><small>${V.q?`${NN(V.q.by)} → ${NN(V.q.to)}에게 질문했습니다`:`${NN(V.cur)}${V.cur===ME?'가':'님이'} 질문할 차례입니다`}</small>`;
+  else if(ph==='play')ban=`<b>🕵️ 질문 시간 <span id="tm">${fmtT(tl)}</span></b><small>${V.q?`${NN(V.q.by)} → ${NN(V.q.to)}에게 질문했습니다`:`${V.cur===ME?'내가':NN(V.cur)+'님이'} 질문할 차례입니다`}</small>`;
   else if(ph==='final')ban=`<b>🗳 시간 끝! 스파이 투표 <span id="tm">${timeLeft()}</span>초</b><small>스파이라고 생각하는 사람을 고르세요 (${V.players.filter(P=>P.fvote!=null).length}/${V.n})</small>`;
   else ban=`<b>${R.spyWin?'🕵️ 스파이 승리!':'🧑‍🤝‍🧑 시민 승리!'}</b><small>스파이: ${NN(V.spy)} · 장소: ${LN(V.loc)}</small>`;
   // 질문·대답 기록
-  const feed=V.qs.slice(-4).map(r=>`<div class="fd">${qaLine(r)}</div>`).join('')+(V.q?`<div class="fd now"><b>${NN(V.q.by)}</b> → <b>${NN(V.q.to)}</b> · ${QS[V.q.q][1]} <span class="an q">…</span></div>`:'');
+  const feed=V.qs.slice(-4).map(r=>`<div class="fd">${qaLine(r)}</div>`).join('')+(V.q?`<div class="fd now"><b>${NN(V.q.by)}</b> → <b>${NN(V.q.to)}</b> · ${V.q.q<0?'🗣 말로 질문하는 중':QS[V.q.q][1]} <span class="an q">…</span></div>`:'');
   // 장소 목록 (지우기 메모는 내 휴대폰에만)
   const X=UI.cross||(UI.cross={});
   const guessMode=UI.guess&&amSpy;
@@ -1721,9 +1723,11 @@ function render(){
     else{help=UI.ptgt!=null?`${NN(UI.ptgt)}에게 투표할까요?`:'위에서 스파이라고 생각하는 사람을 누르세요';ctl=`<div class="acts2"><button class="go" data-a="fvote" ${UI.ptgt==null?'disabled':''}>🗳 투표하기</button></div>`}}
   else if(guessMode){help='장소를 하나 누르면 바로 맞히기를 시도합니다. 틀리면 집니다!';ctl=`<div class="acts2"><button data-a="guessx">취소</button></div>`}
   else if(pick==='acc'){help=UI.ptgt!=null?`${NN(UI.ptgt)}님을 스파이로 고발할까요? (한 판에 한 번)`:'고발할 사람을 위에서 누르세요';ctl=`<div class="acts2"><button data-a="pickx">취소</button><button class="ly" data-a="accgo" ${UI.ptgt==null?'disabled':''}>🚨 고발</button></div>`}
+  else if(myAns&&V.opts.free){help=`<b>${NN(V.q.by)}</b>의 질문에 <b>말로</b> 대답한 뒤 눌러 주세요`;ctl=`<div class="acts2"><button class="go" data-a="ans" data-v="-1">✅ 대답했어요</button></div>`}
   else if(myAns){const q=QS[V.q.q],tr=!amSpy?LOCS[V.loc][2][V.q.q]:-9;
     help=`<b>${NN(V.q.by)}</b>: “${q[1]}”`;
     ctl=`<div class="ansg n${q[2].length+1}">${q[2].map((t,i)=>`<button data-a="ans" data-v="${i}" class="${CFG.help!==false&&i===tr?'tru':''}">${t}${CFG.help!==false&&i===tr?'<small>이 장소 기준</small>':''}</button>`).join('')}<button class="vg" data-a="ans" data-v="-1">애매하게<small>정보를 숨김</small></button></div>`}
+  else if(myAsk&&V.opts.free&&pick==='ask'){help=UI.ptgt==null?'질문할 사람을 위에서 누르세요 (방금 질문한 사람 제외)':`<b>${NN(UI.ptgt)}</b>에게 말로 질문하고 아래를 누르세요`;ctl=`<div class="acts2"><button data-a="pickx">취소</button><button class="go" data-a="askf" ${UI.ptgt==null?'disabled':''}>❓ ${UI.ptgt==null?'질문하기':NN(UI.ptgt)+'에게 질문'}</button></div>`}
   else if(myAsk){if(pick==='ask'){help=UI.ptgt==null?'질문할 사람을 위에서 누르세요 (방금 질문한 사람 제외)':`${NN(UI.ptgt)}님에게 할 질문을 고르세요`;
       ctl=UI.ptgt==null?`<div class="acts2"><button data-a="pickx">취소</button></div>`:`<div class="qg">${QS.map((q,i)=>`<button data-a="ask" data-q="${i}">${q[1]}</button>`).join('')}</div>`}
     else{help='질문하거나, 수상한 사람을 고발하세요';ctl=`<div class="acts2">${!M.acc?'<button data-a="acc">🚨 고발</button>':''}${amSpy?'<button data-a="guess">📍 장소 맞히기</button>':''}<button class="go" data-a="askst">❓ 질문하기</button></div>`}}
@@ -1732,7 +1736,7 @@ function render(){
   const card=amSpy?`<div class="pr"><span class="ri">🕵️</span><div><b>당신은 스파이입니다</b><small>장소를 모릅니다. 대답으로 장소를 알아내 맞히거나, 끝까지 들키지 마세요.</small></div></div>`
     :`<div class="lpic">${lart(V.loc,'lbig')}<b>${LOCS[V.loc][0]}</b></div><small class="lsub">모두 이 장소에 있습니다. 스파이만 모릅니다.</small>`;
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>스파이폴</b> · ${V.n}명</span></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>스파이폴</b> · ${V.n}명${V.opts.free?' · 🗣 자유 대화':' · 📋 연습 모드'}</span></div>
    <div class="ban ${ph} ${V.accuse?'acc':''}">${ban}</div>
    <div class="pcs n${V.n>4?3:2}">${cells}</div>
    <div class="feed">${feed||'<div class="fd q">아직 질문이 없습니다</div>'}${V.qs.length>4?`<button class="more" data-a="hist">전체 기록 ${V.qs.length}개 ▸</button>`:''}</div>
@@ -1746,7 +1750,8 @@ function bindPeek(){const b=$('#rolebtn'),p=$('#peekp');if(!b||!p)return;const o
   b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);b.addEventListener('contextmenu',e=>e.preventDefault())}
 function rulesHTML(){
   return `<h4>준비</h4>모두 같은 <b>장소 카드</b>를 받지만, 한 명은 <b>스파이 카드</b>를 받습니다. 스파이는 장소를 모릅니다. 내 카드는 <b>꾹 눌러</b> 확인합니다.
-    <h4>질문</h4>차례인 사람이 한 사람을 골라 <b>정해진 질문</b> 중 하나를 묻고, 그 사람은 <b>정해진 대답</b> 중 하나를 고릅니다. 대답한 사람이 다음 질문자가 됩니다(방금 질문한 사람에게 되묻기는 안 됩니다).
+    <h4>질문</h4>차례인 사람이 한 사람을 골라 질문하고, 대답한 사람이 다음 질문자가 됩니다(방금 질문한 사람에게 되묻기는 안 됩니다).
+    <ul><li><b>🗣 자유 대화</b>(QR 방 기본): 질문과 대답을 <b>말이나 채팅</b>으로 자유롭게 합니다. 앱에서는 질문할 사람을 고르고, 대답한 사람이 <b>대답했어요</b>를 누릅니다.</li><li><b>📋 정해진 질문</b>(AI와 연습): <b>정해진 질문</b> 중 하나를 묻고 <b>정해진 대답</b> 중 하나를 고릅니다.</li></ul>
     <ul><li>대답이 너무 분명하면 스파이가 장소를 알아챕니다.</li><li><b>애매하게</b> 대답하면 정보를 숨길 수 있지만, 자주 쓰면 의심받습니다.</li><li>장소 목록을 누르면 내 화면에서만 지워 둘 수 있습니다.</li></ul>
     <h4>고발</h4>내 차례에, 또는 언제든 한 판에 한 번 <b>고발</b>할 수 있습니다. 고발된 사람을 뺀 <b>모두가 찬성</b>하면 정체를 공개합니다. 스파이면 시민 승리, 아니면 스파이 승리입니다.
     <h4>스파이의 장소 맞히기</h4>스파이는 고발 투표 중이 아니면 언제든 <b>장소 맞히기</b>를 할 수 있습니다. 맞히면 스파이 승리, 틀리면 시민 승리입니다.
@@ -1761,7 +1766,7 @@ function drawSheet(keep){
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 스파이폴 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='hist')h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📝 질문 기록</h2>${V.qs.map(r=>`<div class="hx">${qaLine(r)}</div>`).join('')||'<div class="hint">없음</div>'}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='pview'){center=true;const i=UI.sheet.d,my=V.qs.filter(r=>r.to===i);
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${NN(i)}의 대답</h2>${my.map(r=>`<div class="hx">${QS[r.q][1]} <span class="an ${r.a<0?'vg':''}">${ANS(r.q,r.a)}</span></div>`).join('')||'<div class="hint">아직 대답하지 않았습니다</div>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${NN(i)}의 대답</h2>${my.map(r=>r.q<0?`<div class="hx">🗣 ${NN(r.by)}의 질문에 말로 대답</div>`:`<div class="hx">${QS[r.q][1]} <span class="an ${r.a<0?'vg':''}">${ANS(r.q,r.a)}</span></div>`).join('')||'<div class="hint">아직 대답하지 않았습니다</div>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,me=ME===V.spy?R.spyWin:!R.spyWin;
     const why=R.how==='guess'?(R.x.right?`스파이가 장소를 맞혔습니다`:`스파이가 ${LN(R.x.l)}(으)로 잘못 맞혔습니다`)
       :R.how==='accuse'?(R.x.t===V.spy?`${NN(R.x.by)}의 고발로 스파이를 찾았습니다`:`${NN(R.x.t)}은(는) 스파이가 아니었습니다`)
@@ -1847,6 +1852,7 @@ document.addEventListener('click',e=>{
     openSheet('pview',i);break}
   case 'askst':UI.pick='ask';UI.ptgt=null;render();break;
   case 'ask':if(UI.ptgt!=null)doAct(ME,{t:'ask',p:UI.ptgt,q:+b.dataset.q});break;
+  case 'askf':if(UI.ptgt!=null)doAct(ME,{t:'ask',p:UI.ptgt,q:-1});break;
   case 'ans':doAct(ME,{t:'ans',a:+b.dataset.v});break;
   case 'acc':UI.pick='acc';UI.ptgt=null;UI.guess=false;render();break;
   case 'accgo':if(UI.ptgt!=null)doAct(ME,{t:'accuse',p:UI.ptgt});break;
@@ -1933,7 +1939,7 @@ function netBroadcast(){
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('ct-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('ct-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
 function netErr(seat,msg){const P=G&&G.players[seat];if(P&&P.pid)mpub('to/'+P.pid,{t:'err',m:msg})}
 async function hostOpen(code,name,resume){
-  NET={role:'host',code,pid:resume?resume.pid:rid(),name,mq:null,status:'연결 중…',room:resume?resume.room:{players:[{pid:null,name,host:true}],opts:{tl:CFG.tl,disc:CFG.disc||480}}};
+  NET={role:'host',code,pid:resume?resume.pid:rid(),name,mq:null,status:'연결 중…',room:resume?resume.room:{players:[{pid:null,name,host:true}],opts:{tl:CFG.tl,disc:CFG.disc||480,free:1}}};
   NET.room.players[0].pid=NET.pid;NET.room.players[0].name=name;
   G=resume&&resume.G||null;if(G){ME=Math.max(0,seatOf(NET.pid))}
   setHash();netSave();render();
@@ -1982,7 +1988,8 @@ function netStart(opts){
   if(ps.length<MINP){toast(MINP+'명 이상이어야 시작할 수 있어요. AI를 추가해 보세요!');return}
   const off=ps.filter(p=>!p.ai&&!p.host&&p.on===false);
   if(off.length){toast('연결이 끊긴 사람이 있어요: '+off.map(p=>p.name).join(', '));return}
-  opts=opts||NET.room.opts;NET.room.opts=opts;
+  opts=opts||NET.room.opts;NET.room.opts=opts;if(opts.free==null)opts.free=1;
+  if(opts.free!==0&&ps.some(p=>p.ai)){toast('자유 대화 방식에는 AI를 넣을 수 없어요. AI를 빼거나 정해진 질문 방식으로 바꿔 주세요');return}
   botT.forEach(clearTimeout);ANIM=null;UI={sheet:null,view:null};
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.lv==null?1:p.lv));
   G.players.forEach((P,i)=>P.pid=ps[i].pid);
@@ -2070,8 +2077,8 @@ function renderRoom(){
       <button class="sub" data-a="copy" style="margin-top:4px">🔗 링크 복사</button></div>`:
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 <small>${ps.length}명 · ${MINP}~${MAXP}명</small></h3>${rows}
-      ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${discRow(o.disc||480,'rdisc',!host)}${tlRow(o.tl,'rtl',!host)}</div>
+      ${host&&R.opts.free===0?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}</div>
+    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${freeRow(o.free==null?1:o.free,!host)}${discRow(o.disc||480,'rdisc',!host)}${tlRow(o.tl,'rtl',!host)}</div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
@@ -2099,6 +2106,7 @@ function netClick(a,b){
     if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rdisc':if(host){const o=NET.room.opts;o.disc=+b.dataset.s;CFG.disc=o.disc;saveCfg();render();netSave();netBroadcast()}return true;
+  case 'rfree':if(host){NET.room.opts.free=+b.dataset.v;render();netSave();netBroadcast()}return true;
   case 'rtl':if(host){NET.room.opts.tl=+b.dataset.s;CFG.tl=NET.room.opts.tl;saveCfg();render();netSave();netBroadcast()}return true;
   case 'start':if(host)netStart();return true;
   case 'restart':closeSheet();if(host)netStart(G&&G.opts);return true;
