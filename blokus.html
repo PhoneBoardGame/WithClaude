@@ -202,6 +202,8 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .bad2{color:#ff8a8a}
 .tmr{color:var(--gold);margin-left:4px}
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 b{width:18px;color:var(--gold)}
+
+.bd{position:relative}.mva{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:rgba(20,26,40,.82);color:#ffd23f;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.5)}.mva:active{background:#ffd23f;color:#111}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1636,6 +1638,10 @@ function preview(){const so=selOri();if(!so||UI.ax==null)return null;
   let ref=so.cells[0],bd=1e9;so.cells.forEach(c=>{const d=(c[0]-cx)**2+(c[1]-cy)**2;if(d<bd){bd=d;ref=c}});
   const ox=UI.ax-ref[0],oy=UI.ay-ref[1],cells=so.cells.map(([x,y])=>[x+ox,y+oy]);
   return {oi:so.oi,x:ox,y:oy,cells,ok:legal(G,ME,cells)}}
+function mvArrows(V,pv){const xs=pv.cells.map(c=>c[0]),ys=pv.cells.map(c=>c[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),S=V.S;
+  const cx=(x0+x1+1)/2,cy=(y0+y1+1)/2,cl=v=>Math.max(.5,Math.min(S-.5,v));
+  const A=[[0,-1,'▲',cx,y0-.5,y0>0],[0,1,'▼',cx,y1+1.5,y1<S-1],[-1,0,'◀',x0-.5,cy,x0>0],[1,0,'▶',x1+1.5,cy,x1<S-1]];
+  return A.filter(a=>a[5]).map(([dx,dy,t,px,py])=>`<button class="mva" data-a="mv" data-dx="${dx}" data-dy="${dy}" style="left:calc(var(--cs) * ${cl(px)});top:calc(var(--cs) * ${cl(py)})" aria-label="한 칸 옮기기">${t}</button>`).join('')}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,M=V.players[ME],watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME;
@@ -1663,7 +1669,7 @@ function render(){
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
   else if(M.done)ctl=`<div class="waitp">${M.left.length?'더 놓을 곳이 없습니다. 끝날 때까지 지켜보세요':'모든 조각을 놓았습니다! 🎉'}</div>`;
   else if(myT){if(UI.pc==null)help=CFG.help?'조각을 고르세요 · 점은 놓을 수 있는 꼭짓점입니다':'';
-    else if(!pv)help='판에서 놓을 곳을 누르세요';else help=pv.ok?'이대로 놓을까요? 다른 칸을 누르면 옮겨집니다':'<span class="bad2">여기에는 놓을 수 없습니다</span>';
+    else if(!pv)help='판에서 놓을 곳을 누르세요';else help=pv.ok?'이대로 놓을까요? 화살표로 한 칸씩, 다른 칸을 누르면 그곳으로 옮깁니다':'<span class="bad2">여기에는 놓을 수 없습니다</span>';
     ctl=`<div class="acts2"><button data-a="rot" ${UI.pc==null?'disabled':''}>🔄 돌리기</button><button data-a="flip" ${UI.pc==null?'disabled':''}>↔️ 뒤집기</button><button class="go" data-a="place" ${pv&&pv.ok?'':'disabled'}>✅ 놓기</button></div>`}
   else ctl=`<div class="waitp">${NN(cur)}의 차례입니다</div>`;
   const feed=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
@@ -1671,7 +1677,7 @@ function render(){
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>🧩 블로커스</b></span></div>
    <div class="ban ${ph}">${ban}</div>
    <div class="pls n${V.n}">${pls}</div>
-   <div class="bdw" id="mid"><div class="bd" style="--n:${V.S}">${cells}</div></div>
+   <div class="bdw" id="mid"><div class="bd" style="--n:${V.S}">${cells}${pv?mvArrows(V,pv):''}</div></div>
    <div class="feed">${feed}</div>
    <div class="mine ${myT?'my':''}"><div class="tray">${tray}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
@@ -1752,6 +1758,7 @@ document.addEventListener('click',e=>{
   case 'pc':{const pc=+b.dataset.p;if(UI.pc===pc){UI.r=((UI.r||0)+1)%4}else{UI.pc=pc;UI.r=0;UI.f=0}render();break}
   case 'rot':if(UI.pc!=null){UI.r=((UI.r||0)+1)%4;sfx('flip');render()}break;
   case 'flip':if(UI.pc!=null){UI.f=UI.f?0:1;sfx('flip');render()}break;
+  case 'mv':if(UI.ax!=null&&actor(G)===ME){UI.ax+=+b.dataset.dx;UI.ay+=+b.dataset.dy;render()}break;
   case 'cell':if(UI.pc!=null&&actor(G)===ME){UI.ax=+b.dataset.x;UI.ay=+b.dataset.y;render()}break;
   case 'place':{const pv=preview();if(pv&&pv.ok)doAct(ME,{t:'place',pc:UI.pc,o:pv.oi,x:pv.x,y:pv.y});break}
   }
