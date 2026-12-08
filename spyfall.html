@@ -136,8 +136,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fd{font-size:12px;line-height:1.35;padding:4px 8px;border-radius:9px;background:rgba(255,255,255,.06)}.fd.now{background:rgba(255,210,63,.12)}.fd.q{color:var(--mute);text-align:center;background:none}
 .an{display:inline-block;padding:0 6px;border-radius:7px;background:rgba(127,224,200,.22);font-weight:900;color:#c8fff0}.an.vg{background:rgba(255,255,255,.1);color:var(--mute)}.an.q{background:none}
 .more{align-self:center;border:0;background:none;color:var(--mute);font:inherit;font-size:11.5px;font-weight:800;padding:2px 6px}
-.locs{flex:0 0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:2px 8px 6px}
-.lc{height:27px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:11px;font-weight:800;display:flex;align-items:center;gap:3px;padding:0 4px;white-space:nowrap;overflow:hidden;min-width:0}
+.locs{flex:0 0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:3px;padding:2px 8px 6px}
+.lc{min-height:62px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-size:11.5px;line-height:1.15;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;padding:4px 2px;text-align:center;word-break:keep-all;overflow-wrap:normal;overflow:hidden;min-width:0}
+.lc .ln{display:block;max-width:100%}.lc.f5{font-size:10.5px}.lc.f6{font-size:9.5px;letter-spacing:-.3px}
 .lc i{font-style:normal;font-size:13px;flex:none}
 .lc.x{opacity:.3;text-decoration:line-through}
 .lc.here{border-color:rgba(127,224,200,.7);background:rgba(127,224,200,.16)}
@@ -157,12 +158,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rvbox{display:flex;gap:8px;margin:10px 0}.rvbox div{flex:1;padding:10px;border-radius:12px;background:rgba(255,255,255,.08);display:flex;flex-direction:column;gap:2px}.rvbox small{color:var(--mute);font-size:11.5px}.rvbox b{font-size:16px}
 .hx{font-size:12.5px;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.06);margin-bottom:3px;line-height:1.4}
 
-.lc .li{width:22px;height:16px;border-radius:4px;flex:none}
+.lc .li{width:44px;height:29px;border-radius:6px;flex:none}
 .lc.x .li{filter:grayscale(1)}
 .lpic{position:relative;border-radius:12px;overflow:hidden}.lpic .lbig{display:block;width:100%;height:150px}
 .lpic b{position:absolute;left:10px;bottom:8px;font-size:20px;color:#fff;text-shadow:0 1px 3px #000,0 0 8px rgba(0,0,0,.7)}
 .lsub{display:block;margin-top:6px;font-size:12px;color:var(--mute)}
 .rvbox .lmid{width:100%;height:56px;border-radius:8px;margin:2px 0}
+@media (max-height:720px){.lc{min-height:50px;padding:3px 2px;gap:2px}.lc .li{width:34px;height:22px}}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1689,6 +1691,8 @@ function locSprite(){if(!document.getElementById('locspr')){const d=document.cre
 function lart(i,cls){locSprite();return `<svg class="${cls||'lart'}" viewBox="0 0 60 40" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><use href="#loc${i}"/></svg>`}
 /* ---------- 그리기 ---------- */
 const NN=p=>p===ME?'나':esc(G.players[p].name);
+const LWB={'우주정거장':'우주<wbr>정거장','놀이공원':'놀이<wbr>공원','전통시장':'전통<wbr>시장','스터디카페':'스터디<wbr>카페','결혼식장':'결혼<wbr>식장','크루즈선':'크루즈<wbr>선','스케이트장':'스케이트<wbr>장','아쿠아리움':'아쿠아<wbr>리움'};
+const LBR=n=>LWB[n]||n;const LFS=n=>{const m=Math.max(...LBR(n).split(/ |<wbr>/).map(x=>x.length));return m>=6?'f6':m>=5?'f5':''};
 const LN=l=>`${LOCS[l][1]} ${LOCS[l][0]}`;
 const ANS=(q,a)=>a<0?'애매해요…':QS[q][2][a];
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>투표 시간</b><span>고발 투표와 마지막 투표에 쓰는 시간입니다.</span></div>
@@ -1753,7 +1757,7 @@ function render(){
   // 장소 목록 (지우기 메모는 내 휴대폰에만)
   const X=UI.cross||(UI.cross={});
   const guessMode=UI.guess&&amSpy;
-  const locs=V.pool.map(i=>[LOCS[i],i]).map(([L,i])=>`<button class="lc ${X[i]?'x':''} ${guessMode?'gs':''} ${ph==='end'&&i===V.loc?'ans':''} ${ph!=='end'&&!amSpy&&i===V.loc?'here':''} ${ph==='end'&&R.how==='guess'&&R.x.l===i&&!R.x.right?'wr':''}" data-a="loc" data-l="${i}">${lart(i,'li')}${L[0]}</button>`).join('');
+  const locs=V.pool.map(i=>[LOCS[i],i]).map(([L,i])=>`<button class="lc ${LFS(L[0])} ${X[i]?'x':''} ${guessMode?'gs':''} ${ph==='end'&&i===V.loc?'ans':''} ${ph!=='end'&&!amSpy&&i===V.loc?'here':''} ${ph==='end'&&R.how==='guess'&&R.x.l===i&&!R.x.right?'wr':''}" data-a="loc" data-l="${i}">${lart(i,'li')}<span class="ln">${LBR(L[0])}</span></button>`).join('');
   // 아래 조작
   let ctl='',help='';
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
