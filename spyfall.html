@@ -1762,7 +1762,7 @@ function render(){
       <span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${P.acc?' <i title="고발을 썼습니다">🚨</i>':''}</span>${st}${vt}</button>`}).join('');
   // 배너
   let ban='';const tl=playLeft();
-  if(ph==='look')ban=`<b>🎴 카드를 확인하세요</b><small>아래 버튼을 꾹 누르면 장소(또는 스파이)가 보입니다 · <span id="tm2">${timeLeft()}</span>초</small>`;
+  if(ph==='look')ban=`<b>🃏 카드를 확인하세요</b><small>아래 버튼을 꾹 누르면 장소(또는 스파이)가 보입니다 · <span id="tm2">${timeLeft()}</span>초</small>`;
   else if(V.accuse)ban=`<b>🚨 ${NN(V.accuse.by)}${V.accuse.by===ME?'':'님'}이 ${NN(V.accuse.t)}${V.accuse.t===ME?'':'님'}을 고발했습니다</b><small>나머지 모두 찬성하면 정체를 공개합니다 · <span id="tm">${timeLeft()}</span>초</small>`;
   else if(ph==='play')ban=`<b>🕵️ 질문 시간 <span id="tm">${fmtT(tl)}</span></b><small>${V.q?`${NN(V.q.by)} → ${NN(V.q.to)}에게 질문했습니다`:`${V.cur===ME?'내가':NN(V.cur)+'님이'} 질문할 차례입니다`}</small>`;
   else if(ph==='final')ban=`<b>🗳 시간 끝! 스파이 투표 <span id="tm">${timeLeft()}</span>초</b><small>스파이라고 생각하는 사람을 고르세요 (${V.players.filter(P=>P.fvote!=null).length}/${V.n})</small>`;
@@ -1804,7 +1804,7 @@ function render(){
    <div class="pcs n${V.n>4?3:2}">${cells}</div>
    <div class="feed">${feed||'<div class="fd q">아직 질문이 없습니다</div>'}${V.qs.length>4?`<button class="more" data-a="hist">전체 기록 ${V.qs.length}개 ▸</button>`:''}</div>
    <div class="locs ${guessMode?'gm':''}">${locs}</div>
-   <div class="mine">${ph!=='end'?`<button class="rolebtn" id="rolebtn">🎴 꾹 눌러 내 카드 보기</button>`:''}<div class="peekp" id="peekp">${card}</div>
+   <div class="mine">${ph!=='end'?`<button class="rolebtn" id="rolebtn">🃏 꾹 눌러 내 카드 보기</button>`:''}<div class="peekp" id="peekp">${card}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   bindPeek();
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
