@@ -954,6 +954,7 @@ reg('lostcities',T({result:function(){return {ranks:G.result.rank.slice()}},deta
 reg('yacht',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i]+'점'}}));
 reg('azul',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i]+'점'}}));
 reg('kingdomino',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i]+'점'},opt:function(){return G.opts&&G.opts.bonus?'보너스 규칙':''}}));
+reg('carcassonne',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i]+'점'},opt:function(){return G.opts&&G.opts.farm===0?'농부 없음':''}}));
 reg('blokus',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var v=G.result.sc[i];return (v>0?'+':'')+v+'점'}}));
 reg('scout',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].total+'점'},opt:function(){return G.opts&&G.opts.rounds===1?'1라운드':''}}));
 reg('skull',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var P=G.players[i];return (P.wins?'⭐'.repeat(P.wins):'')+(P.out?' 탈락':' 받침 '+(P.f+P.s))}}));
