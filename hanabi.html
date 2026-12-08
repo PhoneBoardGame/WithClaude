@@ -1848,7 +1848,7 @@ function render(){
   const fz=[...Array(MAX_FUSE)].map((_,k)=>`<i class="${k<G.fuse?'':'off'}"></i>`).join('');
   const left=G.endTurn!=null&&ph==='play'?G.endTurn-G.turn+1:null;
   const stat=`<div class="stat"><span class="tok" title="단서 토큰">💡${toks}</span><span class="tok fz" title="실수">💣${fz}</span><span>🂠 <b>${deckN(G)}</b>${left!=null?` · <span style="color:var(--gold)">마지막 ${left}번</span>`:''}</span></div>`;
-  const fw=`<div class="fwrow">${colsOf(G).map(c=>{const v=G.fw[c];return `<div class="fwc">${v?cardFace({c,v},{cls:v===5?'done5':''}):`<div class="hc empty" style="--cw:40px;border-color:${COL_HEX[c]}66;color:${COL_HEX[c]}"><span class="cn" style="font-size:16px">${COL_SYM[c]}</span></div>`}</div>`}).join('')}</div>`;
+  const fw=`<div class="fwrow">${colsOf(G).map(c=>{const v=G.fw[c];return `<div class="fwc">${v?cardFace({c,v},{cls:v===5?'done5':''}):`<div class="hc empty" style="border-color:${COL_HEX[c]}66;color:${COL_HEX[c]}"><span class="cn" style="font-size:16px">${COL_SYM[c]}</span></div>`}</div>`}).join('')}</div>`;
   // 다른 사람들: 내 다음 사람부터
   const ord=[...Array(G.n-1).keys()].map(k=>(ME+1+k)%G.n);
   const others=ord.map((p,k)=>{
@@ -1955,7 +1955,7 @@ function drawSheet(keep){
     const boom=G.fuse>=MAX_FUSE;
     const rev=G.players.map((P,p)=>`<div><span style="width:62px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(pname(p))}</span>${P.hand.map(c=>c&&c.c?cardFace(c):cardBack(c)).join('')}</div>`).join('');
     h=`<div class="sheet endbox"><div class="crown">${boom?'💥':'🎆'}</div><div class="sc">${score(G)}<small style="font-size:18px;color:var(--mute)"> / ${maxScore(G)}점</small></div><div class="rt">${rating(G)}</div>
-      <div class="fwrow">${colsOf(G).map(c=>G.fw[c]?cardFace({c,v:G.fw[c]}):`<div class="hc empty" style="--cw:42px;color:${COL_HEX[c]}"><span class="cn" style="font-size:16px">${COL_SYM[c]}</span></div>`).join('')}</div>
+      <div class="fwrow">${colsOf(G).map(c=>G.fw[c]?cardFace({c,v:G.fw[c]}):`<div class="hc empty" style="color:${COL_HEX[c]}"><span class="cn" style="font-size:16px">${COL_SYM[c]}</span></div>`).join('')}</div>
       <div class="reveal">${rev}</div>
       ${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}

@@ -186,7 +186,6 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .logo .em{display:flex;justify-content:center;gap:5px}.logo .em .dsv{width:34px;height:34px}
 .dsv{display:block;width:100%;height:100%}
 .dsv.mini{width:13px;height:13px;display:inline-block;vertical-align:-2px}
-.shw{flex:0 0 auto;padding:4px 8px 0}
 .sht{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:12.5px;background:rgba(255,255,255,.04);border-radius:10px;overflow:hidden}
 .sht th,.sht td{height:28px;text-align:center;border-bottom:1px solid rgba(255,255,255,.06);padding:0 2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sht th{font-size:11.5px;font-weight:900;height:27px;background:rgba(255,255,255,.06);cursor:pointer}
@@ -204,9 +203,9 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .sht td.pk{background:var(--gold)!important;color:#1a1400!important;border-radius:6px}
 .sht td.lp{animation:lp 1.2s ease-out}@keyframes lp{0%{background:rgba(255,210,63,.7)}100%{background:transparent}}
 .sht tr.sep td{border-top:1.5px solid rgba(255,255,255,.14)}
-.sht tr.usub td{font-size:11.5px;color:#c9d2f0;background:rgba(255,255,255,.03);height:22px}.sht tr.usub em{display:block;font-style:normal;color:var(--gold);font-size:9.5px;line-height:1}
+.sht tr.usub td{font-size:11.5px;color:#c9d2f0;background:rgba(255,255,255,.03);height:24px}.sht tr.usub td.ok{color:var(--gold)}
 .sht tr.tot td{font-size:15px;color:var(--gold);background:rgba(255,210,63,.07);border-bottom:0;height:28px}
-.feed{flex:1 1 auto;min-height:0;position:relative}
+.feed{flex:0 0 auto;min-height:0;position:relative}
 .dice{display:flex;justify-content:center;gap:8px;padding:8px 6px 2px}
 .dc{position:relative;width:min(17vw,62px);height:min(17vw,62px);padding:0;border:0;background:none;transition:transform .15s}
 .dc.held{transform:translateY(-6px)}.dc.held .dsv rect{stroke:var(--gold);stroke-width:7}
@@ -219,6 +218,32 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 b{width:18px;color:var(--gold)}
 .pvl{display:flex;flex-direction:column;gap:4px;margin:8px 0;max-height:52vh;overflow:auto}.pvl>div{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border-radius:8px;padding:5px 8px;font-size:13px}
 .pvl .pd{display:flex;gap:2px}.pvl .pd .dsv.mini{width:16px;height:16px}.pvl span:nth-child(2){flex:1}.pvl b{color:var(--gold)}
+
+.tots{flex:0 0 auto;display:grid;gap:4px;padding:0 8px;grid-template-columns:repeat(var(--tn,2),1fr)}.tots.n1{--tn:1}.tots.n2{--tn:2}.tots.n3{--tn:3}.tots.n4{--tn:4}
+.tt{min-width:0;display:flex;flex-direction:column;align-items:center;padding:4px 4px 3px;border-radius:10px;border:1.5px solid rgba(200,210,255,.14);background:rgba(255,255,255,.07);cursor:pointer}
+.tt .nm{font-size:11px;font-weight:900;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tt .nm i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:3px}
+.tt b{font-size:18px;color:var(--gold);line-height:1.1}.tt small{font-size:10px;color:var(--mute);font-weight:800}
+.tt.me{border-color:rgba(130,200,255,.5)}.tt.cur{border-color:var(--gold);box-shadow:0 0 8px rgba(255,210,63,.35)}
+.midw{position:relative;flex:1 1 auto;min-height:0;display:flex;margin:6px 8px 0}
+.trayw{position:relative;flex:1;display:flex;min-height:0;z-index:1}
+#tray{position:relative;flex:1;border-radius:16px;overflow:hidden;perspective:900px;background:radial-gradient(120% 90% at 50% 40%,#22895a,#0f4d30 70%,#0a3a24);border:6px solid #6b4423;box-shadow:inset 0 0 22px rgba(0,0,0,.55),0 4px 14px rgba(0,0,0,.4)}
+#tray::before{content:"";position:absolute;inset:8px;border:1.5px solid rgba(255,230,150,.18);border-radius:10px;pointer-events:none}
+#tray .th{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:rgba(255,255,255,.75);font-size:13px;font-weight:800;pointer-events:none}
+#tray .th b{font-size:30px}#tray.go{cursor:pointer}#tray.go .th{animation:pul 1.4s ease-in-out infinite}@keyframes pul{50%{opacity:.5}}
+.dz{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none;transition:opacity .3s}
+.dz.tap{pointer-events:auto;cursor:pointer}
+.dz .cube{position:absolute;inset:0;transform-style:preserve-3d}
+.dz .fc{position:absolute;inset:0;border-radius:19%;backface-visibility:hidden;background:#fbfbf7;box-shadow:inset 0 0 0 1px rgba(0,0,0,.18),inset 0 -3px 5px rgba(0,0,0,.18)}
+.dz .fc svg{width:100%;height:100%;display:block}
+.dz.gone{opacity:0;pointer-events:none}
+.dsh{position:absolute;left:0;top:0;border-radius:30%;background:rgba(0,0,0,.45);filter:blur(3px);pointer-events:none}
+.shp{position:absolute;inset:0;z-index:10;overflow:auto;border-radius:14px;background:#0e121e;box-shadow:0 0 0 1.5px rgba(255,255,255,.12),0 6px 20px rgba(0,0,0,.5)}
+.shp .sht{border-radius:0}
+.shx{border:0;background:rgba(255,255,255,.1);color:#fff;border-radius:7px;font-size:11px;font-weight:900;padding:3px 8px}
+.shb{flex:0 0 50px!important}.shb.on{background:rgba(255,210,63,.2)!important;border-color:var(--gold)!important}
+.dc .q{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:20%;background:#fbfbf7;color:#999;font-size:24px;font-weight:900}
+.rg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}.rg2>div{display:flex;flex-direction:column;gap:4px}
+.rg2>div>div{background:rgba(255,255,255,.06);border-radius:8px;padding:5px 7px}.rg2 b{display:block;font-size:13px}.rg2 small{display:block;font-size:11px;color:var(--mute);line-height:1.35}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1497,13 +1522,13 @@ function act(G,p,a){const P=G.players[p],now=Date.now();
   if(a.t==='roll'){if(G.rolls>=3)return '이번 차례에는 더 굴릴 수 없습니다';
     const h=G.rolls===0?[false,false,false,false,false]:(a.hold||[]).slice(0,5).map(Boolean);while(h.length<5)h.push(false);
     if(h.every(Boolean))return '굴릴 주사위가 없습니다';
-    G.hold=h;G.dice=G.dice.map((v,i)=>h[i]?v:die());G.rolls++;addLog(G,{k:'roll',p,d:G.dice.slice(),h:h.slice(),r:G.rolls});return true}
+    G.hold=h;G.dice=G.dice.map((v,i)=>h[i]?v:die());G.rolls++;G.seed=1+Math.floor(Math.random()*2e9);addLog(G,{k:'roll',p,d:G.dice.slice(),h:h.slice(),r:G.rolls,seed:G.seed});return true}
   if(a.t==='pick'){const k=a.c|0;if(G.rolls<1)return '먼저 주사위를 굴리세요';if(!(k>=0&&k<NCAT)||P.sc[k]!=null)return '이미 적은 칸입니다';
     const v=catScore(G.dice,k),hadB=hasBonus(P);P.sc[k]=v;addLog(G,{k:'pick',p,c:k,v,d:G.dice.slice()});
     if(!hadB&&hasBonus(P))addLog(G,{k:'bonus',p});
     nextTurn(G,now);return true}
   return '할 수 없는 행동입니다'}
-function nextTurn(G,now){G.rolls=0;G.hold=[false,false,false,false,false];
+function nextTurn(G,now){G.rolls=0;G.seed=0;G.hold=[false,false,false,false,false];
   G.cur=(G.cur+1)%G.n;if(G.cur===G.first){G.round++;if(G.round>NCAT){finish(G);return}addLog(G,{k:'round',r:G.round})}
   setDL(G,now)}
 function finish(G){G.phase='end';G.deadline=0;
@@ -1575,8 +1600,10 @@ function tone(f,t,d,o){o=o||{};const c=ac();if(!c)return;const g=c.createGain(),
 function noise(t,d,f,vol){const c=ac();const b=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2);
   const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.frequency.value=f;g.gain.value=vol;s.buffer=b;s.connect(bp);bp.connect(g);g.connect(c.destination);s.start(t)}
 const mf=m=>440*Math.pow(2,(m-69)/12);
-function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')return;const t=c.currentTime+.01;
+function sfx(n,arg){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')return;const t=c.currentTime+.01;
   if(n==='tap')noise(t,.03,2600,.22);
+  else if(n==='clack')noise(t,.025,1800+Math.random()*1500,Math.min(.5,.12+(arg||0)));
+  else if(n==='shake'){for(let k=0;k<7;k++)noise(t+k*.045,.03,2200+Math.random()*900,.18)}
   else if(n==='dice'){for(let k=0;k<7;k++)noise(t+k*.055+Math.random()*.02,.035,2200+Math.random()*1500,.3)}
   else if(n==='flip')noise(t,.06,1600,.35);
   else if(n==='gem'){[88,93].forEach((m,k)=>tone(mf(m),t+k*.06,.18,{vol:.05,type:'sine'}))}
@@ -1632,9 +1659,10 @@ function _renderSetup(){
   <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🎲 게임 시작'}</button>${CPY}</div>`;
 }
 function rulesHTML(){
-  return `<h4>차례</h4>주사위 <b>5개</b>를 굴립니다. 남기고 싶은 주사위를 눌러 <b>고정</b>하고 나머지를 다시 굴릴 수 있으며, 한 차례에 <b>최대 3번</b> 굴립니다. 그다음 빈 족보 칸 <b>1개</b>를 골라 점수를 적습니다. 맞지 않는 칸에 적으면 0점입니다.
-    <h4>족보</h4>${CATN.map((n,k)=>`<b>${n}</b>: ${CATS[k]}`).join(' · ')}
-    <h4>보너스</h4>에이스~식스(1~6) 점수의 합이 <b>63점 이상</b>이면 <b>+35점</b>을 받습니다. 각 눈이 3개씩이면 딱 63점입니다.
+  const cell=k=>`<div><b>${CATN[k]}</b><small>${CATS[k]}</small></div>`;
+  return `<h4>차례</h4>주사위 <b>5개</b>를 굴립니다. 남기고 싶은 주사위를 눌러 <b>고정</b>하면 나머지만 다시 굴리며, 한 차례에 <b>최대 3번</b> 굴립니다. 그다음 빈 족보 칸 <b>1개</b>를 골라 점수를 적습니다. 맞지 않는 칸에 적으면 0점입니다.
+    <h4>족보</h4><div class="rg2"><div>${[0,1,2,3,4,5].map(cell).join('')}</div><div>${[6,7,8,9,10,11].map(cell).join('')}</div></div>
+    <h4>보너스 35</h4>에이스~식스 점수의 합이 <b>63점 이상</b>이면 <b>+35점</b>을 받습니다. 각 눈이 3개씩이면 딱 63점입니다.
     <h4>끝</h4>12칸을 모두 채우면(12라운드) 끝나고, 총점이 가장 높은 사람이 승리합니다.`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
@@ -1644,44 +1672,49 @@ function logText(e){switch(e.k){
   case 'round':return `🎲 ${e.r}라운드`;
   }return ''}
 function timeLeft(){return G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):0}
-function diceHTML(V,myT){const R=UI.rollA,canHold=myT&&V.rolls>0&&V.rolls<3;
-  return V.dice.map((v,i)=>{const held=myT?!!(UI.hold&&UI.hold[i]):!!V.hold[i]&&V.rolls>0,spin=R&&!R.h[i];
-    return `<button class="dc ${held?'held':''} ${spin?'spin':''} ${V.rolls===0&&!R?'blank':''}" ${canHold&&!R?`data-a="hold" data-i="${i}"`:''}>${dieSVG(spin?R.f[i]:v)}${held?'<i>고정</i>':''}</button>`}).join('')}
-function render(){
-  if(!G){if(NET)renderRoom();else renderSetup();return}
-  const V=G,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME&&!ANIM;
-  if(!myT){UI.pk=null}
-  const hk=V.cur+':'+V.round;if(!UI.hold||UI.holdK!==hk||V.rolls===0){UI.hold=[false,false,false,false,false];UI.holdK=hk}
-  const canPick=myT&&V.rolls>0;
-  const cols=V.players.map((P,j)=>`<th class="${cur===j?'cur':''} ${j===ME?'me':''}" data-a="pview" data-i="${j}"><span style="color:${PC[j]}">●</span>${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</th>`).join('');
+function slotsHTML(V){const my=V.cur===ME&&!(NET&&NET.watch)&&V.phase==='play',R=UI.rollA,canHold=my&&V.rolls>0&&V.rolls<3&&!ANIM;
+  return V.dice.map((v,i)=>{const spin=R&&!R.h[i],held=my?!!(UI.hold&&UI.hold[i]):false,blank=V.rolls===0&&!R;
+    return `<button class="dc ${held?'held':''} ${spin?'spin':''} ${blank?'blank':''}" ${canHold?`data-a="hold" data-i="${i}"`:''}>${spin?'<span class="q">?</span>':dieSVG(blank?1:v)}${held?'<i>고정</i>':''}</button>`}).join('')}
+function sheetHTML(V){const cur=actor(V),canPick=cur===ME&&!(NET&&NET.watch)&&V.rolls>0&&!ANIM;
+  const cols=V.players.map((P,j)=>`<th class="${cur===j?'cur':''} ${j===ME?'me':''}" data-a="pview" data-i="${j}"><span style="color:${PC[j]}">●</span>${j===ME?'나':esc(P.name)}</th>`).join('');
   const row=k=>`<tr class="${k===6?'sep':''}"><td class="cn">${k<6?dieSVG(k+1,'mini'):''}<span>${CATN[k]}</span></td>${V.players.map((P,j)=>{const v=P.sc[k];
       if(v!=null)return `<td class="${cur===j?'cur':''} ${UI.lp&&UI.lp.p===j&&UI.lp.c===k?'lp':''}">${v}</td>`;
       if(j===cur&&V.rolls>0&&!ANIM){const pv=catScore(V.dice,k);return `<td class="cur pot ${pv?'':'z'} ${UI.pk===k&&j===ME?'pk':''}" ${canPick&&j===ME?`data-a="pk" data-c="${k}"`:''}>${pv}</td>`}
       return `<td class="${cur===j?'cur':''}"></td>`}).join('')}</tr>`;
-  const sub=`<tr class="usub"><td class="cn"><span>1~6 합 <small>/63</small></span></td>${V.players.map((P,j)=>`<td class="${cur===j?'cur':''}">${upperSum(P)}${hasBonus(P)?'<em>+35</em>':''}</td>`).join('')}</tr>`;
+  const bon=`<tr class="usub"><td class="cn"><span>보너스 35</span></td>${V.players.map((P,j)=>`<td class="${cur===j?'cur':''} ${hasBonus(P)?'ok':''}">${hasBonus(P)?'+35':upperSum(P)+'/63'}</td>`).join('')}</tr>`;
   const tot=`<tr class="tot"><td class="cn"><span>총점</span></td>${V.players.map((P,j)=>`<td class="${cur===j?'cur':''}">${totalOf(P)}</td>`).join('')}</tr>`;
-  let rows='';for(let k=0;k<6;k++)rows+=row(k);rows+=sub;for(let k=6;k<12;k++)rows+=row(k);rows+=tot;
+  let rows='';for(let k=0;k<6;k++)rows+=row(k);rows+=bon;for(let k=6;k<12;k++)rows+=row(k);rows+=tot;
+  return `<div class="shp"><table class="sht n${V.n}"><thead><tr><th class="cn"><button class="shx" data-a="shtg">접기 ▾</button></th>${cols}</tr></thead><tbody>${rows}</tbody></table></div>`}
+function render(){
+  if(!G){trayClear();if(NET)renderRoom();else renderSetup();return}
+  const V=G,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME&&!ANIM;
+  if(!myT){UI.pk=null}
+  const hk=V.cur+':'+V.round;if(!UI.hold||UI.holdK!==hk||V.rolls===0){UI.hold=[false,false,false,false,false];UI.holdK=hk}
+  if(myT&&V.rolls===3&&UI.autoK!==hk){UI.autoK=hk;UI.shOpen=true}
+  const tots=V.players.map((P,j)=>`<div class="tt ${cur===j?'cur':''} ${j===ME?'me':''}" data-a="pview" data-i="${j}"><span class="nm"><i style="background:${PC[j]}"></i>${j===ME?'나':esc(P.name)}</span><b>${totalOf(P)}</b><small>${hasBonus(P)?'보너스 +35':upperSum(P)+'/63'}</small></div>`).join('');
   let ban='',tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
   if(ph==='play')ban=`<b>${cur===ME&&!watch?'<span class="hot">내 차례</span>':NN(cur)+'의 차례'}${tm}</b><small>${Math.min(V.round,12)}/12라운드 · 굴림 ${V.rolls}/3</small>`;
   else ban=`<b>🏆 ${V.result.ord.filter(p=>V.result.rank[p]===1).map(NN).join(', ')} 승리!</b><small>${V.result.sc[V.result.ord[0]]}점</small>`;
-  let help='',ctl='';
-  if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
-  else if(watch)ctl=`<div class="waitp">관전 중</div>`;
+  let help='',ctl='';const shB=`<button class="shb ${UI.shOpen?'on':''}" data-a="shtg">📋</button>`;
+  if(ph==='end')ctl=`<div class="acts2">${shB}<button class="go" data-a="showend">🏁 결과 보기</button></div>`;
+  else if(watch)ctl=`<div class="acts2">${shB}<div class="waitp">관전 중</div></div>`;
   else if(myT){
-    if(V.rolls===0)help=CFG.help?'주사위를 굴리세요':'';
+    if(V.rolls===0)help=CFG.help?'판을 누르거나 굴리기를 누르세요':'';
     else if(UI.pk!=null)help=`<b>${CATN[UI.pk]}</b>에 <b>${catScore(V.dice,UI.pk)}점</b>을 적을까요?`;
-    else help=CFG.help?(V.rolls<3?'남길 주사위를 눌러 고정하거나, 표에서 적을 칸을 고르세요':'표에서 적을 칸을 고르세요'):'';
+    else help=CFG.help?(V.rolls<3?'남길 주사위를 눌러 고정하거나, 📋 점수판에서 적을 칸을 고르세요':'📋 점수판에서 적을 칸을 고르세요'):'';
     const nh=UI.hold.filter(Boolean).length;
-    ctl=`<div class="acts2"><button data-a="roll" ${V.rolls>=3||nh===5?'disabled':''}>🎲 ${V.rolls===0?'굴리기':'다시 굴리기'} <small>${3-V.rolls}</small></button><button class="go" data-a="pick" ${UI.pk!=null?'':'disabled'}>✅ 적기</button></div>`}
-  else ctl=`<div class="waitp">${NN(cur)}의 차례입니다</div>`;
+    ctl=`<div class="acts2">${shB}<button data-a="roll" ${V.rolls>=3||nh===5?'disabled':''}>🎲 ${V.rolls===0?'굴리기':'다시 굴리기'} <small>${3-V.rolls}</small></button><button class="go" data-a="pick" ${UI.pk!=null?'':'disabled'}>✅ 적기</button></div>`}
+  else ctl=`<div class="acts2">${shB}<div class="waitp">${NN(cur)}의 차례입니다</div></div>`;
   const feed=V.log.filter(e=>logText(e)&&e.k!=='round').slice(-1).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>🎲 요트 다이스</b></span></div>
    <div class="ban ${ph}">${ban}</div>
-   <div class="shw"><table class="sht n${V.n}"><thead><tr><th class="cn"></th>${cols}</tr></thead><tbody>${rows}</tbody></table></div>
-   <div class="feed" id="mid">${feed}</div>
-   <div class="mine ${myT?'my':''}"><div class="dice" id="dice">${diceHTML(V,cur===ME&&!watch)}</div>
+   <div class="tots n${V.n}">${tots}</div>
+   <div class="midw" id="mid"><div class="trayw" id="traySlot"></div>${UI.shOpen?sheetHTML(V):''}</div>
+   <div class="feed">${feed}</div>
+   <div class="mine ${myT?'my':''}"><div class="dice" id="dice">${slotsHTML(V)}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
+  $('#traySlot').appendChild(trayEl());traySync();
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
 }
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
@@ -1719,20 +1752,131 @@ function evText(e){
     case 'round':return [`🎲 ${e.r}라운드`,'',600,null];
     case 'end':return [`🏁 게임 끝!`,'gold',1000,'fanfare'];
   }return null}
-function rollAnim(e,done){const ms=650*F();UI.rollA={h:e.h,f:[1,2,3,4,5]};
-  const iv=setInterval(()=>{UI.rollA.f=UI.rollA.f.map(()=>1+Math.floor(Math.random()*6));const el=$('#dice');if(el)el.innerHTML=diceHTML(G,G.cur===ME&&!(NET&&NET.watch))},70);
-  render();setTimeout(()=>{clearInterval(iv);UI.rollA=null;if(e.p===ME){UI.hold=e.h.slice();UI.holdK=G.cur+':'+G.round}render();done()},ms)}
+function rollAnim(e,done){UI.rollA={h:e.h};render();
+  const idx=[0,1,2,3,4].filter(i=>!e.h[i]);
+  trayThrow(idx,e.d,e.seed,true,()=>{UI.rollA=null;if(e.p===ME){UI.hold=e.h.slice();UI.holdK=G.cur+':'+G.round}render();done()})}
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};
   render();step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
   const t=evText(e);
-  if(e.k==='roll'){sfx('dice');rollAnim(e,()=>setTimeout(step,80));return}
+  if(e.k==='roll'){UI.shOpen=false;rollAnim(e,()=>setTimeout(step,120));return}
   if(e.k==='pick'){UI.lp={p:e.p,c:e.c}}
   if(t){if(t[3])sfx(t[3]);render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,60)}else setTimeout(step,0)}
 function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');setTimeout(()=>sfx('win'),G.n*250)}},600)}
   if(actor(G)===ME&&!(NET&&NET.watch)){vib(50)}schedule()}
 function resetSel(){UI.pk=null}
+/* ---------- 주사위 판 (라스베가스와 같은 3D 굴림) ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const mmul=(A,B)=>{const C=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return C};
+function rotM(ax,ay,az,th){const c=Math.cos(th),s=Math.sin(th),t=1-c;return [t*ax*ax+c,t*ax*ay-s*az,t*ax*az+s*ay, t*ax*ay+s*az,t*ay*ay+c,t*ay*az-s*ax, t*ax*az-s*ay,t*ay*az+s*ax,t*az*az+c]}
+function randRot(r){let x=r()*2-1,y=r()*2-1,z=r()*2-1;const l=Math.hypot(x,y,z)||1;return rotM(x/l,y/l,z/l,r()*Math.PI*2)}
+/* 내 좌표계: x 오른쪽, y 아래, z 화면 안쪽(오른손) → 위(높이) = -z */
+const UP=[0,0,-1];
+function topLocal(R){return [R[2]*UP[2],R[5]*UP[2],R[8]*UP[2]]} // Rᵀ·up
+/* 면: css 변환과 그 면의 바깥 방향(내 좌표계) */
+const FACES=[['translateZ',[0,0,-1]],['rotateY(180deg) translateZ',[0,0,1]],['rotateY(90deg) translateZ',null],['rotateY(-90deg) translateZ',null],['rotateX(90deg) translateZ',null],['rotateX(-90deg) translateZ',null]];
+let FACEN=null;
+function faceNormals(){
+  if(FACEN)return FACEN;
+  FACEN=FACES.map(([tf])=>{try{const m=new DOMMatrix(tf.replace('translateZ','').trim()||'none');const p=m.transformPoint(new DOMPoint(0,0,1,0));return [Math.round(p.x),Math.round(p.y),-Math.round(p.z)]}catch(e){return null}});
+  if(FACEN.some(n=>!n))FACEN=[[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,-1,0],[0,1,0]];
+  return FACEN;
+}
+var PW_A=.05,PW_B=.8,TOPE=.95;
+function simRoll(n,W,H,s,seed){
+  const R=mulberry(seed),rad=s*.62,g=1500,D=[],frames=[],hits=[];
+  for(let i=0;i<n;i++){
+    const x=W*(.2+.6*R()),y=H-s*(.7+R()*.6),pw=PW_A+R()*PW_B;
+    D.push({x,y,h:s*(2+R()*2.5),vx:(R()-.55)*W*1.4*pw,vy:-H*pw,vh:s*(5+R()*9),R:randRot(R),w:[(R()-.5)*30,(R()-.5)*30,(R()-.5)*30],inb:true,st:0})}
+  const dt=1/60;
+  for(let f=0;f<420;f++){
+    let all=true;
+    D.forEach(d=>{
+      if(d.st===2)return;all=false;
+      d.vh-=g*dt;d.h+=d.vh*dt;
+      if(d.h<=0){d.h=0;if(d.vh<-110){hits.push([f,Math.min(1,-d.vh/700)]);d.vh=-d.vh*.38;d.w=d.w.map(v=>v*.6+(R()-.5)*18);d.vx+=(R()-.5)*40;d.vy+=(R()-.5)*40}else d.vh=0}
+      d.x+=d.vx*dt;d.y+=d.vy*dt;
+      if(d.y<H-rad)d.inb=true;
+      const sp=Math.hypot(d.vx,d.vy);
+      if(d.x<rad){d.x=rad;d.vx=Math.abs(d.vx)*.55;hits.push([f,sp/1600])}
+      if(d.x>W-rad){d.x=W-rad;d.vx=-Math.abs(d.vx)*.55;hits.push([f,sp/1600])}
+      if(d.y<rad){d.y=rad;d.vy=Math.abs(d.vy)*TOPE;hits.push([f,sp/1600])}
+      if(d.inb&&d.y>H-rad){d.y=H-rad;d.vy=-Math.abs(d.vy)*.55;hits.push([f,sp/1600])}
+      if(d.h>.5){const m=Math.hypot(d.w[0],d.w[1],d.w[2]);if(m>1e-4)d.R=mmul(rotM(d.w[0]/m,d.w[1]/m,d.w[2]/m,m*dt),d.R)}
+      else if(d.st===0){
+        const v=Math.hypot(d.vx,d.vy);
+        if(v>1e-3){d.R=mmul(rotM(d.vy/v,-d.vx/v,0,v*dt/(s*.5)),d.R)}
+        const k=Math.exp(-3.4*dt),dec=Math.max(0,v-260*dt)/(v||1);d.vx*=k*dec;d.vy*=k*dec;
+        if(v<70)d.st=1;
+      }
+      if(d.st===1){
+        d.vx*=.8;d.vy*=.8;
+        const L=topLocal(d.R);let bi=0;for(let i=1;i<3;i++)if(Math.abs(L[i])>Math.abs(L[bi]))bi=i;
+        const e=[0,0,0];e[bi]=Math.sign(L[bi]);
+        const wv=[d.R[0]*e[0]+d.R[1]*e[1]+d.R[2]*e[2],d.R[3]*e[0]+d.R[4]*e[1]+d.R[5]*e[2],d.R[6]*e[0]+d.R[7]*e[1]+d.R[8]*e[2]];
+        const ax=[wv[1]*UP[2]-wv[2]*UP[1],wv[2]*UP[0]-wv[0]*UP[2],wv[0]*UP[1]-wv[1]*UP[0]],sn=Math.hypot(...ax),cs=wv[0]*UP[0]+wv[1]*UP[1]+wv[2]*UP[2],ang=Math.atan2(sn,cs);
+        if(ang<.004){if(sn>1e-9)d.R=mmul(rotM(ax[0]/sn,ax[1]/sn,ax[2]/sn,ang),d.R);d.st=2;d.top=e}
+        else d.R=mmul(rotM(ax[0]/sn,ax[1]/sn,ax[2]/sn,Math.min(ang,ang*.22+.03)),d.R);
+      }
+    });
+    for(let it=0;it<2;it++)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=D[i],b=D[j];if(Math.abs(a.h-b.h)>s)continue;let dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);const md=s*1.3;
+      if(dd<md){if(dd<1e-6){dx=1;dy=0;dd=1}const nx=dx/dd,ny=dy/dd,ov=(md-dd)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const imp=-rv*.75;a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;if(imp>60)hits.push([f,imp/1400]);
+          if(a.st===1&&imp>40)a.st=0;if(b.st===1&&imp>40)b.st=0}}}
+    frames.push(D.map(d=>[d.x,d.y,d.h,d.R.slice()]));
+    if(all)break;
+  }
+  D.forEach(d=>{if(d.st!==2){const L=topLocal(d.R);let bi=0;for(let i=1;i<3;i++)if(Math.abs(L[i])>Math.abs(L[bi]))bi=i;d.top=[0,0,0];d.top[bi]=Math.sign(L[bi])}});
+  return {frames,tops:D.map(d=>d.top),hits};
+}
+const PAIRS=[[1,6],[2,5],[3,4]];
+function labelFaces(top,v){ // 면 6개의 숫자: 위를 향한 면 = v, 반대면 = 7-v
+  const N=faceNormals(),lab=new Array(6);
+  const ti=N.findIndex(n=>n[0]===top[0]&&n[1]===top[1]&&n[2]===top[2]),oi=N.findIndex(n=>n[0]===-top[0]&&n[1]===-top[1]&&n[2]===-top[2]);
+  lab[ti]=v;lab[oi]=7-v;const rest=PAIRS.filter(p=>p[0]!==v&&p[1]!==v);let used=[ti,oi];
+  rest.forEach(p=>{const a=[0,1,2,3,4,5].find(i=>!used.includes(i));const b=N.findIndex(n=>n[0]===-N[a][0]&&n[1]===-N[a][1]&&n[2]===-N[a][2]);lab[a]=p[0];lab[b]=p[1];used.push(a,b)});
+  return lab;
+}
+const TRAY={el:null,key:null,dice:[],raf:0,busy:false,idx:[]};
+function trayEl(){if(!TRAY.el){const t=document.createElement('div');t.id='tray';t.dataset.a='traytap';TRAY.el=t}return TRAY.el}
+function cssMat(R){const S=[1,1,-1],M=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i*3+j]=S[i]*R[i*3+j]*S[j];
+  return `matrix3d(${M[0]},${M[3]},${M[6]},0,${M[1]},${M[4]},${M[7]},0,${M[2]},${M[5]},${M[8]},0,0,0,0,1)`}
+function trayClear(){cancelAnimationFrame(TRAY.raf);TRAY.busy=false;TRAY.key=null;TRAY.dice=[];TRAY.idx=[];const t=trayEl();t.querySelectorAll('.dz,.dsh').forEach(e=>e.remove())}
+function faceSVG(v){return `<svg viewBox="0 0 100 100">${PIP[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="9.5" fill="${v===1?'#d62839':'#1d1d26'}"/>`).join('')}</svg>`}
+function trayThrow(idx,vals,seed,animate,done){
+  const t=trayEl();trayClear();TRAY.key=seed;TRAY.idx=idx.slice();
+  const W=t.clientWidth||300,H=t.clientHeight||300,n=idx.length;if(!n){done&&done();return}
+  const s=Math.round(Math.max(26,Math.min(48,W/6.2,Math.sqrt(W*H/n)/2.6)));
+  const m=Math.round(s*.45),sim=simRoll(n,W-2*m,H-2*m,s,seed);
+  TRAY.dice=idx.map((di,i)=>{const v=vals[di],lab=labelFaces(sim.tops[i],v);
+    const z=document.createElement('div');z.className='dz';z.style.width=z.style.height=s+'px';z.dataset.i=di;
+    z.innerHTML=`<div class="cube">${FACES.map(([tf],k)=>`<div class="fc" style="transform:${tf}(${s/2}px)">${faceSVG(lab[k])}</div>`).join('')}</div>`;
+    const sh=document.createElement('div');sh.className='dsh';sh.style.width=sh.style.height=s+'px';
+    t.appendChild(sh);t.appendChild(z);return {z,sh,i:di,cube:z.firstChild}});
+  const place=fr=>{fr.forEach(([x,y,h,R],i)=>{const D=TRAY.dice[i];if(!D)return;
+    D.z.style.transform=`translate3d(${x+m-s/2}px,${y+m-s/2}px,${h+s/2}px)`;D.cube.style.transform=cssMat(R);
+    D.sh.style.transform=`translate(${x+m-s/2+h*.25+2}px,${y+m-s/2+h*.35+3}px) scale(${Math.max(.5,1-h/(s*8))})`;D.sh.style.opacity=Math.max(.15,.55-h/(s*10))})};
+  const F=sim.frames;
+  if(!animate){place(F[F.length-1]);done&&done();return}
+  TRAY.busy=true;const t0=performance.now(),sp=window.BOT_FAST?8:1;const hits=sim.hits.slice().sort((a,b)=>a[0]-b[0]);let hi=0;
+  sfx('shake');
+  const step=now=>{const fi=Math.max(0,Math.min(F.length-1,Math.floor((now-t0)/1000*60*sp)));
+    while(hi<hits.length&&hits[hi][0]<=fi){if(hi%2===0||hits[hi][1]>.3)sfx('clack',hits[hi][1]*.4);hi++}
+    place(F[fi]);
+    if(fi<F.length-1)TRAY.raf=requestAnimationFrame(step);else{TRAY.busy=false;done&&done()}};
+  TRAY.raf=requestAnimationFrame(step);
+}
+function trayDecorate(){const my=G&&G.cur===ME&&!(NET&&NET.watch)&&G.phase==='play',canHold=my&&G.rolls>0&&G.rolls<3&&!ANIM;
+  TRAY.dice.forEach(D=>{const held=my?!!(UI.hold&&UI.hold[D.i]):false;D.z.classList.toggle('gone',held);D.sh.style.display=held?'none':'';D.z.classList.toggle('tap',canHold);D.z.dataset.a=canHold?'hold':''});
+  const t=trayEl();let h=t.querySelector('.th');const canRoll=my&&G.rolls<3&&!ANIM&&(UI.hold||[]).filter(Boolean).length<5;
+  const txt=canRoll&&!TRAY.dice.length?'<b>🎲</b>판을 눌러 굴리기':'';
+  if(!txt){if(h)h.remove()}else{if(!h){h=document.createElement('div');h.className='th';t.appendChild(h)}h.innerHTML=txt}
+  t.classList.toggle('go',canRoll)}
+function traySync(){if(!G)return;
+  if(G.rolls===0||G.phase!=='play'){if(TRAY.key!=null&&!TRAY.busy)trayClear()}
+  else if(TRAY.key!==G.seed&&!TRAY.busy&&!ANIM){const lr=[...G.log].reverse().find(e=>e.k==='roll');if(lr&&lr.seed===G.seed)trayThrow([0,1,2,3,4].filter(i=>!lr.h[i]),lr.d,lr.seed,false)}
+  trayDecorate()}
 let botT=[];
 function doAct(p,a){
   if(NET&&NET.role==='guest'){if(p!==ME)return false;netSend({t:'act',a});if(a.t!=='roll')resetSel();return true}
@@ -1771,6 +1915,8 @@ document.addEventListener('click',e=>{
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'hold':{const i=+b.dataset.i;if(actor(G)===ME&&G.rolls>0&&G.rolls<3&&!ANIM){UI.hold[i]=!UI.hold[i];sfx('flip');render()}break}
+  case 'traytap':if(actor(G)===ME&&!ANIM&&G.rolls<3&&UI.hold.filter(Boolean).length<5){UI.pk=null;doAct(ME,{t:'roll',hold:G.rolls?UI.hold.slice():[]})}break;
+  case 'shtg':UI.shOpen=!UI.shOpen;render();break;
   case 'roll':if(actor(G)===ME&&!ANIM){UI.pk=null;doAct(ME,{t:'roll',hold:G.rolls?UI.hold.slice():[]})}break;
   case 'pk':{const c=+b.dataset.c;UI.pk=UI.pk===c?null:c;render();break}
   case 'pick':if(UI.pk!=null&&actor(G)===ME)doAct(ME,{t:'pick',c:UI.pk});break;
