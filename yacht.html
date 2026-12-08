@@ -244,6 +244,8 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .dc .q{display:flex;width:100%;height:100%;align-items:center;justify-content:center;border-radius:20%;background:#fbfbf7;color:#999;font-size:24px;font-weight:900}
 .rg2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0}.rg2>div{display:flex;flex-direction:column;gap:4px}
 .rg2>div>div{background:rgba(255,255,255,.06);border-radius:8px;padding:5px 7px}.rg2 b{display:block;font-size:13px}.rg2 small{display:block;font-size:11px;color:var(--mute);line-height:1.35}
+
+.spd{position:absolute;right:10px;bottom:10px;z-index:5;border:1.5px solid rgba(255,230,150,.45);background:rgba(10,30,20,.75);color:#ffe9a8;font-weight:900;font-size:12px;border-radius:10px;padding:5px 9px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1710,7 +1712,7 @@ function render(){
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>🎲 요트 다이스</b></span></div>
    <div class="ban ${ph}">${ban}</div>
    <div class="tots n${V.n}">${tots}</div>
-   <div class="midw" id="mid"><div class="trayw" id="traySlot"></div>${UI.shOpen?sheetHTML(V):''}</div>
+   <div class="midw" id="mid"><div class="trayw" id="traySlot"></div>${UI.shOpen?sheetHTML(V):''}<button class="spd" data-a="spd" aria-label="굴리는 속도">▶ ×${CFG.spd||1}</button></div>
    <div class="feed">${feed}</div>
    <div class="mine ${myT?'my':''}"><div class="dice" id="dice">${slotsHTML(V)}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
@@ -1847,7 +1849,7 @@ function faceSVG(v){return `<svg viewBox="0 0 100 100">${PIP[v].map(([x,y])=>`<c
 function trayThrow(idx,vals,seed,animate,done){
   const t=trayEl();trayClear();TRAY.key=seed;TRAY.idx=idx.slice();
   const W=t.clientWidth||300,H=t.clientHeight||300,n=idx.length;if(!n){done&&done();return}
-  const s=Math.round(Math.max(26,Math.min(48,W/6.2,Math.sqrt(W*H/n)/2.6)));
+  const s=Math.round(Math.max(24,Math.min(40,W/7.4,Math.sqrt(W*H/n)/3)));
   const m=Math.round(s*.45),sim=simRoll(n,W-2*m,H-2*m,s,seed);
   TRAY.dice=idx.map((di,i)=>{const v=vals[di],lab=labelFaces(sim.tops[i],v);
     const z=document.createElement('div');z.className='dz';z.style.width=z.style.height=s+'px';z.dataset.i=di;
@@ -1859,7 +1861,7 @@ function trayThrow(idx,vals,seed,animate,done){
     D.sh.style.transform=`translate(${x+m-s/2+h*.25+2}px,${y+m-s/2+h*.35+3}px) scale(${Math.max(.5,1-h/(s*8))})`;D.sh.style.opacity=Math.max(.15,.55-h/(s*10))})};
   const F=sim.frames;
   if(!animate){place(F[F.length-1]);done&&done();return}
-  TRAY.busy=true;const t0=performance.now(),sp=window.BOT_FAST?8:1;const hits=sim.hits.slice().sort((a,b)=>a[0]-b[0]);let hi=0;
+  TRAY.busy=true;const t0=performance.now(),sp=window.BOT_FAST?8:(CFG.spd||1);const hits=sim.hits.slice().sort((a,b)=>a[0]-b[0]);let hi=0;
   sfx('shake');
   const step=now=>{const fi=Math.max(0,Math.min(F.length-1,Math.floor((now-t0)/1000*60*sp)));
     while(hi<hits.length&&hits[hi][0]<=fi){if(hi%2===0||hits[hi][1]>.3)sfx('clack',hits[hi][1]*.4);hi++}
@@ -1917,6 +1919,7 @@ document.addEventListener('click',e=>{
   case 'hold':{const i=+b.dataset.i;if(actor(G)===ME&&G.rolls>0&&G.rolls<3&&!ANIM){UI.hold[i]=!UI.hold[i];sfx('flip');render()}break}
   case 'traytap':if(actor(G)===ME&&!ANIM&&G.rolls<3&&UI.hold.filter(Boolean).length<5){UI.pk=null;doAct(ME,{t:'roll',hold:G.rolls?UI.hold.slice():[]})}break;
   case 'shtg':UI.shOpen=!UI.shOpen;render();break;
+  case 'spd':CFG.spd=({1:2,2:3,3:1})[CFG.spd||1];saveCfg();render();break;
   case 'roll':if(actor(G)===ME&&!ANIM){UI.pk=null;doAct(ME,{t:'roll',hold:G.rolls?UI.hold.slice():[]})}break;
   case 'pk':{const c=+b.dataset.c;UI.pk=UI.pk===c?null:c;render();break}
   case 'pick':if(UI.pk!=null&&actor(G)===ME)doAct(ME,{t:'pick',c:UI.pk});break;
