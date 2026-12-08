@@ -204,6 +204,8 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 b{width:18px;color:var(--gold)}
 
 .bd{position:relative}.mva{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #fff;background:rgba(20,26,40,.82);color:#ffd23f;font-size:13px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0;z-index:3;box-shadow:0 2px 6px rgba(0,0,0,.5)}.mva:active{background:#ffd23f;color:#111}
+
+.pl{cursor:pointer}.pvg{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}.pvp{display:flex;align-items:center;justify-content:center;min-width:46px;min-height:46px;padding:4px;border-radius:8px;background:rgba(255,255,255,.06)}.pvp.used{opacity:.28}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1657,7 +1659,7 @@ function render(){
     else if(st.has(k))sty=`box-shadow:inset 0 0 0 2px ${PC[st.get(k)]}55`;
     if(pvs.has(k))cls+=pv.ok?' pv ok':' pv no';else if(hints.has(k))cls+=' hn';
     cells+=`<button class="${cls}" style="${sty}" data-a="cell" data-x="${x}" data-y="${y}"></button>`}
-  const pls=V.players.map((P,j)=>`<div class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${P.done?'dn':''}" data-pl="${j}"><span class="sw" style="background:${PC[j]}"></span><span class="nm">${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="rs">${P.done?(P.left.length?'끝':'완주!'):remSq(P)+'칸'}</span></div>`).join('');
+  const pls=V.players.map((P,j)=>`<div class="pl ${j===ME?'me':''} ${cur===j?'cur':''} ${P.done?'dn':''}" data-pl="${j}" data-a="pview" data-i="${j}"><span class="sw" style="background:${PC[j]}"></span><span class="nm">${j===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="rs">${P.done?(P.left.length?'끝':'완주!'):remSq(P)+'칸'}</span></div>`).join('');
   let ban='',tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
   if(ph==='play')ban=`<b>${myT?'<span class="hot">내 차례</span>':NN(cur)+'의 차례'}${tm}</b><small>${M.placed===0?'첫 조각은 시작 칸을 덮어야 합니다':'내 조각과 꼭짓점끼리만 닿게 놓으세요'}</small>`;
   else ban=`<b>🏆 ${V.result.ord.filter(p=>V.result.rank[p]===1).map(NN).join(', ')} 승리!</b><small>${V.result.sc[V.result.ord[0]]}점</small>`;
@@ -1689,6 +1691,11 @@ function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 블로커스 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  else if(k==='pview'){center=true;const j=UI.sheet.d,P=V.players[j],ord=PIECES.map((_,i)=>i).sort((a,b)=>PIECES[b].length-PIECES[a].length||a-b);
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><span class="sw" style="background:${PC[j]};display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px"></span>${j===ME?'나':esc(P.name)}의 남은 조각</h2>
+      <p class="sh-sub">남은 조각 <b>${P.left.length}개</b> · <b>${remSq(P)}칸</b>${P.done?(P.left.length?' · 더 놓을 곳 없음':' · 완주!'):''} (흐린 것은 이미 놓은 조각)</p>
+      <div class="pvg">${ord.map(pc=>`<span class="pvp ${P.left.includes(pc)?'':'used'}">${miniSVG(PIECES[pc],P.left.includes(pc)?PC[j]:'#555',8)}</span>`).join('')}</div>
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'🧩'}</div>
       <h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${R.ord.filter(p=>R.rank[p]===1).map(NN).join(', ')} 승리!</h2>
@@ -1751,6 +1758,7 @@ document.addEventListener('click',e=>{
   case 'rules':openSheet('rules');break;
   case 'showend':openSheet('end');break;
   case 'sheetx':closeSheet();break;
+  case 'pview':openSheet('pview',+b.dataset.i);break;
   case 'menu':pxMenu();break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
