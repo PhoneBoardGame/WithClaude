@@ -1703,7 +1703,8 @@ function render(){
       <button class="go cf" data-a="doact" ${k!=null&&UI.sel.length===ACTC[k]?'':'disabled'}>✅</button></div>`}
   else ctl=`<div class="waitp">${NN(cur)}의 차례입니다</div>`;
   const sel=UI.sel||[],canSel=myT&&ph==='play'&&UI.ak!=null;
-  const hand=M.hand.map((g,i)=>{const si=sel.indexOf(i);const lab=UI.ak===3&&si>=0?(si<2?'A':'B'):'';return `<span class="hcw ${si>=0?'sel':''} ${V.drew===g&&i===M.hand.lastIndexOf(g)&&cur===ME&&ph==='play'?'nw':''}" ${canSel?`data-a="hc" data-i="${i}"`:''}>${card(g,'hd')}${lab?`<em>${lab}</em>`:''}</span>`}).join('');
+  const nwK=V.round+'-'+(V.deck?V.deck.length:V.dn)+'-'+V.drew;let nwOn=0;
+  const hand=M.hand.map((g,i)=>{const si=sel.indexOf(i);const lab=UI.ak===3&&si>=0?(si<2?'A':'B'):'';return `<span class="hcw ${si>=0?'sel':''} ${V.drew===g&&i===M.hand.lastIndexOf(g)&&cur===ME&&ph==='play'&&UI.nwKey!==nwK?(nwOn=1,'nw'):''}" ${canSel?`data-a="hc" data-i="${i}"`:''}>${card(g,'hd')}${lab?`<em>${lab}</em>`:''}</span>`}).join('');
   const feed=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>🌸 하나미코지</b></span></div>
@@ -1713,6 +1714,7 @@ function render(){
    ${me}
    <div class="feed">${feed}</div>
    <div class="mine ${myT?'my':''}"><div class="hand">${hand}</div><div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
+  if(nwOn)setTimeout(()=>{UI.nwKey=nwK},700);
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
 }
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
