@@ -227,6 +227,9 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 b{width:18px;color:var(--gold)}
 
 .hand .mc{flex:0 0 66px;min-width:66px;min-height:100px}.car{background:linear-gradient(#4a3420,#36240f);margin:6px 8px 2px;border-radius:10px;padding:6px!important;box-shadow:inset 0 2px 4px rgba(0,0,0,.5)}.car .slot{background:rgba(0,0,0,.25)}
+.hist{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow-y:auto;margin:4px 0 8px}.hi{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;padding:3px 6px;border-radius:8px;background:rgba(255,255,255,.05)}.hi span{flex:1}
+.hi .mc.xs{width:44px;min-width:44px;min-height:40px!important;flex:none;border-width:1.5px}.hi .mc.xs .mb{padding:2px}.hi .mc.xs .mh{display:none}.hi .mc.xs .cb{width:9px;height:9px}.hi .pcd.xs{width:44px;min-height:56px;flex:none;opacity:1;padding:2px}.hi .pcd.xs .pil{font-size:16px;margin:10px 0 2px}.hi .pcd.xs .pv{width:18px;height:18px}.hi .pcd.xs .pv b{font-size:10px}.hi .pcd.xs .cb{width:7px;height:7px}
+.hi .hc2{line-height:0}.hi .hc2 .cb{width:10px;height:10px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1721,12 +1724,14 @@ function render(){
    <div class="ban ${ph}">${ban}</div>
    <div class="pls n${V.n}">${pls}</div>
    <div class="mid" id="mid"><small class="lb">점수 카드 <em>${V.pdeck?V.pdeck.length:''}</em></small><div class="ptrow">${prow}</div>
-     <small class="lb">상인 카드 시장</small><div class="mkt">${mkt}</div></div>
-   <div class="feed">${feed}</div>
+     <div class="mkt">${mkt}</div></div>
    <div class="mine ${myT?'my':''}"><div class="car ${pv&&!pv.err?'pv':''}">${car}</div><div class="hand">${hand}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
 }
+function histOf(j){const es=G.log.filter(e=>e.p===j&&['play','buy','rest','claim'].includes(e.k)).slice(-12).reverse();
+  if(!es.length)return '<small class="lb">아직 없음</small>';
+  return es.map(e=>`<div class="hi">${e.k==='play'?`<span>▶ 냄${e.times>1?' ×'+e.times:''}</span>${e.c!=null?mcHTML(e.c,'xs'):''}`:e.k==='buy'?`<span>🛒 얻음</span>${e.c!=null?mcHTML(e.c,'xs'):''}`:e.k==='rest'?'<span>😴 쉬기</span>':`<span>🏆 점수 카드 ${e.v}점${e.coin?(e.coin==='gold'?' + 금화':' + 은화'):''}</span>${e.c!=null?`<span class="hc2">${cubes(PC_(e.c).c)}</span>`:''}`}</div>`).join('')}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function drawSheet(keep){
@@ -1736,7 +1741,7 @@ function drawSheet(keep){
   else if(k==='pview'){center=true;const j=UI.sheet.d,P=V.players[j];
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?'나':esc(P.name)} <small style="color:var(--gold);margin-left:6px">${scoreOf(P)}점</small></h2>
       <p class="sh-sub">대상 ${cubes(P.sp)||'없음'}</p><div class="pvw">${P.pts.map(id=>pcHTML(id)).join('')||'<small>점수 카드 없음</small>'}</div>
-      <p class="sh-sub">손 ${P.hand.length}장 · 낸 카드 ${P.played.length}장</p><div class="pvw mc2">${P.hand.concat(P.played).map((c,i)=>mcHTML(c,i>=P.hand.length?'used':'')).join('')}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
+      <p class="sh-sub">손 ${P.hand.length}장 · 낸 카드 ${P.played.length}장</p><div class="pvw mc2">${P.hand.concat(P.played).map((c,i)=>mcHTML(c,i>=P.hand.length?'used':'')).join('')}</div><p class="sh-sub">행동 내역 <small>(최근 순)</small></p><div class="hist">${histOf(j)}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'🐫'}</div>
       <h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${NN(R.ord[0])} 승리!</h2>
