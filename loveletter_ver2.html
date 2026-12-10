@@ -1624,7 +1624,7 @@ function act(G,p,a){const now=Date.now(),P=G.players[p];if(!P)return '잘못된 
   if(actor(G)!==p)return '지금은 내 차례가 아닙니다';const R=G.R;
   if(G.phase==='ch'){if(a.t!=='ch')return '남길 카드를 고르세요';const h=R.hands[p],k=a.keep|0;if(k<0||k>=h.length)return '없는 카드입니다';
     const keep=h[k],rest=h.filter((_,x)=>x!==k);if(rest.length===2&&a.flip)rest.reverse();R.hands[p]=[keep];R.deck.push(...rest);
-    addLog(G,{k:'ch',p,n:rest.length,sec:{to:[p],keep,rest}});return endTurn(G,now)}
+    addLog(G,{k:'ch',p,cnt:rest.length,sec:{to:[p],keep,rest}});return endTurn(G,now)}
   if(a.t!=='play')return '카드를 내세요';
   const h=R.hands[p],k=a.k|0,c=h[k];if(!c)return '없는 카드입니다';
   if(isForced(h)&&c!=='countess')return '왕이나 왕자와 함께 있으면 백작부인을 내야 합니다';
@@ -1983,7 +1983,7 @@ function rulesHTML(){const ed=G?G.opts.ed:(CFG.ed||'classic'),E=EDITIONS[ed];
     <h4>카드 (${E.label})</h4><div class="rtab">${Object.keys(E.values).sort((a,b)=>E.values[b]-E.values[a]).map(t=>`<div class="rr"><span class="mc" style="--c:${TYPES[t].color}"><b>${E.values[t]}</b>${TYPES[t].name}</span><small>×${E.counts[t]}</small><p>${DESC[t]}</p></div>`).join('')}</div>`}
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 const TN=t=>TYPES[t].name;
-function playText(e,forMe){const a=NN(e.p),t=e.tg>=0?NN(e.tg):'';let s=`<b>${a}</b> ${mini(e.c)}`;
+function playText(e,forMe,br){const a=NN(e.p),t=e.tg>=0?NN(e.tg):'';let s=`<b>${a}</b> ${mini(e.c)}`+(br?'<br>':'');
   switch(e.c){
     case 'guard':s+=e.tg<0?' 대상 없음':` → ${t} '${TN(e.g)}' 추측 ${e.hit?'<b class="hot">적중! 탈락</b>':'빗나감'}`;break;
     case 'priest':s+=e.tg<0?' 대상 없음':` → ${t}의 카드를 봄`+(forMe&&e.sec&&e.p===ME?` (${mini(e.sec.card)})`:'');break;
@@ -1997,7 +1997,7 @@ function playText(e,forMe){const a=NN(e.p),t=e.tg>=0?NN(e.tg):'';let s=`<b>${a}<
 function logText(e){switch(e.k){
   case 'round':return `💌 라운드 ${e.r} 시작 · ${NN(e.p)}부터`;
   case 'play':return playText(e,true);
-  case 'ch':return `<b>${NN(e.p)}</b> ${e.n}장을 덱 아래로`;
+  case 'ch':return `<b>${NN(e.p)}</b> ${e.cnt}장을 덱 아래로`;
   case 'rend':return `🏁 라운드 끝 · ${e.winners.map(NN).join(', ')} 토큰`;
   }return ''}
 function timeLeft(){return G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):0}
@@ -2132,14 +2132,14 @@ function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');
 function evText(e){
   switch(e.k){
     case 'round':return [`💌 <b>라운드 ${e.r}</b><br><small>${NN(e.p)}부터 시작합니다</small>`,'gold',1300,'round'];
-    case 'play':{let x=`<div class="bc">${cardHTML(e.c,'sm')}<div>${playText(e,false)}</div></div>`;
+    case 'play':{let x=`<div class="bc">${cardHTML(e.c,'sm')}<div>${playText(e,false,true)}</div></div>`;
       if(e.sec&&e.sec.to.includes(ME)){
         if(e.c==='priest')x+=`<div class="sec">🔍 ${NN(e.tg)}의 카드: ${mini(e.sec.card)}</div>`;
         if(e.c==='baron')x+=`<div class="sec">⚖️ ${NN(e.p)} ${mini(e.sec.a)} vs ${NN(e.tg)} ${mini(e.sec.b)}</div>`;
         if(e.c==='king')x+=`<div class="sec">👑 ${e.p===ME?`넘겨준 카드 ${mini(e.sec.gave)} · 받은 카드 ${mini(e.sec.got)}`:`${NN(e.p)}에게 ${mini(e.sec.got)}를 주고 ${mini(e.sec.gave)}를 받음`}</div>`}
       if(e.p===ME&&!e.out&&!(e.sec&&e.sec.to.includes(ME))&&e.c!=='guard')return [null,null,0,'flip'];
       return [x,e.out?'gold':'',e.sec&&e.sec.to.includes(ME)?2400:1500,e.out?'dis':'flip']}
-    case 'ch':return e.p===ME?[null,null,0,'tap']:[`<b>${NN(e.p)}</b> 대신: ${e.n}장을 덱 아래로`,'',900,'tap'];
+    case 'ch':return e.p===ME?[null,null,0,'tap']:[`<b>${NN(e.p)}</b> 대신: ${e.cnt}장을 덱 아래로`,'',900,'tap'];
     case 'rend':return [`🏁 라운드 끝<br><b>${e.winners.map(NN).join(', ')}</b> 토큰 +1${e.spy>=0?`<br><small>🕵️ ${NN(e.spy)} 스파이 보너스</small>`:''}`,'gold',1500,'fanfare'];
     case 'end':return [`🏆 ${G.result.champs.map(NN).join(', ')} 승리!`,'gold',1100,'fanfare'];
   }return null}
