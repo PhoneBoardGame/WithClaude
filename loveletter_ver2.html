@@ -275,6 +275,34 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 .mrow b{min-width:56px}.mrow span{flex:1;display:flex;gap:3px;flex-wrap:wrap}.mrow i{font-style:normal;color:var(--mute)}
 .gg button.mg{box-shadow:0 0 0 2px #ffe1a6}
 .mrow .mm{flex:none}.mrow span{align-items:center}
+/* ===== 원판 v3: 큰 원, 작은 자리, 버린 카드 더미, 덱 더미 ===== */
+.ring{width:min(calc(100vw - 6px),480px,62vh)!important}
+.ring::before{inset:10%!important}.ring::after{inset:calc(10% + 10px)!important}
+.ring .pl{width:78px!important;padding:3px 3px 4px!important;gap:1px!important;z-index:4}
+.ring .pl.me{width:92px!important}
+.ring .pl .nm{font-size:11.5px;padding:0 7px}.ring .pl .hts{font-size:9px;line-height:1.1}
+.bks{display:flex;gap:2px;justify-content:center;align-items:center;min-height:0}.bks:empty{display:none}.bks em{font-style:normal;font-size:10.5px;color:#ffb3c0}
+.mb{display:inline-block;width:15px;height:21px;border-radius:3px;background:repeating-linear-gradient(45deg,#7a2a3e 0 3px,#5e1d2f 3px 6px);border:1.2px solid #d4ad55;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.ring .pl.cur .mb{box-shadow:0 0 0 1.5px #ffe1a6,0 0 8px rgba(255,225,166,.6)}
+.rvc{display:inline-block;animation:rvflip .55s both}.rvc.w .mc{box-shadow:0 0 0 2px #ffe1a6,0 0 10px #ffe1a6}
+@keyframes rvflip{0%{transform:rotateY(90deg) scale(.6);opacity:0}60%{transform:rotateY(-15deg) scale(1.15);opacity:1}100%{transform:none;opacity:1}}
+.ring .pl.spy{box-shadow:0 0 0 2px #b48be8,0 0 12px rgba(180,139,232,.7)}
+.spyb{position:absolute;top:-10px;right:-8px;width:24px;height:24px;border-radius:50%;background:#3a2a55;border:2px solid #b48be8;font-size:13px;line-height:1;display:grid;place-items:center;z-index:5}
+.pile{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;padding:4px;cursor:pointer;z-index:2}
+.pile i{font-style:normal;width:19px;height:26px;border-radius:3px;background:#fffaf0;border:2px solid var(--c);color:var(--c);font-size:11.5px;font-weight:900;display:grid;place-items:center;margin-left:-11px;box-shadow:-2px 1px 4px rgba(0,0,0,.45)}
+.pile i:first-of-type{margin-left:0}.pile .more{font-size:10px;color:#f3e2cf;margin-right:3px}
+.pile.emp{width:20px;height:26px;border:1.5px dashed rgba(212,173,85,.25);border-radius:4px;padding:0}
+.ring .center{width:34%!important;gap:2px!important}
+.ring .tbl{position:relative;display:flex;align-items:flex-end;justify-content:center;cursor:pointer}
+.stack{position:relative}.stack i{position:absolute;left:0;bottom:0;width:34px;height:48px;border-radius:5px;box-shadow:-1px 1px 2px rgba(0,0,0,.35);background:repeating-linear-gradient(45deg,#7a2a3e 0 5px,#5e1d2f 5px 10px);border:1.5px solid #d4ad55}
+.stack.few i{box-shadow:-2px 2px 4px rgba(0,0,0,.5)}.stack.empty{width:34px;height:48px;border:2px dashed rgba(212,173,85,.5);border-radius:6px}
+.aside{display:block;width:22px;height:31px;border-radius:4px;transform:rotate(78deg);margin-left:6px;margin-bottom:6px;background:repeating-linear-gradient(45deg,#6b2335 0 4px,#4e1626 4px 8px);border:1.5px solid rgba(212,173,85,.7);box-shadow:0 2px 5px rgba(0,0,0,.5)}
+.dkc{font-size:11px;color:#ffe1a6;font-weight:800}.ring .turn{font-size:13px}
+.lastl{margin:2px auto 0;max-width:min(96vw,480px);text-align:center;min-height:24px}.lastl .fd2{display:inline-block;font-size:11.5px;padding:3px 10px;border-radius:999px}
+.flyc{position:fixed;z-index:400;margin:-11px 0 0 -8px;pointer-events:none;transition:transform .5s cubic-bezier(.3,.7,.3,1)}
+.flyc .mb{width:16px;height:22px}.flyc.face{margin:-10px 0 0 -16px}.flyc.go{}
+.rhands .fin .fb{display:none}
+.rhands.anim .flp .fin{position:relative;animation:rvflip .6s both;animation-delay:var(--d)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1989,6 +2017,22 @@ function histOf(j){const out=[];G.log.forEach(e=>{if(e.k==='round'){out.push(`<d
     if(me)out.push(`<div class="hi me"><span class="tg2">냄</span>${mini(e.c)}${e.tg>=0&&e.tg!==j?` → ${NN(e.tg)}`:e.tg===j&&e.c==='prince'?' → 자신':''} · ${res}</div>`);
     else out.push(`<div class="hi hit"><span class="tg2">당함</span>${NN(e.p)}의 ${mini(e.c)} · ${res}</div>`)});
   return out.length?out.slice(-30).reverse().join(''):'<small class="lb">아직 기록이 없습니다</small>'}
+
+function deckStack(n){if(!n)return '<div class="stack empty"></div>';const few=n<=5,layers=few?n:Math.min(n,14),off=few?4:1.2;let h='';
+  for(let k=0;k<layers;k++)h+=`<i style="transform:translate(${(k*off).toFixed(1)}px,${(-k*off).toFixed(1)}px)"></i>`;const ext=Math.round((layers-1)*off);
+  return `<div class="stack ${few?'few':''}" style="width:${34+ext}px;height:${48+ext}px">${h}</div>`}
+function rectOf(sel){const e=document.querySelector(sel);if(!e)return null;const r=e.getBoundingClientRect();return r.width?{x:r.left+r.width/2,y:r.top+r.height/2}:null}
+function flyCard(from,to,face,delay){if(!from||!to)return;const d=document.createElement('div');d.className='flyc'+(face?' face':'');if(face)d.innerHTML=mini(face,'xs');else d.innerHTML='<i class="mb"></i>';
+  d.style.left=from.x+'px';d.style.top=from.y+'px';document.body.appendChild(d);
+  setTimeout(()=>{d.style.transform=`translate(${to.x-from.x}px,${to.y-from.y}px)`;d.classList.add('go')},20+(delay||0));setTimeout(()=>d.remove(),650+(delay||0))}
+function flyDiff(){if(!G||!G.R)return;const R=G.R,key=G.startAt+':'+G.round,cnt=R.hands.map(h=>h.length),dk=R.deck.length,ds=R.discards.map(d=>d.length);
+  const P=UI.fly;UI.fly={key,cnt,dk,ds};if(!P||P.key!==key)return;
+  const deck=rectOf('#deck'),seatAt=j=>j===ME?rectOf('.mine .hand'):rectOf(`[data-bk="${j}"]`);let dl=0;
+  cnt.forEach((c,j)=>{const dd=c-P.cnt[j]+(ds[j]-P.ds[j]);
+    if(dd>0&&dk<P.dk){for(let q=0;q<Math.min(dd,P.dk-dk);q++){flyCard(deck,seatAt(j),null,dl);dl+=120}}
+    if(c<P.cnt[j]&&dk>P.dk&&ds[j]===P.ds[j]){for(let q=0;q<dk-P.dk;q++){flyCard(seatAt(j),deck,null,dl);dl+=120}}
+    if(ds[j]>P.ds[j]){R.discards[j].slice(P.ds[j]).forEach(x=>{flyCard(seatAt(j),rectOf(`[data-pile="${j}"]`),x.c,dl);dl+=120})}});
+  if(dl)sfx('flip')}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,R=V.R,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME&&!ANIM,M=V.players[ME];
@@ -1996,16 +2040,23 @@ function render(){
   UI.tgOK=myT&&ph==='play'&&sel!=null&&TARGETED.includes(h[sel])?validTargets(V,h[sel],ME):null;
   // 원형 자리: 나는 아래, 나머지는 시계 방향
   const N=V.n,base=Math.PI/2;
-  const seat=k=>{const j=(ME+k)%N,P=V.players[j],dead=!R.alive[j],ds=R.discards[j],ang=base+2*Math.PI*k/N,x=50+Math.cos(ang)*38,y=50+Math.sin(ang)*39;
-    const tg=UI.tgOK&&UI.tgOK.includes(j);
-    return `<div class="pl ${cur===j?'cur':''} ${dead?'dead':''} ${tg?'tgok':''} ${UI.tg===j?'tgon':''} ${j===ME?'me':''}" style="left:${x}%;top:${y}%" data-pl="${j}" data-a="${tg?'tg':'pview'}" data-i="${j}">
-      <span class="nm">${cur===j?'▶ ':''}${j===ME?'나':esc(P.name)}${R.prot[j]?'🛡️':''}${dead?' ✖':''}</span>${hearts(P.tokens,V.target)}
-      ${j!==ME&&R.alive[j]?`<span class="mms">${memoChips(j)}</span>`:''}<span class="ds">${R.alive[j]&&j!==ME?mini(null,'xs')+' ':''}${ds.slice(-3).map(x=>mini(x.c,'xs')).join('')}${ds.length>3?`<small>+${ds.length-3}</small>`:''}</span></div>`};
+  const isSpy=j=>V.opts.ed==='v2019'&&R.discards[j].some(x=>x.c==='spy');
+  const rv=ph==='roundend'||ph==='end',L=V.last;
+  const seat=k=>{const j=(ME+k)%N,P=V.players[j],dead=!R.alive[j],ang=base+2*Math.PI*k/N,x=50+Math.cos(ang)*(j===ME?41:42),y=50+Math.sin(ang)*(j===ME?43:41);
+    const tg=UI.tgOK&&UI.tgOK.includes(j),spy=isSpy(j)&&!dead;
+    const hn=(R.hands[j]||[]).length;
+    const backs=dead?'<em>탈락</em>':rv&&L&&L.hands[j]&&L.alive.includes(j)?L.hands[j].map((t,q)=>`<span class="rvc ${L.winners.includes(j)?'w':''}" style="animation-delay:${(L.alive.indexOf(j)*.5+.2).toFixed(2)}s">${mini(t,'xs')}</span>`).join(''):j===ME?'':Array(hn).fill('<i class="mb"></i>').join('');
+    return `<div class="pl ${cur===j?'cur':''} ${dead?'dead':''} ${tg?'tgok':''} ${UI.tg===j?'tgon':''} ${j===ME?'me':''} ${spy?'spy':''}" style="left:${x}%;top:${y}%" data-pl="${j}" data-a="${tg?'tg':'pview'}" data-i="${j}">
+      ${spy?'<span class="spyb" title="스파이 보너스 후보">🕵️</span>':''}<span class="nm">${j===ME?'나':esc(P.name)}${R.prot[j]?'🛡️':''}</span>${hearts(P.tokens,V.target)}
+      ${backs?`<span class="bks" data-bk="${j}">${backs}</span>`:`<span class="bks" data-bk="${j}"></span>`}${j!==ME&&R.alive[j]&&!rv?`<span class="mms">${memoChips(j)}</span>`:''}</div>`};
+  const pile=k=>{const j=(ME+k)%N,ds=R.discards[j],ang=base+2*Math.PI*k/N,x=50+Math.cos(ang)*(j===ME?19:25),y=50+Math.sin(ang)*(j===ME?21:25);
+    const tail=ds.slice(-5);return `<div class="pile ${ds.length?'':'emp'}" data-pile="${j}" data-a="pview" data-i="${j}" style="left:${x}%;top:${y}%">${ds.length>5?`<span class="more">+${ds.length-5}</span>`:''}${tail.map(d=>`<i style="--c:${TYPES[d.c].color}">${VC(d.c)}</i>`).join('')}</div>`};
+  const piles=[...Array(N).keys()].map(pile).join('');
   const seats=[...Array(N).keys()].map(seat).join('');
   let tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
   const turn=ph==='play'||ph==='ch'?(cur===ME&&!watch?'<b class="hot">내 차례</b>':`<b>${NN(cur)}</b>의 차례`)+tm:ph==='roundend'?`<b>라운드 ${V.round} 끝</b>`:`<b>🏆 ${V.result.champs.map(NN).join(', ')} 승리</b>`;
   const last=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd2">${logText(e)}</div>`).join('');
-  const center=`<div class="center"><div class="tbl">${cardHTML(null,'xs2')}<small>덱 ${R.deck.length}</small>${R.faceUp.length?`<span class="fu">${R.faceUp.map(t=>mini(t,'xs')).join('')}</span>`:''}</div><div class="turn">${turn}</div>${last}</div>`;
+  const center=`<div class="center"><div class="tbl" data-a="${V.opts.count!==false?'cnt':''}"><span id="deck">${deckStack(R.deck.length)}</span>${R.setAside?'<i class="aside" title="빼 둔 카드"></i>':''}</div><small class="dkc">덱 <b>${R.deck.length}</b></small>${R.faceUp.length?`<span class="fu">${R.faceUp.map(t=>mini(t,'xs')).join('')}</span>`:''}<div class="turn">${turn}</div></div>`;
   const status=`라운드 ${V.round} · 💌 ${V.target}개 먼저 모으면 승리`;
   // 아래: 내 손
   let hand='',ctl='',help='';const forced=isForced(h);
@@ -2030,10 +2081,11 @@ function render(){
   const cntB=V.opts.count!==false?`<button class="ib" data-a="cnt" aria-label="카운팅">📋</button>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${status}</div>${cntB}</div>
-   <div class="mid" id="mid"><div class="ring n${N}">${seats}${center}</div></div>
+   <div class="mid" id="mid"><div class="ring n${N}">${piles}${center}${seats}</div><div class="lastl" data-a="pview" data-i="${cur>=0?cur:ME}">${last}</div></div>
    <div class="mine ${myT?'my':''}"><div class="hand n${h.length}">${hand||'<small class="lb">손 카드 없음</small>'}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
+  flyDiff();
 }
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
@@ -2055,7 +2107,7 @@ function drawSheet(keep){
   else if(k==='round'){center=true;const L=V.last;if(!L){closeSheet();return}
     const why=L.why==='last'?'혼자 살아남았습니다':L.why==='high'?'덱이 떨어져 가장 높은 카드로 이겼습니다':'덱이 떨어졌고, 같은 숫자라 버린 카드 합으로 이겼습니다';
     h=`<div class="sheet"><h2 style="justify-content:center">🏁 라운드 ${V.round}</h2><p class="sh-sub" style="text-align:center"><b>${L.winners.map(NN).join(', ')}</b> · ${why}${L.spy>=0?`<br>🕵️ 스파이 보너스: <b>${NN(L.spy)}</b>`:''}</p>
-      <div class="rhands">${L.alive.map(j=>`<div class="${L.winners.includes(j)?'w':''}">${cardHTML(L.hands[j][0],'sm')}<small>${NN(j)}</small></div>`).join('')}${L.setAside?`<div>${cardHTML(L.setAside,'sm dim')}<small>빼 둔 카드</small></div>`:''}</div>
+      <div class="rhands">${L.alive.map((j,q)=>`<div class="${L.winners.includes(j)?'w':''} flp" style="--d:${(q*.55+.2).toFixed(2)}s"><div class="fin"><div class="fb">${cardHTML(null,'sm')}</div><div class="ff">${cardHTML(L.hands[j][0],'sm')}</div></div><small>${NN(j)}${L.spy===j?' 🕵️':''}</small></div>`).join('')}${L.setAside?`<div>${cardHTML(L.setAside,'sm dim')}<small>빼 둔 카드</small></div>`:''}</div>
       <div class="rtok">${V.players.map((P,j)=>`<div><span>${NN(j)}</span>${hearts(P.tokens,V.target)}</div>`).join('')}</div>
       ${V.phase==='roundend'?'<div class="acts"><button class="pri" data-a="nextr">다음 라운드 ▶</button></div>':''}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
@@ -2093,8 +2145,8 @@ function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render()
   if(e.p!=null)flash(e.p);const t=evText(e);
   if(t){if(t[3])sfx(t[3]);render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,60)}else setTimeout(step,0)}
 function afterAnim(){
-  if(G.phase==='roundend'&&UI.shownRound!==G.round){UI.shownRound=G.round;setTimeout(()=>{if(G&&G.phase==='roundend'&&!ANIM)openSheet('round')},300)}
-  if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;closeSheet();setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');setTimeout(()=>sfx('win'),G.n*250)}},600)}
+  if(G.phase==='roundend'&&UI.shownRound!==G.round){UI.shownRound=G.round;setTimeout(()=>{if(G&&G.phase==='roundend'&&!ANIM)openSheet('round')},(G.last?G.last.alive.length:1)*500+1400)}
+  if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;closeSheet();setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');setTimeout(()=>sfx('win'),G.n*250)}},(G.last?G.last.alive.length:1)*500+1400)}
   if(actor(G)===ME&&!(NET&&NET.watch)){vib(50)}schedule()}
 function resetSel(){UI.sel=null;UI.tg=null;UI.gs=null;UI.keep=null;UI.flip=false;if(UI.sheet&&UI.sheet.k==='round'&&G&&G.phase!=='roundend')closeSheet()}
 let botT=[];
