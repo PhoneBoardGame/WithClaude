@@ -1653,6 +1653,7 @@ function botAction(G,p){
   if(d!==p)return null;
   if(!G.dice.length)return lv0first(G,p);
   const sum=G.dice.reduce((s,x)=>s+x,0),L=landOf(G,G.dice);
+  if(L.cross&&sum<=7)return ['stop'];// 지금 멈추면 해변 도착: 알이 작아도 받음(더 굴려 봐야 터질 위험뿐)
   if(lv===0){const k=[1,2,3,5][Math.floor(Math.random()*4)];return [sum<=k?'roll':'stop']}
   // 중간: 한 개 더 굴릴 때만 내다봄, 어려움: 3개까지 끝까지 계산
   // 안정성: 더 굴려서 터질 확률(합 7 초과)이 높으면 멈춤. 어려움은 50% 이상(주사위 1개에서 4·5·6), 중간은 67% 이상(5·6)이면 무조건 멈춤
