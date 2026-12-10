@@ -312,6 +312,12 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1e5236 0%,var(--bg2) 40%,var
 .frk{width:20px;font-weight:900;font-size:16px;text-align:center}.ft{flex:1;font-size:12px;display:flex;flex-wrap:wrap;gap:3px;align-items:center;justify-content:flex-end}.fs{font-size:16px}
 .rv{animation:pop .45s both}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
+.tdeck{position:absolute;right:8px;bottom:52px;z-index:4;display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);font:inherit;font-size:13px;font-weight:900;color:var(--ink);cursor:pointer;line-height:1.1;text-align:left}
+.tdeck small{display:block;font-size:9.5px;font-weight:700;color:var(--mute)}
+.tst2{position:relative;width:26px;height:30px}.tst2 i{position:absolute;top:0;width:19px;height:26px;border-radius:3px;background:repeating-linear-gradient(135deg,#7a2a2a 0 3px,#5a1a1a 3px 6px);border:1px solid #e8c766;box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.tst2 i:nth-child(1){left:0;top:4px}.tst2 i:nth-child(2){left:3px;top:2px}.tst2 i:nth-child(3){left:6px;top:0}
+.ob.alt{background:rgba(255,255,255,.16);color:var(--ink)}
+.lastact{right:118px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1686,7 +1692,7 @@ const DH = (() => {
       case 'm1x2': return `${c.ranks[0]}등·${c.ranks[1]}등 한 칸`;
       case 'm2': return `${c.rank}등 두 칸`;
       case 'm3': return `${c.rank}등 세 칸`;
-      case 'swap': return '마권 교환';
+      case 'swap': return '마권 교체';
     }
   }
   function cardDesc(c) {
@@ -1696,7 +1702,7 @@ const DH = (() => {
       case 'm1x2': return `두 말을 같은 방향으로 한 칸씩`;
       case 'm2': return c.dir === 'choice' ? `${c.rank}등 말을 앞이나 뒤로 두 칸` : `${c.rank}등 말을 ${c.dir === 'front' ? '앞으로' : '뒤로'} 두 칸`;
       case 'm3': return `${c.rank}등 말을 ${c.dir === 'front' ? '앞으로' : '뒤로'} 세 칸`;
-      case 'swap': return '고른 사람과 마권 1장을 맞바꿔요';
+      case 'swap': return '나 또는 고른 사람이 마권 1장을 버리고 남은 마권에서 1장을 가져와요';
     }
   }
   // 같은 종류끼리 묶는 키 (남은 카드 확인용)
@@ -1719,6 +1725,7 @@ const DH = (() => {
         token: false, ready: false, played: 0,
       })),
       undealt: deck.slice(n * HAND).length,
+      tdeck: tickets.slice(n * TK), tdisc: [],
       order: [],                 // 출발선/경주 순서 (0 = 1등)
       unplaced: shuffle([1, 2, 3, 4, 5, 6, 7], rng),
       placed: [],                // 놓은 순서
@@ -1775,7 +1782,9 @@ const DH = (() => {
       case 'm3': return [{ dir: c.dir === 'front' ? -1 : 1 }];
       case 'swap': {
         const out = [];
-        s.players.forEach(p => { if (p.id !== pid) s.players[pid].tickets.forEach((_, g) => out.push({ target: p.id, give: g })); });
+        if (!s.tdeck || !s.tdeck.length) return [{ void: true }];
+        s.players[pid].tickets.forEach((_, g) => out.push({ target: pid, give: g }));
+        s.players.forEach(p => { if (p.id !== pid) out.push({ target: p.id }); });
         return out;
       }
     }
@@ -1817,9 +1826,12 @@ const DH = (() => {
     if (idx < 0) throw new Error('없는 카드');
     const c = p.hand[idx];
     if (c.k === 'swap') {
-      if (!opt || opt.target === pid || !s.players[opt.target] || !(opt.give >= 0 && opt.give < p.tickets.length)) throw new Error('잘못된 교환');
+      if (!s.tdeck.length) { p.hand.splice(idx, 1); p.played++; s.used.push(c); s.last = { by: pid, card: c, opt: { void: true }, before: s.order.slice(), after: s.order.slice() }; return Object.assign(endTurn(s), { void: true }); }
+      if (!opt || !s.players[opt.target]) throw new Error('잘못된 교체');
+      if (opt.target === pid && !(opt.give >= 0 && opt.give < p.tickets.length)) throw new Error('버릴 마권을 고르세요');
       p.hand.splice(idx, 1); p.played++; s.used.push(c);
-      s.pending = { from: pid, to: opt.target, give: opt.give, card: c };
+      if (opt.target === pid) { exchange(s, pid, pid, opt.give, c); return endTurn(s); }
+      s.pending = { from: pid, to: opt.target, card: c };
       s.phase = 'swap';
       return { pending: true };
     }
@@ -1836,13 +1848,16 @@ const DH = (() => {
   function respondSwap(s, pid, giveIdx) {
     const q = s.pending;
     if (s.phase !== 'swap' || !q || q.to !== pid || !(giveIdx >= 0 && giveIdx < s.players[pid].tickets.length)) throw new Error('잘못된 응답');
-    const A = s.players[q.from], B = s.players[q.to];
-    const a = A.tickets[q.give], b = B.tickets[giveIdx];
-    A.tickets[q.give] = b; B.tickets[giveIdx] = a;
-    s.last = { by: q.from, card: q.card, opt: { target: q.to }, before: s.order.slice(), after: s.order.slice(), swap: { from: q.from, to: q.to, gave: a, got: b } };
-    s.dlog.push({ t: 'card', by: q.from, card: q.card, opt: { target: q.to }, before: s.order.slice(), after: s.order.slice(), secret: { gave: a, got: b } });
+    exchange(s, q.from, pid, giveIdx, q.card);
     s.pending = null; s.phase = 'play';
     return endTurn(s);
+  }
+  // 마권 교체: 1장을 뒷면으로 버리고 남은 마권 더미에서 무작위 1장
+  function exchange(s, from, who, g, card) {
+    const B = s.players[who], a = B.tickets[g];
+    const k = Math.floor(Math.random() * s.tdeck.length), b = s.tdeck.splice(k, 1)[0];
+    B.tickets[g] = b; s.tdisc.push(a);
+    s.last = { by: from, card, opt: { target: who }, before: s.order.slice(), after: s.order.slice(), swap: { from, to: who, gave: a, got: b } };
   }
   function endTurn(s) {
     s.turnNo++;
@@ -1901,18 +1916,17 @@ const DH = (() => {
         return sc;
       };
       const base = val(s.order);
-      // 교환으로 받을 마권의 기댓값: 상대는 둘 중 나쁜 쪽을 준다고 가정
-      const pts = s.order.map((h, i) => PTS[i]);
-      let est = 0, cnt = 0;
-      for (let i = 0; i < 7; i++) for (let j = 0; j < 7; j++) { est += Math.min(pts[i], pts[j]); cnt++; }
-      est /= cnt;
+      // 새로 뽑을 마권의 기댓값: 내가 모르는 마권(전체 14장 − 내 마권)의 평균 점수
+      const pool = [1, 2, 3, 4, 5, 6, 7, 1, 2, 3, 4, 5, 6, 7]; p.tickets.forEach(h => { const i = pool.indexOf(h); if (i >= 0) pool.splice(i, 1); });
+      const est = pool.reduce((a, h) => a + PTS[rankOf(s.order, h) - 1], 0) / Math.max(1, pool.length);
       let best = null;
       p.hand.forEach(c => {
         options(s, pid, c).forEach(opt => {
           let gain;
           if (c.k === 'swap') {
-            const mine = p.tickets.map(h => PTS[rankOf(s.order, h) - 1]);
-            gain = est - mine[opt.give] - 0.5;
+            if (opt.void) gain = -0.2;
+            else if (opt.target === pid) { const mine = p.tickets.map(h => PTS[rankOf(s.order, h) - 1]); gain = est - mine[opt.give] - 0.3; }
+            else gain = -0.6 - (LV(p) > 0 ? 0.5 : 0);   // 남에게 시키면 그 사람이 나쁜 마권을 버려 이득을 봄
           } else {
             const no = applyCard(s.order, c, opt); gain = val(no) - base;
             // 한 수 더: 남이 밀어 주는 말(그 사람 마권일 가능성)이 앞으로 가면 손해로 셈
@@ -1922,17 +1936,17 @@ const DH = (() => {
           if (!best || gain > best.gain) best = { card: c, opt, gain };
         });
       });
-      // 교환 상대는 무작위로 (같은 사람에게 몰리지 않게)
-      if (best.card.k === 'swap') {
+      // 남에게 시킬 때: 무작위, 중·상은 좋은 말을 많이 들고 있을 것 같은 사람(바꾸면 손해 볼 사람)
+      if (best.card.k === 'swap' && !best.opt.void && best.opt.target !== pid) {
         const others = s.players.filter(q => q.id !== pid);
         // 마권 추측: 좋은 말(앞선 말)을 들고 있을 것 같은 사람과 교환 (상대는 둘 중 나쁜 쪽을 준다고 봄)
         let tg = others[Math.floor(rng() * others.length)].id;
         if (LV(p) > 0) { let bv = -1e9; others.forEach(q => { let ev = 0, W = 0; for (let h = 1; h <= 7; h++) { const b = AI.belief(s, pid, q.id, h); ev += b * PTS[s.order.indexOf(h)]; W += b; } const v = (W ? ev / W : 0) * 0.8 + rng() * 0.5; if (v > bv) { bv = v; tg = q.id; } }); }
-        best.opt = { target: tg, give: best.opt.give };
+        best.opt = { target: tg };
       }
       return best;
     },
-    // 교환 요청을 받으면 지금 점수가 낮은 마권을 줌
+    // 교체를 하게 되면 지금 점수가 낮은 마권을 버림
     respond(s, pid) {
       const p = s.players[pid];
       if (LV(p) === 0 && Math.random() < 0.5) return Math.floor(Math.random() * p.tickets.length);
@@ -1942,7 +1956,7 @@ const DH = (() => {
   };
 
   return {
-    PTS, HAND_BY_N, TOKENS_BY_N, TOKEN_WIN, TOKEN_LOSE, DECK_INFO,
+    PTS, HAND_BY_N, TOKENS_BY_N, exchange, TOKEN_WIN, TOKEN_LOSE, DECK_INFO,
     create, ready, place, options, targets, applyCard, takeToken, play, respondSwap,
     scoreOf, rankOf, cardTitle, cardDesc, cardKey, AI, shuffle,
   };
@@ -1964,16 +1978,18 @@ function act(G,p,a){const P=G.players[p],now=Date.now();if(!P)return '잘못된 
     if(G.phase==='setup'){if(a.t!=='place')return '말을 놓으세요';const first=!G.order.length;DH.place(G,p,a.h|0,a.end==='back'?'back':'front');
       addLog(G,{k:'place',p,h:a.h|0,end:first?'first':a.end==='back'?'back':'front'});
       if(G.phase==='play'){addLog(G,{k:'dark',h:G.dark});addLog(G,{k:'turn',p:G.turn})}setDL(G,now);return true}
-    if(G.phase==='swap'){if(a.t!=='give')return '줄 마권을 고르세요';const q=G.pending,r=DH.respondSwap(G,p,a.g|0),sw=G.last.swap;
-      addLog(G,{k:'swap',p:q.from,to:q.to,sec:{to:[q.from,q.to],gave:sw.gave,got:sw.got}});
+    if(G.phase==='swap'){if(a.t!=='give')return '버릴 마권을 고르세요';const q=G.pending,r=DH.respondSwap(G,p,a.g|0),sw=G.last.swap;
+      addLog(G,{k:'swap',p:q.from,to:q.to,left:G.tdeck.length,sec:{to:[q.to],gave:sw.gave,got:sw.got}});
       if(r.gameOver)finishG(G);else addLog(G,{k:'turn',p:G.turn});setDL(G,now);return true}
     if(a.t==='token'){if(!DH.takeToken(G,p))return '지금은 토큰을 가져갈 수 없습니다';addLog(G,{k:'token',p,left:G.tokens});return true}
     if(a.t!=='play')return '카드를 내세요';
     const c=P.hand.find(x=>x.id===(a.id|0));if(!c)return '없는 카드입니다';
-    const opt=c.k==='swap'?{target:a.target|0,give:a.give|0}:a.dir!=null?{dir:a.dir<0?-1:1}:{};
+    const opt=c.k==='swap'?{target:a.target|0,give:a.give|0,void:!G.tdeck.length}:a.dir!=null?{dir:a.dir<0?-1:1}:{};
     const ok=DH.options(G,p,c);if(c.k!=='swap'&&ok.length&&ok[0].dir!=null&&!ok.some(o=>o.dir===opt.dir))opt.dir=ok[0].dir;
     const before=G.order.slice(),r=DH.play(G,p,c.id,opt);
     if(r.pending){addLog(G,{k:'swapreq',p,to:opt.target,card:c});setDL(G,now);return true}
+    if(c.k==='swap'){if(r.void)addLog(G,{k:'swapvoid',p,card:c});else{const sw=G.last.swap;addLog(G,{k:'swap',p,to:p,left:G.tdeck.length,sec:{to:[p],gave:sw.gave,got:sw.got}})}
+      if(r.gameOver)finishG(G);else addLog(G,{k:'turn',p:G.turn});setDL(G,now);return true}
     addLog(G,{k:'card',p,card:c,opt,before,after:G.order.slice()});
     if(r.gameOver)finishG(G);else addLog(G,{k:'turn',p:G.turn});setDL(G,now);return true
   }catch(e){return e.message||'할 수 없습니다'}}
@@ -1983,7 +1999,7 @@ function botChoose(G,p,lvOv,noTok){if(actor(G)!==p)return null;const P=G.players
   try{if(G.phase==='setup'){const x=DH.AI.place(G,p);return {t:'place',h:x.horse,end:x.end}}
     if(G.phase==='swap')return {t:'give',g:DH.AI.respond(G,p)};
     if(!noTok&&!P.token&&G.tokens>0&&P.hand.length>=2&&DH.AI.wantToken(G,p))return {t:'token'};
-    const b=DH.AI.choose(G,p);return {t:'play',id:b.card.id,dir:b.opt&&b.opt.dir,target:b.opt&&b.opt.target,give:b.opt&&b.opt.give}}
+    const b=DH.AI.choose(G,p);return {t:'play',id:b.card.id,dir:b.opt&&b.opt.dir,target:b.opt&&b.opt.target!=null?b.opt.target:p,give:b.opt&&b.opt.give}}
   finally{P.lv=keep}}
 const BOTW={};
 function botAct(G,p,now){if(actor(G)!==p)return null;const key=G.seq,w=BOTW[p];
@@ -2174,7 +2190,7 @@ function horseSVG(h, col, dark) {
 const HCOL=['','#e53935','#fb8c00','#fdd835','#43a047','#1e88e5','#7e57c2','#ec407a'];
 const HSYM={};
 function horse(h,dark){return horseSVG(h,HCOL[h],!!dark)}
-const KIND={fall:'낙마',m1:'한 칸',m1x2:'두 마리 한 칸',m2:'두 칸',m3:'세 칸',swap:'마권 교환'};
+const KIND={fall:'낙마',m1:'한 칸',m1x2:'두 마리 한 칸',m2:'두 칸',m3:'세 칸',swap:'마권 교체'};
 const KICON={fall:'💥',m1:'1️⃣',m1x2:'👯',m2:'2️⃣',m3:'3️⃣',swap:'🔁'};
 /* ---------- 그리기 ---------- */
 const NN=p=>p===ME?'나':esc(G.players[p].name);
@@ -2216,7 +2232,7 @@ function rulesHTML(){const S=(c,t)=>`<span data-rc="${c}">${t}</span>`,SEP='<spa
     <h4>다크호스 토큰</h4>${[[2,1],[3,2],[4,2],[5,3],[6,3]].map(([n,t])=>S('n:'+n,`${n}인 ${t}개`)).join(SEP)}. 내 차례에 카드를 내기 전에 1개 가져갈 수 있습니다(1인 1개, 손에 카드가 2장 이상일 때만). 끝났을 때 다크호스가 <b>3등 안이면 +5점, 아니면 −3점</b>입니다.
     <h4>액션 카드 33장</h4><ul><li>💥 <b>낙마</b>(1·2·3등): 그 등수 말을 꼴찌로</li><li>1️⃣ <b>한 칸</b>(번호 7장 · 등수 5장): 앞이나 뒤로 한 칸</li><li>👯 <b>두 마리 한 칸</b>(6장): 두 등수의 말을 같은 방향으로 한 칸씩</li>
       <li>2️⃣ <b>두 칸</b>(3·4·5등)과 3️⃣ <b>세 칸</b>(1·2·3·5·6·7등): 앞쪽 말은 뒤로, 뒤쪽 말은 앞으로만(4등 두 칸은 방향 선택)</li>
-      <li>🔁 <b>마권 교환</b>(3장): 고른 사람과 마권 1장씩 맞바꿉니다. 내가 줄 마권은 내가, 상대가 줄 마권은 상대가 고릅니다.</li></ul>`}
+      <li>🔁 <b>마권 교체</b>(3장): 내가 하거나 다른 사람에게 시킵니다. 교체하는 사람이 자기 마권 1장을 골라 뒷면으로 버리고, 남은 마권 더미에서 1장을 무작위로 가져옵니다. 남은 마권이 없으면 효과가 없습니다${S('n:6',' (6인은 남은 마권이 2장뿐이라 3번째 교체 카드는 효과가 없습니다)')}.</li></ul>`}
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function timeLeft(){return G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):0}
 const cardEl=(c,cls,extra)=>c&&c.k&&c.k!=='?'?acard(c,cls+' big'):'';const _cardElOld=(c,cls,extra)=>c&&c.k&&c.k!=='?'?`<div class="dcard k-${c.k} ${cls||''}" ${extra||''}><i>${KICON[c.k]}</i><b>${ctitle(c)}</b></div>`:`<div class="dcard back ${cls||''}" ${extra||''}></div>`;
@@ -2235,12 +2251,14 @@ function histOf(j){const out=[];G.log.forEach(e=>{const R=(tag,cls,t)=>out.push(
   if(e.k==='place'&&e.p===j)R('출발','c',`<span class="hn" style="--c:${HCOL[e.h]}">${e.h}</span> ${e.end==='first'?'첫 말로':e.end==='back'?'맨 뒤에':'맨 앞에'} 놓음`);
   if(e.k==='token'&&e.p===j)R('토큰','u','🐴 다크호스 토큰을 가져감');
   if(e.k==='card'&&e.p===j)R('냄','u',`${KICON[e.card.k]} <b>${ctitle(e.card)}</b> → ${moveTxt(e)}`);
-  if(e.k==='swap'&&(e.p===j||e.to===j)){const me=e.sec&&(e.p===ME||e.to===ME),o=e.p===j?e.to:e.p,give=e.p===j?(e.sec&&e.sec.gave):(e.sec&&e.sec.got),get=e.p===j?(e.sec&&e.sec.got):(e.sec&&e.sec.gave);
-    R(e.p===j?'교환':'당함',e.p===j?'u':'h',`🔁 ${e.p===j?`${NN(o)}에게 마권 교환`:`${NN(o)}의 마권 교환`}${me&&give!=null?` · ${give}번 주고 ${get}번 받음`:''}`)}});
+  if(e.k==='swap'&&(e.p===j||e.to===j)){const sec=e.sec&&e.to===j?` · ${e.sec.gave}번 버리고 ${e.sec.got}번 받음`:'';
+    if(e.p===e.to)R('교체','u',`🔁 마권 1장 교체${sec}`);else if(e.p===j)R('교체','u',`🔁 ${NN(e.to)}에게 마권 교체를 시킴`);else R('당함','h',`🔁 ${NN(e.p)}의 카드로 마권 1장 교체${sec}`)}
+  if(e.k==='swapvoid'&&e.p===j)R('냄','u','🔁 마권 교체 (남은 마권이 없어 효과 없음)')});
   return out.length?out.reverse().join(''):'<p class="sh-sub">아직 행동이 없습니다</p>'}
-function lastLine(){const e=[...G.log].reverse().find(x=>['card','swap','token','place','dark'].includes(x.k));if(!e)return '';
+function lastLine(){const e=[...G.log].reverse().find(x=>['card','swap','swapvoid','token','place','dark'].includes(x.k));if(!e)return '';
   if(e.k==='card')return `<b>${NN(e.p)}</b> ${KICON[e.card.k]} ${ctitle(e.card)} → ${moveTxt(e)}`;
-  if(e.k==='swap')return `<b>${NN(e.p)}</b> 🔁 ${NN(e.to)}와 마권 교환${e.sec?` · ${e.p===ME?e.sec.gave:e.sec.got}번 주고 ${e.p===ME?e.sec.got:e.sec.gave}번 받음`:''}`;
+  if(e.k==='swap')return `<b>${NN(e.p)}</b> 🔁 ${e.p===e.to?'마권 1장 교체':`${NN(e.to)}의 마권 1장 교체`}${e.sec?` · ${e.sec.gave}번 버리고 ${e.sec.got}번 받음`:''}`;
+  if(e.k==='swapvoid')return `<b>${NN(e.p)}</b> 🔁 마권 교체 (남은 마권 없음, 효과 없음)`;
   if(e.k==='token')return `<b>${NN(e.p)}</b> 🐴 토큰을 가져감 (남은 토큰 ${e.left})`;
   if(e.k==='place')return `<b>${NN(e.p)}</b> ${e.h}번 말을 ${e.end==='first'?'출발선에':e.end==='back'?'맨 뒤에':'맨 앞에'} 놓음`;
   if(e.k==='dark')return `🌩 꼴찌에서 출발하는 <b>${e.h}번 말</b>이 다크호스입니다`;return ''}
@@ -2251,33 +2269,36 @@ function render(){
   const lap=Math.floor(V.turnNo/V.n)+1,laps=V.hand;
   let turn;if(ph==='setup')turn=myT?'<span class="hot">🐎 말을 출발선에 놓으세요</span>':`${NN(cur)}의 차례 · 출발 순서`;
   else if(ph==='play')turn=myT?'<span class="hot">🏇 내 차례! 카드를 고르세요</span>':`${NN(cur)}의 차례`;
-  else if(ph==='swap')turn=myT?'<span class="hot">🔁 마권 교환 요청!</span>':`🔁 ${NN(V.pending.from)} → ${NN(V.pending.to)} 마권 교환`;
+  else if(ph==='swap')turn=myT?'<span class="hot">🔁 마권을 교체하세요!</span>':`🔁 ${NN(V.pending.to)}이(가) 마권을 교체하는 중`;
   else turn='🏁 경주 끝';
   const sub=ph==='setup'?`출발 순서 ${V.order.length}/7`:end?`다크호스 ${V.dark}번 · ${rk(V,V.dark)}등`:`${Math.min(V.turnNo+1,V.hand*V.n)}/${V.hand*V.n} · ${lap}바퀴${lap===laps?' (마지막)':''} · 다크호스 <span class="hn" style="--c:${HCOL[V.dark]}">${V.dark}</span>`;
-  const sel=UI.sel!=null?M.hand.find(c=>c.id===UI.sel):null;if(!sel)UI.sel=null;UI.swPick=!!(sel&&sel.k==='swap'&&myT&&UI.swT==null);
+  const sel=UI.sel!=null?M.hand.find(c=>c.id===UI.sel):null;if(!sel)UI.sel=null;UI.swPick=false;
   const strip=`<div class="pstrip ${V.n>=5?'many':''}" style="grid-template-columns:repeat(${V.n},minmax(0,1fr))">${V.players.map((P,i)=>`<div class="pc ${i===ME?'me':''} ${i===cur&&!end?'cur':''} ${UI.swPick&&i!==ME?'tgok':''}" data-a="${UI.swPick&&i!==ME?'swt':'pview'}" data-i="${i}" data-pl="${i}">
     <div class="pn">${i===ME?'나':esc(P.name)}${P.token?'<span class="tok">🐴</span>':''}</div>
     <div class="prow">${P.tickets.map(h=>(end||i===ME)&&h?`<span class="mtk pk" style="--c:${HCOL[h]}">${h}</span>`:'<span class="mtk"></span>').join('')}</div>
     <div class="prow"><span class="mac"><i></i><i></i><i></i></span><b class="cnt">${P.hand.length}</b>${i!==ME&&!end?memoChips(i):''}</div></div>`).join('')}</div>`;
   // 보드 위 표시
   const startL=ph==='setup'||(ph!=='end'&&V.turnNo<V.n),finL=ph!=='setup'&&(end||V.turnNo>=(V.hand-1)*V.n);
-  const horses=[1,2,3,4,5,6,7].map(h=>`<div class="horse" data-h="${h}" data-a="horse"><div class="in"><div class="f">${horseSVG(h,HCOL[h],false)}</div><div class="b">${horseSVG(h,HCOL[h],true)}<span class="bolt">⚡</span></div></div>${my.filter(x=>x===h).length?`<span class="mstar">${my.filter(x=>x===h).length>1?'★★':'★'}</span>`:''}</div>`).join('');
+  const dOn=V.dark&&ph!=='setup'&&UI.darkShown!==false;
+  const horses=[1,2,3,4,5,6,7].map(h=>`<div class="horse ${dOn&&V.dark===h?'flip':''}" data-h="${h}" data-a="horse"><div class="in"><div class="f">${horseSVG(h,HCOL[h],false)}</div><div class="b">${horseSVG(h,HCOL[h],true)}<span class="bolt">⚡</span></div></div>${my.filter(x=>x===h).length?`<span class="mstar">${my.filter(x=>x===h).length>1?'★★':'★'}</span>`:''}</div>`).join('');
   let opt='';
   if(watch){}
   else if(ph==='setup'&&myT)opt=`<div class="optbar mini"><div class="od">${UI.ph==null?'🐎 놓을 말을 누르거나 <b>끌어서</b> 줄 끝에 놓으세요':`<b>${UI.ph}번 말</b> · 반짝이는 자리를 누르세요`}</div>${UI.ph!=null?'<button class="ob gh" data-a="ph" data-h="-1">↺ 다시 고르기</button>':''}</div>`;
-  else if(ph==='swap'&&myT)opt=`<div class="optbar"><div class="ot">🔁 ${NN(V.pending.from)}의 마권 교환</div><div class="od">상대에게 줄 내 마권을 고르세요. 받을 마권은 바꾼 뒤에 알 수 있습니다.</div><div class="obs">${my.map((h,g)=>`<button class="ob" data-a="give" data-g="${g}">${h}번 마권 주기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')}</div></div>`;
+  else if(ph==='swap'&&myT)opt=`<div class="optbar"><div class="ot">🔁 ${NN(V.pending.from)}이(가) 마권 교체를 시켰습니다</div><div class="od">버릴 내 마권을 고르세요. 남은 마권 ${V.tdeck.length}장 중 1장을 무작위로 가져옵니다.</div><div class="obs">${my.map((h,g)=>`<button class="ob" data-a="give" data-g="${g}">${h}번 마권 버리기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')}</div></div>`;
   else if(sel&&ph==='play'){
     let btns='';
     if(!myT)btns='<button class="ob gh" data-a="cancel">닫기</button>';
     else if(sel.k==='swap'){
-      if(UI.swT==null)btns=V.players.filter((q,i)=>i!==ME).map((q,k)=>{const i=V.players.indexOf(q);return `<button class="ob" data-a="swt" data-i="${i}">${esc(q.name)}<small>마권 ${q.tickets.length}장</small></button>`}).join('')+'<button class="ob gh" data-a="cancel">취소</button>';
-      else btns=my.map((h,g)=>`<button class="ob" data-a="swgo" data-g="${g}">${h}번 마권 주기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')+'<button class="ob gh" data-a="swback">◀ 상대 다시 고르기</button>';}
+      if(!V.tdeck.length)btns='<button class="ob" data-a="swvoid">그냥 내기 (효과 없음)<small>남은 마권이 없습니다</small></button><button class="ob gh" data-a="cancel">취소</button>';
+      else if(UI.swT==null)btns=`<button class="ob" data-a="swt" data-i="${ME}">🙋 내가 교체<small>내 마권 1장을 버리고 새로 뽑기</small></button>`+V.players.map((q,i)=>i===ME?'':`<button class="ob alt" data-a="swo" data-i="${i}">${esc(q.name)}에게 시키기<small>그 사람이 버릴 마권을 고름</small></button>`).join('')+'<button class="ob gh" data-a="cancel">취소</button>';
+      else btns=my.map((h,g)=>`<button class="ob" data-a="swgo" data-g="${g}">${h}번 마권 버리기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')+'<button class="ob gh" data-a="swback">◀ 다시 고르기</button>';}
     else{const os=DH.options(V,ME,sel).map((o,i)=>[o,i]).sort((x,y)=>(y[0].dir||0)-(x[0].dir||0)),hs=targetsOf(V,sel);
       btns=os.map(([o,i])=>{const af=preview(V,sel,o)||V.order;const lb=sel.k==='fall'?'⤓ 사용하기':o.dir<0?'앞으로 ▶':'◀ 뒤로';
         return `<button class="ob" data-a="opt" data-v="${i}">${lb}<small>${hs.map(h=>`${h}번 ${rk(V,h)}등→${af.indexOf(h)+1}등`).join(', ')}</small></button>`}).join('')+'<button class="ob gh" data-a="cancel">취소</button>'}
-    opt=`<div class="optbar"><div class="ot">${ctitle(sel)}</div><div class="od">${myT?(sel.k==='swap'?(UI.swT==null?'누구와 바꿀까요?':`${NN(UI.swT)}에게 줄 내 마권을 고르세요`):cdesc(sel)):'내 차례에 쓸 수 있습니다 · '+cdesc(sel)}</div><div class="obs">${btns}</div></div>`}
+    opt=`<div class="optbar"><div class="ot">${ctitle(sel)}</div><div class="od">${myT?(sel.k==='swap'?(!V.tdeck.length?'남은 마권이 없어 이 카드는 효과가 없습니다':UI.swT==null?`누가 마권을 교체할까요? 버린 마권은 뒷면으로 두고, 남은 마권 ${V.tdeck.length}장 중 1장을 무작위로 가져옵니다`:'버릴 내 마권을 고르세요'):cdesc(sel)):'내 차례에 쓸 수 있습니다 · '+cdesc(sel)}</div><div class="obs">${btns}</div></div>`}
   const canTok=ph==='play'&&myT&&!M.token&&V.tokens>0&&M.hand.length>=2;
-  const pile=ph==='setup'?'':`<button class="dhpile ${canTok?'can':''}" data-a="tokpile"><span class="tk3">${Array.from({length:V.tokens},()=>'<i>🐴</i>').join('')||'<span style="color:var(--mute)">없음</span>'}</span><span>${V.tokens?'×'+V.tokens:''}</span></button>`;
+  const tdk=ph==='setup'?'':`<button class="tdeck" data-a="score"><span class="tst2">${'<i></i>'.repeat(Math.min(3,V.tdeck.length))}</span><span><small>남은 마권</small>×${V.tdeck.length}</span></button>`;
+  const pile=ph==='setup'?'':tdk+`<button class="dhpile ${canTok?'can':''}" data-a="tokpile"><span class="tk3">${Array.from({length:V.tokens},()=>'<i>🐴</i>').join('')||'<span style="color:var(--mute)">없음</span>'}</span><span>${V.tokens?'×'+V.tokens:''}</span></button>`;
   const hand=(M.hand||[]).map(c=>acard(c,`${UI.sel===c.id?'sel':''} ${ph!=='play'||!myT&&ph==='play'?'off':''}`)).join('')||(end?'<div class="hempty">카드를 모두 썼습니다</div>':'');
   $('#app').innerHTML=`<div class="game dh">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst"><b>${turn}${tm}</b><small>${sub}</small></div><button class="ib" data-a="cnt" aria-label="남은 카드">🃏</button></div>
@@ -2291,6 +2312,7 @@ function render(){
    <div class="gbot"><button class="bb" data-a="tix">🎫 내 마권 ${my.map(h=>`<span class="hn" style="--c:${HCOL[h]}">${h}</span>`).join('')}</button><button class="bb" data-a="score">🏆 점수판</button><button class="bb ${M.token?'tokon':''}" data-a="tokpile">🐴 ${M.token?'토큰 보유':'토큰 없음'}</button></div></div>`;
   layout();
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
+  if(UI.tixSeen==null)try{UI.tixSeen=+localStorage.getItem('darkhorse_ver2-tix')||0}catch(e){}
   if(UI.tixSeen!==V.startAt&&!watch&&my.length&&!$('.tixM'))showTickets();
 }
 /* 말 카드 배치: 오른쪽이 앞(1등), 왼쪽이 뒤 */
@@ -2349,7 +2371,7 @@ function acard(c,extra){let at='',ad='',sm='';
     default:return `<div class="acard back ${extra||''}"></div>`}
   return `<div class="acard k-${c.k} ${extra||''}" data-a="hc" data-id="${c.id}"><span class="ak">${KIND[c.k]}</span><span class="at ${sm}">${at}</span><span class="ad">${ad}</span><span class="ads">${cdesc(c)}</span></div>`}
 
-function showTickets(again){const my=G.players[ME].tickets;UI.tixSeen=G.startAt;
+function showTickets(again){const my=G.players[ME].tickets;UI.tixSeen=G.startAt;try{localStorage.setItem('darkhorse_ver2-tix',String(G.startAt))}catch(e){}
   const d=document.createElement('div');d.className='dim center tixM';
   d.innerHTML=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center;margin:0">🎫 내 마권 ${my.length}장</h2><p class="sh-sub" style="margin:6px 0 0">${again?'이 말들이 앞설수록 점수가 커집니다':'카드를 눌러 한 장씩 열어 보세요'}</p>
     <div class="tickets">${my.map((h,i)=>`<div class="ticket ${again?'open':''}" data-i="${i}" style="animation-delay:${.1+i*.25}s"><div class="in"><div class="tb">🏇<br>마권</div><div class="tf" style="--c:${HCOL[h]}">${horse(h)}<b>${h}번 말</b><small>${rk(G,h)&&G.phase!=='setup'?`지금 ${rk(G,h)}등 · ${PTS[rk(G,h)-1]}점`:'아직 출발 전'}</small></div></div></div>`).join('')}</div>
@@ -2406,8 +2428,9 @@ function evText(e){
     case 'turn':return null;
     case 'token':return [`🐴 <b>${NN(e.p)}</b> 다크호스 토큰!<br><small>남은 토큰 ${e.left}개</small>`,'',1100,'gem'];
     case 'card':UI.slowMove=1;if(e.card.k==='fall'){const fh=e.before[e.card.rank-1];UI.falling=fh;setTimeout(()=>{UI.falling=null},1200)}return [`<b>${NN(e.p)}</b><div class="bk">${acard(e.card,'mini')}</div>`,'top',1700,'gallop'];
-    case 'swapreq':return [`<b>${NN(e.p)}</b> 🔁 <b>${NN(e.to)}</b><br><small>마권 교환을 요청했습니다</small>`,'',1200,'flip'];
-    case 'swap':return [`🔁 <b>${NN(e.p)}</b> ↔ <b>${NN(e.to)}</b> 마권 교환${e.sec?`<br><small>${e.p===ME?e.sec.gave:e.sec.got}번을 주고 <b>${e.p===ME?e.sec.got:e.sec.gave}번</b>을 받았습니다</small>`:''}`,'gold',e.sec?2000:1200,'flip'];
+    case 'swapreq':return [`<b>${NN(e.p)}</b> 🔁 → <b>${NN(e.to)}</b><br><small>마권 교체를 시켰습니다</small>`,'',1200,'flip'];
+    case 'swapvoid':return [`<b>${NN(e.p)}</b> 🔁 마권 교체<br><small>남은 마권이 없어 효과가 없습니다</small>`,'',1300,'tap'];
+    case 'swap':return [`🔁 <b>${NN(e.to)}</b> 마권 1장 교체${e.sec?`<br><small>${e.sec.gave}번을 버리고 <b>${e.sec.got}번</b>을 받았습니다</small>`:`<br><small>남은 마권 ${e.left}장</small>`}`,'gold',e.sec?2000:1200,'flip'];
     case 'end':return ['🏁 경주 끝!','gold',1400,'fanfare'];
   }return null}
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
@@ -2464,7 +2487,9 @@ document.addEventListener('click',e=>{
   case 'drop':if(UI.ph!=null)doAct(ME,{t:'place',h:UI.ph,end:b.dataset.e});break;
   case 'hc':{const id=+b.dataset.id;if(G.phase!=='play'){toast('경주가 시작되면 쓸 수 있습니다');break}UI.sel=UI.sel===id?null:id;UI.swT=null;render();break}
   case 'opt':{const c=G.players[ME].hand.find(x=>x.id===UI.sel);if(!c)break;const o=DH.options(G,ME,c)[+b.dataset.v]||{};doAct(ME,{t:'play',id:c.id,dir:o.dir});break}
-  case 'swt':if(UI.sel!=null){UI.swT=+b.dataset.i;render()}else openSheet('pview',+b.dataset.i);break;
+  case 'swt':if(UI.sel!=null){UI.swT=+b.dataset.i;if(UI.swT!==ME){const c=G.players[ME].hand.find(x=>x.id===UI.sel);if(c)doAct(ME,{t:'play',id:c.id,target:UI.swT});break}render()}else openSheet('pview',+b.dataset.i);break;
+  case 'swo':{const c=G.players[ME].hand.find(x=>x.id===UI.sel);if(c)doAct(ME,{t:'play',id:c.id,target:+b.dataset.i});break}
+  case 'swvoid':{const c=G.players[ME].hand.find(x=>x.id===UI.sel);if(c)doAct(ME,{t:'play',id:c.id,target:ME});break}
   case 'swback':UI.swT=null;render();break;
   case 'swgo':{const c=G.players[ME].hand.find(x=>x.id===UI.sel);if(c&&UI.swT!=null)doAct(ME,{t:'play',id:c.id,target:UI.swT,give:+b.dataset.g});break}
   case 'cancel':resetSel();render();break;
