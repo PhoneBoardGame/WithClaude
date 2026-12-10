@@ -783,7 +783,7 @@ const PXM=(()=>{
 'use strict';
 var EXPIRE=6*3600e3, KS='pbgs:s:', KR='pbgs:r:', KSEEN='pbgs:seen';
 var LVN=['쉬움','중간','어려움'];
-var GN={loveletter_ver2:['러브레터 ver2','💌'],kraken_ver2:['노터치 크라켄 ver2','🐙'],celestia_ver2:['셀레스티아 ver2','🎈'],hanamikoji:['하나미코지','🌸'],century:['센추리','🐫'],thecrew:['더 크루','🚀'],wonders:['세븐 원더스','🏛️'],yacht:['요트 다이스','🎲'],azul:['아줄','🟦'],kingdomino:['킹도미노','👑'],carcassonne:['카르카손','🏰'],kraken:['노 터치 크라켄','🐙'],loveletter:['러브레터','💌'],celestia:['셀레스티아','🎈'],darkhorse:['다크호스','🐎'],davinci:['다빈치 코드','🔢'],ciao:['챠오챠오','🐊'],skullking:['스컬킹','💀'],coyote:['코요테','🐺'],coup:['쿠','⚜️'],lasvegas:['라스베가스','🎰'],flip7:['플립 7','🃏'],mahe:['마헤','🐢'],hanabi:['하나비','🎆'],nothanks:['노 땡스!','🙅'],sixnimmt:['젝스님트','🐮'],liars:['라이어스 다이스','🎲'],incan:['잉카의 황금','💎'],sushi:['스시 고!','🍣'],mind:['더 마인드','🧠'],citadels:['시타델','🏰'],avalon:['레지스탕스 아발론','🛡'],bang:['뱅!','🤠'],codenames:['코드네임','🕵️'],splendor:['스플렌더','💠'],roach:['바퀴벌레 포커','🪳'],rummikub:['루미큐브','🀄'],werewolf:['한밤의 늑대인간','🌕'],saboteur:['사보타지','⛏️'],skull:['스컬','💀'],scout:['스카우트','🃏'],lostcities:['로스트 시티','🗺️'],blokus:['블로커스','🧩'],spyfall:['스파이폴','🗺️']};
+var GN={loveletter_ver2:['러브레터 ver2','💌'],kraken_ver2:['노터치 크라켄 ver2','🐙'],celestia_ver2:['셀레스티아 ver2','🎈'],darkhorse_ver2:['다크호스 ver2','🐎'],hanamikoji:['하나미코지','🌸'],century:['센추리','🐫'],thecrew:['더 크루','🚀'],wonders:['세븐 원더스','🏛️'],yacht:['요트 다이스','🎲'],azul:['아줄','🟦'],kingdomino:['킹도미노','👑'],carcassonne:['카르카손','🏰'],kraken:['노 터치 크라켄','🐙'],loveletter:['러브레터','💌'],celestia:['셀레스티아','🎈'],darkhorse:['다크호스','🐎'],davinci:['다빈치 코드','🔢'],ciao:['챠오챠오','🐊'],skullking:['스컬킹','💀'],coyote:['코요테','🐺'],coup:['쿠','⚜️'],lasvegas:['라스베가스','🎰'],flip7:['플립 7','🃏'],mahe:['마헤','🐢'],hanabi:['하나비','🎆'],nothanks:['노 땡스!','🙅'],sixnimmt:['젝스님트','🐮'],liars:['라이어스 다이스','🎲'],incan:['잉카의 황금','💎'],sushi:['스시 고!','🍣'],mind:['더 마인드','🧠'],citadels:['시타델','🏰'],avalon:['레지스탕스 아발론','🛡'],bang:['뱅!','🤠'],codenames:['코드네임','🕵️'],splendor:['스플렌더','💠'],roach:['바퀴벌레 포커','🪳'],rummikub:['루미큐브','🀄'],werewolf:['한밤의 늑대인간','🌕'],saboteur:['사보타지','⛏️'],skull:['스컬','💀'],scout:['스카우트','🃏'],lostcities:['로스트 시티','🗺️'],blokus:['블로커스','🧩'],spyfall:['스파이폴','🗺️']};
 function gname(id){return (GN[id]||[id])[0]}
 function gico(id){return (GN[id]||['','🎲'])[1]}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -1107,6 +1107,7 @@ reg('thecrew',T({result:function(){var ok=G.result.win;return {wins:G.players.ma
 reg('wonders',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i].total+'점 · '+WDEF[G.players[i].w].n}}));
 reg('loveletter_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return '토큰 '+G.players[i].tokens+'개'}}));
 reg('kraken_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].role==='E'?'탐험대':'해적'}}));
+reg('darkhorse_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i].total+'점'}}));
 reg('celestia_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i].total+'점'}}));
 reg('blokus',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var v=G.result.sc[i];return (v>0?'+':'')+v+'점'}}));
 reg('scout',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].total+'점'},opt:function(){return G.opts&&G.opts.rounds===1?'1라운드':''}}));
@@ -1449,7 +1450,11 @@ var V2={
      if(G2.journey){S.pAll=on===G2.players.length&&on>0;S.pShip=G2.ship}
      if(G2.journey&&G2.ship===8&&c.P.status==='on')c.aw('ce_term');
      if(c.n===6&&on===6&&G2.journey&&G2.ship>=2)c.aw('ce_full')},
-   d:{ce_wind:function(c){return c.G.phase==='end'&&!c.S.crashed}}}
+   d:{ce_wind:function(c){return c.G.phase==='end'&&!c.S.crashed}}},
+ darkhorse_ver2:{tick:function(c){var S=c.S,G2=c.G,pl=c.P;if(!S.tk0&&pl.tickets&&pl.tickets.length)S.tk0=pl.tickets.slice();if(!S.st0&&G2.order&&G2.order.length===7)S.st0=G2.order.slice()},
+   d:{dh_dark:function(c){var g=c.G,w=g.order&&g.order[0],s0=c.S.st0;return g.phase==='end'&&!!s0&&s0[6]===w&&c.P.tickets.indexOf(w)>=0},
+      dh_swap:function(c){var g=c.G,w=g.order&&g.order[0],t0=c.S.tk0;return g.phase==='end'&&!!t0&&c.P.tickets.indexOf(w)>=0&&t0.indexOf(w)<0},
+      dh_allin:function(c){var g=c.G,w=g.order&&g.order[0];return g.phase==='end'&&c.P.tickets.filter(function(h){return h===w}).length>=2}}}
 };
 /* --- 판정 실행 --- */
 var ST={key:null,st:{}};
