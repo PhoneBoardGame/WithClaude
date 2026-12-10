@@ -224,7 +224,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1e5236 0%,var(--bg2) 40%,var
 .rl small{display:block;font-size:9.5px;color:var(--gold2);font-weight:700}
 .rail{position:absolute;left:18px;right:18px;height:2px;background:rgba(255,255,255,.25)}
 .dirl{position:absolute;left:20px;right:20px;display:flex;justify-content:space-between;font-size:11px;font-weight:800;color:rgba(255,255,255,.6)}
-.horse{position:absolute;z-index:2;border-radius:9px;transition:left .55s cubic-bezier(.3,1.3,.5,1),top .55s cubic-bezier(.3,1.3,.5,1),transform .4s,box-shadow .3s;perspective:600px;cursor:pointer;touch-action:none}
+.horse{position:absolute;z-index:2;border-radius:9px;transition:left .75s cubic-bezier(.3,1.15,.5,1),top .75s cubic-bezier(.3,1.15,.5,1),transform .4s,box-shadow .3s;perspective:600px;cursor:pointer;touch-action:none}
 .horse .in{position:relative;width:100%;height:100%;transition:transform .7s;transform-style:preserve-3d}
 .horse.flip .in{transform:rotateY(180deg)}
 .horse .f,.horse .b{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(0,0,0,.4)}
@@ -239,8 +239,10 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1e5236 0%,var(--bg2) 40%,var
 .horse.moved{box-shadow:0 0 0 3px #fff,0 0 18px 6px rgba(255,255,255,.6)}
 .horse.pick{box-shadow:0 0 0 3px var(--gold2),0 0 20px 6px rgba(245,197,66,.8);z-index:5}
 .horse.dragging{z-index:9;box-shadow:0 12px 24px rgba(0,0,0,.5),0 0 0 3px var(--gold2)}
-.horse.falling .in{animation:fall .8s ease}
-@keyframes fall{30%{transform:rotate(-35deg) translateY(10px)}60%{transform:rotate(20deg) translateY(4px)}}
+.horse.falling{z-index:6}.horse.falling .in{animation:fall .75s ease}
+@keyframes fallf{0%,100%{transform:rotateY(180deg)}15%{transform:rotateY(180deg) rotate(14deg)}30%{transform:rotateY(180deg) rotate(-12deg)}45%{transform:rotateY(180deg) rotate(35deg) translateY(10px)}70%{transform:rotateY(180deg) rotate(-20deg) translateY(4px)}}
+.horse.flip.falling .in{animation:fallf .75s ease}
+@keyframes fall{15%{transform:rotate(-14deg)}30%{transform:rotate(12deg)}45%{transform:rotate(-35deg) translateY(10px)}70%{transform:rotate(20deg) translateY(4px)}100%{transform:none}}
 .drop{position:absolute;z-index:3;border-radius:10px;border:2px dashed var(--gold2);background:rgba(245,197,66,.18);color:var(--gold2);font:inherit;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.25;animation:tgt 1s infinite;padding:0;cursor:pointer}
 .drop.hov{background:rgba(245,197,66,.5);color:#3a2600;transform:scale(1.08)}
 .dhpile{position:absolute;right:8px;bottom:8px;z-index:4;display:flex;align-items:center;gap:5px;padding:6px 9px;border-radius:12px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.2);font:inherit;font-size:12px;font-weight:800;color:var(--ink);cursor:pointer}
@@ -2300,6 +2302,7 @@ function render(){
   const tdk=ph==='setup'?'':`<button class="tdeck" data-a="score"><span class="tst2">${'<i></i>'.repeat(Math.min(3,V.tdeck.length))}</span><span><small>남은 마권</small>×${V.tdeck.length}</span></button>`;
   const pile=ph==='setup'?'':tdk+`<button class="dhpile ${canTok?'can':''}" data-a="tokpile"><span class="tk3">${Array.from({length:V.tokens},()=>'<i>🐴</i>').join('')||'<span style="color:var(--mute)">없음</span>'}</span><span>${V.tokens?'×'+V.tokens:''}</span></button>`;
   const hand=(M.hand||[]).map(c=>acard(c,`${UI.sel===c.id?'sel':''} ${ph!=='play'||!myT&&ph==='play'?'off':''}`)).join('')||(end?'<div class="hempty">카드를 모두 썼습니다</div>':'');
+  const keepH=UI.hK===V.startAt?[...document.querySelectorAll('#horses .horse')]:[];
   $('#app').innerHTML=`<div class="game dh">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst"><b>${turn}${tm}</b><small>${sub}</small></div><button class="ib" data-a="cnt" aria-label="남은 카드">🃏</button></div>
    ${strip}
@@ -2310,6 +2313,10 @@ function render(){
    </div>
    <div class="hand"><div class="hrow">${hand}</div></div>
    <div class="gbot"><button class="bb" data-a="tix">🎫 내 마권 ${my.map(h=>`<span class="hn" style="--c:${HCOL[h]}">${h}</span>`).join('')}</button><button class="bb" data-a="score">🏆 점수판</button><button class="bb ${M.token?'tokon':''}" data-a="tokpile">🐴 ${M.token?'토큰 보유':'토큰 없음'}</button></div></div>`;
+  if(keepH.length===7){const fresh=[...document.querySelectorAll('#horses .horse')];
+    keepH.forEach((el,i)=>{const nw=fresh.find(x=>x.dataset.h===el.dataset.h),ms=el.querySelector('.mstar'),nm=nw&&nw.querySelector('.mstar');if(ms)ms.remove();if(nm)el.appendChild(nm)});
+    $('#horses').replaceChildren(...keepH)}
+  UI.hK=V.startAt;
   layout();
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
   if(UI.tixSeen==null)try{UI.tixSeen=+localStorage.getItem('darkhorse_ver2-tix')||0}catch(e){}
@@ -2336,7 +2343,7 @@ function layout(){const g=geom();if(!g)return;const {W,H,cw,ch,gap,top,pad}=g,V=
     el.style.width=cw+'px';el.style.height=ch+'px';el.style.fontSize=Math.round(cw*.4)+'px';
     const tr=p.rot!=null?`rotate(${p.rot}deg) scale(${UI.ph===h?Math.min(1,p.sc*1.15):p.sc})`:'';
     const o=prev&&prev[h];
-    if(o&&(o.x!==p.x||o.y!==p.y)){el.style.transition='none';el.style.left=o.x+'px';el.style.top=o.y+'px';el.style.transform=o.tr||'';void el.offsetWidth;el.style.transition='';if(slow)el.style.transitionDelay='.45s'}
+    if(o&&(o.x!==p.x||o.y!==p.y))el.style.transitionDelay=slow?slow+'s':'0s';
     el.style.left=p.x+'px';el.style.top=p.y+'px';el.style.transform=tr;
     el.classList.toggle('flip',!!darkOn&&V.dark===h);el.classList.toggle('tgt',tg.includes(h));el.classList.toggle('moved',moved.includes(h)&&!sel);
     el.classList.toggle('pick',UI.ph===h);el.classList.toggle('can',V.phase==='setup'&&actor(V)===ME&&!ANIM&&V.unplaced.includes(h));
@@ -2427,13 +2434,13 @@ function evText(e){
     case 'dark':UI.darkShown=false;setTimeout(()=>{UI.darkShown=true;if(G)layout()},900*F());return [`🌩 다크호스는 <b>${e.h}번 말</b>!<div class="bk">${horse(e.h,true)}</div><small>3등 안에 들면 토큰 +5점</small>`,'gold dkbub',2000,'thunder'];
     case 'turn':return null;
     case 'token':return [`🐴 <b>${NN(e.p)}</b> 다크호스 토큰!<br><small>남은 토큰 ${e.left}개</small>`,'',1100,'gem'];
-    case 'card':UI.slowMove=1;if(e.card.k==='fall'){const fh=e.before[e.card.rank-1];UI.falling=fh;setTimeout(()=>{UI.falling=null},1200)}return [`<b>${NN(e.p)}</b><div class="bk">${acard(e.card,'mini')}</div>`,'top',1700,'gallop'];
+    case 'card':UI.slowMove=.35;if(e.card.k==='fall'){const fh=e.before[e.card.rank-1];UI.falling=fh;UI.slowMove=.8;setTimeout(()=>{UI.falling=null},1500)}return [`<b>${NN(e.p)}</b><div class="bk">${acard(e.card,'mini')}</div>`,'top',1700,'gallop'];
     case 'swapreq':return [`<b>${NN(e.p)}</b> 🔁 → <b>${NN(e.to)}</b><br><small>마권 교체를 시켰습니다</small>`,'',1200,'flip'];
     case 'swapvoid':return [`<b>${NN(e.p)}</b> 🔁 마권 교체<br><small>남은 마권이 없어 효과가 없습니다</small>`,'',1300,'tap'];
     case 'swap':return [`🔁 <b>${NN(e.to)}</b> 마권 1장 교체${e.sec?`<br><small>${e.sec.gave}번을 버리고 <b>${e.sec.got}번</b>을 받았습니다</small>`:`<br><small>남은 마권 ${e.left}장</small>`}`,'gold',e.sec?2000:1200,'flip'];
     case 'end':return ['🏁 경주 끝!','gold',1400,'fanfare'];
   }return null}
-function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
+function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
   if(e.p!=null)flash(e.p);const t=evText(e);
   if(t){if(t[3])sfx(t[3]);if(e.k==='card'||e.k==='place'||e.k==='dark')render();else render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,(t[2]||60)*F())}else setTimeout(step,0)}
