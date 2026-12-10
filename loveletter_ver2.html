@@ -2012,7 +2012,7 @@ function memoEditor(j){const m=memoOf(j),a=autoEx(),gx=(G.R.ex||{})[j]||[],types
   return `<h4>예상·제외 <small>(한 번 누르면 예상, 또 누르면 제외, 한 번 더 누르면 지움)</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>{const auto=a.includes(t)||gx.includes(t),st=auto?'x auto':m.g===t?'g':m.ex.includes(t)?'x':'';
     return `<button class="mo ${st}" style="--c:${TYPES[t].color}" ${auto?'disabled':`data-a="mcyc" data-j="${j}" data-t="${t}"`}><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small><em>${st==='g'?'예상':st?'제외':''}</em></button>`}).join('')}</div>
     <p class="sh-sub" style="font-size:11px">예상은 한 장만 고를 수 있습니다. 메모는 내 휴대폰에만 보이고 라운드가 바뀌면 지워집니다.${a.length?' 다 나온 카드는 자동으로 제외됩니다.':''}${gx.length?' 경비병이 빗나간 카드도 제외됩니다.':''}</p>`}
-function histOf(j){const out=[];G.log.forEach(e=>{if(e.k==='round'){out.push(`<div class="hr2">라운드 ${e.r}</div>`);return}
+function histOf(j){const out=[];let cur=false;G.log.forEach(e=>{if(e.k==='round'){cur=e.r===G.round;return}if(!cur)return;
     if(e.k!=='play')return;const me=e.p===j,hit=e.tg===j&&e.p!==j;if(!me&&!hit)return;
     const res=e.c==='guard'?(e.tg<0?'대상 없음':`'${TN(e.g)}' 추측 → ${e.hit?'<b class="hot">적중, 탈락</b>':'빗나감'}`):e.c==='priest'?(e.tg<0?'대상 없음':'손 카드를 봄'+(e.sec&&e.sec.to.includes(ME)&&e.p===ME?` (${mini(e.sec.card)})`:'')):
       e.c==='baron'?(e.tg<0?'대상 없음':e.tie?'비교 → 비김':`비교 → <b class="hot">${NN(e.out[0])} 탈락</b>`):e.c==='prince'?(e.tg<0?'대상 없음':`${mini(e.disc)} 버리고 새로 뽑음${e.out?' → <b class="hot">탈락</b>':''}`):
@@ -2105,7 +2105,7 @@ function drawSheet(keep){
   else if(k==='pview'){const j=UI.sheet.d,P=V.players[j],R=V.R;
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?'나':esc(P.name)} <small style="margin-left:6px">${hearts(P.tokens,V.target)}</small></h2>
       <p class="sh-sub">${R.alive[j]?(R.prot[j]?'🛡️ 보호 중':'살아 있음'):'✖ 탈락'} · 버린 카드 ${R.discards[j].map(x=>mini(x.c,'xs')).join('')||'없음'}</p>
-      ${j!==ME&&R.alive[j]?memoEditor(j):''}<h4>행동 내역 <small>(최근 순)</small></h4><div class="hist">${histOf(j)}</div>
+      ${j!==ME&&R.alive[j]?memoEditor(j):''}<h4>행동 내역 <small>(이번 라운드 · 최근 순)</small></h4><div class="hist">${histOf(j)}</div>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='round'){center=true;const L=V.last;if(!L){closeSheet();return}
     const why=L.why==='last'?'혼자 살아남았습니다':L.why==='high'?'덱이 떨어져 가장 높은 카드로 이겼습니다':'덱이 떨어졌고, 같은 숫자라 버린 카드 합으로 이겼습니다';
