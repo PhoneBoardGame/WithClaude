@@ -49,6 +49,9 @@ header p{margin:0;color:var(--mute);font-size:13.5px;line-height:1.5}
 .game .meta .mr>span{font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;background:rgba(0,0,0,.22)}
 .game .go{flex:0 0 auto;font-size:13px;font-weight:800;padding:9px 12px;border-radius:12px;background:#fff;color:#14233a}
 .game .main{flex:1;min-width:0;display:flex;align-items:center;gap:14px;color:inherit;text-decoration:none}
+.favb{position:absolute;left:5px;top:3px;z-index:3;width:24px;height:24px;padding:0;border:0;background:none;color:#fff;opacity:.28;font-size:15px;line-height:24px;text-align:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.game.isfav .favb{opacity:1;color:#ffd23f;text-shadow:0 0 6px rgba(255,210,63,.6)}
+.favb:active{transform:scale(1.25)}
 .game .acts{flex:0 0 auto;display:flex;flex-direction:column;gap:6px}
 .game .acts a{text-decoration:none;text-align:center}
 .game .tut{font-size:12px;font-weight:800;padding:7px 10px;border-radius:12px;background:rgba(0,0,0,.25);color:#fff;border:1px solid rgba(255,255,255,.35)}
@@ -3080,15 +3083,20 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
   function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
   function mins(g){var n=0;try{n=(window.pbgRoomN&&window.pbgRoomN())||0}catch(e){}return gTime(g.dataset.game,n)}
   function rec(){try{return JSON.parse(localStorage.getItem(RK)||'{}')}catch(e){return {}}}
+  /* 즐겨찾기: 카드 왼쪽 위 별, 즐겨찾기한 게임은 어떤 정렬이든 항상 앞쪽 */
+  var FK='pbg-fav';function favs(){try{return JSON.parse(localStorage.getItem(FK)||'[]')}catch(e){return []}}
+  function favMark(){var F=favs();games.forEach(function(g){var on=F.indexOf(g.dataset.game)>=0;g.classList.toggle('isfav',on);var b=g.querySelector('.favb');if(b){b.textContent=on?'★':'☆';b.setAttribute('aria-pressed',on?'true':'false');b.setAttribute('aria-label',on?'즐겨찾기 해제':'즐겨찾기 추가')}})}
+  games.forEach(function(g){if(g.querySelector('.favb'))return;var b=document.createElement('button');b.type='button';b.className='favb';g.insertBefore(b,g.firstChild)});
   function apply(m){
-    var R=rec(),arr=games.slice();
+    var R=rec(),arr=games.slice(),F=favs();
     arr.sort(function(a,b){
+      var fa=F.indexOf(a.dataset.game)>=0,fb=F.indexOf(b.dataset.game)>=0;if(fa!==fb)return fa?-1:1;
       if(m==='time'){var d=mins(a)-mins(b);if(d)return d}
       if(m==='lv'){var dl=((GMETA[a.dataset.game]||{}).d||0)-((GMETA[b.dataset.game]||{}).d||0);if(dl)return dl}
       if(m==='recent'){var d2=(R[b.dataset.game]||0)-(R[a.dataset.game]||0);if(d2)return d2}
       if(m==='eng'){var ea=EN[a.dataset.game]||name(a),eb=EN[b.dataset.game]||name(b);return ea.localeCompare(eb,'en')}
       return name(a).localeCompare(name(b),'ko')});
-    arr.forEach(function(g){list.appendChild(g)});
+    arr.forEach(function(g){list.appendChild(g)});favMark();
     var x=MODES.filter(function(z){return z[0]===m})[0]||MODES[0];btn.innerHTML=x[1]+'<i>↓</i>';btn.title=x[2];btn.setAttribute('aria-label','정렬: '+x[2]);
   }
   var cur='abc';try{cur=localStorage.getItem(K)||'abc'}catch(e){}
@@ -3096,6 +3104,9 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
   btn.addEventListener('click',function(){var i=MODES.findIndex(function(z){return z[0]===cur});cur=MODES[(i+1)%MODES.length][0];try{localStorage.setItem(K,cur)}catch(e){}apply(cur);
     try{HubSound.sfx('on')}catch(e){}
     var t=document.createElement('div');t.className='toast';t.textContent=(MODES.filter(function(z){return z[0]===cur})[0][2]);document.body.appendChild(t);setTimeout(function(){t.remove()},1300)});
+  list.addEventListener('click',function(e){var b=e.target.closest('.favb');if(!b)return;e.preventDefault();e.stopPropagation();var g=b.closest('.game'),id=g.dataset.game,F=favs(),i=F.indexOf(id);
+    if(i>=0)F.splice(i,1);else F.push(id);try{localStorage.setItem(FK,JSON.stringify(F))}catch(e2){}try{HubSound.sfx('on')}catch(e3){}
+    apply(cur);var t=document.createElement('div');t.className='toast';t.textContent=(i>=0?'즐겨찾기 해제: ':'⭐ 즐겨찾기: ')+name(g);document.body.appendChild(t);setTimeout(function(){t.remove()},1300)},true);
   /* 플레이를 누르면 최근 플레이 시각 기록 */
   list.addEventListener('click',function(e){var a=e.target.closest('.go,.main');if(!a)return;var g=e.target.closest('.game');if(!g||!g.dataset.game)return;
     var R=rec();R[g.dataset.game]=Date.now();try{localStorage.setItem(RK,JSON.stringify(R))}catch(e2){}},true);
