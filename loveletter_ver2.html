@@ -306,6 +306,15 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 .mopts{gap:2px!important}.mo{padding:4px 0!important;border-width:1.5px!important;border-radius:7px!important;min-width:0;justify-content:center}.mo b{font-size:12px!important}.mo small{font-size:8.5px!important;line-height:1.15;text-align:center;word-break:keep-all}
 .mo em{font-style:normal;font-size:8.5px;font-weight:900;min-height:11px;line-height:11px}.mo.g{background:var(--c)}.mo.g em{color:#fff}.mo.x{background:rgba(0,0,0,.35);opacity:.55}.mo.x small{text-decoration:line-through}.mo.x em{color:#ffb3c0}.mo.auto{opacity:.3!important}
 .flyc{z-index:60!important}
+.revp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46%;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;z-index:6;color:#ffe9d2}
+.revp>div{animation:rvin .35s both}.revp.still>div{animation:none}
+@keyframes rvin{from{opacity:0;transform:translateY(8px) scale(.9)}to{opacity:1;transform:none}}
+.revp .rvcard .lc{box-shadow:0 0 0 2px #ffe1a6,0 8px 22px rgba(0,0,0,.6)}
+.rvl1{font-size:12.5px}.rvl2{font-size:13.5px;font-weight:800;background:rgba(20,6,10,.65);border:1px solid rgba(212,173,85,.4);border-radius:999px;padding:2px 10px}
+.rvl3 small{font-size:11px;color:#f3c9b0}
+.rvbtn{margin-top:2px;padding:7px 14px;border-radius:12px;border:0;background:linear-gradient(180deg,#ffe07a,#f0b92e);color:#3a2204;font-weight:900;font-size:13.5px;box-shadow:0 3px 0 #a87a10;animation:glowb 1.2s ease-in-out infinite}
+@keyframes glowb{50%{box-shadow:0 3px 0 #a87a10,0 0 14px #ffe1a6}}
+.rvme{font-size:12px;color:#ffe07a}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1609,8 +1618,8 @@ function newRound(G,now){const ed=EDo(G),deck=[];for(const t in ed.counts)for(le
     prot:G.players.map(()=>false),known:{},taint:{},ex:{}};
   G.cur=G.starter;G.phase='play';G.last=null;addLog(G,{k:'round',r:G.round,p:G.cur});startTurn(G,now)}
 function startTurn(G,now){const R=G.R,i=G.cur;R.prot[i]=false;R.hands[i].push(R.deck.shift());delete R.ex[i];setDL(G,now)}
-function setDL(G,now){G.deadline=G.opts.tl&&(G.phase==='play'||G.phase==='ch')?now+G.opts.tl*1000:0}
-const actor=G=>G.phase==='play'||G.phase==='ch'?G.cur:-1;
+function setDL(G,now){G.deadline=G.opts.tl&&(G.phase==='play'||G.phase==='ch'||G.phase==='rev')?now+G.opts.tl*1000:0}
+const actor=G=>G.phase==='play'||G.phase==='ch'?G.cur:G.phase==='rev'&&G.pend?G.pend.tg:-1;
 const aliveL=G=>G.players.map((_,j)=>j).filter(j=>G.R.alive[j]);
 function nextAlive(G,i){for(let k=1;k<=G.n;k++){const j=(i+k)%G.n;if(G.R.alive[j])return j}return i}
 function validTargets(G,c,i){const R=G.R;return G.players.map((_,j)=>j).filter(j=>R.alive[j]&&(j===i?c==='prince':!R.prot[j]))}
@@ -1622,6 +1631,7 @@ function learn(G,s,about,c){const P=G.players[s];if(!P||!P.ai)return;if(P.lv===0
 function act(G,p,a){const now=Date.now(),P=G.players[p];if(!P)return '잘못된 자리입니다';
   if(a.t==='next'){if(G.phase!=='roundend')return '지금은 넘길 수 없습니다';nextRoundOrEnd(G,now);return true}
   if(actor(G)!==p)return '지금은 내 차례가 아닙니다';const R=G.R;
+  if(G.phase==='rev'){if(a.t!=='rev')return '결과를 공개하세요';const d=G.pend;G.pend=null;G.phase='play';const e={k:'play',p:d.p,c:d.c,tg:d.tg};return applyPlay(G,e,d.p,d.c,d.tg,{g:d.g},now)}
   if(G.phase==='ch'){if(a.t!=='ch')return '남길 카드를 고르세요';const h=R.hands[p],k=a.keep|0;if(k<0||k>=h.length)return '없는 카드입니다';
     const keep=h[k],rest=h.filter((_,x)=>x!==k);if(rest.length===2&&a.flip)rest.reverse();R.hands[p]=[keep];R.deck.push(...rest);
     addLog(G,{k:'ch',p,cnt:rest.length,sec:{to:[p],keep,rest}});return endTurn(G,now)}
@@ -1631,7 +1641,9 @@ function act(G,p,a){const now=Date.now(),P=G.players[p];if(!P)return '잘못된 
   let tg=-1;if(TARGETED.includes(c)){const vt=validTargets(G,c,p);if(vt.length){tg=a.tg|0;if(!vt.includes(tg))return '고를 수 없는 사람입니다'}}
   if(c==='guard'&&tg>=0){if(!a.g||a.g==='guard'||!(a.g in EDo(G).values))return '추측할 카드를 고르세요'}
   h.splice(k,1);dpush(G,p,c,'냄');delete R.taint[p];
-  const e={k:'play',p,c,tg};
+  if(tg>=0){G.pend={p,c,tg,g:c==='guard'?a.g:null};G.phase='rev';addLog(G,{k:'play0',p,c,tg,g:G.pend.g});setDL(G,now);return true}
+  return applyPlay(G,{k:'play',p,c,tg},p,c,tg,a,now)}
+function applyPlay(G,e,p,c,tg,a,now){const R=G.R;
   switch(c){
     case 'princess':eliminate(G,p,'공주를 내서 탈락');e.out=[p];break;
     case 'handmaid':R.prot[p]=true;break;
@@ -1664,7 +1676,7 @@ function finish(G,champs){G.phase='end';G.deadline=0;const ord=G.players.map((_,
   ord.forEach((p,k)=>{rank[p]=k&&G.players[p].tokens===G.players[ord[k-1]].tokens?rank[ord[k-1]]:k+1});G.result={champs,ord,rank};addLog(G,{k:'end'})}
 function tick(G,now){
   if(G.phase==='roundend'&&now>G.until){nextRoundOrEnd(G,now);return true}
-  if(G.deadline&&now>G.deadline&&actor(G)>=0){const x=botChoose(G,G.cur,1);if(x)return act(G,G.cur,x)===true}
+  if(G.deadline&&now>G.deadline&&actor(G)>=0){const w=actor(G),x=botChoose(G,w,1);if(x)return act(G,w,x)===true}
   return false}
 /* ---------- AI (자기 손패, 공개된 버린 카드, 직접 본 카드만 씀) ---------- */
 const BOTW={};
@@ -1691,6 +1703,7 @@ function botGuess(G,s,j,lv){const k=botKnown(G,s,j);if(k&&k!=='guard')return k;c
   const w=guessWeights(G,s,j);if(lv===2&&countessTell(G,j)){if(w.king)w.king*=2;if(w.prince)w.prince*=2}let best=null,bs=-1;const nz=[.3,.3,.1][lv];
   for(const t in w){const sc=w[t]*(1-nz/2+nz*Math.random());if(sc>bs){bs=sc;best=t}}return best||pickR(all)}
 function botChoose(G,s,lvOv){const R=G.R,lv=lvOv!=null?lvOv:G.players[s].lv;if(actor(G)!==s)return null;const V=t=>VV(G,t);
+  if(G.phase==='rev')return {t:'rev'};
   if(G.phase==='ch'){const h=R.hands[s];let k=0;h.forEach((t,i)=>{if(V(t)>V(h[k]))k=i});return {t:'ch',keep:k,flip:Math.random()<.5}}
   const h=R.hands[s];let best=0,bs=1e9;
   if(isForced(h))best=h.indexOf('countess');
@@ -1708,9 +1721,9 @@ function botChoose(G,s,lvOv){const R=G.R,lv=lvOv!=null?lvOv:G.players[s].lv;if(a
     if(c==='guard'&&a.tg>=0)a.g=botGuess(G,s,a.tg,lv)}
   return a}
 function botAct(G,p,now){if(actor(G)!==p)return null;const key=G.seq,w=BOTW[p];
-  if(!w||w.k!==key){BOTW[p]={k:key,at:now+(1100+Math.random()*900)*(window.BOT_FAST?.05:1)};return null}
+  if(!w||w.k!==key){BOTW[p]={k:key,at:now+(G.phase==='rev'?1900+Math.random()*700:1100+Math.random()*900)*(window.BOT_FAST?.05:1)};return null}
   if(now<w.at)return null;return botChoose(G,p)}
-const ACTS=['play','ch','next'];
+const ACTS=['play','ch','next','rev'];
 function sanA(a){return {t:a.t,k:a.k|0,tg:a.tg|0,g:String(a.g||'').slice(0,12),keep:a.keep|0,flip:!!a.flip}}
 
 /* ===================== 화면 ===================== */
@@ -2057,13 +2070,18 @@ function render(){
   const piles=[...Array(N).keys()].map(pile).join('');
   const seats=[...Array(N).keys()].map(seat).join('');
   let tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
-  const turn=ph==='play'||ph==='ch'?(cur===ME&&!watch?'<b class="hot">내 차례</b>':`<b>${NN(cur)}</b>의 차례`)+tm:ph==='roundend'?`<b>라운드 ${V.round} 끝</b>`:`<b>🏆 ${V.result.champs.map(NN).join(', ')} 승리</b>`;
+  const turn=ph==='rev'?'':ph==='play'||ph==='ch'?(cur===ME&&!watch?'<b class="hot">내 차례</b>':`<b>${NN(cur)}</b>의 차례`)+tm:ph==='roundend'?`<b>라운드 ${V.round} 끝</b>`:`<b>🏆 ${V.result.champs.map(NN).join(', ')} 승리</b>`;
   const last=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd2">${logText(e)}</div>`).join('');
+  let revP='';if(ph==='rev'&&V.pend){const d=V.pend,k=V.startAt+':'+V.seq;if(UI.rvK!==k){UI.rvK=k;UI.rvT=Date.now()}const el=(Date.now()-UI.rvT)/1000,dl=x=>`style="animation-delay:${Math.max(0,x-el).toFixed(2)}s"`;
+    revP=`<div class="revp ${el>2?'still':''}"><div class="rvcard" ${dl(0)}>${cardHTML(d.c,'sm')}</div><div class="rvl1" ${dl(.1)}><b>${NN(d.p)}</b> ${TN(d.c)} 냄</div>
+      <div class="rvl2" ${dl(.9)}>→ <b>${d.tg===d.p?'자신':NN(d.tg)}</b>에게${d.c==='guard'?` · '<b>${TN(d.g)}</b>' 추측`:''}</div>
+      <div class="rvl3" ${dl(1.6)}>${d.tg===ME&&!watch?`<b class="rvme">아래 버튼으로 결과를 공개하세요</b>`:`<small>${NN(d.tg)}의 결과 공개를 기다립니다…</small>`}</div></div>`}
   const center=`<div class="center"><div class="tbl" data-a="${V.opts.count!==false?'cnt':''}"><span id="deck">${deckStack(R.deck.length)}</span>${R.setAside?'<i class="aside" title="빼 둔 카드"></i>':''}</div><small class="dkc">덱 <b>${R.deck.length}</b></small>${R.faceUp.length?`<span class="fu">${R.faceUp.map(t=>mini(t,'xs')).join('')}</span>`:''}<div class="turn">${turn}</div></div>`;
   const status=`라운드 ${V.round} · 💌 ${V.target}개 먼저 모으면 승리`;
   // 아래: 내 손
   let hand='',ctl='',help='';const forced=isForced(h);
-  if(ph==='ch'&&myT){hand=h.map((t,i)=>cardHTML(t,`hs ${UI.keep===i?'on':UI.keep!=null?'dn2':''}`,`data-a="kp" data-i="${i}"`)).join('');
+  if(ph==='rev'){hand=h.map(t=>cardHTML(t,'hs',`data-a="cdesc" data-t="${t}"`)).join('');help=myT?`<b class="hot">${NN(V.pend.p)}</b>의 ${mini(V.pend.c)} → ${V.pend.p===ME?'자신':'나'}에게`:'';if(myT)ctl=`<div class="acts2"><button class="go" data-a="rev">🔓 결과 공개</button></div>`}
+  else if(ph==='ch'&&myT){hand=h.map((t,i)=>cardHTML(t,`hs ${UI.keep===i?'on':UI.keep!=null?'dn2':''}`,`data-a="kp" data-i="${i}"`)).join('');
     const rest=h.map((_,i)=>i).filter(i=>i!==UI.keep);
     help=UI.keep==null?'남길 카드 1장을 고르세요':`나머지는 덱 맨 아래로`+(rest.length===2?` · 맨 아래: <b>${TN(h[UI.flip?rest[0]:rest[1]])}</b>`:'');
     ctl=`<div class="acts2">${rest.length===2&&UI.keep!=null?'<button data-a="flip">🔄 순서</button>':''}<button class="go" data-a="chgo" ${UI.keep!=null?'':'disabled'}>✅ 남기기</button></div>`}
@@ -2084,7 +2102,7 @@ function render(){
   const cntB=V.opts.count!==false?`<button class="ib" data-a="cnt" aria-label="카운팅">📋</button>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${status}</div>${cntB}</div>
-   <div class="mid" id="mid"><div class="ring n${N}">${piles}${center}${seats}</div><div class="lastl" data-a="pview" data-i="${cur>=0?cur:ME}">${last}</div></div>
+   <div class="mid" id="mid"><div class="ring n${N}">${piles}${revP||center}${seats}</div><div class="lastl" data-a="pview" data-i="${cur>=0?cur:ME}">${last}</div></div>
    <div class="mine ${myT?'my':''}"><div class="hand n${h.length}">${hand||'<small class="lb">손 카드 없음</small>'}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   if(UI.sheet&&(UI.sheet.k==='end'||UI.sheet.k==='round')&&!$('#sheet'))drawSheet(true);
@@ -2131,14 +2149,15 @@ function bubble(html,cls,ms){const c=$('#mid');if(!c)return;c.querySelectorAll('
 function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');void e.offsetWidth;e.classList.add('plf')}}
 function evText(e){
   switch(e.k){
+    case 'play0':return [null,null,0,'flip'];
     case 'round':return [`💌 <b>라운드 ${e.r}</b><br><small>${NN(e.p)}부터 시작합니다</small>`,'gold',1300,'round'];
     case 'play':{let x=`<div class="bc">${cardHTML(e.c,'sm')}<div>${playText(e,false,true)}</div></div>`;
       if(e.sec&&e.sec.to.includes(ME)){
         if(e.c==='priest')x+=`<div class="sec">🔍 ${NN(e.tg)}의 카드: ${mini(e.sec.card)}</div>`;
         if(e.c==='baron')x+=`<div class="sec">⚖️ ${NN(e.p)} ${mini(e.sec.a)} vs ${NN(e.tg)} ${mini(e.sec.b)}</div>`;
         if(e.c==='king')x+=`<div class="sec">👑 ${e.p===ME?`넘겨준 카드 ${mini(e.sec.gave)} · 받은 카드 ${mini(e.sec.got)}`:`${NN(e.p)}에게 ${mini(e.sec.got)}를 주고 ${mini(e.sec.gave)}를 받음`}</div>`}
-      if(e.p===ME&&!e.out&&!(e.sec&&e.sec.to.includes(ME))&&e.c!=='guard')return [null,null,0,'flip'];
-      return [x,e.out?'gold':'',e.sec&&e.sec.to.includes(ME)?2400:1500,e.out?'dis':'flip']}
+      if(e.p===ME&&e.tg<0&&!e.out&&!(e.sec&&e.sec.to.includes(ME)))return [null,null,0,'flip'];
+      return [x,e.out?'gold':'',e.sec&&e.sec.to.includes(ME)?2600:e.tg>=0?2000:1300,e.out?'dis':'flip']}
     case 'ch':return e.p===ME?[null,null,0,'tap']:[`<b>${NN(e.p)}</b> 대신: ${e.cnt}장을 덱 아래로`,'',900,'tap'];
     case 'rend':return [`🏁 라운드 끝<br><b>${e.winners.map(NN).join(', ')}</b> 토큰 +1${e.spy>=0?`<br><small>🕵️ ${NN(e.spy)} 스파이 보너스</small>`:''}`,'gold',1500,'fanfare'];
     case 'end':return [`🏆 ${G.result.champs.map(NN).join(', ')} 승리!`,'gold',1100,'fanfare'];
@@ -2201,6 +2220,7 @@ document.addEventListener('click',e=>{
   case 'tg':UI.tg=+b.dataset.i;sfx('tap');render();break;
   case 'gs':UI.gs=b.dataset.t;render();break;
   case 'cancel':resetSel();render();break;
+  case 'rev':doAct(ME,{t:'rev'});break;
   case 'playgo':{if(UI.sel==null)break;const c=G.R.hands[ME][UI.sel];doAct(ME,{t:'play',k:UI.sel,tg:UI.tg==null?-1:UI.tg,g:UI.gs||''});break}
   case 'kp':UI.keep=+b.dataset.i;UI.flip=false;render();break;
   case 'flip':UI.flip=!UI.flip;render();break;
