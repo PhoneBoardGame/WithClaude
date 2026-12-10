@@ -1823,7 +1823,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logo=[1,4,4,6,2].map((v,i)=>`<span style="display:inline-block;transform:rotate(${(i-2)*11}deg) translateY(${Math.abs(i-2)*4}px)">${dieSVG(v)}</span>`).join('');
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${wildRow(CFG.wild!==false,'wild')}${exactRow(CFG.exact!==false,'exact')}${cntRow(CFG.count!==false,'cnt')}${tlRow(CFG.tl,'tl')}</div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${wildRow(CFG.wild!==false,'wild')}${exactRow(CFG.exact!==false,'exactopt')}${cntRow(CFG.count!==false,'cnt')}${tlRow(CFG.tl,'tl')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">🙂</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -2070,7 +2070,7 @@ document.addEventListener('click',e=>{
   case 'lv':CFG.lv[+b.dataset.i]=+b.dataset.v;saveCfg();renderSetup();break;
   case 'tl':CFG.tl=+b.dataset.s;saveCfg();renderSetup();break;
   case 'wild':CFG.wild=CFG.wild===false;saveCfg();renderSetup();break;
-  case 'exact':CFG.exact=CFG.exact===false;saveCfg();renderSetup();break;
+  case 'exactopt':CFG.exact=CFG.exact===false;saveCfg();renderSetup();break;
   case 'cnt':CFG.count=CFG.count===false;saveCfg();renderSetup();break;
   case 'mode':if(b.dataset.m==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있습니다');return}CFG.mode=b.dataset.m;saveCfg();renderSetup();break;
   case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;renderSetup();break;
