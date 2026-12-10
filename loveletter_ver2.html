@@ -303,6 +303,7 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 .flyc .mb{width:16px;height:22px}.flyc.face{margin:-10px 0 0 -16px}.flyc.go{}
 .rhands .fin .fb{display:none}
 .rhands.anim .flp .fin{position:relative;animation:rvflip .6s both;animation-delay:var(--d)}
+.mopts{gap:2px!important}.mo{padding:4px 0!important;border-width:1.5px!important;border-radius:7px!important;min-width:0;justify-content:center}.mo b{font-size:12px!important}.mo small{font-size:8.5px!important;line-height:1.15;text-align:center;word-break:keep-all}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -2006,8 +2007,8 @@ function autoEx(){if(!G||G.opts.count===false)return [];const u=unseenCnt();retu
 function exOf(j){const m=memoOf(j),a=autoEx();return Array.from(new Set([...m.ex,...a,...((G.R.ex||{})[j]||[])]))}
 function memoChips(j){const m=memoOf(j),ex=exOf(j).filter(t=>t!==m.g);return (m.g?`<span class="mm g" style="--c:${TYPES[m.g].color}">예상 ${TN(m.g)}</span>`:'')+(ex.length?`<span class="mm x">제외 ${ex.length}</span>`:'')}
 function memoEditor(j){const m=memoOf(j),a=autoEx(),gx=(G.R.ex||{})[j]||[],types=Object.keys(EDc().values).sort((x,y)=>EDc().values[x]-EDc().values[y]);
-  return `<h4>예상 카드 <small>(하나만)</small></h4><div class="mopts">${types.map(t=>`<button class="mo ${m.g===t?'on':''}" style="--c:${TYPES[t].color}" data-a="mguess" data-j="${j}" data-t="${t}"><b>${VC(t)}</b><small>${TN(t)}</small></button>`).join('')}</div>
-    <h4>제외 카드 <small>(여러 개${a.length||gx.length?' · 회색은 자동 제외':''})</small></h4><div class="mopts">${types.map(t=>{const auto=a.includes(t)||gx.includes(t);return `<button class="mo ${m.ex.includes(t)||auto?'on':''} ${auto?'auto':''}" style="--c:${TYPES[t].color}" ${auto?'disabled':`data-a="mex" data-j="${j}" data-t="${t}"`}><b>${VC(t)}</b><small>${TN(t)}</small></button>`}).join('')}</div>
+  return `<h4>예상 카드 <small>(하나만)</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>`<button class="mo ${m.g===t?'on':''}" style="--c:${TYPES[t].color}" data-a="mguess" data-j="${j}" data-t="${t}"><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small></button>`).join('')}</div>
+    <h4>제외 카드 <small>(여러 개${a.length||gx.length?' · 회색은 자동 제외':''})</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>{const auto=a.includes(t)||gx.includes(t);return `<button class="mo ${m.ex.includes(t)||auto?'on':''} ${auto?'auto':''}" style="--c:${TYPES[t].color}" ${auto?'disabled':`data-a="mex" data-j="${j}" data-t="${t}"`}><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small></button>`}).join('')}</div>
     <p class="sh-sub" style="font-size:11px">메모는 내 휴대폰에만 보이고 라운드가 바뀌면 지워집니다.${a.length?' 카운팅으로 다 나온 카드는 자동으로 제외됩니다.':''}${gx.length?' 경비병이 빗나간 카드도 제외됩니다.':''}</p>`}
 function histOf(j){const out=[];G.log.forEach(e=>{if(e.k==='round'){out.push(`<div class="hr2">라운드 ${e.r}</div>`);return}
     if(e.k!=='play')return;const me=e.p===j,hit=e.tg===j&&e.p!==j;if(!me&&!hit)return;

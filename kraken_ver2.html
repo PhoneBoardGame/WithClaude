@@ -252,6 +252,8 @@ svg.kci{width:1.15em;height:1.15em;vertical-align:-.2em}
 .mcrow .rolb{width:74px;height:62px}
 .rbrow{display:flex;gap:8px}.rbrow .rolb{width:96px;height:auto;min-height:46px}.rbrow .go{flex:1}
 .acts2.rbrow{display:grid!important;grid-template-columns:104px 1fr!important}
+.acts2.rbrow{grid-template-columns:74px 1fr!important}.rbrow .rolb{width:74px!important;min-height:46px}
+.rbrow .rolb{padding:0 4px!important;font-size:11.5px!important;height:auto!important;white-space:normal;word-break:keep-all}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1848,7 +1850,7 @@ function render(){
    <div class="mine ${myT?'my':''}"><div class="myh">
        <div class="myi"><div class="sname"><span>🙋 나</span>${V.picker===ME&&(ph==='pick'||ph==='roundend')?'<span class="torch">🔦</span>':''}</div><div class="claim">${claimTxt(M)}</div>
        ${ph!=='declare'&&mh.length?`<div class="mcn">내 카드 ${KI('T')}${tot.T} ${KI('X')}${tot.X}${tot.K?' '+KI('K')+'1':''} · 남음 ${KI('T')}${mc.T} ${KI('X')}${mc.X}${mc.K?' '+KI('K')+'1':''}</div>`:''}</div></div>
-     <div class="mcrow"><div class="cards mycards">${myCards}</div>${ph==="declare"&&!M.claim&&!watch?"":'<button class="rolb" id="roleBtn">🎭 꾹 눌러<br>역할 보기</button>'}</div>
+     <div class="mcrow">${ph==="declare"&&!M.claim&&!watch?"":'<button class="rolb" id="roleBtn">🎭 꾹 눌러<br>역할 보기</button>'}<div class="cards mycards">${myCards}</div></div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
   UI.flipK=null;
   const rb=$('#roleBtn');if(rb){const show=on=>{const r=ROLE[G.players[ME].role];if(!r)return;rb.innerHTML=on?`${r.e} <b>${r.n}</b>`:'🎭 꾹 눌러<br>역할 보기';rb.className='rolb'+(on?' on r'+G.players[ME].role:'')};
