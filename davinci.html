@@ -240,6 +240,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -667,16 +677,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1458,6 +1458,30 @@ function init(){if(document.querySelector('.sndbar')&&/index|^$/.test((location.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 })();
+
+/* 규칙 보기: 게임 중 위쪽 ? = 이번 판 규칙, ☰ 메뉴·로비의 게임 규칙 = 전체 규칙
+   규칙 HTML에서 조건부 부분은 data-rc="n:2-3 o:exp o:!rain o:ed=v2019" 로 표시 */
+(function(){
+  let FULL=true;
+  const gG=()=>{try{return typeof G!=='undefined'&&G&&G.players?G:null}catch(e){return null}};
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pxm="rules"],[data-a="rules"],[data-a="rule"],[data-a="help"],#rulesBtn,.rulesBtn');
+    if(!b)return;FULL=!(gG()&&b.closest('.top,.topbar,#top,.hdr,header'))},true);
+  function test(c,g){return c.trim().split(/\s+/).every(t=>t.includes('|')?t.split('|').some(u=>test(u,g)):tok(t,g))}
+  function tok(t,g){if(t==='full')return false;if(t==='ingame')return true;const i=t.indexOf(':');if(i<0)return true;const k=t.slice(0,i),v=t.slice(i+1);
+    if(k==='n'){const n=g.n||g.players.length;if(v.endsWith('+'))return n>=+v.slice(0,-1);if(v.endsWith('-'))return n<=+v.slice(0,-1);const [a,b]=v.split('-');return n>=+a&&n<=+(b==null?a:b)}
+    if(k==='o'){const neg=v[0]==='!',x=neg?v.slice(1):v,j=x.indexOf('='),key=j<0?x:x.slice(0,j),val=j<0?null:x.slice(j+1),o=g.opts||{};
+      const ov=key.split('.').reduce((a,k2)=>a==null?a:a[k2],o);let r=val!=null?String(ov)===val:!!ov&&ov!=='0';return neg?!r:r}
+    return true}
+  window.rcTest=c=>{const g=gG();return !g||test(c,g)};
+  function fix(sh){if(sh.__rc)return;const g=gG();const els=sh.querySelectorAll('[data-rc]');
+    if(FULL||!g){sh.__rc=1;sh.querySelectorAll('[data-rc~="ingame"]').forEach(e=>e.remove());if(g&&els.length){const h=sh.querySelector('h2');if(h&&!sh.querySelector('.rcx'))h.insertAdjacentHTML('afterend','<p class="rcx" style="font-size:11.5px;opacity:.75;margin:-2px 0 8px">전체 규칙입니다 · 이번 판에 맞춘 규칙은 게임 화면 위쪽 ?</p>')}return}
+    sh.__rc=1;els.forEach(el=>{if(!el.isConnected||test(el.dataset.rc,g))return;if(/^H[3-4]$/.test(el.tagName)){let n=el.nextSibling;while(n&&!(n.nodeType===1&&/^H[2-4]$/.test(n.tagName))){const x=n.nextSibling;n.remove();n=x}}el.remove()});
+    const h=sh.querySelector('h2');if(h&&!sh.querySelector('.rcx'))h.insertAdjacentHTML('afterend',`<p class="rcx" style="font-size:11.5px;opacity:.75;margin:-2px 0 8px">이번 판(${g.n||g.players.length}명${g.opts&&Object.keys(g.opts).length?' · 고른 설정':''})에 맞춘 규칙입니다 · 전체 규칙은 ☰ 메뉴 → 규칙 보기</p>`)}
+  function scan(){document.querySelectorAll('.sheet,.modal,.rules,#rulesBox,.ss-rbody').forEach(sh=>{if(/규칙/.test((sh.querySelector('h2,h3')||{}).textContent||'')||sh.querySelector('[data-rc]'))fix(sh)})}
+  const mo=new MutationObserver(()=>scan());
+  const start=()=>mo.observe(document.body,{childList:true,subtree:true});
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
 </script>
 <!--PBGS-END-->
 </head>
@@ -1976,12 +2000,11 @@ function helpText(my){
 
 /* ---------- 규칙 본문 (첫 화면 펼침·규칙 창 공용) ---------- */
 function rulesHTML(){
-  const jk=G?G.opts.joker:CFG.joker;
   return `<h4>목표</h4>상대들이 숨긴 숫자 패를 맞혀서 모두 공개시키세요. 자기 패가 전부 공개되면 탈락, <b>마지막까지 남은 사람</b>이 이겨요.
-      <h4>패</h4><ul><li>흑·백 각각 0~11, 모두 24장${jk?' (+ 조커 2장)':''}. 2~3명은 4장, 4명은 3장씩 받고 시작해요.</li><li>자기 패는 항상 <b>왼쪽부터 작은 숫자 순</b>으로 놓여요. 같은 숫자면 <b>흑이 왼쪽</b>.</li><li>패의 색(흑/백)은 모두에게 보이지만 숫자는 자기만 알아요.</li></ul>
+      <h4>패</h4><ul><li>흑·백 각각 0~11, 모두 24장<span data-rc="o:joker"> (+ 조커 2장)</span>. <span data-rc="n:2-3">2~3명은 4장</span><span data-rc="full"> · </span><span data-rc="n:4">4명은 3장</span>씩 받고 시작해요.</li><li>자기 패는 항상 <b>왼쪽부터 작은 숫자 순</b>으로 놓여요. 같은 숫자면 <b>흑이 왼쪽</b>.</li><li>패의 색(흑/백)은 모두에게 보이지만 숫자는 자기만 알아요.</li></ul>
       <h4>차례</h4><ul><li>① 가운데 깔린 패에서 흑이나 백 하나를 가져와요(자기만 봐요).</li><li>② 상대의 숨겨진 패 하나를 골라 숫자를 말해요.</li><li>맞히면 그 패가 공개돼요. 계속 맞힐지, 멈출지 골라요. 멈추면 가져온 패를 <b>숨긴 채</b> 내 줄에 놓아요.</li><li>틀리면 가져온 패를 <b>공개한 채</b> 내 줄에 놓고 차례가 끝나요.</li><li>깔린 패가 없으면 가져오지 않고 맞혀요. 이때 틀리면 내 숨긴 패 하나를 골라 공개해요.</li></ul>
-      <h4>조커(★)</h4><ul><li>방 설정에서 켜면 흑·백 조커 2장이 들어가요. 숫자 순서와 상관없이 원하는 자리에 놓을 수 있어요.</li><li>상대의 패가 조커라고 생각되면 “조커”라고 말하면 돼요.</li></ul>
-      <h4>카운팅</h4><ul><li>켜면: 📊 버튼으로 남은 숫자·드러난 숫자·추측 기록을 보고, 숫자를 고를 때 이미 나온 숫자는 빠져요.</li><li>끄면: 아무 표시 없이 기억으로만 싸워요.</li></ul>`;
+      <h4 data-rc="o:joker">조커(★)</h4><ul><li>방 설정에서 켜면 흑·백 조커 2장이 들어가요. 숫자 순서와 상관없이 원하는 자리에 놓을 수 있어요.</li><li>상대의 패가 조커라고 생각되면 “조커”라고 말하면 돼요.</li></ul>
+      <h4>카운팅</h4><ul><li data-rc="o:count">켜면: 📊 버튼으로 남은 숫자·드러난 숫자·추측 기록을 보고, 숫자를 고를 때 이미 나온 숫자는 빠져요.</li><li data-rc="o:!count">끄면: 아무 표시 없이 기억으로만 싸워요.</li></ul>`;
 }
 function rulesRow(){
   return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button>${BUILD==='web'?'<a class="ss-tut" href="tutorial.html#davinci">🎓 게임 설명</a>':''}</div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`;

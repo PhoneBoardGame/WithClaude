@@ -259,6 +259,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -686,16 +696,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1477,6 +1477,30 @@ function init(){if(document.querySelector('.sndbar')&&/index|^$/.test((location.
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 })();
+
+/* 규칙 보기: 게임 중 위쪽 ? = 이번 판 규칙, ☰ 메뉴·로비의 게임 규칙 = 전체 규칙
+   규칙 HTML에서 조건부 부분은 data-rc="n:2-3 o:exp o:!rain o:ed=v2019" 로 표시 */
+(function(){
+  let FULL=true;
+  const gG=()=>{try{return typeof G!=='undefined'&&G&&G.players?G:null}catch(e){return null}};
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pxm="rules"],[data-a="rules"],[data-a="rule"],[data-a="help"],#rulesBtn,.rulesBtn');
+    if(!b)return;FULL=!(gG()&&b.closest('.top,.topbar,#top,.hdr,header'))},true);
+  function test(c,g){return c.trim().split(/\s+/).every(t=>t.includes('|')?t.split('|').some(u=>test(u,g)):tok(t,g))}
+  function tok(t,g){if(t==='full')return false;if(t==='ingame')return true;const i=t.indexOf(':');if(i<0)return true;const k=t.slice(0,i),v=t.slice(i+1);
+    if(k==='n'){const n=g.n||g.players.length;if(v.endsWith('+'))return n>=+v.slice(0,-1);if(v.endsWith('-'))return n<=+v.slice(0,-1);const [a,b]=v.split('-');return n>=+a&&n<=+(b==null?a:b)}
+    if(k==='o'){const neg=v[0]==='!',x=neg?v.slice(1):v,j=x.indexOf('='),key=j<0?x:x.slice(0,j),val=j<0?null:x.slice(j+1),o=g.opts||{};
+      const ov=key.split('.').reduce((a,k2)=>a==null?a:a[k2],o);let r=val!=null?String(ov)===val:!!ov&&ov!=='0';return neg?!r:r}
+    return true}
+  window.rcTest=c=>{const g=gG();return !g||test(c,g)};
+  function fix(sh){if(sh.__rc)return;const g=gG();const els=sh.querySelectorAll('[data-rc]');
+    if(FULL||!g){sh.__rc=1;sh.querySelectorAll('[data-rc~="ingame"]').forEach(e=>e.remove());if(g&&els.length){const h=sh.querySelector('h2');if(h&&!sh.querySelector('.rcx'))h.insertAdjacentHTML('afterend','<p class="rcx" style="font-size:11.5px;opacity:.75;margin:-2px 0 8px">전체 규칙입니다 · 이번 판에 맞춘 규칙은 게임 화면 위쪽 ?</p>')}return}
+    sh.__rc=1;els.forEach(el=>{if(!el.isConnected||test(el.dataset.rc,g))return;if(/^H[3-4]$/.test(el.tagName)){let n=el.nextSibling;while(n&&!(n.nodeType===1&&/^H[2-4]$/.test(n.tagName))){const x=n.nextSibling;n.remove();n=x}}el.remove()});
+    const h=sh.querySelector('h2');if(h&&!sh.querySelector('.rcx'))h.insertAdjacentHTML('afterend',`<p class="rcx" style="font-size:11.5px;opacity:.75;margin:-2px 0 8px">이번 판(${g.n||g.players.length}명${g.opts&&Object.keys(g.opts).length?' · 고른 설정':''})에 맞춘 규칙입니다 · 전체 규칙은 ☰ 메뉴 → 규칙 보기</p>`)}
+  function scan(){document.querySelectorAll('.sheet,.modal,.rules,#rulesBox,.ss-rbody').forEach(sh=>{if(/규칙/.test((sh.querySelector('h2,h3')||{}).textContent||'')||sh.querySelector('[data-rc]'))fix(sh)})}
+  const mo=new MutationObserver(()=>scan());
+  const start=()=>mo.observe(document.body,{childList:true,subtree:true});
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
 </script>
 <!--PBGS-END-->
 </head>
@@ -1750,10 +1774,11 @@ function _renderSetup(){
   <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'👑 게임 시작'}</button>${CPY}</div>`;
 }
 function rulesHTML(){
-  return `<h4>도미노</h4>도미노 한 장은 지형 2칸입니다(${TERN.map((t,i)=>TICO[i]+' '+t).join(' · ')}). 일부 칸에는 <b>왕관(👑)</b>이 있고, <b>번호가 클수록</b> 좋은 도미노입니다. 2명은 24장(왕 2개씩), 3명은 36장(한 줄 3장), 4명은 48장을 씁니다.
+  return `<h4>도미노</h4>도미노 한 장은 지형 2칸입니다(${TERN.map((t,i)=>TICO[i]+' '+t).join(' · ')}). 일부 칸에는 <b>왕관(👑)</b>이 있고, <b>번호가 클수록</b> 좋은 도미노입니다. <span data-rc="n:2">2명은 24장(왕 2개씩)</span><span data-rc="full"> · </span><span data-rc="n:3">3명은 36장(한 줄 3장)</span><span data-rc="full"> · </span><span data-rc="n:4">4명은 48장</span>을 씁니다.
     <h4>고르기와 놓기</h4>매 라운드 도미노를 번호순으로 한 줄 펼칩니다. 지난 줄에서 <b>번호가 낮은 도미노</b>를 고른 왕부터 ① 그 도미노를 내 왕국에 놓고 ② 다음 줄에서 도미노를 골라 왕을 올립니다. 좋은 도미노를 고르면 다음에는 늦게 고르게 됩니다.
     <h4>놓는 규칙</h4>도미노의 한 칸이라도 <b>성</b>이나 <b>같은 지형</b>과 맞닿아야 합니다. 왕국은 성을 포함해 <b>5×5</b> 안에 들어가야 합니다. 놓을 곳이 없으면 버립니다.
-    <h4>점수</h4>이어진 같은 지형 영역마다 <b>칸 수 × 왕관 수</b>점입니다. 왕관이 없는 영역은 0점입니다. 점수가 같으면 가장 큰 영역, 그다음 왕관 수로 가립니다.`;
+    <h4>점수</h4>이어진 같은 지형 영역마다 <b>칸 수 × 왕관 수</b>점입니다. 왕관이 없는 영역은 0점입니다. 점수가 같으면 가장 큰 영역, 그다음 왕관 수로 가립니다.
+    <h4 data-rc="o:bonus">보너스 (방 설정)</h4><ul><li>성이 5×5 왕국의 <b>한가운데</b>에 있으면 +10점</li><li>버린 도미노 없이 25칸을 <b>모두 채우면</b> +5점</li></ul>`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function logText(e){switch(e.k){
