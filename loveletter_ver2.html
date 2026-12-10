@@ -2051,7 +2051,7 @@ function render(){
     const backs=dead?'<em>탈락</em>':rv&&L&&L.hands[j]&&L.alive.includes(j)?L.hands[j].map((t,q)=>`<span class="rvc ${L.winners.includes(j)?'w':''}" style="animation-delay:${(L.alive.indexOf(j)*.5+.2).toFixed(2)}s">${mini(t,'xs')}</span>`).join(''):j===ME?'':Array(hn).fill('<i class="mb"></i>').join('');
     return `<div class="pl ${cur===j?'cur':''} ${dead?'dead':''} ${tg?'tgok':''} ${UI.tg===j?'tgon':''} ${j===ME?'me':''} ${spy?'spy':''}" style="left:${x}%;top:${y}%" data-pl="${j}" data-a="${tg?'tg':'pview'}" data-i="${j}">
       ${spy?'<span class="spyb" title="스파이 보너스 후보">🕵️</span>':''}<span class="nm">${j===ME?'나':esc(P.name)}${R.prot[j]?'🛡️':''}</span>${hearts(P.tokens,V.target)}
-      ${backs?`<span class="bks" data-bk="${j}">${backs}</span>`:`<span class="bks" data-bk="${j}"></span>`}${j!==ME&&R.alive[j]&&!rv?`<span class="mms">${memoChips(j)}</span>`:''}</div>`};
+      ${backs?`<span class="bks" data-bk="${j}">${backs}</span>`:`<span class="bks" data-bk="${j}"></span>`}${j!==ME&&R.alive[j]&&!rv?`<span class="mms">${memoOf(j).g?`<span class="mm g" style="--c:${TYPES[memoOf(j).g].color}">예상 ${TN(memoOf(j).g)}</span>`:''}</span>`:''}</div>`};
   const pile=k=>{const j=(ME+k)%N,ds=R.discards[j],ang=base+2*Math.PI*k/N,x=50+Math.cos(ang)*(j===ME?19:25),y=50+Math.sin(ang)*(j===ME?21:25);
     const tail=ds.slice(-5);return `<div class="pile ${ds.length?'':'emp'}" data-pile="${j}" data-a="pview" data-i="${j}" style="left:${x}%;top:${y}%">${ds.length>5?`<span class="more">+${ds.length-5}</span>`:''}${tail.map(d=>`<i style="--c:${TYPES[d.c].color}">${VC(d.c)}</i>`).join('')}</div>`};
   const piles=[...Array(N).keys()].map(pile).join('');
