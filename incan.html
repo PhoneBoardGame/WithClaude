@@ -1641,13 +1641,15 @@ function valDiff(G,p,lv,others){ // >0 이면 돌아가는 편이 나음
   }
   return leaveV-stayV;
 }
+var HARDQ=typeof process!=='undefined'&&process.env.HARDQ?+process.env.HARDQ:0;
 let MODN=+((typeof process!=="undefined"&&process.env.MODN)||9);
 let TH=[[3,9],[8,8],[10,8]],GF=[1,2.2,3];
 function setTune(t,g){TH=t;GF=g}
-const TL=(G,lv)=>lv===2&&G.n>4?[8,8,2.2]:[TH[lv][0],TH[lv][1],GF[lv]];
+var HP=[8,8,2.2,.6,2];function setHP(h){HP=h}
+const TL=(G,lv)=>lv===2?[HP[0],HP[1],HP[2]]:[TH[lv][0],TH[lv][1],GF[lv]];var HL=typeof process!=='undefined'&&process.env.HL?+process.env.HL:1;
 function botDec(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),I=deckInfo(G);
-  if(P.thrR!==G.round){P.thrR=G.round;P.thr=lv===0?3+Math.random()*9:(TL(G,lv)[0]+Math.random()*TL(G,lv)[1])} 
+  if(P.thrR!==G.round){P.thrR=G.round;P.thr=lv===0?3+Math.random()*6:(TL(G,lv)[0]+Math.random()*TL(G,lv)[1])} 
   if(!I.N)return 'leave';
   const k=inPl(G).length,pathG=G.path.reduce((s,x)=>s+(x.c.t==='g'?x.left:0),0);
   const arts=G.path.filter(x=>x.c.t==='a'&&!x.taken).length*(G.artTaken<3?5:10);
@@ -1655,19 +1657,22 @@ function botDec(G,p,lvOver){
   if(lv===0){const hs=G.haz.reduce((a,b)=>a+b,0);return P.carry>=P.thr||(hs>=3&&Math.random()<.3)?'leave':'stay'}
   // 중간·어려움: 정해 둔 목표만큼 모았거나, 다음 카드의 위험(확률×든 보석)이 기대 몫보다 크면 돌아감
   // 인원수별 조정: 사람이 많으면 곧 몇 명이 돌아가 몫이 커진다고 보고 남은 인원을 줄여 셈
-  let kf=Math.max(1,k*(G.n>4?2:1)),pAlone=k===1?1:Math.pow(.5,k-1),estL=1+.5*(k-1);
-  if(lv===2){kf=1;let pa=1,sl=1;inPl(G).forEach(i=>{if(i===p)return;const Q=G.players[i];const st=G.lst&&G.lst[i];let q;
+  let kf=Math.max(1,k),pAlone=k===1?1:Math.pow(.5,k-1),estL=1+.5*(k-1);
+  if(lv===2&&HARDQ){kf=1;let pa=1,sl=1;inPl(G).forEach(i=>{if(i===p)return;const Q=G.players[i];const st=G.lst&&G.lst[i];let q;
       if(st&&st.n>=2){const avg=st.s/st.n;q=Math.min(.95,Math.max(.05,.85/(1+Math.exp(-(Q.carry-avg)/2.5))+I.p*.9))} // 배운 습관
-      else q=Math.min(.95,Math.max(.05,(Q.carry/12)*.6+I.p*1.5));kf+=1-q;pa*=q===0?1:1-q;sl+=q});pAlone=pa;estL=sl;kf=k}
+      else q=Math.min(.95,Math.max(.05,leaveP(G,i)));kf+=1-q;pa*=q===0?1:1-q;sl+=q});pAlone=pa;estL=sl;kf=Math.max(1,k*(G.n>4?2:1))}
   const share=(I.gS/I.N)/Math.max(1,kf);
   const risk=I.p*(P.carry),gain=(1-I.p)*share;
   const bonus=pathG/Math.max(1,estL)*.5+arts*pAlone;
   let thr=P.thr;
   if(lv===2&&G.round===5){const best=Math.max(...G.players.map((Q,i)=>i===p?-1:Q.tent+Q.carry));if(P.tent+P.carry<best)thr+=(best-P.tent-P.carry)*.5;else thr*=.7}
-  const v=(risk+bonus)-gain*TL(G,lv)[2]*Math.max(1,G.n/4)+(P.carry>=thr?3:0)+(Math.random()*2-1)*(lv===1?.6:.25);
-  return v>0?'leave':'stay';
+  const v=(risk+bonus)-gain*TL(G,lv)[2]*Math.max(1,G.n/4)+(P.carry>=thr?3:0)+(Math.random()*2-1)*(lv===1?.6:HP[3]);
+  // 재난이 하나도 안 나왔으면(다음 카드로 터질 일 없음) 들고 있는 보석+길에서 챙길 몫이 6개 미만일 때 돌아가지 않음
+  if(I.p===0){const grab=pathG/Math.max(1,estL)+arts*pAlone;if(P.carry+grab<6)return 'stay'}
+  // 모두가 똑같이 움직이면 다 같이 돌아가 1개씩 나눠 갖게 되므로, 판단 차이가 작을 땐 확률적으로 섞음(어려움이 더 정확)
+  const tau=lv===2?(G.n>5?.9:.6):.9;return Math.random()<1/(1+Math.exp(-v/tau))?'leave':'stay';
 }
-if(typeof module!=='undefined'&&module.exports)module.exports={setTune,newGame,act,botDec,deckInfo,rankOf,inPl,HZ,HZI};
+if(typeof module!=='undefined'&&module.exports)module.exports={setHP,setTune,newGame,act,botDec,deckInfo,rankOf,inPl,HZ,HZI};
 
 /* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
 function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
