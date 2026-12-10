@@ -1691,7 +1691,7 @@ function newGame(names,ais,opts,lvs){
 function newRound(G,now){const ed=EDo(G),deck=[];for(const t in ed.counts)for(let i=0;i<ed.counts[t];i++)deck.push(t);shuffle(deck);
   const setAside=deck.shift(),faceUp=G.n===2?deck.splice(0,3):[];
   G.round++;G.R={deck,setAside,faceUp,hands:G.players.map(()=>[deck.shift()]),discards:G.players.map(()=>[]),alive:G.players.map(()=>true),
-    prot:G.players.map(()=>false),known:{},taint:{},ex:{}};
+    prot:G.players.map(()=>false),known:{},taint:{},ex:{},lb:{}};
   G.cur=G.starter;G.phase='play';G.last=null;addLog(G,{k:'round',r:G.round,p:G.cur});startTurn(G,now)}
 function startTurn(G,now){const R=G.R,i=G.cur;R.prot[i]=false;R.hands[i].push(R.deck.shift());delete R.ex[i];setDL(G,now)}
 function setDL(G,now){G.deadline=G.opts.tl&&(G.phase==='play'||G.phase==='ch'||G.phase==='rev')?now+G.opts.tl*1000:0}
@@ -1717,6 +1717,7 @@ function act(G,p,a){const now=Date.now(),P=G.players[p];if(!P)return '잘못된 
   let tg=-1;if(TARGETED.includes(c)){const vt=validTargets(G,c,p);if(vt.length){tg=a.tg|0;if(!vt.includes(tg))return '고를 수 없는 사람입니다'}}
   if(c==='guard'&&tg>=0){if(!a.g||a.g==='guard'||!(a.g in EDo(G).values))return '추측할 카드를 고르세요'}
   h.splice(k,1);dpush(G,p,c,'냄');delete R.taint[p];
+  if(R.lb&&R.lb[p]!=null&&(VV(G,c)>R.lb[p]||c==='chancellor'))delete R.lb[p];// 남작에서 이긴 카드(>lb)를 냈을 수도 있으면 정보 버림
   if(tg>=0){G.pend={p,c,tg,g:c==='guard'?a.g:null};G.phase='rev';addLog(G,{k:'play0',p,c,tg,g:G.pend.g});setDL(G,now);return true}
   return applyPlay(G,{k:'play',p,c,tg},p,c,tg,a,now)}
 function applyPlay(G,e,p,c,tg,a,now){const R=G.R;
@@ -1727,11 +1728,11 @@ function applyPlay(G,e,p,c,tg,a,now){const R=G.R;
     case 'guard':if(tg>=0){e.g=a.g;if(R.hands[tg][0]===a.g){eliminate(G,tg,'경비병에 맞아 탈락');e.hit=1;e.out=[tg]}else{(R.ex[tg]=R.ex[tg]||[]).push(a.g)}}break;
     case 'priest':if(tg>=0){const x=R.hands[tg][0];learn(G,p,tg,x);e.sec={to:[p],card:x}}break;
     case 'baron':if(tg>=0){const m=R.hands[p][0],t=R.hands[tg][0];e.sec={to:[p,tg],a:m,b:t};
-      if(VV(G,m)===VV(G,t)){learn(G,p,tg,t);learn(G,tg,p,m);e.tie=1}else{const lose=VV(G,m)<VV(G,t)?p:tg;eliminate(G,lose,'남작 비교에서 져서 탈락');e.out=[lose]}}break;
-    case 'prince':if(tg>=0){delete R.ex[tg];const d=R.hands[tg].shift();dpush(G,tg,d,tg===p?'내 왕자로 버림':'왕자로 지목되어 버림');e.disc=d;
+      if(VV(G,m)===VV(G,t)){learn(G,p,tg,t);learn(G,tg,p,m);e.tie=1}else{const lose=VV(G,m)<VV(G,t)?p:tg,win=lose===p?tg:p,lc=lose===p?m:t;eliminate(G,lose,'남작 비교에서 져서 탈락');e.out=[lose];e.lc=lc;R.lb=R.lb||{};R.lb[win]=VV(G,lc)}}break;
+    case 'prince':if(tg>=0){delete R.ex[tg];if(R.lb)delete R.lb[tg];const d=R.hands[tg].shift();dpush(G,tg,d,tg===p?'내 왕자로 버림':'왕자로 지목되어 버림');e.disc=d;
       if(d==='princess'){eliminate(G,tg,'공주를 버려 탈락');e.out=[tg]}else{let nc;if(R.deck.length)nc=R.deck.shift();else{nc=R.setAside;R.setAside=null}if(nc)R.hands[tg].push(nc)}}break;
     case 'king':if(tg>=0){const x=R.hands[p][0],y=R.hands[tg][0];R.hands[p]=[y];R.hands[tg]=[x];learn(G,p,tg,x);learn(G,tg,p,y);R.taint[tg]=true;
-      const ei=R.ex[p],ej=R.ex[tg];delete R.ex[p];delete R.ex[tg];if(ej)R.ex[p]=ej;if(ei)R.ex[tg]=ei;e.sec={to:[p,tg],gave:x,got:y}}break;
+      const ei=R.ex[p],ej=R.ex[tg];delete R.ex[p];delete R.ex[tg];if(ej)R.ex[p]=ej;if(ei)R.ex[tg]=ei;R.lb=R.lb||{};const li=R.lb[p],lj=R.lb[tg];delete R.lb[p];delete R.lb[tg];if(lj!=null)R.lb[p]=lj;if(li!=null)R.lb[tg]=li;e.sec={to:[p,tg],gave:x,got:y}}break;
   }
   addLog(G,e);return endTurn(G,now)}
 function endTurn(G,now){G.phase='play';const R=G.R;if(aliveL(G).length<=1||!R.deck.length){roundEnd(G,now);return true}
@@ -1761,7 +1762,7 @@ function botKnown(G,s,j){const k=G.R.known[s]&&G.R.known[s][j];return k&&G.R.ali
 function unseen(G,s){const c={...EDo(G).counts},R=G.R;[...R.discards.flat().map(x=>x.c),...R.faceUp,...R.hands[s]].forEach(t=>{if(c[t]>0)c[t]--});return c}
 function countessTell(G,j){const R=G.R,d=dcards(G,j),ex=R.ex[j]||[];return R.alive[j]&&d.length&&d[d.length-1]==='countess'&&!R.taint[j]&&!(ex.includes('king')&&ex.includes('prince'))}
 function guessWeights(G,s,j){const u=unseen(G,s),w={},V=t=>VV(G,t),maxV=Math.max(...Object.values(EDo(G).values)),held=Math.max(0,dcards(G,j).length-1),ex=G.R.ex[j]||[];
-  for(const t in u){if(t==='guard'||u[t]<=0||ex.includes(t))continue;let x=u[t]*(1+.25*Math.min(held,3)/3*V(t)/maxV);
+  const lb=G.R.lb&&G.R.lb[j];for(const t in u){if(t==='guard'||u[t]<=0||ex.includes(t)||(lb!=null&&V(t)<=lb))continue;let x=u[t]*(1+.25*Math.min(held,3)/3*V(t)/maxV);
     if(countessTell(G,j)&&(t==='king'||t==='prince'))x*=5;
     const d=dcards(G,j),last=d[d.length-1];if(last&&!G.R.taint[j]&&last!=='princess'){x*=V(t)>=V(last)?1.4:.6;if(d.length>=2&&d[d.length-2]===last&&t===last)x*=.5}
     w[t]=x}return w}
@@ -2096,9 +2097,9 @@ function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rule
 const TN=t=>TYPES[t].name;
 function playText(e,forMe,br){const a=NN(e.p),t=e.tg>=0?NN(e.tg):'';let s=`<b>${a}</b> ${mini(e.c)}`+(br?'<br>':'');
   switch(e.c){
-    case 'guard':s+=e.tg<0?' 대상 없음':` → ${t} '${TN(e.g)}' 추측 ${e.hit?'<b class="hot">적중! 탈락</b>':'빗나감'}`;break;
+    case 'guard':s+=e.tg<0?' 대상 없음':` → ${t} '${TN(e.g)}' 추측 ${e.hit?`<b class="hot">적중! ${t}(${TN(e.g)}) 탈락</b>`:'빗나감'}`;break;
     case 'priest':s+=e.tg<0?' 대상 없음':` → ${t}의 카드를 봄`+(forMe&&e.sec&&e.p===ME?` (${mini(e.sec.card)})`:'');break;
-    case 'baron':s+=e.tg<0?' 대상 없음':` → ${t}${e.tg===ME?'':''}와 비교 `+(e.tie?'비김':`<b class="hot">${NN(e.out[0])} 탈락</b>`);break;
+    case 'baron':s+=e.tg<0?' 대상 없음':` → ${t}${e.tg===ME?'':''}와 비교 `+(e.tie?'비김':`<b class="hot">${NN(e.out[0])}${e.lc?`(${TN(e.lc)})`:''} 탈락</b>`);break;
     case 'prince':s+=e.tg<0?' 대상 없음':` → ${e.tg===e.p?'자신':t}의 ${mini(e.disc)} 버림${e.out?' <b class="hot">탈락</b>':''}`;break;
     case 'king':s+=e.tg<0?' 대상 없음':` → ${t}와 카드 교환`;break;
     case 'handmaid':s+=' 다음 차례까지 보호';break;
@@ -2117,16 +2118,17 @@ function unseenCnt(){const c={...EDc().counts},R=G.R;[...R.discards.flat().map(x
 /* 메모(예상·제외): 내 휴대폰에만, 라운드마다 새로 */
 function memoOf(j){UI.memo=UI.memo||{};const k=(G?G.startAt+':'+G.round:'')+':'+j;return UI.memo[k]=UI.memo[k]||{g:null,ex:[]}}
 function autoEx(){if(!G||G.opts.count===false)return [];const u=unseenCnt();return Object.keys(u).filter(t=>!u[t])}
-function exOf(j){const m=memoOf(j),a=autoEx();return Array.from(new Set([...m.ex,...a,...((G.R.ex||{})[j]||[])]))}
+function lbEx(j){const lb=G.R.lb&&G.R.lb[j];if(lb==null)return [];const v=EDc().values;return Object.keys(v).filter(t=>v[t]<=lb)}
+function exOf(j){const m=memoOf(j),a=autoEx();return Array.from(new Set([...m.ex,...a,...((G.R.ex||{})[j]||[]),...lbEx(j)]))}
 function memoChips(j){const m=memoOf(j),ex=exOf(j).filter(t=>t!==m.g);return (m.g?`<span class="mm g" style="--c:${TYPES[m.g].color}">예상 ${TN(m.g)}</span>`:'')+(ex.length?`<span class="mm x">제외 ${ex.length}</span>`:'')}
-function memoEditor(j){const m=memoOf(j),a=autoEx(),gx=(G.R.ex||{})[j]||[],types=Object.keys(EDc().values).sort((x,y)=>EDc().values[x]-EDc().values[y]);
+function memoEditor(j){const m=memoOf(j),a=autoEx(),gx=[...((G.R.ex||{})[j]||[]),...lbEx(j)],types=Object.keys(EDc().values).sort((x,y)=>EDc().values[x]-EDc().values[y]);
   return `<h4>예상·제외 <small>(한 번 누르면 예상, 또 누르면 제외, 한 번 더 누르면 지움)</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>{const auto=a.includes(t)||gx.includes(t),st=auto?'x auto':m.g===t?'g':m.ex.includes(t)?'x':'';
     return `<button class="mo ${st}" style="--c:${TYPES[t].color}" ${auto?'disabled':`data-a="mcyc" data-j="${j}" data-t="${t}"`}><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small><em>${st==='g'?'예상':st?'제외':''}</em></button>`}).join('')}</div>
-    <p class="sh-sub" style="font-size:11px">예상은 한 장만 고를 수 있습니다. 메모는 내 휴대폰에만 보이고 라운드가 바뀌면 지워집니다.${a.length?' 다 나온 카드는 자동으로 제외됩니다.':''}${gx.length?' 경비병이 빗나간 카드도 제외됩니다.':''}</p>`}
+    <p class="sh-sub" style="font-size:11px">예상은 한 장만 고를 수 있습니다. 메모는 내 휴대폰에만 보이고 라운드가 바뀌면 지워집니다.${a.length?' 다 나온 카드는 자동으로 제외됩니다.':''}${((G.R.ex||{})[j]||[]).length?' 경비병이 빗나간 카드도 제외됩니다.':''}${lbEx(j).length?' 남작 비교에서 이겼으므로 진 카드 이하도 제외됩니다.':''}</p>`}
 function histOf(j){const out=[];let cur=false;G.log.forEach(e=>{if(e.k==='round'){cur=e.r===G.round;return}if(!cur)return;
     if(e.k!=='play')return;const me=e.p===j,hit=e.tg===j&&e.p!==j;if(!me&&!hit)return;
-    const res=e.c==='guard'?(e.tg<0?'대상 없음':`'${TN(e.g)}' 추측 → ${e.hit?'<b class="hot">적중, 탈락</b>':'빗나감'}`):e.c==='priest'?(e.tg<0?'대상 없음':'손 카드를 봄'+(e.sec&&e.sec.to.includes(ME)&&e.p===ME?` (${mini(e.sec.card)})`:'')):
-      e.c==='baron'?(e.tg<0?'대상 없음':e.tie?'비교 → 비김':`비교 → <b class="hot">${NN(e.out[0])} 탈락</b>`):e.c==='prince'?(e.tg<0?'대상 없음':`${mini(e.disc)} 버리고 새로 뽑음${e.out?' → <b class="hot">탈락</b>':''}`):
+    const res=e.c==='guard'?(e.tg<0?'대상 없음':`'${TN(e.g)}' 추측 → ${e.hit?`<b class="hot">적중, ${NN(e.tg)}(${TN(e.g)}) 탈락</b>`:'빗나감'}`):e.c==='priest'?(e.tg<0?'대상 없음':'손 카드를 봄'+(e.sec&&e.sec.to.includes(ME)&&e.p===ME?` (${mini(e.sec.card)})`:'')):
+      e.c==='baron'?(e.tg<0?'대상 없음':e.tie?'비교 → 비김':`비교 → <b class="hot">${NN(e.out[0])}${e.lc?`(${TN(e.lc)})`:''} 탈락</b>`):e.c==='prince'?(e.tg<0?'대상 없음':`${mini(e.disc)} 버리고 새로 뽑음${e.out?' → <b class="hot">탈락</b>':''}`):
       e.c==='king'?(e.tg<0?'대상 없음':'카드 맞바꿈'):e.c==='handmaid'?'다음 차례까지 보호':e.c==='princess'?'<b class="hot">탈락</b>':e.c==='chancellor'?(e.drawn?`${e.drawn}장 뽑고 덱 아래로`:'효과 없음'):'효과 없음';
     if(me)out.push(`<div class="hi me"><span class="tg2">냄</span>${mini(e.c)}${e.tg>=0&&e.tg!==j?` → ${NN(e.tg)}`:e.tg===j&&e.c==='prince'?' → 자신':''} · ${res}</div>`);
     else out.push(`<div class="hi hit"><span class="tg2">당함</span>${NN(e.p)}의 ${mini(e.c)} · ${res}</div>`)});
