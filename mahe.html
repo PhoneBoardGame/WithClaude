@@ -1609,6 +1609,7 @@ function rankOf(G){return G.players.map((P,i)=>i).sort((a,b)=>G.players[b].eggs-
 if(typeof window==='undefined')var window={};
 
 /* ---------- AI ---------- */
+var SAFE_AT=typeof process!=='undefined'&&process.env.SAFE_AT?+process.env.SAFE_AT:1;
 /* 주사위가 운이 커서 단순한 기준이 잘 통함: 합이 k 이하면 계속, 지금 멈춰도 해변을 지나면 멈춤 */
 function landOf(G,dice){const T=G.tur[G.mv],sum=dice.reduce((a,b)=>a+b,0),raw=T.pos+sum*dice.length;return {to:((raw-1)%21)+1,cross:Math.floor(raw/21)>Math.floor(T.pos/21)&&!(T.pos===21&&raw<42)}}
 function lv0first(G,p){return ['roll']}
@@ -1654,7 +1655,11 @@ function botAction(G,p){
   const sum=G.dice.reduce((s,x)=>s+x,0),L=landOf(G,G.dice);
   if(lv===0){const k=[1,2,3,5][Math.floor(Math.random()*4)];return [sum<=k?'roll':'stop']}
   // 중간: 한 개 더 굴릴 때만 내다봄, 어려움: 3개까지 끝까지 계산
+  // 안정성: 더 굴려서 터질 확률(합 7 초과)이 높으면 멈춤. 어려움은 50% 이상(주사위 1개에서 4·5·6), 중간은 67% 이상(5·6)이면 무조건 멈춤
+  const bust=[1,2,3,4,5,6].filter(f=>sum+f>7).length/6;
+  const at=G.tur[G.mv].pos;if(G.dice.length<3&&at>=SAFE_AT&&bust>=(lv===2?.5:.66))return ['stop'];
   const r=evRoll(G,p,G.dice,lv===2?3:1);
+
   if(lv===1&&Math.random()<.15)return [sum<=3?'roll':'stop'];
   return [r.a];
 }
