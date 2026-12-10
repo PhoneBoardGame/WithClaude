@@ -1991,7 +1991,7 @@ function render(){
   else if(myTurn&&ph==='roll')ctl=`<button class="throw" data-a="roll">🎲 주사위 던지기</button>`;
   else if(myTurn&&ph==='place'&&!canPlace)ctl=`<div class="waitp">🎲 굴리는 중…</div>`;
   else if(canPlace)ctl=`<div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f];return `<div class="fg ${UI.sel===f?'on':''}" data-f="${f}">${dieSVG(f,PCOL[ME])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}${recTag(f)}</div>`}).join('')}</div>`;
-  else if(ph==='place'&&G.roll&&!TRAY.busy&&!watch&&!myTurn)ctl=`<div class="fgcap">${esc(pname(G.cur))}님이 굴린 주사위 · 눌러서 👉 추천</div><div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f],mine=G.recs&&G.recs[ME]===f;return `<div class="fg fgr ${mine?'on':''}" data-a="rec" data-f="${f}">${dieSVG(f,PCOL[G.cur])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}${recTag(f)}</div>`}).join('')}</div>`;
+  else if(ph==='place'&&G.roll&&!TRAY.busy&&TRAY.key===G.roll.seed&&!watch&&!myTurn)ctl=`<div class="fgcap">${esc(pname(G.cur))}님이 굴린 주사위 · 눌러서 👉 추천</div><div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f],mine=G.recs&&G.recs[ME]===f;return `<div class="fg fgr ${mine?'on':''}" data-a="rec" data-f="${f}">${dieSVG(f,PCOL[G.cur])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}${recTag(f)}</div>`}).join('')}</div>`;
   else ctl=`<div class="waitp">${esc(pname(G.cur))}님 차례${ph==='place'&&TRAY.busy?' · 🎲':''}…</div>`;
   const help=CFG.help&&canPlace?'<div class="help">숫자를 카지노로 끌어 놓거나, 누른 뒤 카지노를 누르세요.</div>':'';
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
