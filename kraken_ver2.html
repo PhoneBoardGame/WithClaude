@@ -260,6 +260,10 @@ svg.kci{width:1.15em;height:1.15em;vertical-align:-.2em}
 .clq{animation:clq .3s both}.clv{animation:clv .45s both}
 @keyframes clq{to{opacity:0;visibility:hidden}}
 @keyframes clv{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
+.seat.whohi,.mine.whohi{box-shadow:0 0 0 3px #7dffb0,0 0 18px rgba(125,255,176,.55)!important;animation:whop 1s ease-in-out infinite}
+@keyframes whop{50%{box-shadow:0 0 0 3px #7dffb0,0 0 6px rgba(125,255,176,.3)}}
+.mc.whoc{outline:3px solid #7dffb0;outline-offset:1px;position:relative}
+.mc .wtag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);background:#1f9d5a;color:#fff;font-size:9.5px;font-weight:900;border-radius:6px;padding:0 4px;white-space:nowrap;z-index:3}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1576,7 +1580,7 @@ function act(G,p,a){const P=G.players[p],now=Date.now();if(!P)return '잘못된 
   if(a.t!=='pick')return '카드를 고르세요';if(G.phase!=='pick'||p!==G.picker)return '지금은 내 차례가 아닙니다';
   const pl=a.pl|0,idx=a.idx|0,O=G.players[pl],h=O&&O.hand[idx];if(pl===p||!h||h.up)return '고를 수 없는 카드입니다';
   const zero=O.claim.t-O.rev.T<=0&&O.sus<.5&&claimedLeftElsewhere(G,p,pl);if(zero)P.sus+=.4;
-  h.up=true;O.rev[h.c]++;G.reveals++;G.recs={};G.hover=null;
+  h.up=true;h.by=p;O.rev[h.c]++;G.reveals++;G.recs={};G.hover=null;
   const cl=O.claim;if(h.c==='T'&&O.rev.T>cl.t)O.sus+=.6;if(h.c==='X'&&O.rev.X>O.hand.length-cl.t-(cl.k?1:0))O.sus+=.6;if(h.c==='K'&&!cl.k)O.sus+=2;
   if(cl.k&&!G.picks.some(x=>x.c==='K'))P.sus+=.9;
   if(h.c==='T')G.found++;G.picks.push({r:G.round,by:p,to:pl,c:h.c});
@@ -1862,15 +1866,15 @@ function render(){
   const canPick=ph==='pick'&&!watch&&!ANIM,amPicker=V.picker===ME;
   const card=(j,h,i)=>{const rb=recBy[j+'-'+i]||[],hov=V.hover&&V.hover.pl===j&&V.hover.idx===i&&ph==='pick',fl=UI.flipK===j+'-'+i;
     if(ph==='end'&&!h.up){const pk=UI.peek[j+'-'+i];return `<div class="mc ${pk?'up '+h.c+' peeked':'pkable'}" data-a="peek" data-pl="${j}" data-i="${i}">${pk?ICON[h.c]:''}</div>`}
-    const can=canPick&&!h.up&&j!==V.picker&&j!==ME;const ex=can?`data-a="${amPicker?'pk':'rc'}" data-pl="${j}" data-i="${i}"`:'';
-    return `<div class="mc ${h.up?'up '+h.c:''} ${can&&amPicker?'can':''} ${hov?'hov':''} ${fl?'flip':''} ${rb.length&&!h.up?'rec':''}" ${ex}>${h.up?ICON[h.c]:''}${rb.length&&!h.up?`<span class="rtag">${rb.map(x=>x===ME?'나':esc(V.players[x].name)).join(',')}</span>`:''}</div>`};
+    const can=canPick&&!h.up&&j!==V.picker&&j!==ME;const wh=UI.who&&UI.who.pl===j&&UI.who.i===i;const ex=can?`data-a="${amPicker?'pk':'rc'}" data-pl="${j}" data-i="${i}"`:h.up&&h.by!=null?`data-a="whoup" data-pl="${j}" data-i="${i}" data-by="${h.by}"`:'';
+    return `<div class="mc ${h.up?'up '+h.c:''} ${can&&amPicker?'can':''} ${hov?'hov':''} ${fl?'flip':''} ${rb.length&&!h.up?'rec':''} ${wh?'whoc':''}" ${ex}>${h.up?ICON[h.c]:''}${wh?`<span class="wtag">${h.by===ME?'나':esc(V.players[h.by].name)}</span>`:''}${rb.length&&!h.up?`<span class="rtag">${rb.map(x=>x===ME?'나':esc(V.players[x].name)).join(',')}</span>`:''}</div>`};
   const rvKey=V.startAt+':'+V.round;if(ph!=='declare'&&UI.clK!==rvKey){UI.clK=rvKey;UI.clT=Date.now()+1200*F()}const clEl=(Date.now()-(UI.clT||0))/1000;
   const rvOrd=[];for(let q=0;q<V.n;q++){const j=(V.picker+q)%V.n;if(j!==ME)rvOrd.push(j)}
   const claimTxt=(P,j)=>{const cl=P.claim;if(!cl)return '<span class="wt">선언 대기 중…</span>';if(cl.hid||ph==='declare'&&j!==ME&&j!=null)return '<span class="wt">🤫 선언 완료</span>';
     const ix=j==null||j===ME?-1:rvOrd.indexOf(j);if(ix>=0&&ph==='pick'&&clEl<ix*.6+.5){const d=Math.max(0,ix*.6-clEl).toFixed(2);return `<span class="clw"><span class="clq" style="animation-delay:${d}s">🤫 선언 완료</span><span class="clv" style="animation-delay:${d}s">${claimTxt({...P,claim:{...cl},_s:1})}</span></span>`}const lie=P.rev.T>cl.t||P.rev.X>P.hand.length-cl.t-(cl.k?1:0)||(P.rev.K&&!cl.k);
     return `선언 <b>${KI('T')}${cl.t}</b> · <b>${cl.k?'🐙있음':'🐙없음'}</b>${lie?' <span class="lie">거짓!</span>':''}`};
   const seat=j=>{const P=V.players[j],pk=V.picker===j&&(ph==='pick'||ph==='roundend'),g=UI.guess[j];
-    return `<div class="seat ${pk?'picker':''}" data-seat="${j}" data-pl="${j}"><div class="sl"><div class="sname"><span class="nm" data-a="guess" data-i="${j}">${esc(P.name)}</span>${ph==='end'?`<i class="rchip ${P.role}">${ROLE[P.role].n}</i>`:g?`<span class="guess ${g}">${GUESS[g]}</span>`:''}${pk?'<span class="torch">🔦</span>':''}</div>
+    return `<div class="seat ${pk?'picker':''} ${UI.who&&UI.who.by===j?'whohi':''}" data-seat="${j}" data-pl="${j}"><div class="sl"><div class="sname"><span class="nm" data-a="guess" data-i="${j}">${esc(P.name)}</span>${ph==='end'?`<i class="rchip ${P.role}">${ROLE[P.role].n}</i>`:g?`<span class="guess ${g}">${GUESS[g]}</span>`:''}${pk?'<span class="torch">🔦</span>':''}</div>
       <div class="claim">${claimTxt(P,j)}</div></div><div class="cards">${P.hand.map((h,i)=>card(j,h,i)).join('')}</div></div>`};
   let rd='';for(let i=1;i<=MAXR;i++)rd+=`<span class="rdot ${i<V.round?'done':i===V.round?'now':''}"></span>`;
   const tbar=Array.from({length:V.n},(_,i)=>`<i class="${i<V.found?'got':''}">${KI('T')}</i>`).join('');
@@ -1902,7 +1906,7 @@ function render(){
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${status}</div></div>
    <div class="seats" id="mid">${ord.map(seat).join('')}</div>
    <div class="krow"><div class="klog">${log}</div><button class="rolb" id="roleBtn">🎭 꾹 눌러<br>역할 보기</button></div>
-   <div class="mine ${myT?'my':''}"><div class="myh">
+   <div class="mine ${myT?'my':''} ${UI.who&&UI.who.by===ME?'whohi':''}"><div class="myh">
        <div class="myi"><div class="sname"><span>🙋 나</span>${V.picker===ME&&(ph==='pick'||ph==='roundend')?'<span class="torch">🔦</span>':''}</div><div class="claim">${claimTxt(M)}</div>
        ${ph!=='declare'&&mh.length?`<div class="mcn">내 카드 ${KI('T')}${tot.T} ${KI('X')}${tot.X}${tot.K?' '+KI('K')+'1':''} · 남음 ${KI('T')}${mc.T} ${KI('X')}${mc.X}${mc.K?' '+KI('K')+'1':''}</div>`:''}</div></div>
      <div class="mcrow"><div class="cards mycards">${myCards}</div></div>
@@ -1995,6 +1999,7 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'showend':openSheet('end');break;
+  case 'whoup':{const w={pl:+b.dataset.pl,i:+b.dataset.i,by:+b.dataset.by};UI.who=w;render();clearTimeout(UI.whoT);UI.whoT=setTimeout(()=>{if(UI.who===w){UI.who=null;render()}},2500);break}
   case 'sheetx':closeSheet();break;
   case 'pview':openSheet('pview',+b.dataset.i);break;
   case 'menu':pxMenu();break;
