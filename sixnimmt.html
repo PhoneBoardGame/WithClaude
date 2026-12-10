@@ -654,6 +654,16 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -665,7 +675,7 @@ const PXM=(()=>{
 'use strict';
 var EXPIRE=6*3600e3, KS='pbgs:s:', KR='pbgs:r:', KSEEN='pbgs:seen';
 var LVN=['쉬움','중간','어려움'];
-var GN={hanamikoji:['하나미코지','🌸'],century:['센추리','🐫'],thecrew:['더 크루','🚀'],wonders:['세븐 원더스','🏛️'],yacht:['요트 다이스','🎲'],azul:['아줄','🟦'],kingdomino:['킹도미노','👑'],carcassonne:['카르카손','🏰'],kraken:['노 터치 크라켄','🐙'],loveletter:['러브레터','💌'],celestia:['셀레스티아','🎈'],darkhorse:['다크호스','🐎'],davinci:['다빈치 코드','🔢'],ciao:['챠오챠오','🐊'],skullking:['스컬킹','💀'],coyote:['코요테','🐺'],coup:['쿠','⚜️'],lasvegas:['라스베가스','🎰'],flip7:['플립 7','🃏'],mahe:['마헤','🐢'],hanabi:['하나비','🎆'],nothanks:['노 땡스!','🙅'],sixnimmt:['젝스님트','🐮'],liars:['라이어스 다이스','🎲'],incan:['잉카의 황금','💎'],sushi:['스시 고!','🍣'],mind:['더 마인드','🧠'],citadels:['시타델','🏰'],avalon:['레지스탕스 아발론','🛡'],bang:['뱅!','🤠'],codenames:['코드네임','🕵️'],splendor:['스플렌더','💠'],roach:['바퀴벌레 포커','🪳'],rummikub:['루미큐브','🀄'],werewolf:['한밤의 늑대인간','🌕'],saboteur:['사보타지','⛏️'],skull:['스컬','💀'],scout:['스카우트','🃏'],lostcities:['로스트 시티','🗺️'],blokus:['블로커스','🧩'],spyfall:['스파이폴','🗺️']};
+var GN={loveletter_ver2:['러브레터 ver2','💌'],kraken_ver2:['노터치 크라켄 ver2','🐙'],celestia_ver2:['셀레스티아 ver2','🎈'],hanamikoji:['하나미코지','🌸'],century:['센추리','🐫'],thecrew:['더 크루','🚀'],wonders:['세븐 원더스','🏛️'],yacht:['요트 다이스','🎲'],azul:['아줄','🟦'],kingdomino:['킹도미노','👑'],carcassonne:['카르카손','🏰'],kraken:['노 터치 크라켄','🐙'],loveletter:['러브레터','💌'],celestia:['셀레스티아','🎈'],darkhorse:['다크호스','🐎'],davinci:['다빈치 코드','🔢'],ciao:['챠오챠오','🐊'],skullking:['스컬킹','💀'],coyote:['코요테','🐺'],coup:['쿠','⚜️'],lasvegas:['라스베가스','🎰'],flip7:['플립 7','🃏'],mahe:['마헤','🐢'],hanabi:['하나비','🎆'],nothanks:['노 땡스!','🙅'],sixnimmt:['젝스님트','🐮'],liars:['라이어스 다이스','🎲'],incan:['잉카의 황금','💎'],sushi:['스시 고!','🍣'],mind:['더 마인드','🧠'],citadels:['시타델','🏰'],avalon:['레지스탕스 아발론','🛡'],bang:['뱅!','🤠'],codenames:['코드네임','🕵️'],splendor:['스플렌더','💠'],roach:['바퀴벌레 포커','🪳'],rummikub:['루미큐브','🀄'],werewolf:['한밤의 늑대인간','🌕'],saboteur:['사보타지','⛏️'],skull:['스컬','💀'],scout:['스카우트','🃏'],lostcities:['로스트 시티','🗺️'],blokus:['블로커스','🧩'],spyfall:['스파이폴','🗺️']};
 function gname(id){return (GN[id]||[id])[0]}
 function gico(id){return (GN[id]||['','🎲'])[1]}
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -986,6 +996,9 @@ reg('hanamikoji',T({result:function(){return {ranks:G.result.rank.slice()}},deta
 reg('century',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i]+'점 · 점수 카드 '+G.players[i].pts.length+'장'}}));
 reg('thecrew',T({result:function(){var ok=G.result.win;return {wins:G.players.map(function(){return ok})}},detail:function(){return '미션 '+G.opts.mis+(G.result.win?' 성공':' 실패')}}));
 reg('wonders',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i].total+'점 · '+WDEF[G.players[i].w].n}}));
+reg('loveletter_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return '토큰 '+G.players[i].tokens+'개'}}));
+reg('kraken_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].role==='E'?'탐험대':'해적'}}));
+reg('celestia_ver2',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.result.sc[i].total+'점'}}));
 reg('blokus',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var v=G.result.sc[i];return (v>0?'+':'')+v+'점'}}));
 reg('scout',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return G.players[i].total+'점'},opt:function(){return G.opts&&G.opts.rounds===1?'1라운드':''}}));
 reg('skull',T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){var P=G.players[i];return (P.wins?'⭐'.repeat(P.wins):'')+(P.out?' 탈락':' 받침 '+(P.f+P.s))}}));
@@ -1684,6 +1697,9 @@ const BGMS={
  davinci:{ms:320,key:50,sc:'min',pr:[0,5,3,4],b:'x...x...',bt:'triangle',a:'0123',at:'sine',ad:.35,md:.2,mt:'sine',mdur:.5,pad:.6,p:{}},
  nothanks:{ms:240,key:57,sc:'maj',pr:[0,5,1,4],b:'x.o.x.o.',bt:'triangle',a:'.1.2.1.2',at:'sine',md:.3,mt:'triangle',mdur:.25,sw:.2,p:{h:'.x.x.x.x',hf:7000}},
  sixnimmt:{ms:220,key:55,sc:'maj',pr:[0,3,4,0],b:'x.o.x.o.',bt:'triangle',a:'..12..12',at:'triangle',ad:.12,md:.4,mt:'square',mv:.45,mdur:.15,p:{w:'x.x.x.x.',wf:1500}},
+ loveletter:{ms:330,key:62,sc:'maj',pr:[0,5,3,4],b:'x.....o.',bt:'triangle',a:'.12.12.1',at:'sine',ad:.3,md:.35,mt:'triangle',mdur:.5,pad:.5,p:{}},
+ kraken:{ms:250,key:50,sc:'dor',pr:[0,6,3,4],b:'x..o..x.',bt:'triangle',a:'0.1.2.1.',at:'triangle',ad:.2,md:.4,mt:'square',mv:.45,mdur:.25,sw:.15,p:{k:'x.....x.',kf:80,w:'...x...x',wf:700}},
+ celestia:{ms:270,key:60,sc:'lyd',pr:[0,4,5,1],b:'x...o...',bt:'sine',a:'01234321',at:'sine',av:.6,ad:.25,ao:1,md:.3,mt:'triangle',mdur:.4,pad:.6,p:{h:'..x...x.',hf:9000}},
  ciao:{ms:200,key:60,sc:'pM',pr:[0,3,1,2],b:'x.x.o.o.',bt:'square',bd:.1,a:'0.2.1.2.',at:'square',av:.35,md:.4,mt:'square',mv:.45,mdur:.12,p:{k:'x...x...',h:'..x...x.'}},
 };
 const BS=BGMS[typeof BGMID!=='undefined'?BGMID:'_']||BGMS._;BS._sc=BSC[BS.sc]||BSC.min;
@@ -1821,7 +1837,7 @@ function render(){
   const mpb=pileB(M);
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>젝스님트</b> · R${V.round} · ${goalTxt(V.opts.goal)}</span>${hgHTML}${cnt?'<button class="ib cnt" data-a="count" aria-label="카운팅">📊</button>':''}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>라운드 ${V.round}</b><small>${V.opts.goal?`누가 ${V.opts.goal}점을 넘으면 끝 · 벌점이 가장 적으면 승리`:'1라운드 · 벌점이 가장 적으면 승리'}</small></span>${hgHTML}${cnt?'<button class="ib cnt" data-a="count" aria-label="카운팅">📊</button>':''}</div>
    <div class="pls ${seats.length<=2||seats.length===4?'two':''}">${pls}</div>
    <div class="rv">${rv}</div>
    <div class="rowsw"><div class="rows">${rows}</div></div>

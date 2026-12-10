@@ -668,6 +668,16 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1759,8 +1769,7 @@ function render(){
   const role=M.role;
   const feed=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${sndBtns()}<span class="ttl"><b>🐙 노터치 크라켄</b></span></div>
-   <div class="ban ${ph}">${ban}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${ban}</div></div>
    <div class="seats n${V.n-1}" id="mid">${ord.map(seat).join('')}</div>
    <div class="feed">${feed}</div>
    <div class="mine ${myT?'my':''}"><div class="myh"><button class="rolb ${UI.hideRole?'hid':''} r${role}" data-a="role">${UI.hideRole?'👁 역할 보기':`${RI[role]} ${RN[role]}`}</button><span class="nm">${V.picker===ME&&ph==='pick'?'🔦 ':''}나</span>${claimHTML(M)}${ph==='pick'?`<span class="mcn">남은 내 카드 💰${mc.T} 📦${mc.X}${mc.K?' 🐙'+mc.K:''}</span>`:''}</div>
