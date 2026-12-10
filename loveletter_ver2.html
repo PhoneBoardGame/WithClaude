@@ -284,7 +284,7 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 .bks{display:flex;gap:2px;justify-content:center;align-items:center;min-height:0}.bks:empty{display:none}.bks em{font-style:normal;font-size:10.5px;color:#ffb3c0}
 .mb{display:inline-block;width:15px;height:21px;border-radius:3px;background:repeating-linear-gradient(45deg,#7a2a3e 0 3px,#5e1d2f 3px 6px);border:1.2px solid #d4ad55;box-shadow:0 1px 3px rgba(0,0,0,.45)}
 .ring .pl.cur .mb{box-shadow:0 0 0 1.5px #ffe1a6,0 0 8px rgba(255,225,166,.6)}
-.rvc{display:inline-block;animation:rvflip .55s both}.rvc.w .mc{box-shadow:0 0 0 2px #ffe1a6,0 0 10px #ffe1a6}
+.rvc{display:inline-block}.rvc.anim{animation:rvflip .55s both}.rvc.w .mc{box-shadow:0 0 0 2px #ffe1a6,0 0 10px #ffe1a6}
 @keyframes rvflip{0%{transform:rotateY(90deg) scale(.6);opacity:0}60%{transform:rotateY(-15deg) scale(1.15);opacity:1}100%{transform:none;opacity:1}}
 .ring .pl.spy{box-shadow:0 0 0 2px #b48be8,0 0 12px rgba(180,139,232,.7)}
 .spyb{position:absolute;top:-10px;right:-8px;width:24px;height:24px;border-radius:50%;background:#3a2a55;border:2px solid #b48be8;font-size:13px;line-height:1;display:grid;place-items:center;z-index:5}
@@ -2078,11 +2078,15 @@ function render(){
   // 원형 자리: 나는 아래, 나머지는 시계 방향
   const N=V.n,base=Math.PI/2;
   const isSpy=j=>V.opts.ed==='v2019'&&R.discards[j].some(x=>x.c==='spy');
-  const rv=ph==='roundend'||ph==='end',L=V.last;
+  const rv=ph==='roundend'||ph==='end',L=V.last;let rvAt={},rvLead=[],rvEl=0;
+  if(rv&&L){const k=V.startAt+':'+V.round+':'+(L.alive||[]).join(',');if(UI.rvK2!==k){UI.rvK2=k;UI.rvT2=Date.now()}rvEl=(Date.now()-UI.rvT2)/1000;
+    L.alive.forEach((j,q)=>rvAt[j]=q*.6+.3);const shown=L.alive.filter(j=>rvEl>=rvAt[j]);
+    if(shown.length===L.alive.length)rvLead=L.winners.slice();else if(shown.length){const vs=shown.map(j=>Math.max(...L.hands[j].map(t=>VV(V,t))));const mx=Math.max(...vs);rvLead=shown.filter((j,i)=>vs[i]===mx)}
+    const nxt=L.alive.map(j=>rvAt[j]).filter(t=>t>rvEl);clearTimeout(UI.rvTm);if(nxt.length)UI.rvTm=setTimeout(()=>{if(G&&(G.phase==='roundend'||G.phase==='end'))render()},(Math.min(...nxt)-rvEl)*1000+30)}
   const seat=k=>{const j=(ME+k)%N,P=V.players[j],dead=!R.alive[j],ang=base+2*Math.PI*k/N,x=50+Math.cos(ang)*(j===ME?41:42),y=50+Math.sin(ang)*(j===ME?43:41);
     const tg=UI.tgOK&&UI.tgOK.includes(j),spy=isSpy(j)&&!dead;
     const hn=(R.hands[j]||[]).length;
-    const backs=dead?'<em>탈락</em>':rv&&L&&L.hands[j]&&L.alive.includes(j)?L.hands[j].map((t,q)=>`<span class="rvc ${L.winners.includes(j)?'w':''}" style="animation-delay:${(L.alive.indexOf(j)*.5+.2).toFixed(2)}s">${mini(t,'xs')}</span>`).join(''):j===ME?'':Array(hn).fill('<i class="mb"></i>').join('');
+    const backs=dead?'<em>탈락</em>':rv&&L&&L.hands[j]&&L.alive.includes(j)?(rvEl<rvAt[j]?L.hands[j].map(()=>'<i class="mb"></i>').join(''):L.hands[j].map(t=>`<span class="rvc ${rvLead.includes(j)?'w':''} ${rvEl-rvAt[j]<.6?'anim':''}" style="animation-delay:-${Math.max(0,rvEl-rvAt[j]).toFixed(2)}s">${mini(t,'xs')}</span>`).join('')):j===ME?'':Array(hn).fill('<i class="mb"></i>').join('');
     return `<div class="pl ${cur===j?'cur':''} ${dead?'dead':''} ${tg?'tgok':''} ${UI.tg===j?'tgon':''} ${j===ME?'me':''} ${spy?'spy':''}" style="left:${x}%;top:${y}%" data-pl="${j}" data-a="${tg?'tg':'pview'}" data-i="${j}">
       ${spy?'<span class="spyb" title="스파이 보너스 후보">🕵️</span>':''}<span class="nm">${j===ME?'나':esc(P.name)}${R.prot[j]?'🛡️':''}</span>${hearts(P.tokens,V.target)}
       ${backs?`<span class="bks" data-bk="${j}">${backs}</span>`:`<span class="bks" data-bk="${j}"></span>`}${j!==ME&&R.alive[j]&&!rv?`<span class="mms">${memoOf(j).g?`<span class="mm g" style="--c:${TYPES[memoOf(j).g].color}">예상 ${TN(memoOf(j).g)}</span>`:''}</span>`:''}</div>`};
@@ -2188,8 +2192,8 @@ function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render()
   if(e.p!=null)flash(e.p);const t=evText(e);
   if(t){if(t[3])sfx(t[3]);render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,60)}else setTimeout(step,0)}
 function afterAnim(){
-  if(G.phase==='roundend'&&UI.shownRound!==G.round){UI.shownRound=G.round;setTimeout(()=>{if(G&&G.phase==='roundend'&&!ANIM)openSheet('round')},(G.last?G.last.alive.length:1)*500+1400)}
-  if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;closeSheet();setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');setTimeout(()=>sfx('win'),G.n*250)}},(G.last?G.last.alive.length:1)*500+1400)}
+  if(G.phase==='roundend'&&UI.shownRound!==G.round){UI.shownRound=G.round;const r=G.round,tryO=()=>{if(!G||G.phase!=='roundend'||G.round!==r)return;if(ANIM){setTimeout(tryO,300);return}openSheet('round')};setTimeout(tryO,(G.last?G.last.alive.length:1)*600+900)}
+  if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;closeSheet();setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');setTimeout(()=>sfx('win'),G.n*250)}},(G.last?G.last.alive.length:1)*600+1300)}
   if(actor(G)===ME&&!(NET&&NET.watch)){vib(50)}schedule()}
 function resetSel(){UI.sel=null;UI.tg=null;UI.gs=null;UI.keep=null;UI.flip=false;if(UI.sheet&&UI.sheet.k==='round'&&G&&G.phase!=='roundend')closeSheet()}
 let botT=[];
