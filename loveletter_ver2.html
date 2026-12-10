@@ -304,6 +304,8 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 .rhands .fin .fb{display:none}
 .rhands.anim .flp .fin{position:relative;animation:rvflip .6s both;animation-delay:var(--d)}
 .mopts{gap:2px!important}.mo{padding:4px 0!important;border-width:1.5px!important;border-radius:7px!important;min-width:0;justify-content:center}.mo b{font-size:12px!important}.mo small{font-size:8.5px!important;line-height:1.15;text-align:center;word-break:keep-all}
+.mo em{font-style:normal;font-size:8.5px;font-weight:900;min-height:11px;line-height:11px}.mo.g{background:var(--c)}.mo.g em{color:#fff}.mo.x{background:rgba(0,0,0,.35);opacity:.55}.mo.x small{text-decoration:line-through}.mo.x em{color:#ffb3c0}.mo.auto{opacity:.3!important}
+.flyc{z-index:60!important}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -2007,9 +2009,9 @@ function autoEx(){if(!G||G.opts.count===false)return [];const u=unseenCnt();retu
 function exOf(j){const m=memoOf(j),a=autoEx();return Array.from(new Set([...m.ex,...a,...((G.R.ex||{})[j]||[])]))}
 function memoChips(j){const m=memoOf(j),ex=exOf(j).filter(t=>t!==m.g);return (m.g?`<span class="mm g" style="--c:${TYPES[m.g].color}">예상 ${TN(m.g)}</span>`:'')+(ex.length?`<span class="mm x">제외 ${ex.length}</span>`:'')}
 function memoEditor(j){const m=memoOf(j),a=autoEx(),gx=(G.R.ex||{})[j]||[],types=Object.keys(EDc().values).sort((x,y)=>EDc().values[x]-EDc().values[y]);
-  return `<h4>예상 카드 <small>(하나만)</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>`<button class="mo ${m.g===t?'on':''}" style="--c:${TYPES[t].color}" data-a="mguess" data-j="${j}" data-t="${t}"><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small></button>`).join('')}</div>
-    <h4>제외 카드 <small>(여러 개${a.length||gx.length?' · 회색은 자동 제외':''})</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>{const auto=a.includes(t)||gx.includes(t);return `<button class="mo ${m.ex.includes(t)||auto?'on':''} ${auto?'auto':''}" style="--c:${TYPES[t].color}" ${auto?'disabled':`data-a="mex" data-j="${j}" data-t="${t}"`}><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small></button>`}).join('')}</div>
-    <p class="sh-sub" style="font-size:11px">메모는 내 휴대폰에만 보이고 라운드가 바뀌면 지워집니다.${a.length?' 카운팅으로 다 나온 카드는 자동으로 제외됩니다.':''}${gx.length?' 경비병이 빗나간 카드도 제외됩니다.':''}</p>`}
+  return `<h4>예상·제외 <small>(한 번 누르면 예상, 또 누르면 제외, 한 번 더 누르면 지움)</small></h4><div class="mopts" style="grid-template-columns:repeat(${types.length},1fr)">${types.map(t=>{const auto=a.includes(t)||gx.includes(t),st=auto?'x auto':m.g===t?'g':m.ex.includes(t)?'x':'';
+    return `<button class="mo ${st}" style="--c:${TYPES[t].color}" ${auto?'disabled':`data-a="mcyc" data-j="${j}" data-t="${t}"`}><b>${VC(t)}</b><small>${TN(t).replace("백작부인","백작<br>부인")}</small><em>${st==='g'?'예상':st?'제외':''}</em></button>`}).join('')}</div>
+    <p class="sh-sub" style="font-size:11px">예상은 한 장만 고를 수 있습니다. 메모는 내 휴대폰에만 보이고 라운드가 바뀌면 지워집니다.${a.length?' 다 나온 카드는 자동으로 제외됩니다.':''}${gx.length?' 경비병이 빗나간 카드도 제외됩니다.':''}</p>`}
 function histOf(j){const out=[];G.log.forEach(e=>{if(e.k==='round'){out.push(`<div class="hr2">라운드 ${e.r}</div>`);return}
     if(e.k!=='play')return;const me=e.p===j,hit=e.tg===j&&e.p!==j;if(!me&&!hit)return;
     const res=e.c==='guard'?(e.tg<0?'대상 없음':`'${TN(e.g)}' 추측 → ${e.hit?'<b class="hot">적중, 탈락</b>':'빗나감'}`):e.c==='priest'?(e.tg<0?'대상 없음':'손 카드를 봄'+(e.sec&&e.sec.to.includes(ME)&&e.p===ME?` (${mini(e.sec.card)})`:'')):
@@ -2191,6 +2193,7 @@ document.addEventListener('click',e=>{
   case 'cnto':CFG.count=b.dataset.v==='1';saveCfg();renderSetup();break;
   case 'red':case 'rcnt':if(NET&&NET.role==='host'){if(a==='red'){NET.room.opts.ed=b.dataset.v;CFG.ed=b.dataset.v}else{NET.room.opts.count=b.dataset.v==='1';CFG.count=NET.room.opts.count}saveCfg();render();netSave();netBroadcast()}break;
   case 'cnt':openSheet('cnt');break;
+  case 'mcyc':{const m=memoOf(+b.dataset.j),t=b.dataset.t;if(m.g===t){m.g=null;m.ex.push(t)}else if(m.ex.includes(t))m.ex=m.ex.filter(x=>x!==t);else m.g=t;drawSheet(true);render();break}
   case 'mguess':{const m=memoOf(+b.dataset.j),t=b.dataset.t;m.g=m.g===t?null:t;m.ex=m.ex.filter(x=>x!==t);drawSheet(true);render();break}
   case 'mex':{const m=memoOf(+b.dataset.j),t=b.dataset.t;m.ex=m.ex.includes(t)?m.ex.filter(x=>x!==t):m.ex.concat(t);if(m.g===t)m.g=null;drawSheet(true);render();break}
   case 'cdesc':openSheet('cdesc',b.dataset.t);break;
