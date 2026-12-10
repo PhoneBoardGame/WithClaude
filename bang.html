@@ -272,6 +272,7 @@ svg.lines{position:absolute;left:0;top:0;pointer-events:none;z-index:1;overflow:
 svg.bgi{width:1.2em;height:1.2em;vertical-align:-.25em;display:inline-block;overflow:visible}
 .hc .ci svg.bgi{width:1.5em;height:1.5em}
 svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;display:inline-block}.pl .nd .chi svg.pic{width:100%;height:100%;border-radius:50%;vertical-align:0;display:block}.icard .ii svg.pic{width:44px;height:44px;border-radius:9px}
+.rln{font-size:.88em;opacity:.8;font-weight:700}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -2377,7 +2378,7 @@ function floatAt(i,txt,cls){const ring=$('.ring'),P=nodePos(i);if(!ring||!P)retu
 const ckHTML=(c,cls)=>`<span class="hc ${CD[c.k].t} ckc ${cls||''}">${sr(c)}<span class="ci">${CD[c.k].i}</span><span class="cn">${CD[c.k].n}</span>${cdSub(c.k)}</span>`;
 
 /* 최근 행동 (로그에서) — 공격과 그 대응을 한 줄로: "나 💥뱅! → 루나(💔−1)" */
-function recent(V,f,n){const N=p=>p===ME?'나':esc(V.players[p].name),G2=[];let cur=null;
+function recent(V,f,n){const N=p=>{const P=V.players[p],r=P&&RO[P.role],pub=r&&(P.role==='S'||!P.alive||V.phase==='end');return (p===ME?'나':esc(P.name))+(pub?`<span class="rln">(${r.n})</span>`:'')},G2=[];let cur=null;
   const close=()=>{if(cur){G2.push(cur);cur=null}};
   const addR=(who,r)=>{if(!cur.tg.has(who))cur.tg.set(who,[]);cur.tg.get(who).push(r)};
   for(const e of V.log){
