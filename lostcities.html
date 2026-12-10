@@ -687,6 +687,20 @@ const PXM=(()=>{
 <!--PX-END-->
 <!--PBGS-BEGIN-->
 <script>
+/* AI와 한 방(혼자 하기 저장)은 마지막 플레이 후 12시간이 지나면 새로 시작 */
+(function(){var TTL=12*36e5,RX=/-solo-v\d+$/,LS;try{LS=window.localStorage}catch(e){return}if(!LS)return;
+  var T=function(k){return k+':t'},dead=false;
+  function sweep(){var now=Date.now(),gone=0;try{for(var i=LS.length-1;i>=0;i--){var k=LS.key(i);if(!k||!RX.test(k))continue;var t=+LS.getItem(T(k))||0;if(now-t>TTL){LS.removeItem(k);LS.removeItem(T(k));gone++}}}catch(e){}return gone}
+  try{var sp=Storage.prototype,si=sp.setItem,ri=sp.removeItem;
+    sp.setItem=function(k,v){if(dead&&this===LS&&RX.test(k))return;si.call(this,k,v);if(this===LS&&RX.test(k))try{si.call(this,T(k),String(Date.now()))}catch(e){}};
+    sp.removeItem=function(k){ri.call(this,k);if(this===LS&&RX.test(k))try{ri.call(this,T(k))}catch(e){}}}catch(e){}
+  sweep();
+  /* 화면을 오래 켜 둔 채 돌아온 경우: 저장이 만료됐으면 새로 불러오기 */
+  var hid=0;document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();return}
+    if(!hid)return;var had=false;try{for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k&&RX.test(k)&&Date.now()-(+LS.getItem(T(k))||0)>TTL)had=true}}catch(e){}
+    if(had&&sweep()&&!/[#&]room=/.test(location.hash))(dead=true,location.reload())});
+})();
+
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
    - 게임이 끝나면 결과를 이 휴대폰(localStorage)에 기록
    - 솔로: 게임별 내 전적(최근 10판 / 오늘)
@@ -1429,6 +1443,7 @@ var CSS='\
 .pbga-ta{width:100%;height:90px;border-radius:12px;border:0;padding:10px;font-size:13px;font-family:monospace;margin:6px 0 10px}\
 .pbga-ok{background:rgba(95,227,154,.12);border:1px solid rgba(95,227,154,.4);border-radius:12px;padding:9px 11px;font-size:12.5px;color:#d9f5e4;margin-top:8px}\
 .pbga-ok.bad{background:rgba(255,120,120,.12);border-color:rgba(255,120,120,.4);color:#ffd7d7}\
+.pbga-sort{display:flex;gap:4px;margin:2px 0 8px;padding:3px;border-radius:12px;background:rgba(255,255,255,.06)}.pbga-sort button{flex:1;border:0;border-radius:9px;padding:7px 0;font:inherit;font-weight:800;font-size:13px;background:none;color:#c9bfae;cursor:pointer}.pbga-sort button.on{background:#ffd23f;color:#3a2600}\
 #pbga-btn,.pbga-gb{position:relative}.pbga-gb .bd{position:absolute;top:-5px;right:-5px;background:#ffd23f;color:#3a2600;font-size:9.5px;font-weight:900;border-radius:8px;padding:0 4px;line-height:1.4}#pbga-btn .bd{position:absolute;top:-6px;right:-6px;background:#ffd23f;color:#3a2600;font-size:10px;font-weight:900;border-radius:9px;padding:1px 5px;line-height:1.3}';
 function css(){if(document.getElementById('pbga-css'))return;var s=document.createElement('style');s.id='pbga-css';s.textContent=CSS;document.head.appendChild(s)}
 var OV=null,VW={open:null,sub:null,msg:null};
@@ -1443,6 +1458,7 @@ function dstr(t){var d=new Date(t),z=function(n){return String(n).padStart(2,'0'
 function itemH(a,done){var d=done[a.id];
   if(!d&&a.hid)return '<div class="pbga-a off hid"><span class="pa-lv">'+cups(a.lv)+'</span><span class="pa-tx"><span class="pa-nm">???'+(a.hid!=='l'?'('+esc(a.hid)+')':'')+'</span><span class="pa-ds">숨겨진 도전과제</span></span><span class="pa-st lk">🔒</span></div>';
   return '<div class="pbga-a '+(d?'done':'off')+'"><span class="pa-lv">'+cups(a.lv)+'</span><span class="pa-tx"><span class="pa-nm">'+esc(a.nm)+(d&&NEWV[a.id]?'<span class="pa-new">NEW</span>':'')+'</span><span class="pa-ds">'+esc(d?a.tx:a.cd)+'</span>'+(d?'<span class="pa-cd">'+esc(a.cd)+'</span>':'')+'</span><span class="pa-st">'+(d?dstr(d)+'<br>달성':'')+'</span></div>'}
+function sortM(){try{return localStorage.getItem('pbga-sort')||'ko'}catch(e){return 'ko'}}
 function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return done[a.id]}).length;
   var h=X+'<h2>🏆 도전과제</h2><p class="pbgs-sub">AI와 연습한 판은 AI가 모두 어려움일 때만 인정됩니다</p>'+
    '<div class="pbga-warn">⚠️ <b>도전과제는 이 브라우저에만 저장됩니다.</b> 카톡에서 열면 카톡 안의 브라우저에, 크롬에서 열면 크롬에 따로 저장됩니다. 사이트 데이터를 지우거나 시크릿 모드로 하면 사라질 수 있고, 아이폰은 사이트를 오래(7일 이상) 열지 않으면 지워질 수 있습니다.</div>'+
@@ -1450,7 +1466,10 @@ function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return d
    '<div class="pbga-prog"><b>달성 '+got+' / '+tot+'</b><div class="pbga-bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div></div>';
   var lv=[1,2,3].map(function(k){var s=ACH.filter(function(a){return a.lv===k});return '<span>'+cups(k)+' '+s.filter(function(a){return done[a.id]}).length+'/'+s.length+'</span>'}).join('');
   var hs=ACH.filter(function(a){return a.hid});h+='<div class="pbga-lv">'+lv+'<span>🔒 '+hs.filter(function(a){return done[a.id]}).length+'/'+hs.length+'</span></div>';
-  ORDER.forEach(function(g){var s=ACH.filter(function(a){return a.g===g});if(!s.length)return;var n=s.filter(function(a){return done[a.id]}).length,op=VW.open===g,coop=s.some(function(a){return a.coop});
+  var SM=sortM(),last=function(g){var m=0;ACH.forEach(function(a){if(a.g===g&&done[a.id]>m)m=done[a.id]});return m},ko=function(g){return String(gname(g))},en=function(g){return (window.PBG_EN&&PBG_EN[g])||ko(g)};
+  var GO=ORDER.slice().sort(function(a,b){if(SM==='recent'){var d=last(b)-last(a);if(d)return d}if(SM==='en')return en(a).localeCompare(en(b),'en');return ko(a).localeCompare(ko(b),'ko')});
+  h+='<div class="pbga-sort">'+[['ko','ㄱㄴㄷ'],['en','ABC'],['recent','최근 달성순']].map(function(x){return '<button data-ga="sort" data-v="'+x[0]+'" class="'+(SM===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
+  GO.forEach(function(g){var s=ACH.filter(function(a){return a.g===g});if(!s.length)return;if(SM==='recent')s=s.slice().sort(function(a,b){return (done[b.id]||0)-(done[a.id]||0)});var n=s.filter(function(a){return done[a.id]}).length,op=VW.open===g,coop=s.some(function(a){return a.coop});
     h+='<button class="pbga-g '+(op?'open':'')+'" data-ga="tog" data-v="'+g+'"><span>'+gico(g)+'</span><b>'+esc(gname(g))+(coop?' <small>(협동 · AI 제외)</small>':'')+(op?' ▴':'')+'</b><span class="c '+(n===s.length?'full':'')+'">'+n+' / '+s.length+(n===s.length?' ✨':'')+'</span></button>';
     if(op){h+='<div class="pbga-l">'+s.map(function(a){return itemH(a,done)}).join('')+'</div>'}});
   return h+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn pri" data-ga="close">닫기</button></div>'}
@@ -1473,6 +1492,7 @@ function fb(t){var a=document.createElement('textarea');a.value=t;document.body.
 function act(a,v){
   if(a==='close')return close();
   if(a==='tog'){VW.open=VW.open===v?null:v;VW.keep=true;return render()}
+  if(a==='sort'){try{localStorage.setItem('pbga-sort',v)}catch(e){}VW.keep=true;return render()}
   if(a==='exp'||a==='imp'){VW.sub=a;VW.msg=null;VW.bad=false;return render()}
   if(a==='back'){VW.sub=null;VW.msg=null;return render()}
   if(a==='cp')return copy(VW.code);
