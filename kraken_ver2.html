@@ -238,6 +238,15 @@ svg.kci{width:1.15em;height:1.15em;vertical-align:-.2em}
 .bub .bk{display:flex;justify-content:center;margin:6px 0}.tmr{color:var(--kgold);margin-left:4px}
 .game{position:relative}.game>.bub{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:20}
 .mycards .mc.mbig{width:52px;height:70px}.mycards .mc.mbig svg.kci{width:40px;height:40px}
+/* 원래 배치: 2열 자리, 자리마다 이름·선언·카드 한 줄 */
+.seats{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;align-content:start}
+.seat{flex-direction:column;align-items:stretch;gap:0;padding:8px 8px 10px}
+.seat .sl{width:auto}
+.seat .claim{margin:3px 0 6px;min-height:15px}
+.seat .cards{gap:3px;flex-wrap:nowrap;justify-content:flex-start}
+.seat .mc{width:30px;height:42px;border-radius:6px}.seat .mc svg.kci{width:24px;height:24px}
+.seat .rtag{font-size:8.5px}
+.klog{grid-column:1/-1}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
