@@ -230,6 +230,27 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .hand{min-height:0;padding:8px 8px 2px;gap:8px}.hand .gg{width:100%;grid-template-columns:repeat(3,1fr);margin:0}
 .ctlw .help{font-size:12.5px;min-height:18px}
 .bub{z-index:5}
+/* 배경: 초창기 러브레터 느낌(와인빛 방 + 금테 원형 탁자) */
+body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55%,#16070c 100%) fixed!important;color:#f7efe0}
+.game{background:none!important}
+.top{background:linear-gradient(180deg,rgba(22,7,12,.65),rgba(22,7,12,0))}
+.top .ib{background:rgba(255,225,166,.08);border-color:rgba(212,173,85,.35)}
+.ring::before{content:'';position:absolute;inset:15% 12% 17%;border-radius:50%;background:radial-gradient(circle,#6b2335 0%,#47152a 70%,#36101f 100%);border:3px solid rgba(212,173,85,.55);box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 10px 30px rgba(0,0,0,.4)}
+.ring::after{content:'';position:absolute;inset:calc(15% + 10px) calc(12% + 10px) calc(17% + 10px);border-radius:50%;border:1.5px dashed rgba(212,173,85,.28);pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,rgba(255,225,166,.07),transparent 60%),repeating-conic-gradient(from 0deg,rgba(212,173,85,.05) 0 8deg,transparent 8deg 16deg)}
+.ring .center{z-index:3}
+.ring .pl{background:linear-gradient(170deg,rgba(74,24,40,.95),rgba(36,10,18,.95));border:1.5px solid rgba(212,173,85,.35);box-shadow:0 4px 10px rgba(0,0,0,.4);color:#f3e2cf}
+.ring .pl .nm{display:inline-block;background:rgba(0,0,0,.3);border-radius:999px;padding:1px 9px;color:#ffe9d2}
+.ring .pl.cur{border-color:#d4ad55;box-shadow:0 0 0 2px #ffe1a6,0 0 14px rgba(255,225,166,.55)}.ring .pl.cur .nm{background:#d4ad55;color:#2b1a0c}
+.ring .pl.dead{opacity:.45;filter:grayscale(.4)}
+.ring .pl.me{background:linear-gradient(170deg,rgba(96,34,52,.95),rgba(46,14,24,.95))}
+.ring .pl.tgok{border-color:#ffe1a6;box-shadow:0 0 0 3px #ffe1a6,0 0 16px rgba(255,225,166,.8)}.ring .pl.tgon{box-shadow:0 0 0 3px #ff6b85,0 0 16px rgba(255,107,133,.8);border-color:#ff6b85}
+.lc.back{background:repeating-linear-gradient(45deg,#7a2a3e 0 6px,#5e1d2f 6px 12px);border-color:#d4ad55}
+.ring .tbl .lc.xs2{box-shadow:-2px 2px 0 #3a1020,-4px 4px 0 #2a0b16,0 4px 8px rgba(0,0,0,.5)}
+.ring .tbl small{color:#ffe1a6}.turn{color:#ffe9d2;text-shadow:0 1px 3px rgba(0,0,0,.6)}.fd2{background:rgba(20,6,10,.6);border:1px solid rgba(212,173,85,.25)}
+.mine{background:rgba(0,0,0,.28)!important;border-top:1px solid rgba(212,173,85,.3)!important;border-radius:22px 22px 0 0}
+.mine.my{border-top-color:#d4ad55!important;box-shadow:0 -6px 18px rgba(212,173,85,.18)}
+.hts i{color:rgba(255,225,166,.35)}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -264,6 +285,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
+</style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
 </style>
 <!--PX-BEGIN-->
 <style>
@@ -692,16 +723,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
