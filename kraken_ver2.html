@@ -1658,10 +1658,12 @@ const BOTW={};
 function botDeclare(G,pid,lvOv){const P=G.players[pid],L=lvOv!=null?lvOv:P.lv,c=cnts(P.hand),len=P.hand.length,r=Math.random;
   if(P.role==='E')return {t:'declare',tc:c.T,k:c.K>0};
   if(L===0)return {t:'declare',tc:Math.min(len,c.T+(c.K?2:r()<.5?1:0)),k:false};
-  if(c.K)return {t:'declare',tc:Math.min(len,c.T+(r()<.3?1:0)),k:false};
-  if(c.T>0&&r()<.55)return {t:'declare',tc:c.T-1,k:false};
-  if(c.T===0&&r()<.15)return {t:'declare',tc:0,k:true};
-  return {t:'declare',tc:c.T,k:false}}
+  // 해적 블러핑: 보물 숨기기 · 없는 보물 있다고 하기(빈 상자로 유인) · 없는 크라켄 있다고 하기. 어려움이 더 자주
+  const B=L>=2?1:.65,X=len-c.T-(c.K?1:0);
+  if(c.K)return {t:'declare',tc:Math.min(len-1,c.T+(r()<.45*B?1:0)),k:false};
+  if(c.T>0){const q=r();if(q<.45*B)return {t:'declare',tc:c.T-1,k:false};if(q<.6*B&&X>0)return {t:'declare',tc:c.T+1,k:false};return {t:'declare',tc:c.T,k:false}}
+  const q=r();if(q<.3*B&&X>0)return {t:'declare',tc:1,k:false};if(q<.4*B)return {t:'declare',tc:0,k:true};
+  return {t:'declare',tc:0,k:false}}
 function botChoose(G,pid,lvOv){if(G.phase==='declare'){if(G.players[pid].claim)return null;return botDeclare(G,pid,lvOv)}
   if(G.phase!=='pick'||G.picker!==pid)return null;
   const me=G.players[pid],L=lvOv!=null?lvOv:me.lv,r=Math.random,myC=cnts(me.hand.filter(h=>!h.up));
