@@ -256,6 +256,10 @@ svg.kci{width:1.15em;height:1.15em;vertical-align:-.2em}
 .rbrow .rolb{padding:0 4px!important;font-size:11.5px!important;height:auto!important;white-space:normal;word-break:keep-all}
 .krow{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:2px 10px 4px 12px}.krow .klog{flex:1;min-width:0;min-height:54px;display:flex;flex-direction:column;justify-content:flex-end}.krow .klog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.krow .rolb{width:84px;height:54px;flex:none}
 .kr .seats{flex:0 1 auto!important}.kr .krow{flex:0 0 auto}.kr .mine{margin-top:auto}
+.clw{position:relative;display:inline-grid}.clw>span{grid-area:1/1}
+.clq{animation:clq .3s both}.clv{animation:clv .45s both}
+@keyframes clq{to{opacity:0;visibility:hidden}}
+@keyframes clv{0%{opacity:0;transform:scale(.6)}60%{opacity:1;transform:scale(1.15)}100%{opacity:1;transform:none}}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1815,11 +1819,14 @@ function render(){
     if(ph==='end'&&!h.up){const pk=UI.peek[j+'-'+i];return `<div class="mc ${pk?'up '+h.c+' peeked':'pkable'}" data-a="peek" data-pl="${j}" data-i="${i}">${pk?ICON[h.c]:''}</div>`}
     const can=canPick&&!h.up&&j!==V.picker&&j!==ME;const ex=can?`data-a="${amPicker?'pk':'rc'}" data-pl="${j}" data-i="${i}"`:'';
     return `<div class="mc ${h.up?'up '+h.c:''} ${can&&amPicker?'can':''} ${hov?'hov':''} ${fl?'flip':''} ${rb.length&&!h.up?'rec':''}" ${ex}>${h.up?ICON[h.c]:''}${rb.length&&!h.up?`<span class="rtag">${rb.map(x=>x===ME?'나':esc(V.players[x].name)).join(',')}</span>`:''}</div>`};
-  const claimTxt=P=>{const cl=P.claim;if(!cl)return '<span class="wt">선언 대기 중…</span>';const lie=P.rev.T>cl.t||P.rev.X>P.hand.length-cl.t-(cl.k?1:0)||(P.rev.K&&!cl.k);
+  const rvKey=V.startAt+':'+V.round;if(ph!=='declare'&&UI.clK!==rvKey){UI.clK=rvKey;UI.clT=Date.now()+1200*F()}const clEl=(Date.now()-(UI.clT||0))/1000;
+  const rvOrd=[];for(let q=0;q<V.n;q++){const j=(V.picker+q)%V.n;if(j!==ME)rvOrd.push(j)}
+  const claimTxt=(P,j)=>{const cl=P.claim;if(!cl)return '<span class="wt">선언 대기 중…</span>';if(cl.hid||ph==='declare'&&j!==ME&&j!=null)return '<span class="wt">🤫 선언 완료</span>';
+    const ix=j==null||j===ME?-1:rvOrd.indexOf(j);if(ix>=0&&ph==='pick'&&clEl<ix*.6+.5){const d=Math.max(0,ix*.6-clEl).toFixed(2);return `<span class="clw"><span class="clq" style="animation-delay:${d}s">🤫 선언 완료</span><span class="clv" style="animation-delay:${d}s">${claimTxt({...P,claim:{...cl},_s:1})}</span></span>`}const lie=P.rev.T>cl.t||P.rev.X>P.hand.length-cl.t-(cl.k?1:0)||(P.rev.K&&!cl.k);
     return `선언 <b>${KI('T')}${cl.t}</b> · <b>${cl.k?'🐙있음':'🐙없음'}</b>${lie?' <span class="lie">거짓!</span>':''}`};
   const seat=j=>{const P=V.players[j],pk=V.picker===j&&(ph==='pick'||ph==='roundend'),g=UI.guess[j];
     return `<div class="seat ${pk?'picker':''}" data-seat="${j}" data-pl="${j}"><div class="sl"><div class="sname"><span class="nm" data-a="guess" data-i="${j}">${esc(P.name)}</span>${ph==='end'?`<i class="rchip ${P.role}">${ROLE[P.role].n}</i>`:g?`<span class="guess ${g}">${GUESS[g]}</span>`:''}${pk?'<span class="torch">🔦</span>':''}</div>
-      <div class="claim">${claimTxt(P)}</div></div><div class="cards">${P.hand.map((h,i)=>card(j,h,i)).join('')}</div></div>`};
+      <div class="claim">${claimTxt(P,j)}</div></div><div class="cards">${P.hand.map((h,i)=>card(j,h,i)).join('')}</div></div>`};
   let rd='';for(let i=1;i<=MAXR;i++)rd+=`<span class="rdot ${i<V.round?'done':i===V.round?'now':''}"></span>`;
   const tbar=Array.from({length:V.n},(_,i)=>`<i class="${i<V.found?'got':''}">${KI('T')}</i>`).join('');
   let tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
@@ -1898,7 +1905,8 @@ function evText(e){
   switch(e.k){
     case 'round':return [`⚓ <b>라운드 ${e.r}</b><br><small>1명당 ${e.size}장씩 나눠 받습니다</small>`,'gold',1300,'round'];
     case 'decl':return [null,null,40,'tap'];
-    case 'shuffle':return [`🔀 모두 카드를 섞어 엎었습니다<br><small>🔦 ${NN(e.p)}부터 고릅니다</small>`,'',1200,'flip'];
+    case 'shuffle':return [`🔀 모두 선언 완료! 선언을 차례로 공개합니다<br><small>🔦 ${NN(e.p)}부터 고릅니다</small>`,'',1100,'flip',Math.max(0,G.n-2)*600+400];
+    case 'shuffle2':return null;
     case 'pick':UI.flipK=e.to+'-'+e.idx;setTimeout(()=>{const O=G.players[e.to],cl=O.claim;if(e.to!==ME&&O.ai!==false){const lie=(e.c==='T'&&O.rev.T>cl.t)||(e.c==='K'&&!cl.k)||(e.c==='X'&&O.rev.X>O.hand.length-cl.t-(cl.k?1:0));say(e.to,pickRand(lie?LINES.caught:e.c==='T'?LINES.gotT:LINES.gotX))}},120);return [`<b>${NN(e.p)}</b> → ${NN(e.to)}<div class="bk">${kcard(e.c,'mbig')}</div><b>${CN[e.c]}</b>${e.c==='T'?`<br><small>💰 ${e.found}/${G.n}</small>`:''}`,e.c==='X'?'':'gold',e.c==='X'?1100:1600,e.c==='K'?'dis':e.c==='T'?'gem':'flip'];
     case 'rend':return [`라운드 ${e.r} 끝<br><small>남은 카드를 섞어 다시 나눕니다</small>`,'',1200,'round'];
     case 'end':return [e.w==='E'?'🧭 탐험대 승리!':'🏴‍☠️ 해적 승리!','gold',1200,'fanfare'];
@@ -1906,7 +1914,7 @@ function evText(e){
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
   if(e.p!=null)flash(e.p);const t=evText(e);
-  if(t){if(t[3])sfx(t[3]);render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,(t[2]||60)*F())}else setTimeout(step,0)}
+  if(t){if(t[3])sfx(t[3]);render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80+(t[4]||0))*F())}else setTimeout(step,(t[2]||60)*F())}else setTimeout(step,0)}
 function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');sfx(G.result.rank[ME]===1?'win':'dis')}},700)}
   if(waiting(G,ME)&&!(NET&&NET.watch)){vib(50)}schedule()}
