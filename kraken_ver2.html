@@ -182,30 +182,62 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .truth b{font-size:14px}.truth small{display:block;font-size:12px;color:#d9d4f5;margin-top:3px;line-height:1.45}
 .truth small svg{width:16px;height:16px;vertical-align:-3px;border-radius:3px}
 .orl{text-align:center;font-size:11.5px;color:var(--mute);margin:6px 0 0}
-/* ===== 노터치 크라켄 ===== */
-.logo .em{font-size:44px}
-.kc{position:relative;width:40px;height:54px;border-radius:7px;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.4);box-shadow:0 2px 4px rgba(0,0,0,.4);flex:none}
-.kc i{font-style:normal;font-size:22px}.kc.back{background:repeating-linear-gradient(135deg,#123a5a,#123a5a 5px,#0e2e48 5px,#0e2e48 10px);border-color:#c8a560}.kc.back i{font-size:16px;opacity:.6}
-.kc.fT{background:linear-gradient(160deg,#ffe58a,#d9a11a);border-color:#fff3c2}.kc.fX{background:linear-gradient(160deg,#a58a6a,#6b5236)}.kc.fK{background:linear-gradient(160deg,#c84a8a,#5a1240);border-color:#ff9ad0}
-.kc.up{opacity:.85;transform:scale(.92)}.kc.ok{cursor:pointer;box-shadow:0 0 0 2px #7dffb0}.kc.on{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(255,210,63,.6);transform:translateY(-4px)}.kc.myrec{box-shadow:0 0 0 2px #8ad0ff}
-.kc.big{width:76px;height:102px;border-radius:12px}.kc.big i{font-size:44px}
-.seats{flex:1 1 auto;min-height:0;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px;align-content:start}.seats.n3{grid-template-columns:1fr}
-.seat2{border-radius:12px;border:1.5px solid rgba(200,210,255,.14);background:rgba(255,255,255,.06);padding:6px;display:flex;flex-direction:column;gap:5px}
-.seat2.pkr{border-color:var(--gold);box-shadow:0 0 10px rgba(255,210,63,.35)}
-.sh{display:flex;align-items:center;gap:6px;justify-content:space-between}.sh .nm{font-weight:900;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cl{font-size:12px;font-weight:900;background:rgba(255,255,255,.08);border-radius:7px;padding:1px 6px;white-space:nowrap}.cl.wt{color:var(--mute);font-weight:700}.cl .kk{color:#ff9ad0}
-.kr{display:flex;gap:4px;flex-wrap:wrap}.kw{display:flex;flex-direction:column;align-items:center;gap:1px}.rb{font-size:9.5px;color:#8ad0ff;font-weight:800;max-width:44px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.seats.n3 .kc,.seats.n4 .kc{width:46px;height:62px}
-.myh{display:flex;align-items:center;gap:8px;padding:6px 10px 2px;flex-wrap:wrap}.myh .nm{font-weight:900}.mcn{font-size:11.5px;color:var(--mute);font-weight:800;margin-left:auto}
-.rolb{border:none;border-radius:9px;padding:4px 10px;font-weight:900;font-size:12.5px;color:#fff}.rolb.rE{background:#2e7d5a}.rolb.rP{background:#8a2333}.rolb.hid{background:rgba(255,255,255,.1)}
-.mykr{justify-content:center;padding:6px 8px}.mykr .kc{width:52px;height:70px}.mykr .kc i{font-size:28px}
-.dcl{display:flex;flex-direction:column;gap:6px;margin-bottom:6px}.stp{display:flex;align-items:center;gap:8px;justify-content:center}.stp span{width:74px;font-weight:800;font-size:13px}
-.stp button{min-width:44px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-weight:900;padding:0 10px}.stp button.on{background:var(--gold);color:#222}.stp b{font-size:20px;color:var(--gold);min-width:22px;text-align:center}
-.rl{font-style:normal;font-size:10.5px;padding:1px 5px;border-radius:6px;font-weight:900}.rl.rE{background:#2e7d5a}.rl.rP{background:#8a2333}
-.rlist{display:flex;flex-direction:column;gap:4px;margin:8px 0}.rlist div{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-weight:800}.rlist .w{background:rgba(255,210,63,.15)}
-.bub .bk{display:flex;justify-content:center;margin:6px 0}
-.tmr{color:var(--gold);margin-left:4px}
+/* ===== 노터치 크라켄 (초창기 바다 테마) ===== */
+:root{--sea1:#06162b;--sea2:#0b2f4e;--sea3:#124a6e;--ink:#e8f1f8;--kmute:#8fb0c8;--kgold:#f5c542;--kgold2:#ffdf7a;--kred:#ff5a6e;--violet:#9b6bff;--teal:#3ed6c0;--card:#16466b;--cardb:#2c6d99}
+body{background:radial-gradient(120% 80% at 50% 0%,var(--sea3) 0%,var(--sea2) 40%,var(--sea1) 100%) fixed!important;color:var(--ink)}
+.game.kr{background:none!important}
+.logo .em{font-size:44px;display:inline-block;animation:bob 3s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-8px) rotate(4deg)}}
+svg.kci{width:1.15em;height:1.15em;vertical-align:-.2em}
+.mc{width:38px;height:52px;border-radius:7px;position:relative;flex:none;background:repeating-linear-gradient(135deg,var(--card) 0 5px,#1b5580 5px 10px);border:1.5px solid var(--cardb);display:flex;align-items:center;justify-content:center;transition:transform .2s}
+.mc svg.kci{width:30px;height:30px}
+.mc.up{background:#f3ead2;border-color:#d8c79a}.mc.up.K{background:#3a1f5c;border-color:var(--violet)}.mc.up.T{background:#fff4c9;border-color:var(--kgold)}
+.mc.can,.mc[data-a=rc],.mc.pkable{cursor:pointer}.mc.can{border-color:#7dffb0}
+.mc.flip{animation:flip .55s ease}@keyframes flip{0%{transform:rotateY(0)}50%{transform:rotateY(90deg) scale(1.2)}100%{transform:rotateY(0)}}
+.mc.hov{transform:translateY(-6px) scale(1.15);border-color:var(--kgold2);box-shadow:0 0 0 2px var(--kgold),0 0 16px 4px rgba(245,197,66,.7);z-index:2;animation:hov .9s ease-in-out infinite}
+.mc.hov::before{content:"🤔";position:absolute;top:-22px;font-size:15px}@keyframes hov{50%{box-shadow:0 0 0 2px var(--kgold),0 0 24px 8px rgba(245,197,66,.85)}}
+.mc.rec{outline:2px dashed rgba(62,214,192,.85);outline-offset:1px;background-color:rgba(62,214,192,.25)}
+.mc.peeked{outline:2px dashed #8fd3ff;outline-offset:1px;opacity:.88}
+.mc.mbig{width:56px;height:76px;border-radius:10px}.mc.mbig svg.kci{width:44px;height:44px}
+.rtag{position:absolute;bottom:-9px;left:50%;transform:translateX(-50%);background:var(--teal);color:#05242a;font-size:9px;font-weight:800;padding:0 4px;border-radius:5px;white-space:nowrap;z-index:3}
+.seats{flex:1 1 auto;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:6px 8px}
+.seat{position:relative;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.08);border-radius:14px;padding:7px 8px 9px;transition:border-color .25s,background .25s}
+.seat.picker{border-color:var(--kgold);background:rgba(245,197,66,.1);box-shadow:0 0 14px rgba(245,197,66,.25)}
+.seat .sl{width:104px;flex:none;min-width:0}
+.sname{display:flex;align-items:center;gap:4px;font-weight:800;font-size:13.5px;white-space:nowrap;overflow:hidden}
+.sname .nm{cursor:pointer;text-decoration:underline dotted rgba(255,255,255,.35);text-underline-offset:3px;overflow:hidden;text-overflow:ellipsis}
+.torch{margin-left:auto;font-size:15px;animation:wig 1s ease-in-out infinite}@keyframes wig{50%{transform:rotate(-15deg)}}
+.guess{font-size:10px;font-weight:700;padding:1px 5px;border-radius:99px}.guess.E{background:rgba(43,183,164,.3);color:#9ff3e4}.guess.P{background:rgba(196,58,82,.35);color:#ffb3bf}
+.rchip{font-style:normal;font-size:10px;font-weight:800;padding:1px 6px;border-radius:99px}.rchip.E{background:#1f8f80}.rchip.P{background:#a3283f}
+.claim{font-size:11px;color:var(--kmute);margin-top:2px;line-height:1.35}.claim b{color:var(--ink)}.claim .lie{color:var(--kred);font-weight:800}.claim .wt{opacity:.8}
+.cards{display:flex;gap:4px;flex-wrap:nowrap}
+.say{position:absolute;right:8px;top:-12px;background:#fff;color:#123;font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:12px;z-index:6;animation:pop .25s ease;box-shadow:0 2px 6px rgba(0,0,0,.35);white-space:nowrap}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.klog{font-size:11px;color:var(--kmute);line-height:1.6;padding:2px 4px}
+.top .tst small{display:flex!important;align-items:center;gap:6px}.rds{display:inline-flex;align-items:center;gap:3px}
+.rdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15)}.rdot.done{background:var(--kmute)}.rdot.now{background:var(--kgold);box-shadow:0 0 6px var(--kgold)}
+.tbar{display:inline-flex;gap:1px}.tbar i{font-style:normal;filter:grayscale(1) brightness(.5)}.tbar i.got{filter:none}.tbar svg.kci{width:12px;height:12px}
+.mine{background:rgba(3,12,26,.55)!important;border-top:1px solid rgba(62,214,192,.25)!important;border-radius:20px 20px 0 0}
+.mine.my{border-top-color:var(--kgold)!important;box-shadow:0 -6px 18px rgba(245,197,66,.15)}
+.myh{position:relative;display:flex;align-items:center;gap:10px;padding:8px 12px 0}
+.rolb{flex:none;width:96px;height:46px;border-radius:12px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:11.5px;font-weight:800;line-height:1.25;user-select:none;-webkit-user-select:none;touch-action:none}
+.rolb.on{font-size:14px}.rolb.on.rE{background:#1f8f80}.rolb.on.rP{background:#a3283f}
+.myi{min-width:0}.mcn{font-size:11px;color:var(--kmute);margin-top:2px}
+.mycards{justify-content:center;padding:8px 8px 2px}.mycards .mc{width:46px;height:62px}.mycards .mc svg.kci{width:36px;height:36px}
+.dcl{margin-bottom:6px}.stp{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}.stp span{font-weight:800;font-size:13px}.stp .sp2{width:8px}
+.stp button{min-width:40px;height:34px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-weight:900;padding:0 10px}.stp button.on{background:var(--kgold);color:#222}.stp b{font-size:20px;color:var(--kgold);min-width:20px;text-align:center}
+.rolecard{width:150px;height:210px;margin:10px auto 14px;perspective:800px;cursor:pointer}
+.rolecard .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.rolecard.open .in{transform:rotateY(180deg)}
+.rolecard .f,.rolecard .b{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800}
+.rolecard .b{background:repeating-linear-gradient(135deg,var(--card) 0 8px,#1b5580 8px 16px);border:3px solid var(--cardb);font-size:15px;color:var(--kmute)}
+.rolecard .f{transform:rotateY(180deg);font-size:20px;color:#fff}.rolecard .f.E{background:linear-gradient(160deg,#2bb7a4,#14605a);border:3px solid #9ff3e4}.rolecard .f.P{background:linear-gradient(160deg,#c43a52,#5e1424);border:3px solid #ffb3bf}
+.rolecard .f .e{font-size:64px;margin-bottom:6px}
+.roleM{position:fixed;inset:0;z-index:50}
+.rlist{display:flex;flex-direction:column;gap:4px;margin:8px 0}.rlist div{display:flex;justify-content:space-between;align-items:center;padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05);font-weight:800}.rlist .w{background:rgba(245,197,66,.15)}
+.rl{font-style:normal;font-size:10.5px;padding:1px 5px;border-radius:6px;font-weight:900}.rl.rE{background:#1f8f80}.rl.rP{background:#a3283f}
+.bub .bk{display:flex;justify-content:center;margin:6px 0}.tmr{color:var(--kgold);margin-left:4px}
 .game{position:relative}.game>.bub{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);z-index:20}
+.mycards .mc.mbig{width:52px;height:70px}.mycards .mc.mbig svg.kci{width:40px;height:40px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -240,6 +272,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
+</style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
 </style>
 <!--PX-BEGIN-->
 <style>
@@ -668,16 +710,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1491,13 +1523,14 @@ function act(G,p,a){const P=G.players[p],now=Date.now();if(!P)return '잘못된 
   if(a.t==='declare'){if(G.phase!=='declare')return '지금은 선언할 수 없습니다';if(P.claim)return '이미 선언했습니다';
     const k=!!a.k,mx=P.hand.length-(k?1:0);P.claim={t:Math.max(0,Math.min(mx,a.tc|0)),k};addLog(G,{k:'decl',p,ct:P.claim.t,ck:k});
     if(G.players.every(Q=>Q.claim)){G.players.forEach(Q=>shuffle(Q.hand));G.phase='pick';addLog(G,{k:'shuffle',p:G.picker});setDL(G,now)}return true}
+  if(a.t==='hover'){if(G.phase!=='pick'||p!==G.picker)return '고르는 사람만 할 수 있습니다';G.hover=a.pl>=0?{pl:a.pl|0,idx:a.idx|0}:null;return true}
   if(a.t==='rec'){if(G.phase!=='pick')return '지금은 추천할 수 없습니다';if(p===G.picker)return '고르는 사람은 추천할 수 없습니다';
     const pl=a.pl|0,idx=a.idx|0,O=G.players[pl],h=O&&O.hand[idx];if(!h||h.up||pl===G.picker)return '추천할 수 없는 카드입니다';
     const c=G.recs[p];if(c&&c.pl===pl&&c.idx===idx)delete G.recs[p];else G.recs[p]={pl,idx};return true}
   if(a.t!=='pick')return '카드를 고르세요';if(G.phase!=='pick'||p!==G.picker)return '지금은 내 차례가 아닙니다';
   const pl=a.pl|0,idx=a.idx|0,O=G.players[pl],h=O&&O.hand[idx];if(pl===p||!h||h.up)return '고를 수 없는 카드입니다';
   const zero=O.claim.t-O.rev.T<=0&&O.sus<.5&&claimedLeftElsewhere(G,p,pl);if(zero)P.sus+=.4;
-  h.up=true;O.rev[h.c]++;G.reveals++;G.recs={};
+  h.up=true;O.rev[h.c]++;G.reveals++;G.recs={};G.hover=null;
   const cl=O.claim;if(h.c==='T'&&O.rev.T>cl.t)O.sus+=.6;if(h.c==='X'&&O.rev.X>O.hand.length-cl.t-(cl.k?1:0))O.sus+=.6;if(h.c==='K'&&!cl.k)O.sus+=2;
   if(cl.k&&!G.picks.some(x=>x.c==='K'))P.sus+=.9;
   if(h.c==='T')G.found++;G.picks.push({r:G.round,by:p,to:pl,c:h.c});
@@ -1555,9 +1588,9 @@ function botRec(G,pid){const me=G.players[pid];if(G.phase!=='pick'||G.picker===p
 function botAct(G,p,now){if(G.phase!=='declare'&&G.phase!=='pick')return null;const key=G.seq,w=BOTW[p];
   if(!w||w.k!==key){BOTW[p]={k:key,at:now+(G.phase==='declare'?600+Math.random()*1500:1200+Math.random()*1300)*(window.BOT_FAST?.05:1)};return null}
   if(now<w.at)return null;
-  if(waiting(G,p))return botChoose(G,p);
+  if(waiting(G,p)){if(G.phase==='pick'){const w=BOTW[p];if(w.plan){const x=w.plan;w.plan=null;return x}const x=botChoose(G,p);if(x){w.plan=x;w.at=now+(700+Math.random()*600)*(window.BOT_FAST?.05:1);return {t:'hover',pl:x.pl,idx:x.idx}}}return botChoose(G,p)}
   const rc=botRec(G,p);if(rc){BOTW[p].k=-1;return rc}return null}
-const ACTS=['declare','pick','rec','next'];
+const ACTS=['declare','pick','rec','next','hover'];
 function sanA(a){return {t:a.t,tc:a.tc|0,k:!!a.k,pl:a.pl|0,idx:a.idx|0}}
 
 /* ===================== 화면 ===================== */
@@ -1685,12 +1718,30 @@ function bgmStart(){if(bgmT)return;bgmT=setInterval(bgmTick,BS.ms)}
 function unlock(){const c=ac();if(c&&c.state==='suspended')c.resume().catch(()=>{});bgmStart()}
 document.addEventListener('pointerdown',unlock,{passive:true});
 
+/* ---- 카드 그림: 보물·빈 상자·크라켄 ---- */
+const KART={
+  T:`<path d="M10 30 H54 V54 H10Z" fill="#8a5a2a"/><path d="M10 30 Q32 10 54 30Z" fill="#a86a32"/><rect x="10" y="28" width="44" height="5" fill="#e0b040"/><rect x="16" y="28" width="4" height="26" fill="#e0b040"/><rect x="44" y="28" width="4" height="26" fill="#e0b040"/><rect x="28" y="32" width="8" height="9" rx="2" fill="#ffd34d"/><circle cx="32" cy="36" r="1.4" fill="#5a3a10"/>${[[22,24],[30,20],[38,22],[44,26],[26,27]].map(([x,y],i)=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${i%2?'#ffe27a':'#ffd34d'}" stroke="#a07a10" stroke-width=".8"/>`).join('')}<path d="M34 16 l3 -6 3 6 -3 3z" fill="#4ad0e0"/><path d="M6 14 l1.5 3 3 .5 -3 .5 -1.5 3 -1.5 -3 -3 -.5 3 -.5z M56 10 l1.2 2.4 2.4 .4 -2.4 .4 -1.2 2.4 -1.2 -2.4 -2.4 -.4 2.4 -.4z" fill="#fff6c0"/>`,
+  X:`<path d="M10 28 L32 20 L54 28 V52 L32 60 L10 52Z" fill="#b88a50"/><path d="M10 28 L32 36 L54 28 L32 20Z" fill="#d8a868"/><path d="M32 36 V60" stroke="#8a5a2a" stroke-width="1.4"/><path d="M10 28 L32 36 V60 L10 52Z" fill="#a07a40"/><path d="M14 22 L32 14 L36 22" stroke="#8a5a2a" stroke-width="1.6" fill="none"/><path d="M40 10 q4 4 0 8 M46 12 q3 3 0 6" stroke="#c8b8a0" stroke-width="1.2" fill="none"/>`,
+  K:`<g fill="#9a4ad0"><path d="M18 36 Q4 44 8 58 Q12 62 16 56 Q12 50 22 42Z"/><path d="M46 36 Q60 44 56 58 Q52 62 48 56 Q52 50 42 42Z"/><path d="M26 42 Q20 56 26 62 Q30 62 30 58 Q26 54 30 44Z"/><path d="M38 42 Q44 56 38 62 Q34 62 34 58 Q38 54 34 44Z"/><path d="M14 30 Q2 26 6 16 Q10 14 12 20 Q10 24 20 30Z"/><path d="M50 30 Q62 26 58 16 Q54 14 52 20 Q54 24 44 30Z"/></g><ellipse cx="32" cy="26" rx="15" ry="17" fill="#b060e0"/><circle cx="26" cy="27" r="4.4" fill="#fff6c8"/><circle cx="38" cy="27" r="4.4" fill="#fff6c8"/><ellipse cx="26" cy="27.5" rx="1.5" ry="3" fill="#111"/><ellipse cx="38" cy="27.5" rx="1.5" ry="3" fill="#111"/><path d="M21 21 L29 24 M43 21 L35 24" stroke="#4a0f60" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="15" r="2" fill="#d090f0"/><circle cx="37" cy="13" r="1.5" fill="#d090f0"/>`};
+(function(){const d=document.createElement('div');d.innerHTML=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${Object.keys(KART).map(k=>`<symbol id="kc-${k}" viewBox="0 0 64 64">${KART[k]}</symbol>`).join('')}</defs></svg>`;document.body.appendChild(d)})();
+const KI=k=>`<svg class="kci" aria-hidden="true"><use href="#kc-${k}"/></svg>`;
+const ICON = { T: KI('T'), X: KI('X'), K: KI('K') };
+const NAME = { T: '보물 상자', X: '빈 상자', K: '크라켄' };
+const ROLE = { E: { n: '탐험대', e: '🧭', d: '보물 상자를 모두 찾으면 승리!<br>크라켄을 건드리면 패배해요.' },
+               P: { n: '해적', e: '🏴‍☠️', d: '크라켄을 깨우거나<br>4라운드 끝까지 보물을 숨기면 승리!' } };
+const LINES = {
+  think: ['음…', '어디 보자', '여기 보물 있다며?', '이거 수상한데', '믿어볼게', '흠…', '느낌이 와', '설마…'],
+  gotT: ['봤지? 진짜라니까', '내 말 맞지?', '보물 맞아!'],
+  gotX: ['아 그건 빈 거야', '거기 아니야~'],
+  caught: ['어… 그게…', '실수였어!', '하하…'],
+};
 /* ---------- 그리기 ---------- */
+const pickRand=a=>a[Math.floor(Math.random()*a.length)];
 const NN=p=>p===ME?'나':esc(G.players[p].name);
 const ig=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'이':'가'};
 const CI={T:'💰',X:'📦',K:'🐙'},CN={T:'보물 상자',X:'빈 상자',K:'크라켄'};
 const RN={E:'탐험대',P:'해적'},RI={E:'🧭',P:'🏴‍☠️'};
-const kcard=(c,cls,extra)=>c&&c!=='?'?`<div class="kc f${c} ${cls||''}" ${extra||''}><i>${CI[c]}</i></div>`:`<div class="kc back ${cls||''}" ${extra||''}><i>⚓</i></div>`;
+const kcard=(c,cls,extra)=>c&&c!=='?'?`<div class="mc up ${c} ${cls||''}" ${extra||''}>${ICON[c]}</div>`:`<div class="mc ${cls||''}" ${extra||''}></div>`;
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>시간 제한</b><span>선언과 카드 고르기에 적용되며, 시간이 지나면 자동으로 진행됩니다.</span></div>
   <div class="segs">${[0,30,60].map(s=>`<button class="${(cur||0)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function roomOpts(o,host){return tlRow(o.tl,'rtl',!host)}
@@ -1734,49 +1785,74 @@ function logText(e){switch(e.k){
   }return ''}
 function timeLeft(){return G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):0}
 function claimHTML(P){return P.claim?`<span class="cl">💰${P.claim.t}${P.claim.k?' <b class="kk">🐙</b>':''}</span>`:'<span class="cl wt">선언 중…</span>'}
+const GUESS={E:'🧭 예상',P:'🏴‍☠️ 예상'};
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,watch=NET&&NET.watch,ph=V.phase,M=V.players[ME],myT=!watch&&!ANIM&&waiting(V,ME);
+  UI.guess=UI.guess||{};UI.peek=UI.peek||{};
   const recBy={};Object.keys(V.recs||{}).forEach(k=>{const r=V.recs[k],key=r.pl+'-'+r.idx;(recBy[key]=recBy[key]||[]).push(+k)});
   const ord=[];for(let k=1;k<V.n;k++)ord.push((ME+k)%V.n);
   const canPick=ph==='pick'&&!watch&&!ANIM,amPicker=V.picker===ME;
-  const seat=j=>{const P=V.players[j],pk=V.picker===j&&ph!=='end';
-    const cards=P.hand.map((h,i)=>{const rb=recBy[j+'-'+i]||[],mine=V.recs&&V.recs[ME]&&V.recs[ME].pl===j&&V.recs[ME].idx===i;
-      const can=canPick&&!h.up&&j!==V.picker;const ex=can?`data-a="${amPicker?'pk':'rc'}" data-pl="${j}" data-i="${i}"`:'';
-      return `<div class="kw">${kcard(h.up||ph==='end'?h.c:null,`${h.up?'up':''} ${can&&amPicker?'ok':''} ${mine?'myrec':''} ${UI.sel&&UI.sel.pl===j&&UI.sel.idx===i?'on':''}`,ex)}${rb.length?`<small class="rb">👉${rb.map(x=>x===ME?'나':esc(V.players[x].name)).join(',')}</small>`:''}</div>`}).join('');
-    return `<div class="seat2 ${pk?'pkr':''}" data-pl="${j}"><div class="sh"><span class="nm">${pk?'🔦 ':''}${esc(P.name)}${ph==='end'?` <i class="rl r${P.role}">${RI[P.role]}${RN[P.role]}</i>`:''}</span>${claimHTML(P)}</div><div class="kr">${cards}</div></div>`};
-  let ban='',tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
-  const sub=`라운드 ${V.round}/${MAXR} · 💰 ${V.found}/${V.n} 찾음 · 공개 ${V.reveals}/${V.n}`;
-  if(ph==='declare')ban=`<b>${myT?'<span class="hot">선언하세요</span>':'모두 선언하는 중'}${tm}</b><small>${sub}</small>`;
-  else if(ph==='pick')ban=`<b>${amPicker&&!watch?'<span class="hot">🔦 카드를 고르세요</span>':NN(V.picker)+'의 차례'}${tm}</b><small>${sub}</small>`;
-  else if(ph==='roundend')ban=`<b>라운드 ${V.round} 끝</b><small>남은 카드를 섞어 다시 나눕니다</small>`;
-  else{const R=V.result;ban=`<b>${R.w==='E'?'🧭 탐험대 승리!':'🏴‍☠️ 해적 승리!'}</b><small>${R.why==='kraken'?'크라켄이 깨어났습니다':R.why==='treasure'?'보물 상자를 모두 찾았습니다':'4라운드가 끝났습니다'}</small>`}
+  const card=(j,h,i)=>{const rb=recBy[j+'-'+i]||[],hov=V.hover&&V.hover.pl===j&&V.hover.idx===i&&ph==='pick',fl=UI.flipK===j+'-'+i;
+    if(ph==='end'&&!h.up){const pk=UI.peek[j+'-'+i];return `<div class="mc ${pk?'up '+h.c+' peeked':'pkable'}" data-a="peek" data-pl="${j}" data-i="${i}">${pk?ICON[h.c]:''}</div>`}
+    const can=canPick&&!h.up&&j!==V.picker&&j!==ME;const ex=can?`data-a="${amPicker?'pk':'rc'}" data-pl="${j}" data-i="${i}"`:'';
+    return `<div class="mc ${h.up?'up '+h.c:''} ${can&&amPicker?'can':''} ${hov?'hov':''} ${fl?'flip':''} ${rb.length&&!h.up?'rec':''}" ${ex}>${h.up?ICON[h.c]:''}${rb.length&&!h.up?`<span class="rtag">${rb.map(x=>x===ME?'나':esc(V.players[x].name)).join(',')}</span>`:''}</div>`};
+  const claimTxt=P=>{const cl=P.claim;if(!cl)return '<span class="wt">선언 대기 중…</span>';const lie=P.rev.T>cl.t||P.rev.X>P.hand.length-cl.t-(cl.k?1:0)||(P.rev.K&&!cl.k);
+    return `선언 <b>${KI('T')}${cl.t}</b> · <b>${cl.k?'🐙있음':'🐙없음'}</b>${lie?' <span class="lie">거짓!</span>':''}`};
+  const seat=j=>{const P=V.players[j],pk=V.picker===j&&(ph==='pick'||ph==='roundend'),g=UI.guess[j];
+    return `<div class="seat ${pk?'picker':''}" data-seat="${j}" data-pl="${j}"><div class="sl"><div class="sname"><span class="nm" data-a="guess" data-i="${j}">${esc(P.name)}</span>${ph==='end'?`<i class="rchip ${P.role}">${ROLE[P.role].n}</i>`:g?`<span class="guess ${g}">${GUESS[g]}</span>`:''}${pk?'<span class="torch">🔦</span>':''}</div>
+      <div class="claim">${claimTxt(P)}</div></div><div class="cards">${P.hand.map((h,i)=>card(j,h,i)).join('')}</div></div>`};
+  let rd='';for(let i=1;i<=MAXR;i++)rd+=`<span class="rdot ${i<V.round?'done':i===V.round?'now':''}"></span>`;
+  const tbar=Array.from({length:V.n},(_,i)=>`<i class="${i<V.found?'got':''}">${KI('T')}</i>`).join('');
+  let tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
+  let turn;
+  if(ph==='declare')turn=myT?'<span class="hot">선언하세요</span>':`모두 선언하는 중 (${V.players.filter(P=>P.claim).length}/${V.n})`;
+  else if(ph==='pick')turn=amPicker&&!watch?'<span class="hot">🔦 카드를 고르세요</span>':`🔦 ${NN(V.picker)}의 차례`;
+  else if(ph==='roundend')turn=`라운드 ${V.round} 끝`;
+  else turn=V.result.w==='E'?'🧭 탐험대 승리!':'🏴‍☠️ 해적 승리!';
+  const status=`<b>${turn}${tm}</b><small><span class="rds">R${V.round} ${rd}</span><span class="tbar">${tbar}</span> 공개 ${V.reveals}/${V.n}</small>`;
   // 내 영역
   const mh=M.hand||[],mc=V.myCnt||(()=>{const r={T:0,X:0,K:0};mh.forEach(h=>{if(!h.up&&r[h.c]!=null)r[h.c]++});return r})();
-  const myCards=ph==='declare'?mh.map(h=>kcard(h.c)).join(''):mh.map(h=>kcard(h.up||ph==='end'?h.c:null,h.up?'up':'')).join('');
+  const tot={T:0,X:0,K:0};mh.forEach(h=>{if(h.c in tot)tot[h.c]++});
+  const myCards=ph==='declare'?mh.map(h=>`<div class="mc mbig up ${h.c}">${ICON[h.c]}</div>`).join(''):mh.map((h,i)=>card(ME,h,i)).join('');
   let ctl='',help='';
-  if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
+  if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`,help='엎어진 카드를 누르면 무엇이었는지 볼 수 있습니다';
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
-  else if(ph==='declare'){if(M.claim)ctl=`<div class="waitp">선언했습니다: 💰${M.claim.t}${M.claim.k?' 🐙':''} · 다른 사람을 기다립니다</div>`;
-    else{if(UI.dk==null)UI.dk=mh.some(h=>h.c==='K');const mx=mh.length-(UI.dk?1:0);if(UI.dt==null)UI.dt=mh.filter(h=>h.c==='T').length;UI.dt=Math.min(UI.dt,mx);
-      help=`실제: 💰${mh.filter(h=>h.c==='T').length} 📦${mh.filter(h=>h.c==='X').length}${mh.some(h=>h.c==='K')?' 🐙1':''} · 거짓말해도 됩니다`;
-      ctl=`<div class="dcl"><div class="stp"><span>💰 보물</span><button data-a="dt" data-d="-1" ${UI.dt<=0?'disabled':''}>－</button><b>${UI.dt}</b><button data-a="dt" data-d="1" ${UI.dt>=mx?'disabled':''}>＋</button></div>
-        <div class="stp"><span>🐙 크라켄</span><button class="${UI.dk?'':'on'}" data-a="dk" data-v="0">없음</button><button class="${UI.dk?'on':''}" data-a="dk" data-v="1">있음</button></div></div>
+  else if(ph==='declare'){if(M.claim)help=`선언했습니다: ${KI('T')}${M.claim.t} · ${M.claim.k?'🐙있음':'🐙없음'} · 다른 사람을 기다립니다`;
+    else{if(UI.dk==null)UI.dk=mh.some(h=>h.c==='K');const mx=mh.length-(UI.dk?1:0);if(UI.dt==null)UI.dt=tot.T;UI.dt=Math.min(UI.dt,mx);
+      help='거짓말해도 됩니다';
+      ctl=`<div class="dcl"><div class="stp"><span>${KI('T')} 보물</span><button data-a="dt" data-d="-1" ${UI.dt<=0?'disabled':''}>－</button><b>${UI.dt}</b><button data-a="dt" data-d="1" ${UI.dt>=mx?'disabled':''}>＋</button>
+        <span class="sp2"></span><button class="${UI.dk?'':'on'}" data-a="dk" data-v="0">🐙없음</button><button class="${UI.dk?'on':''}" data-a="dk" data-v="1">🐙있음</button></div></div>
         <div class="acts2"><button class="go" data-a="decl">📣 선언하기</button></div>`}}
-  else if(ph==='pick'){if(amPicker){help=UI.sel?`${NN(UI.sel.pl)}의 카드를 공개할까요?`:'다른 사람의 카드 1장을 누르세요';ctl=`<div class="acts2">${UI.sel?'<button data-a="cancel">취소</button>':''}<button class="go" data-a="pkgo" ${UI.sel?'':'disabled'}>🔦 공개하기</button></div>`}
-    else{help=`${NN(V.picker)}${ig(NN(V.picker))} 고르는 중 · 카드를 누르면 👉 추천합니다`;ctl=''}}
+  else if(ph==='pick'){if(amPicker){help=UI.sel?`${NN(UI.sel.pl)}의 카드를 공개할까요?`:'다른 사람의 카드를 누르세요';ctl=`<div class="acts2">${UI.sel?'<button data-a="cancel">취소</button>':''}<button class="go" data-a="pkgo" ${UI.sel?'':'disabled'}>🔦 공개하기</button></div>`}
+    else help=`카드를 누르면 ${NN(V.picker)}에게 👉 추천합니다`}
   else if(ph==='roundend')ctl=`<div class="acts2"><button class="go" data-a="nextr">다음 라운드 ▶</button></div>`;
-  const role=M.role;
-  const feed=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
-  $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${ban}</div></div>
-   <div class="seats n${V.n-1}" id="mid">${ord.map(seat).join('')}</div>
-   <div class="feed">${feed}</div>
-   <div class="mine ${myT?'my':''}"><div class="myh"><button class="rolb ${UI.hideRole?'hid':''} r${role}" data-a="role">${UI.hideRole?'👁 역할 보기':`${RI[role]} ${RN[role]}`}</button><span class="nm">${V.picker===ME&&ph==='pick'?'🔦 ':''}나</span>${claimHTML(M)}${ph==='pick'?`<span class="mcn">남은 내 카드 💰${mc.T} 📦${mc.X}${mc.K?' 🐙'+mc.K:''}</span>`:''}</div>
-     <div class="kr mykr">${myCards}</div>
+  const log=(V.picks||[]).slice(-3).reverse().map(l=>`<div>R${l.r} · ${NN(l.by)} → ${NN(l.to)}: ${ICON[l.c]} ${NAME[l.c]}</div>`).join('');
+  $('#app').innerHTML=`<div class="game kr">
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${status}</div></div>
+   <div class="seats" id="mid">${ord.map(seat).join('')}<div class="klog">${log}</div></div>
+   <div class="mine ${myT?'my':''}"><div class="myh"><button class="rolb" id="roleBtn">🎭 꾹 눌러<br>역할 보기</button>
+       <div class="myi"><div class="sname"><span>🙋 나</span>${V.picker===ME&&(ph==='pick'||ph==='roundend')?'<span class="torch">🔦</span>':''}</div><div class="claim">${claimTxt(M)}</div>
+       ${ph!=='declare'&&mh.length?`<div class="mcn">내 카드 ${KI('T')}${tot.T} ${KI('X')}${tot.X}${tot.K?' '+KI('K')+'1':''} · 남음 ${KI('T')}${mc.T} ${KI('X')}${mc.X}${mc.K?' '+KI('K')+'1':''}</div>`:''}</div></div>
+     <div class="cards mycards">${myCards}</div>
      <div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
+  UI.flipK=null;
+  const rb=$('#roleBtn');if(rb){const show=on=>{const r=ROLE[G.players[ME].role];if(!r)return;rb.innerHTML=on?`${r.e} <b>${r.n}</b>`:'🎭 꾹 눌러<br>역할 보기';rb.className='rolb'+(on?' on r'+G.players[ME].role:'')};
+    rb.addEventListener('pointerdown',e=>{e.preventDefault();show(true)});['pointerup','pointerleave','pointercancel'].forEach(ev=>rb.addEventListener(ev,()=>show(false)))}
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
+  if(V.round===1&&ph==='declare'&&!M.claim&&UI.roleSeen!==V.startAt&&!watch&&!$('.roleM'))showRoleCard();
 }
+function showRoleCard(){const r=G.players[ME].role,R=ROLE[r];if(!R)return;UI.roleSeen=G.startAt;
+  const d=document.createElement('div');d.className='dim center roleM';
+  d.innerHTML=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center;margin:0">당신의 역할은?</h2><p class="sh-sub" style="margin:6px 0 0">카드를 눌러 확인하세요</p>
+    <div class="rolecard" id="rc"><div class="in"><div class="b">🌊<br>탭해서 뒤집기</div><div class="f ${r}"><div class="e">${R.e}</div>${R.n}</div></div></div>
+    <p id="rdesc" style="min-height:44px;font-size:14px;line-height:1.5;margin:0 0 4px;visibility:hidden">${R.d}</p><button class="big" id="rok" style="visibility:hidden">확인했어요</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#rc').onclick=e=>{const c=e.currentTarget;if(c.classList.contains('open'))return;c.classList.add('open');sfx('flip');vib(30);
+    setTimeout(()=>{sfx(r==='E'?'gem':'dis');d.querySelector('#rdesc').style.visibility='visible';d.querySelector('#rok').style.visibility='visible'},450)};
+  d.querySelector('#rok').onclick=()=>d.remove()}
+function say(pid,text){const seat=document.querySelector(`[data-seat="${pid}"]`)||(pid===ME?document.querySelector('.myh'):null);if(!seat)return;
+  seat.querySelectorAll('.say').forEach(b=>b.remove());const b=document.createElement('div');b.className='say';b.textContent=text;seat.appendChild(b);setTimeout(()=>b.remove(),1700)}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function drawSheet(keep){
@@ -1804,7 +1880,7 @@ function evText(e){
     case 'round':return [`⚓ <b>라운드 ${e.r}</b><br><small>1명당 ${e.size}장씩 나눠 받습니다</small>`,'gold',1300,'round'];
     case 'decl':return [null,null,40,'tap'];
     case 'shuffle':return [`🔀 모두 카드를 섞어 엎었습니다<br><small>🔦 ${NN(e.p)}부터 고릅니다</small>`,'',1200,'flip'];
-    case 'pick':return [`<b>${NN(e.p)}</b> → ${NN(e.to)}<div class="bk">${kcard(e.c,'big')}</div><b>${CN[e.c]}</b>${e.c==='T'?`<br><small>💰 ${e.found}/${G.n}</small>`:''}`,e.c==='X'?'':'gold',e.c==='X'?1100:1600,e.c==='K'?'dis':e.c==='T'?'gem':'flip'];
+    case 'pick':UI.flipK=e.to+'-'+e.idx;setTimeout(()=>{const O=G.players[e.to],cl=O.claim;if(e.to!==ME&&O.ai!==false){const lie=(e.c==='T'&&O.rev.T>cl.t)||(e.c==='K'&&!cl.k)||(e.c==='X'&&O.rev.X>O.hand.length-cl.t-(cl.k?1:0));say(e.to,pickRand(lie?LINES.caught:e.c==='T'?LINES.gotT:LINES.gotX))}},120);return [`<b>${NN(e.p)}</b> → ${NN(e.to)}<div class="bk">${kcard(e.c,'mbig')}</div><b>${CN[e.c]}</b>${e.c==='T'?`<br><small>💰 ${e.found}/${G.n}</small>`:''}`,e.c==='X'?'':'gold',e.c==='X'?1100:1600,e.c==='K'?'dis':e.c==='T'?'gem':'flip'];
     case 'rend':return [`라운드 ${e.r} 끝<br><small>남은 카드를 섞어 다시 나눕니다</small>`,'',1200,'round'];
     case 'end':return [e.w==='E'?'🧭 탐험대 승리!':'🏴‍☠️ 해적 승리!','gold',1200,'fanfare'];
   }return null}
@@ -1853,7 +1929,7 @@ document.addEventListener('click',e=>{
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
-  case 'pk':{const pl=+b.dataset.pl,idx=+b.dataset.i;if(UI.sel&&UI.sel.pl===pl&&UI.sel.idx===idx){doAct(ME,{t:'pick',pl,idx});break}UI.sel={pl,idx};sfx('tap');render();break}
+  case 'pk':{const pl=+b.dataset.pl,idx=+b.dataset.i;if(UI.sel&&UI.sel.pl===pl&&UI.sel.idx===idx){doAct(ME,{t:'pick',pl,idx});break}UI.sel={pl,idx};sfx('tap');if(NET&&NET.role==='guest')netSend({t:'act',a:{t:'hover',pl,idx}});else{const prev=clone(G);if(act(G,ME,{t:'hover',pl,idx})===true)afterChange(prev)}render();break}
   case 'pkgo':if(UI.sel)doAct(ME,{t:'pick',pl:UI.sel.pl,idx:UI.sel.idx});break;
   case 'cancel':UI.sel=null;render();break;
   case 'rc':{const pl=+b.dataset.pl,idx=+b.dataset.i;if(NET&&NET.role==='guest'){netSend({t:'act',a:{t:'rec',pl,idx}})}else{const prev=clone(G);if(act(G,ME,{t:'rec',pl,idx})===true){afterChange(prev)}}sfx('tap');break}
@@ -1861,7 +1937,8 @@ document.addEventListener('click',e=>{
   case 'dk':UI.dk=b.dataset.v==='1';render();break;
   case 'decl':doAct(ME,{t:'declare',tc:UI.dt||0,k:!!UI.dk});break;
   case 'nextr':doAct(ME,{t:'next'});break;
-  case 'role':UI.hideRole=!UI.hideRole;render();break;
+  case 'guess':{const j=+b.dataset.i;UI.guess=UI.guess||{};UI.guess[j]=UI.guess[j]==null?'E':UI.guess[j]==='E'?'P':undefined;if(UI.guess[j]==null)delete UI.guess[j];render();break}
+  case 'peek':{UI.peek=UI.peek||{};UI.peek[b.dataset.pl+'-'+b.dataset.i]=1;sfx('flip');render();break}
   }
 });
 document.addEventListener('input',e=>{if(NET&&netInput(e))return;if(e.target.id==='myname'){CFG.name=e.target.value.trim().slice(0,8)||'나';saveCfg()}else if(e.target.dataset.ai!=null){CFG.ais[+e.target.dataset.ai]=e.target.value.trim().slice(0,8)||'AI';saveCfg()}});
