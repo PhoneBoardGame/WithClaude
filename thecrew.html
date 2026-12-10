@@ -744,7 +744,7 @@ function build(A){
     try{if(A.team){var t=A.team(i);if(t)o.tm=t}}catch(e){}
     return o});
   var setp=[n+'명'];var al=aiLabel(seats);if(al)setp.push(al);try{var x=A.opt&&A.opt();if(x)setp.push(x)}catch(e){}
-  return {g:A.id,t:Date.now(),n:n,set:setp.join(' · '),kind:ranks?'rank':'win',ps:ps};
+  return {g:RID(A),t:Date.now(),n:n,set:setp.join(' · '),kind:ranks?'rank':'win',ps:ps};
 }
 var LAST=null;
 var EDGE={was:null,key:null};
@@ -759,7 +759,7 @@ function record(A){
   var sk=A.id+':'+gid;if(seen.indexOf(sk)>=0){return}
   seen.push(sk);if(seen.length>400)seen=seen.slice(-400);sv(KSEEN,seen);
   if(mode==='solo'){var me=A.me(),P=rec.ps[me];if(!P)return;
-    var L=ld(KS+A.id,[]);L.push({t:rec.t,n:rec.n,set:rec.set,r:P.r,w:P.w,d:P.d,tm:P.tm,kind:rec.kind});if(L.length>300)L=L.slice(-300);sv(KS+A.id,L)}
+    var L=ld(KS+RID(A),[]);L.push({t:rec.t,n:rec.n,set:rec.set,r:P.r,w:P.w,d:P.d,tm:P.tm,kind:rec.kind});if(L.length>300)L=L.slice(-300);sv(KS+RID(A),L)}
   else{var m=A.multi()||{};var key=roomKey(mode==='local'?{local:true}:m);var R=loadRoom(key);
     rec.me=mode==='local'?null:(rec.ps[A.me()]||{}).k;rec.host=m.host||'';rec.code=m.code||'';
     R.games.push(rec);if(R.games.length>200)R.games=R.games.slice(-200);R.at=rec.t;sv(KR+key,R);LAST={key:key}}
@@ -953,13 +953,14 @@ function act(a,v,b){
 function render(){var v=VIEW;if(!v)return;
   if(v.k==='solo')open(soloHTML(v.id,v.tab));else if(v.k==='room')open(roomHTML(v.key,v.id,v.open));else open(sumHTML(v.key,v.tab))}
 function showFor(A){var mode=A.mode();
-  if(mode==='solo')VIEW={k:'solo',id:A.id,tab:'10'};
-  else{var key=LAST&&LAST.key||roomKey(mode==='local'?{local:true}:(A.multi()||{}));VIEW={k:'room',id:A.id,key:key,open:null}}
+  if(mode==='solo')VIEW={k:'solo',id:RID(A),tab:'10'};
+  else{var key=LAST&&LAST.key||roomKey(mode==='local'?{local:true}:(A.multi()||{}));VIEW={k:'room',id:RID(A),key:key,open:null}}
   render()}
 
 /* ---------- 게임 연결 ---------- */
 var ADS={};
 function reg(id,a){a.id=id;ADS[id]=a}
+function RID(A){return String(A.id).replace('_ver2','')}
 function cur(){var id=pageId();return ADS[id]||null}
 function tick(){var A=cur();if(!A)return;var on=false;try{on=!!A.ended()}catch(e){}
   if(!on){EDGE.was=false;EDGE.key=null;try{window.PBGA&&PBGA.run(A,false)}catch(e){}return}
@@ -1347,6 +1348,31 @@ var D2={
 Object.keys(D2).forEach(function(k){D[k]=D2[k]});
 var HAND={sb_eureka:1,sb_crime:1,sb_alone:1,sb_elim:1,sb_empty:1,sb_sisyphus:1,sb_third:1,sb_peace:1,ll_detective:1,ll_loyal:1,ll_god:1,ce_term:1,ce_crash:1,ce_full:1,dv_hacker:1,dv_joker:1,sk_mermaid:1,sk_flag:1,cy_exact:1,cp_steel:1,cp_duke:1,lv_king:1,lv_tie:1,f7_save:1,f7_lucky:1,mh_bus:1,sx_bull:1,ld_eye:1,ic_indy:1,ic_brave:1,ic_curse:1,ic_lone:1,su_wasabi:1,av_two:1,bg_outlaw:1,cn_four:1,sp_nogem:1};
 function ready(id){return !!(D[id]||HAND[id])}
+
+/* --- ver2(공통 틀) 판정: 도전과제 id는 원래 게임과 같음 --- */
+var V2={
+ loveletter_ver2:{log:function(e,c){var S=c.S;if(e.k==='round'){S.rr=e.r;S.first=1;return}
+     if(e.k!=='play')return;var first=S.first;S.first=0;
+     if(e.p===c.me&&e.c==='guard'&&e.tg>=0){if(e.hit){if(inc(S,'gr')>=3)c.aw('ll_detective');if(first)c.aw('ll_god')}else S.gr=0}
+     if(e.p===c.me&&e.c==='prince'&&e.disc==='princess'&&e.tg!==c.me)S.pr=c.G.round},
+   tick:function(c){var S=c.S,G2=c.G,R=G2.R;if(!R)return;var me=c.me,rn=G2.round,h=(R.hands&&R.hands[me])||[];
+     if(S.lr!==rn){S.lr=rn;S.lp=h.indexOf('princess')>=0&&h.length===1?1:0;S.lpb=0}
+     if(S.lp&&R.alive[me]&&h.length&&h.indexOf('princess')<0)S.lpb=1;if(!R.alive[me])S.lpb=1;
+     if(G2.last&&S.lh!==rn&&(G2.phase==='roundend'||G2.phase==='end')){S.lh=rn;if(G2.last.winners.indexOf(me)>=0&&S.lp&&!S.lpb)c.aw('ll_loyal')}},
+   d:{ll_romeo:function(c){return c.G.phase==='end'&&c.S.pr!=null&&c.S.pr===c.G.round},
+      ll_shutout:function(c){return c.G.phase==='end'&&c.n===2&&c.G.result&&c.G.result.champs.indexOf(c.me)>=0&&(c.G.players[1-c.me].tokens||0)===0}}},
+ kraken_ver2:{tick:function(c){var S=c.S,pl=c.P,hd=pl.hand||[];if(hd.some(function(x){return x.c==='T'}))S.gotT=1;
+     if(pl.role==='P'&&pl.claim&&!pl.claim.hid&&pl.claim.t===0&&hd.filter(function(x){return x.c==='T'}).length>=2)S.lie=1},
+   d:{kr_lie:function(c){var g=c.G;return g.phase==='end'&&g.result&&g.result.w==='P'&&c.P.role==='P'&&!!c.S.lie},
+      kr_key:function(c){var g=c.G;return g.phase==='end'&&g.result&&g.result.w==='E'&&c.P.role==='E'&&g.round>=4&&g.reveals>=g.n},
+      kr_stone:function(c){return c.G.phase==='end'&&!!c.G.result&&!c.S.gotT}}},
+ celestia_ver2:{log:function(e,c){var S=c.S;if(e.k==='crash'){S.crashed=1;if(S.pAll&&S.pShip>=1)c.aw('ce_crash')}},
+   tick:function(c){var S=c.S,G2=c.G,on=G2.players.filter(function(p){return p.status==='on'}).length;
+     if(G2.journey){S.pAll=on===G2.players.length&&on>0;S.pShip=G2.ship}
+     if(G2.journey&&G2.ship===8&&c.P.status==='on')c.aw('ce_term');
+     if(c.n===6&&on===6&&G2.journey&&G2.ship>=2)c.aw('ce_full')},
+   d:{ce_wind:function(c){return c.G.phase==='end'&&!c.S.crashed}}}
+};
 /* --- 판정 실행 --- */
 var ST={key:null,st:{}};
 function eligible(seats){var ai=seats.filter(function(s){return s.ai});return ai.every(function(s){return s.lv===2})}
@@ -1360,20 +1386,20 @@ function gkey(A,g){if(g.startAt||g.gid)return g.startAt||g.gid;
 function rnOf(g){var v=g.roundNo!=null?g.roundNo:g.round!=null?g.round:g.journey!=null?g.journey:g.turnNo;return typeof v==='number'?v:null}
 function run(A,ended,rec){
   var g=gstate(A);if(!g||!g.players)return;
-  var key=A.id+':'+gkey(A,g),rn=rnOf(g);
+  var GA=A.id.replace('_ver2',''),X=V2[A.id];var key=A.id+':'+gkey(A,g),rn=rnOf(g);
   if(ST.key!==key||(rn!=null&&ST.rn!=null&&rn<ST.rn)){ST.key=key;ST.st={}}ST.rn=rn;
   var seats;try{seats=A.seats()}catch(e){return}
   var me=A.me();if(me==null||!g.players[me])return;
-  var coopAny=ACH.some(function(a){return a.g===A.id&&a.coop});
+  var coopAny=ACH.some(function(a){return a.g===GA&&a.coop});
   if(!coopAny&&!eligible(seats))return;
   var S=ST.st._g||(ST.st._g={n:0});
   var c={G:g,me:me,P:g.players[me],n:seats.length,hum:seats.filter(function(s){return !s.ai}).length,end:!!ended,st:null,win:false,rank:null,S:S,aw:award};
   if(ended&&rec){var p=rec.ps[me];if(p){c.win=p.w;c.rank=p.r}}
-  var LH=LOGH[A.id];if(LH&&g.log&&g.log.length&&typeof g.log[0]==='object'){g.log.forEach(function(e){if(e&&e.n!=null&&e.n>S.n){S.n=e.n;try{LH(e,c)}catch(x){}}})}
-  var TH=TICK[A.id];if(TH)try{TH(c)}catch(x){}
+  var LH=X?X.log:LOGH[A.id];if(LH&&g.log&&g.log.length&&typeof g.log[0]==='object'){g.log.forEach(function(e){if(e&&e.n!=null&&e.n>S.n){S.n=e.n;try{LH(e,c)}catch(x){}}})}
+  var TH=X?X.tick:TICK[A.id];if(TH)try{TH(c)}catch(x){}
   var done=ld();
-  ACH.forEach(function(a){if(a.g!==A.id||done[a.id]||!D[a.id])return;c.st=ST.st[a.id]||(ST.st[a.id]={});var ok=false;try{ok=D[a.id](c)}catch(e){}if(ok)award(a.id)});
-  var TA=TAIL[A.id];if(TA)try{TA(c)}catch(x){}
+  ACH.forEach(function(a){var F=X?(X.d||{})[a.id]:D[a.id];if(a.g!==GA||done[a.id]||!F)return;c.st=ST.st[a.id]||(ST.st[a.id]={});var ok=false;try{ok=F(c)}catch(e){}if(ok)award(a.id)});
+  var TA=X?null:TAIL[A.id];if(TA)try{TA(c)}catch(x){}
 }
 /* --- 알림 --- */
 var TB=false;
@@ -1463,7 +1489,7 @@ function openA(){try{navigator.storage&&navigator.storage.persist&&navigator.sto
 function lobby(){var bar=document.querySelector('.sndbar');if(!bar)return;css();
   var b=document.getElementById('pbga-btn');if(!b){b=document.createElement('button');b.id='pbga-btn';b.type='button';b.setAttribute('aria-label','도전과제');b.innerHTML='🏆<span class="bd"></span>';bar.insertBefore(b,bar.firstChild);b.addEventListener('click',openA)}
   var n=unseen(),bd=b.querySelector('.bd');bd.textContent=n;bd.style.display=n?'':'none'}
-function gid(){var m=(location.pathname.split('/').pop()||'').replace(/(_web)?\.html$/,'');return window.PBGS_ID||m}
+function gid(){var m=(location.pathname.split('/').pop()||'').replace(/(_web)?\.html$/,'');return (window.PBGS_ID||m).replace('_ver2','')}
 function gameBtns(){var g=gid();if(!ACH.some(function(a){return a.g===g}))return;var gi={};ACH.forEach(function(a){if(a.g===g)gi[a.id]=1});var n=unseen(function(id){return gi[id]});
   document.querySelectorAll('.sndb').forEach(function(bx){var b=bx.querySelector('.pbga-gb'),par=bx.parentElement;
     var ing=bx.closest('.topbar,.top,.tb,.bar,header.g')||(par&&par.querySelector('[data-a="menu"],[data-a="rules"],.menu-btn,.hamb'));if(ing){if(b)b.remove();return}
