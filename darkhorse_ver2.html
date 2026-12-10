@@ -2010,6 +2010,9 @@ function botAct(G,p,now){if(actor(G)!==p)return null;const key=G.seq,w=BOTW[p];
 const ACTS=['place','token','play','give'];
 function sanA(a){return {t:a.t,h:a.h|0,end:a.end==='back'?'back':'front',id:a.id|0,dir:a.dir<0?-1:a.dir>0?1:undefined,target:a.target|0,give:a.give|0,g:a.g|0}}
 
+/* 예전 버전에서 저장된 판: 남은 마권 더미가 없으면 만들어 줌 */
+function migG(G){if(!G||G.tdeck)return G;const pool=[1,2,3,4,5,6,7,1,2,3,4,5,6,7];G.players.forEach(P=>(P.tickets||[]).forEach(h=>{const i=pool.indexOf(h);if(i>=0)pool.splice(i,1)}));G.tdeck=DH.shuffle(pool,Math.random);G.tdisc=[];return G}
+
 /* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
 function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
 function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
@@ -2045,7 +2048,7 @@ function lvHTML(v,act,i,ro){v=v==null?1:v;if(ro)return `<span class="ss-lv"><spa
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
 const MINP=2,MAXP=6;
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.order)G=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.order)G=migG(s)}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage.setItem(SKEY,JSON.stringify(G));else localStorage.removeItem(SKEY)}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -2266,6 +2269,7 @@ function lastLine(){const e=[...G.log].reverse().find(x=>['card','swap','swapvoi
   if(e.k==='dark')return `🌩 꼴찌에서 출발하는 <b>${e.h}번 말</b>이 다크호스입니다`;return ''}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
+  if(!G.tdeck){if(G.players[0]&&G.players.some(P=>P.tickets&&P.tickets.some(h=>h===0)))G.tdeck=[];else migG(G)}if(!G.tdisc)G.tdisc=[];
   const V=G,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&!ANIM&&cur===ME,M=V.players[ME],my=M.tickets||[],end=ph==='end';
   const tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
   const lap=Math.floor(V.turnNo/V.n)+1,laps=V.hand;
