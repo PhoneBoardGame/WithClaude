@@ -783,6 +783,7 @@ var CSS='\
 .pbga-warn{background:rgba(255,190,80,.12);border:1px solid rgba(255,190,80,.4);border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#f3e3c6}.pbga-warn b{color:#ffd88a}\
 .pbga-prog{margin:12px 0 6px;display:flex;align-items:center;gap:10px}.pbga-prog b{font-size:15px}\
 .pbga-bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.pbga-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#f4a83a)}\
+.pbga-lvrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}.pbga-lvrow .pbga-lv{flex:1;min-width:0;margin-bottom:0;gap:4px;font-size:11px;flex-wrap:nowrap}.pbga-lvrow .pbga-lv span{padding:4px 6px;white-space:nowrap}.pbga-sortb{flex:none;font:inherit;font-size:12.5px;font-weight:900;min-width:52px;padding:7px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;line-height:1}.pbga-sortb:active{transform:scale(.95)}.pbga-sortb i{font-style:normal;font-size:11px;margin-left:3px;opacity:.75}\
 .pbga-lv{display:flex;gap:6px;font-size:11.5px;color:#c9bfae;margin-bottom:6px;flex-wrap:wrap}.pbga-lv span{background:rgba(255,255,255,.06);padding:3px 8px;border-radius:8px}\
 .pbga-g{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:5px;font-size:13.5px;width:100%;border:0;color:inherit;font-family:inherit;text-align:left}\
 .pbga-g b{flex:1}.pbga-g small{color:#c9bfae;font-weight:600;font-size:11.5px}.pbga-g .c{font-size:12px;color:#c9bfae;font-weight:800}.pbga-g .c.full{color:#ffd23f}\
@@ -820,10 +821,10 @@ function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return d
    '<div class="pbgs-acts"><button class="pbgs-btn" data-ga="exp">📤 다른 브라우저로 옮기기</button><button class="pbgs-btn" data-ga="imp">📥 가져오기</button></div>'+
    '<div class="pbga-prog"><b>달성 '+got+' / '+tot+'</b><div class="pbga-bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div></div>';
   var lv=[1,2,3].map(function(k){var s=ACH.filter(function(a){return a.lv===k});return '<span>'+cups(k)+' '+s.filter(function(a){return done[a.id]}).length+'/'+s.length+'</span>'}).join('');
-  var hs=ACH.filter(function(a){return a.hid});h+='<div class="pbga-lv">'+lv+'<span>🔒 '+hs.filter(function(a){return done[a.id]}).length+'/'+hs.length+'</span></div>';
-  var SM=sortM(),last=function(g){var m=0;ACH.forEach(function(a){if(a.g===g&&done[a.id]>m)m=done[a.id]});return m},ko=function(g){return String(gname(g))},en=function(g){return (window.PBG_EN&&PBG_EN[g])||ko(g)};
+  var hs=ACH.filter(function(a){return a.hid});var SM=sortM(),SMS=[['ko','ㄱㄴㄷ','가나다순'],['en','ABC','알파벳순'],['recent','최근','최근 달성순']],SMx=SMS.filter(function(x){return x[0]===SM})[0]||SMS[0];
+  h+='<div class="pbga-lvrow"><div class="pbga-lv">'+lv+'<span>🔒 '+hs.filter(function(a){return done[a.id]}).length+'/'+hs.length+'</span></div><button class="pbga-sortb" data-ga="sort" title="'+SMx[2]+'" aria-label="정렬: '+SMx[2]+'">'+SMx[1]+'<i>↓</i></button></div>';
+  var last=function(g){var m=0;ACH.forEach(function(a){if(a.g===g&&done[a.id]>m)m=done[a.id]});return m},ko=function(g){return String(gname(g))},en=function(g){return (window.PBG_EN&&PBG_EN[g])||ko(g)};
   var GO=ORDER.slice().sort(function(a,b){if(SM==='recent'){var d=last(b)-last(a);if(d)return d}if(SM==='en')return en(a).localeCompare(en(b),'en');return ko(a).localeCompare(ko(b),'ko')});
-  h+='<div class="pbga-sort">'+[['ko','ㄱㄴㄷ'],['en','ABC'],['recent','최근 달성순']].map(function(x){return '<button data-ga="sort" data-v="'+x[0]+'" class="'+(SM===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   GO.forEach(function(g){var s=ACH.filter(function(a){return a.g===g});if(!s.length)return;if(SM==='recent')s=s.slice().sort(function(a,b){return (done[b.id]||0)-(done[a.id]||0)});var n=s.filter(function(a){return done[a.id]}).length,op=VW.open===g,coop=s.some(function(a){return a.coop});
     h+='<button class="pbga-g '+(op?'open':'')+'" data-ga="tog" data-v="'+g+'"><span>'+gico(g)+'</span><b>'+esc(gname(g))+(coop?' <small>(협동 · AI 제외)</small>':'')+(op?' ▴':'')+'</b><span class="c '+(n===s.length?'full':'')+'">'+n+' / '+s.length+(n===s.length?' ✨':'')+'</span></button>';
     if(op){h+='<div class="pbga-l">'+s.map(function(a){return itemH(a,done)}).join('')+'</div>'}});
@@ -847,7 +848,7 @@ function fb(t){var a=document.createElement('textarea');a.value=t;document.body.
 function act(a,v){
   if(a==='close')return close();
   if(a==='tog'){VW.open=VW.open===v?null:v;VW.keep=true;return render()}
-  if(a==='sort'){try{localStorage.setItem('pbga-sort',v)}catch(e){}VW.keep=true;return render()}
+  if(a==='sort'){var O=['ko','en','recent'],nx=v||O[(O.indexOf(sortM())+1)%O.length];try{localStorage.setItem('pbga-sort',nx)}catch(e){}VW.keep=true;render();var nm={ko:'가나다순',en:'알파벳순',recent:'최근 달성순'}[nx];try{var t=document.createElement('div');t.className='pbgs-toast';t.textContent=nm;document.body.appendChild(t);setTimeout(function(){t.remove()},1300)}catch(e){}return}
   if(a==='exp'||a==='imp'){VW.sub=a;VW.msg=null;VW.bad=false;return render()}
   if(a==='back'){VW.sub=null;VW.msg=null;return render()}
   if(a==='cp')return copy(VW.code);
@@ -906,7 +907,7 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 <p class="sub">버전별 새 게임, 기존 게임별 수정, 로비나 여러 게임에 함께 적용된 시스템 변경, 오류 수정(잘못 동작하던 것 · 어색한 AI 행동 · 터치 영역 · 잘못된 링크 등)입니다.</p>
 
 <section class="day"><h2>v16 <small>12월 11일 (금)</small></h2>
- <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>로비 즐겨찾기: 게임 카드 왼쪽 위의 희미한 ☆를 누르면 즐겨찾기(★), 다시 누르면 해제 · 즐겨찾기한 게임은 어떤 정렬에서도 항상 맨 앞 (휴대폰에 기억)</li></ul></div></section>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>로비 즐겨찾기: 게임 카드 왼쪽 위의 희미한 ☆를 누르면 즐겨찾기(★), 다시 누르면 해제 · 즐겨찾기한 게임은 어떤 정렬에서도 항상 맨 앞 (휴대폰에 기억)</li><li>로비 🏆 도전과제 창의 정렬을 난이도 줄 오른쪽의 버튼 하나로 바꿈 — 누를 때마다 ㄱㄴㄷ → ABC → 최근 달성순으로 순환 (로비 게임 정렬과 같은 방식)</li></ul></div></section>
 <section class="day"><h2>v15 <small>12월 10일 (목)</small></h2>
  <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>모든 게임 화면 맨 위의 소리·진동 버튼을 없앰 (☰ 메뉴에서 조절, 각 게임 첫 화면에는 그대로)</li><li>그 자리에 지금 차례와 현재 상황·승리 조건을 짧게 표시하고, 따로 있던 안내 줄을 없애 게임 화면을 넓힘</li><li>라운드·레벨이 끝나면 사람 모두가 <b>다음 라운드</b>를 눌러야 넘어감 (AI는 바로 누름 · 버튼에 누른 인원 표시 · 저절로 넘어가던 타이머 없앰) — 하나미코지, 잉카의 황금, 라이어스 다이스, 로스트 시티, 사보타지, 스카우트, 젝스님트, 스시 고, 플립 7, 스컬킹, 스컬, 코요테, 더 마인드, 라스베가스</li><li>규칙 보기를 둘로 나눔: 게임 화면 위쪽 <b>?</b>는 이번 판(인원수·고른 확장과 설정)에 맞는 규칙만, ☰ 메뉴의 <b>규칙 보기</b>와 로비는 인원·확장별 차이를 모두 담은 전체 규칙</li><li>로비 🏆 도전과제 창에 정렬 추가: ㄱㄴㄷ · ABC · 최근 달성순 (고른 방식은 휴대폰에 기억)</li><li>AI와 하던 판은 마지막 플레이 후 12시간이 지나면 저장이 지워지고 새로 시작 (QR 방은 그대로)</li></ul></div>
 

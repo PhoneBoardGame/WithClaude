@@ -1392,6 +1392,7 @@ var CSS='\
 .pbga-warn{background:rgba(255,190,80,.12);border:1px solid rgba(255,190,80,.4);border-radius:14px;padding:9px 11px;font-size:11.5px;line-height:1.55;color:#f3e3c6}.pbga-warn b{color:#ffd88a}\
 .pbga-prog{margin:12px 0 6px;display:flex;align-items:center;gap:10px}.pbga-prog b{font-size:15px}\
 .pbga-bar{flex:1;height:10px;border-radius:6px;background:rgba(255,255,255,.1);overflow:hidden}.pbga-bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd23f,#f4a83a)}\
+.pbga-lvrow{display:flex;align-items:flex-start;gap:8px;margin-bottom:8px}.pbga-lvrow .pbga-lv{flex:1;min-width:0;margin-bottom:0;gap:4px;font-size:11px;flex-wrap:nowrap}.pbga-lvrow .pbga-lv span{padding:4px 6px;white-space:nowrap}.pbga-sortb{flex:none;font:inherit;font-size:12.5px;font-weight:900;min-width:52px;padding:7px 10px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;cursor:pointer;line-height:1}.pbga-sortb:active{transform:scale(.95)}.pbga-sortb i{font-style:normal;font-size:11px;margin-left:3px;opacity:.75}\
 .pbga-lv{display:flex;gap:6px;font-size:11.5px;color:#c9bfae;margin-bottom:6px;flex-wrap:wrap}.pbga-lv span{background:rgba(255,255,255,.06);padding:3px 8px;border-radius:8px}\
 .pbga-g{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;background:rgba(255,255,255,.06);margin-top:5px;font-size:13.5px;width:100%;border:0;color:inherit;font-family:inherit;text-align:left}\
 .pbga-g b{flex:1}.pbga-g small{color:#c9bfae;font-weight:600;font-size:11.5px}.pbga-g .c{font-size:12px;color:#c9bfae;font-weight:800}.pbga-g .c.full{color:#ffd23f}\
@@ -1429,10 +1430,10 @@ function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return d
    '<div class="pbgs-acts"><button class="pbgs-btn" data-ga="exp">📤 다른 브라우저로 옮기기</button><button class="pbgs-btn" data-ga="imp">📥 가져오기</button></div>'+
    '<div class="pbga-prog"><b>달성 '+got+' / '+tot+'</b><div class="pbga-bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div></div>';
   var lv=[1,2,3].map(function(k){var s=ACH.filter(function(a){return a.lv===k});return '<span>'+cups(k)+' '+s.filter(function(a){return done[a.id]}).length+'/'+s.length+'</span>'}).join('');
-  var hs=ACH.filter(function(a){return a.hid});h+='<div class="pbga-lv">'+lv+'<span>🔒 '+hs.filter(function(a){return done[a.id]}).length+'/'+hs.length+'</span></div>';
-  var SM=sortM(),last=function(g){var m=0;ACH.forEach(function(a){if(a.g===g&&done[a.id]>m)m=done[a.id]});return m},ko=function(g){return String(gname(g))},en=function(g){return (window.PBG_EN&&PBG_EN[g])||ko(g)};
+  var hs=ACH.filter(function(a){return a.hid});var SM=sortM(),SMS=[['ko','ㄱㄴㄷ','가나다순'],['en','ABC','알파벳순'],['recent','최근','최근 달성순']],SMx=SMS.filter(function(x){return x[0]===SM})[0]||SMS[0];
+  h+='<div class="pbga-lvrow"><div class="pbga-lv">'+lv+'<span>🔒 '+hs.filter(function(a){return done[a.id]}).length+'/'+hs.length+'</span></div><button class="pbga-sortb" data-ga="sort" title="'+SMx[2]+'" aria-label="정렬: '+SMx[2]+'">'+SMx[1]+'<i>↓</i></button></div>';
+  var last=function(g){var m=0;ACH.forEach(function(a){if(a.g===g&&done[a.id]>m)m=done[a.id]});return m},ko=function(g){return String(gname(g))},en=function(g){return (window.PBG_EN&&PBG_EN[g])||ko(g)};
   var GO=ORDER.slice().sort(function(a,b){if(SM==='recent'){var d=last(b)-last(a);if(d)return d}if(SM==='en')return en(a).localeCompare(en(b),'en');return ko(a).localeCompare(ko(b),'ko')});
-  h+='<div class="pbga-sort">'+[['ko','ㄱㄴㄷ'],['en','ABC'],['recent','최근 달성순']].map(function(x){return '<button data-ga="sort" data-v="'+x[0]+'" class="'+(SM===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
   GO.forEach(function(g){var s=ACH.filter(function(a){return a.g===g});if(!s.length)return;if(SM==='recent')s=s.slice().sort(function(a,b){return (done[b.id]||0)-(done[a.id]||0)});var n=s.filter(function(a){return done[a.id]}).length,op=VW.open===g,coop=s.some(function(a){return a.coop});
     h+='<button class="pbga-g '+(op?'open':'')+'" data-ga="tog" data-v="'+g+'"><span>'+gico(g)+'</span><b>'+esc(gname(g))+(coop?' <small>(협동 · AI 제외)</small>':'')+(op?' ▴':'')+'</b><span class="c '+(n===s.length?'full':'')+'">'+n+' / '+s.length+(n===s.length?' ✨':'')+'</span></button>';
     if(op){h+='<div class="pbga-l">'+s.map(function(a){return itemH(a,done)}).join('')+'</div>'}});
@@ -1456,7 +1457,7 @@ function fb(t){var a=document.createElement('textarea');a.value=t;document.body.
 function act(a,v){
   if(a==='close')return close();
   if(a==='tog'){VW.open=VW.open===v?null:v;VW.keep=true;return render()}
-  if(a==='sort'){try{localStorage.setItem('pbga-sort',v)}catch(e){}VW.keep=true;return render()}
+  if(a==='sort'){var O=['ko','en','recent'],nx=v||O[(O.indexOf(sortM())+1)%O.length];try{localStorage.setItem('pbga-sort',nx)}catch(e){}VW.keep=true;render();var nm={ko:'가나다순',en:'알파벳순',recent:'최근 달성순'}[nx];try{var t=document.createElement('div');t.className='pbgs-toast';t.textContent=nm;document.body.appendChild(t);setTimeout(function(){t.remove()},1300)}catch(e){}return}
   if(a==='exp'||a==='imp'){VW.sub=a;VW.msg=null;VW.bad=false;return render()}
   if(a==='back'){VW.sub=null;VW.msg=null;return render()}
   if(a==='cp')return copy(VW.code);
