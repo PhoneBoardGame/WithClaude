@@ -263,6 +263,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -690,16 +700,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1518,7 +1518,7 @@ function newRound(G,now){
 function setDL(G,now){G.deadline=G.opts.tl?now+G.opts.tl*1000+(G.phase==='place'?4000:0):0}
 function nextAlive(G,i,skipPass){for(let k=1;k<=G.n;k++){const j=(i+k)%G.n,P=G.players[j];if(P.out)continue;if(skipPass&&P.pass)continue;return j}return i}
 function actor(G){if(G.phase==='turn'||G.phase==='bid'||G.phase==='flip')return G.cur;return -1}
-function act(G,p,a){
+function act(G,p,a){if(a&&a.t==='next'){if(G.phase!=='res')return '지금은 넘길 수 없습니다';newRound(G,Date.now());return true}
   const P=G.players[p],now=Date.now();if(!P||P.out)return '탈락했습니다';
   if(G.phase==='place'){
     if(a.t!=='add')return '받침을 1장 내려놓으세요';if(P.stack.length)return '이미 내려놓았습니다';
@@ -1646,6 +1646,27 @@ function botChoose(G,p){const P=G.players[p],lv=P.lv,h=handOf(P),T=tableN(G);
 }
 const ACTS=['add','bid','pass','flip'];
 function sanA(a){const x={t:a.t};if(a.d!=null)x.d=a.d==='s'?'s':'f';if(a.v!=null)x.v=a.v|0;if(a.p!=null)x.p=a.p|0;return x}
+
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
 
 /* ===================== 화면 ===================== */
 const SKEY='skull-solo-v1',CKEY='skull-cfg-v1';
@@ -1848,7 +1869,7 @@ function render(){
   else if(ph==='turn')ban=`<b>${myT?'<span class="hot">내 차례</span>':NN(cur)+'의 차례'}${tm}</b><small>받침을 더 쌓거나 베팅을 시작합니다 · 탁자 위 ${T}장</small>`;
   else if(ph==='bid')ban=`<b>베팅: 꽃 ${V.bid}송이 <small class="by">(${NN(V.bidder)})</small>${tm}</b><small>${myT?'<span class="hot">내 차례</span> — 더 높이 부르거나 패스하세요':NN(cur)+'의 차례'} · 탁자 위 ${T}장</small>`;
   else if(ph==='flip')ban=`<b>⚔️ ${NN(cur)} 도전 — 🌹 ${V.got} / ${V.need}${tm}</b><small>${myT?'<span class="hot">뒤집을 사람을 위에서 고르세요</span>':'받침을 뒤집는 중…'}</small>`;
-  else if(ph==='res'){const r=V.res;ban=r.ok?`<b>🏅 ${NN(r.p)} 성공!</b><small>${r.p===ME?'1승을 얻었습니다':'1승을 얻었습니다'} · 곧 다음 라운드</small>`:
+  else if(ph==='res'){const r=V.res;ban=r.ok?`<b>🏅 ${NN(r.p)} 성공!</b><small>${r.p===ME?'1승을 얻었습니다':'1승을 얻었습니다'}</small>`:
     `<b>💀 ${NN(r.p)} 실패</b><small>${r.owner===r.p?'자기 해골을 뒤집었습니다':NN(r.owner)+'의 해골'} · 받침 1장을 잃습니다${r.p===ME&&r.d?` (잃은 받침: ${DI[r.d]})`:''}</small>`}
   else ban=`<b>🏆 ${NN(R.w)} 승리!</b><small>${R.why==='two'?'2번 성공했습니다':'마지막까지 살아남았습니다'}</small>`;
   const feed=V.log.filter(e=>logText(e)).slice(-5).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
@@ -1867,6 +1888,7 @@ function render(){
       <div class="acts2">${ph==='bid'?'<button data-a="pass">✋ 패스</button>':''}<button class="go" data-a="bid" ${UI.bv==null?'disabled':''}>🗣 ${UI.bv!=null?`꽃 ${UI.bv}송이 베팅`:'숫자를 고르세요'}</button></div>`}
   else if(ph==='place'&&!M.stack.length)help='엎어 놓을 받침을 고르세요';
   else if(ph==='flip'&&myT)help=`위에서 받침을 뒤집을 사람을 누르세요 (🌹 ${V.need-V.got}송이 더)`;
+  if(ph==='res'&&!(NET&&NET.watch))ctl=`<div class="acts2">${nxBtn('go','nextr','다음 라운드 ▶')}</div>`;
   if(!ctl)ctl=`<div class="waitp">${ph==='place'?(M.stack.length?'모두 받침을 놓을 때까지 기다립니다':''):ph==='res'?'곧 다음 라운드가 시작됩니다':cur>=0?`${NN(cur)}의 차례입니다`:''}</div>`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${ban}</div></div>
@@ -1950,6 +1972,7 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'showend':openSheet('end');break;
+  case 'nextr':doAct(ME,{t:'next'});break;
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
@@ -1981,6 +2004,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
+
+installNext(['res']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
@@ -2075,7 +2100,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
-  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
+  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;if(a.t==='next'){doAct(seat,{t:'next'});return}
     if(ACTS.includes(a.t))doAct(seat,sanA(a))}
 }
 function netStart(opts){

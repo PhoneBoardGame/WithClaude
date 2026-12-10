@@ -218,6 +218,16 @@ svg.iic{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;ov
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -645,16 +655,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1594,6 +1594,27 @@ function botDec(G,p,lvOver){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={setTune,newGame,act,botDec,deckInfo,rankOf,inPl,HZ,HZI};
 
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
+
 /* ---------- 잉카의 황금 그림: 함정 5종, 보석, 유물, 텐트 ---------- */
 const INCART={
 h0:`<path d="M10 50 Q4 40 14 36 Q26 32 30 40 Q34 48 46 44 Q56 40 52 30 Q50 22 40 22" stroke="#4a9a3a" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M10 50 Q4 40 14 36 Q26 32 30 40 Q34 48 46 44 Q56 40 52 30" stroke="#8ad050" stroke-width="2" fill="none" stroke-dasharray="3 4"/><ellipse cx="36" cy="20" rx="9" ry="7" fill="#5aaa3a"/><circle cx="33" cy="17" r="2" fill="#ffe040"/><circle cx="39" cy="17" r="2" fill="#ffe040"/><ellipse cx="33" cy="17" rx=".6" ry="1.6" fill="#111"/><ellipse cx="39" cy="17" rx=".6" ry="1.6" fill="#111"/><path d="M36 26 v5 l-2 3 M36 31 l2 3" stroke="#e03040" stroke-width="1.4" fill="none"/>`,
@@ -1814,7 +1835,7 @@ function render(){
   const pathG=V.path.reduce((s,x)=>s+(x.c.t==='g'?x.left:0),0),arts=V.path.filter(x=>x.c.t==='a'&&!x.taken&&!x.lost).length;
   let ctl,help='';
   if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='roundend')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showround">📋 신전 ${V.round} 결과</button></div>`;
+  else if(ph==='roundend')ctl=`<div class="acts" style="margin:0;display:flex;gap:6px"><button class="pri" data-a="showround" style="background:rgba(255,255,255,.12);color:inherit">📋 신전 ${V.round} 결과</button>${nxBtn('pri','nextr','다음 신전으로 ▶')}</div>`;
   else if(myDec){ctl=`<div class="acts2"><button class="stay" data-a="stay">⛏ 계속 탐험</button><button class="leave" data-a="leave">⛺ 돌아가기</button></div>`;
     if(CFG.help)help=pathG||arts?`지금 돌아가면 길 위 보석 <b>${pathG}개</b>를 돌아가는 사람끼리 나눕니다.${arts?' <b>혼자</b> 돌아가면 유물도 가져갑니다.':''}`:'모두 동시에 고릅니다. 같은 위험이 <b>두 번</b> 나오면 이번 신전의 보석을 잃습니다.'}
   else{let t='';
@@ -1881,7 +1902,7 @@ function drawSheet(keep){
     center=true;
     h=`<div class="sheet endbox"><div class="crown">🛕</div><h2 style="justify-content:center">신전 ${V.round} 결과</h2>
       <div class="rank2">${scoreRows(V,V.lastGains)}</div>
-      ${G.phase==='roundend'?(host?'<div class="acts"><button class="pri" data-a="nextr">다음 신전으로</button></div>':'<p class="sh-sub">방장이 다음 신전을 시작하면 이어집니다.</p>'):''}
+      ${G.phase==='roundend'?`<div class="acts">${nxBtn('pri','nextr','다음 신전으로 ▶')}</div>`:''}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
   }else if(k==='end'){
     center=true;const rk=G.rank||rankOf(G),me=rk[0]===ME;
@@ -2046,7 +2067,7 @@ document.addEventListener('click',e=>{
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'stay':case 'leave':if(live&&G.phase==='dec'&&G.players[ME].in&&!G.players[ME].dec){UI.myDec=a;doAct(ME,{t:'dec',go:a})}break;
-  case 'nextr':closeSheet();if(isHost()&&G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
+  case 'nextr':if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
   }
 });
 document.addEventListener('input',e=>{
@@ -2079,6 +2100,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
+
+installNext(['roundend']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
@@ -2172,7 +2195,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
-  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
+  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;if(a.t==='next'){doAct(seat,{t:'next'});return}
     if(a.t==='dec'&&(a.go==='stay'||a.go==='leave'))doAct(seat,{t:'dec',go:a.go})}
 }
 function netStart(opts){

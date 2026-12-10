@@ -350,6 +350,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -777,16 +787,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1686,6 +1686,7 @@ function actor(G){return G.phase==='end'?-1:G.phase==='bid'?-2:G.phase==='trick'
 
 function act(G,p,a,x){
   if(G.phase==='end')return '게임이 끝났어요';
+  if(a==='next'){if(G.phase!=='round')return '지금은 넘길 수 없어요';return nextRound(G)?true:'넘길 수 없어요'}
   switch(a){
   case 'bid':{
     if(G.phase!=='bid')return '지금은 예측할 때가 아니에요';
@@ -1840,6 +1841,27 @@ function botAction(G,p){
   return null;
 }
 if(typeof module!=='undefined')module.exports={newGame,act,actor,collect,nextRound,botAction,botBid,botPlay,trickWinner,trickResult,trickBonus,roundScore,canPlay,legalIdx,makeDeck,ledSuit,handSize,cardName};
+
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
 
 /* ===================== 화면 ===================== */
 const SKEY='skull-solo-v1',CKEY='skull-cfg-v1';
@@ -2313,7 +2335,7 @@ function drawSheet(keep){
     const last=G.round>=G.opts.rounds;
     h=`<div class="sheet"><h2 style="justify-content:center">${G.round}라운드 결과</h2>
       <div class="rr">${rr.map(({P,i,x})=>`<div class="${i===ME?'me':''}"><span class="n">${P.ai?'🤖':'🙂'} ${esc(i===ME?'나':P.name)}</span><span class="${x.bid===x.won?'ok':'no'}">🎯${x.bid} 🏆${x.won}</span><span class="pt">${x.total>0?'+':''}${x.total}${x.bonus?`<small>보너스 ${x.bonus}</small>`:''}</span><b>${x.sum}</b></div>`).join('')}</div>
-      ${isHost()?`<button class="pri wide" data-a="next">${last?'🏆 최종 결과 보기':'▶ '+(G.round+1)+'라운드 시작'}</button>`:'<p class="sh-sub" style="text-align:center">방장이 다음 라운드를 시작해요.</p>'}
+      ${!(NET&&NET.watch)?nxBtn('pri wide','next',last?'🏆 최종 결과 보기':'▶ '+(G.round+1)+'라운드 시작'):''}
       <button class="sub" data-a="sheetx">판 보기</button></div>`;
   }else if(k==='count'){
     const seen=new Set(G.seenR||[]),mine=new Set(G.players[ME].hand.map(c=>c.id)),deck=makeDeck(G.opts.ext);
@@ -2450,7 +2472,7 @@ document.addEventListener('click',e=>{
   case 'unsel':UI.sel=null;render();break;
   case 'playsel':if(UI.sel!=null){const i=UI.sel;UI.sel=null;doAct(ME,'play',{i})}break;
   case 'tig':if(UI.sel!=null){const i=UI.sel;UI.sel=null;doAct(ME,'play',{i,as:b.dataset.v})}break;
-  case 'next':if(isHost()&&G&&G.phase==='round'){closeSheet();hostStep(nextRound)}break;
+  case 'next':if(G&&G.phase==='round')doAct(ME,'next');break;
   }
 });
 document.addEventListener('input',e=>{
@@ -2483,6 +2505,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫혀요':''});
 }
+
+installNext(['round']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.

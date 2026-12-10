@@ -261,6 +261,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -688,16 +698,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1511,7 +1511,7 @@ const actor=G=>G.phase==='play'||G.phase==='choose'?G.cur:-1;
 function takeIdx(P,cs){// cs: 손패 위치 목록
   const s=[...new Set(cs)];if(s.length!==cs.length||s.some(i=>!(i>=0&&i<P.hand.length)))return null;
   const cards=cs.map(i=>P.hand[i]);P.hand=P.hand.filter((_,i)=>!s.includes(i));return cards}
-function act(G,p,a){const P=G.players[p],now=Date.now();
+function act(G,p,a){if(a&&a.t==='next'){if(G.phase!=='roundend')return '지금은 넘길 수 없습니다';newRound(G,Date.now());return true}const P=G.players[p],now=Date.now();
   if(actor(G)!==p)return '지금은 내 차례가 아닙니다';
   if(G.phase==='play'){if(a.t!=='act')return '행동을 고르세요';const k=a.k|0;if(!(k>=0&&k<4)||P.used[k])return '이미 쓴 행동입니다';
     const cs=(a.cs||[]).map(x=>x|0);if(cs.length!==ACTC[k])return `카드 ${ACTC[k]}장을 골라야 합니다`;
@@ -1577,6 +1577,27 @@ function botAct(G,p,now){if(actor(G)!==p)return null;const key=G.seq,w=BOTW[p];
   if(now<w.at)return null;return botChoose(G,p)}
 const ACTS=['act','choose'];
 function sanA(a){if(a.t==='act')return {t:'act',k:a.k|0,cs:(Array.isArray(a.cs)?a.cs:[]).slice(0,4).map(x=>x|0)};return {t:'choose',i:a.i|0}}
+
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
 
 /* ===================== 화면 ===================== */
 const SKEY='hanamikoji-solo-v1',CKEY='hanamikoji-cfg-v1';
@@ -1770,14 +1791,14 @@ function render(){
   const me=`<div class="who me ${cur===ME?'cur':''}"><span class="nm">나</span>${tokens(M,1)}${M.secret.length?`<span class="sc">🤫${card(M.secret[0],'xs')}</span>`:''}${M.disc.length?`<span class="sc dc">🗑️${M.disc.map(g=>card(g,'xs')).join('')}</span>`:''}<b>💮${cm.n} · ${cm.c}점</b></div>`;
   let ban='',tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
   if(ph==='play'||ph==='choose')ban=`<b>${cur===ME&&!watch?'<span class="hot">내 차례</span>':NN(cur)+'의 차례'}${tm}</b><small>${V.round}라운드 · ${ph==='choose'?(V.pend.t===2?'선물 고르기':'경쟁 고르기'):'덱 '+(V.deck?V.deck.length:V.dn)+'장'}</small>`;
-  else if(ph==='roundend')ban=`<b>${V.round}라운드 끝</b><small>곧 다음 라운드가 시작됩니다</small>`;
+  else if(ph==='roundend')ban=`<b>${V.round}라운드 끝</b><small>모두 다음 라운드를 누르면 시작합니다</small>`;
   else ban=`<b>🏆 ${NN(V.result.win)} 승리!</b><small>매력 ${V.result.s[V.result.win].c}점 · 게이샤 ${V.result.s[V.result.win].n}명</small>`;
   let help='',ctl='',offer='';
   if(ph==='choose'){const pd=V.pend,mineCh=myT;
     if(pd.t===2)offer=`<div class="offer"><small>${NN(pd.p)}의 선물 · ${pd.p===ME?'상대가 1장을 고릅니다':'1장을 고르세요'}</small><div class="ofr">${pd.cards.map((g,i)=>`<span class="opk ${UI.ch===i?'on':''}" ${mineCh?`data-a="ch" data-i="${i}"`:''}>${card(g,'md')}</span>`).join('')}</div></div>`;
     else offer=`<div class="offer"><small>${NN(pd.p)}의 경쟁 · ${pd.p===ME?'상대가 한 묶음을 고릅니다':'한 묶음을 고르세요'}</small><div class="ofr">${pd.sets.map((st,i)=>`<span class="opk set ${UI.ch===i?'on':''}" ${mineCh?`data-a="ch" data-i="${i}"`:''}>${st.map(g=>card(g,'md')).join('')}</span>`).join('<span class="vs">또는</span>')}</div></div>`}
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
-  else if(ph==='roundend')ctl=`<div class="acts2"><button class="go" data-a="showround">📋 라운드 결과</button></div>`;
+  else if(ph==='roundend')ctl=`<div class="acts2"><button data-a="showround">📋 라운드 결과</button>${nxBtn('go','nextr','다음 라운드 ▶')}</div>`;
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
   else if(myT&&ph==='choose'){help=V.pend.t===2?'가져갈 카드 1장을 고르세요':'가져갈 묶음을 고르세요';ctl=`<div class="acts2"><button class="go" data-a="choose" ${UI.ch!=null?'':'disabled'}>✅ 가져오기</button></div>`}
   else if(myT){const k=UI.ak;
@@ -1810,7 +1831,7 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 하나미코지 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='round'){center=true;const cm=charm(V,ME),co=charm(V,1-ME);
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📋 ${V.round}라운드 결과</h2><p class="sh-sub">나 💮${cm.n}명 · ${cm.c}점 / ${NN(1-ME)} 💮${co.n}명 · ${co.c}점</p>${roundSummary()}<button class="sub" data-a="sheetx">닫기</button></div>`}
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📋 ${V.round}라운드 결과</h2><p class="sh-sub">나 💮${cm.n}명 · ${cm.c}점 / ${NN(1-ME)} 💮${co.n}명 · ${co.c}점</p>${roundSummary()}${V.phase==='roundend'?`<div class="acts">${nxBtn('pri','nextr','다음 라운드 ▶')}</div>`:''}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pview'){center=true;h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${NN(UI.sheet.d)}</h2><p class="sh-sub">손패 ${V.players[UI.sheet.d].hand?V.players[UI.sheet.d].hand.length:V.players[UI.sheet.d].hn}장 · 남은 행동 ${[0,1,2,3].filter(i=>!V.players[UI.sheet.d].used[i]).map(i=>AI_[i]+ACTN[i]).join(' ')||'없음'}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result;
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:.3s">${R.win===ME?'🏆':'🌸'}</div>
@@ -1880,6 +1901,7 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'showend':openSheet('end');break;
+  case 'nextr':doAct(ME,{t:'next'});if(UI.sheet)drawSheet(true);break;
   case 'sheetx':closeSheet();break;
   case 'pview':openSheet('pview',+b.dataset.i);break;
   case 'menu':pxMenu();break;
@@ -1913,6 +1935,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
+
+installNext(['roundend']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
@@ -2007,7 +2031,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
-  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
+  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;if(a.t==='next'){doAct(seat,{t:'next'});return}
     if(ACTS.includes(a.t))doAct(seat,sanA(a))}
 }
 function netStart(opts){

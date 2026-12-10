@@ -254,6 +254,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -681,16 +691,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1629,6 +1629,27 @@ function botChoose(G,p,lvOv){const P=G.players[p],lv=lvOv!=null?lvOv:P.lv;
 const ACTS=['hflip','show','scout','ss'];
 function sanA(a){const x={t:a.t};['i','j','pos'].forEach(k=>{if(a[k]!=null)x[k]=a[k]|0});if(a.end!=null)x.end=a.end==='R'?'R':'L';if(a.flip!=null)x.flip=a.flip?1:0;return x}
 
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
+
 /* ===================== 화면 ===================== */
 const SKEY='scout-solo-v1',CKEY='scout-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','하루','도윤'];
@@ -1849,7 +1870,7 @@ function render(){
   // 조작
   let help='',ctl='';const si=selInfo(),tb=tableAfterPick(),ok=si&&(!tb||beats(si,tb));
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
-  else if(ph==='roundend')ctl=`<div class="acts2"><button class="go" data-a="showround">📜 라운드 결과</button></div>`;
+  else if(ph==='roundend')ctl=`<div class="acts2"><button data-a="showround">📜 라운드 결과</button>${nxBtn('go','next','다음 라운드 ▶')}</div>`;
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
   else if(ph==='flip'){if(M.flipDone)ctl=`<div class="waitp">다른 사람을 기다리는 중…</div>`;
     else{help=UI.fprev?'뒤집은 모습입니다':'지금 손패 모습입니다';ctl=`<div class="acts2"><button data-a="fprev">🔄 ${UI.fprev?'원래대로 보기':'뒤집어 보기'}</button><button class="go" data-a="fok">✅ 이대로 시작</button></div>`}}
@@ -1882,7 +1903,7 @@ function drawSheet(keep){
       <p class="sh-sub rv">${r.why==='empty'?NN(r.ender)+' 손패를 모두 냈습니다':'아무도 '+NN(r.ender)+'의 세트를 이기지 못했습니다'}</p>
       <div class="sct rv"><div class="sh"><span></span><span>점수 카드</span><span>칩</span><span>남은 패</span><span>이번</span><span>총점</span></div>
       ${V.players.map((P,j)=>{const x=r.sc[j];return `<div class="${j===ME?'me':''}"><span class="en">${NN(j)}</span><span>+${x.cap}</span><span>+${x.chips}</span><span>${x.minus?'−'+x.minus:'0'}</span><b>${x.sum>0?'+':''}${x.sum}</b><span>${P.total}</span></div>`}).join('')}</div>
-      ${!NET||NET.role==='host'?`<div class="acts"><button class="pri" data-a="next">🃏 다음 라운드</button></div><p class="sh-sub" style="margin-top:8px">잠시 뒤 자동으로 시작합니다</p>`:'<p class="sh-sub">곧 다음 라운드가 시작됩니다</p>'}
+      ${`<div class="acts">${nxBtn('pri','next','🃏 다음 라운드')}</div><p class="sh-sub" style="margin-top:8px">모두 누르면 다음 라운드가 시작됩니다</p>`}
       <button class="sub" data-a="sheetx">판 보기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'🃏'}</div>
@@ -1959,7 +1980,7 @@ document.addEventListener('click',e=>{
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'rounds':CFG.rounds=+b.dataset.v;saveCfg();renderSetup();break;
   case 'showround':openSheet('round');break;
-  case 'next':closeSheet();if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
+  case 'next':if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
   case 'fprev':UI.fprev=!UI.fprev;sfx('flip');render();break;
   case 'fok':doAct(ME,{t:'hflip',flip:!!UI.fprev});UI.fprev=false;break;
   case 'hc':{const i=+b.dataset.i;const s2=UI.sel;
@@ -1995,6 +2016,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
+
+installNext(['roundend']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
@@ -2088,7 +2111,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
-  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
+  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;if(a.t==='next'){doAct(seat,{t:'next'});return}
     if(ACTS.includes(a.t))doAct(seat,sanA(a))}
 }
 function netStart(opts){

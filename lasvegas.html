@@ -222,6 +222,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
 </style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
+</style>
 <!--PX-BEGIN-->
 <style>
 /* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
@@ -649,16 +659,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -1563,6 +1563,27 @@ function botAction(G,p){
 }
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,casRank,rankOf};
 
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
+
 /* ===================== 화면 ===================== */
 const SKEY='lasvegas-solo-v1',CKEY='lasvegas-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'];
@@ -1881,7 +1902,7 @@ function render(){
   const info=`<div class="myinfo">💰 내 돈 <b>${won(MON[ME])}</b>${TOP>0?`<span>·</span><span>${myRank===1?'👑 ':''}${myRank}등</span>`:''}<span>·</span><span>🎲 ${M.dice}${M.neu?` ⚪${M.neu}`:''}</span></div>`;
   let ctl;
   if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='pay')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showpay">💰 정산 보기</button></div>`;
+  else if(ph==='pay')ctl=`<div class="acts" style="margin:0;display:flex;gap:6px"><button class="pri" data-a="showpay" style="background:rgba(255,255,255,.12);color:inherit">💰 정산 보기</button>${nxBtn('pri','next','다음 라운드 ▶')}</div>`;
   else if(myTurn&&ph==='roll')ctl=`<button class="throw" data-a="roll">🎲 주사위 던지기</button>`;
   else if(myTurn&&ph==='place'&&!canPlace)ctl=`<div class="waitp">🎲 굴리는 중…</div>`;
   else if(canPlace)ctl=`<div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f];return `<div class="fg ${UI.sel===f?'on':''}" data-f="${f}">${dieSVG(f,PCOL[ME])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}</div>`}).join('')}</div>`;
@@ -1932,7 +1953,7 @@ function drawSheet(keep){
     center=true;const R=G.res;if(!R){closeSheet();return}
     const host=isHost(),left=G.nextAt?Math.max(0,Math.ceil((G.nextAt-Date.now())/1000)):0;
     h=`<div class="sheet pay" style="text-align:center"><h2 style="justify-content:center">💰 ${R.round}라운드 정산</h2>${payHTML(R)}
-      ${G.phase==='end'?'<div class="acts"><button class="pri" data-a="showend">🏆 최종 결과</button></div>':host?`<div class="acts"><button class="pri" data-a="next">다음 라운드 <small id="nxl">${left?left+'초':''}</small></button></div>`:'<p class="sh-sub">곧 다음 라운드가 시작됩니다.</p>'}</div>`;
+      ${G.phase==='end'?'<div class="acts"><button class="pri" data-a="showend">🏆 최종 결과</button></div>':!(NET&&NET.watch)?`<div class="acts">${nxBtn('pri','next','다음 라운드 ▶')}</div>`:'<p class="sh-sub">관전 중</p>'}</div>`;
   }else if(k==='place'){
     center=true;const f=UI.sheet.d.f,o=UI.sheet.d.o;
     h=`<div class="sheet" style="text-align:center"><div style="display:flex;justify-content:center;margin:4px 0 10px"><span style="width:56px;height:56px;display:block">${casIcon(f)}</span></div>
@@ -2029,8 +2050,7 @@ function setDeadline(){
 function schedule(){
   botT.forEach(clearTimeout);botT=[];if(!G||G.phase==='end'||!isHost())return;
   const F=window.BOT_FAST?.03:1;
-  if(G.phase==='pay'){const s=G.seq;botT.push(setTimeout(()=>{if(G&&G.phase==='pay'&&G.seq===s)doAct(ME,'next')},Math.max(0,(G.nextAt||Date.now())-Date.now())*F));
-    const tick=setInterval(()=>{const el=$('#nxl');if(!el||!G||!G.nextAt){clearInterval(tick);return}const l=Math.max(0,Math.ceil((G.nextAt-Date.now())/1000));el.textContent=l?l+'초':''},500);botT.push(tick);return}
+  if(G.phase==='pay'){return}
   if(G.players[G.cur].ai){const p=G.cur,s=G.seq,ph=G.phase;
     botT.push(setTimeout(()=>{if(G&&G.cur===p&&G.seq===s){const a=botAction(G,p);if(a)doAct(p,a[0],a[1])}},(ph==='roll'?700+Math.random()*500:3000+Math.random()*900)*F))}
 }
@@ -2092,7 +2112,7 @@ document.addEventListener('click',e=>{
   case 'showpay':if(!UI.pa)openSheet('pay');break;
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
-  case 'next':if(isHost())doAct(ME,'next');break;
+  case 'next':doAct(ME,'next');break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
@@ -2131,6 +2151,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
+
+installNext(['pay']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
@@ -2224,7 +2246,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
-  if(d.t==='act'&&G){const seat=seatOf(pid);if(seat<0||d.a==='next')return;doAct(seat,d.a,d.x)}
+  if(d.t==='act'&&G){const seat=seatOf(pid);if(seat<0)return;doAct(seat,d.a,d.x)}
 }
 function netStart(opts){
   if(NET.role!=='host')return;

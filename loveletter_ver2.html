@@ -1726,6 +1726,27 @@ function botAct(G,p,now){if(actor(G)!==p)return null;const key=G.seq,w=BOTW[p];
 const ACTS=['play','ch','next','rev'];
 function sanA(a){return {t:a.t,k:a.k|0,tg:a.tg|0,g:String(a.g||'').slice(0,12),keep:a.keep|0,flip:!!a.flip}}
 
+/* 라운드 끝: 사람 모두가 '다음 라운드'를 눌러야 넘어감 (AI는 누른 것으로 침) */
+function nrKey(G){return G.phase+':'+(G.round!=null?G.round:'')+':'+(G.level!=null?G.level:'')+':'+(G.age!=null?G.age:'')}
+function nrHum(G){return G.players.map((P,i)=>i).filter(i=>!G.players[i].ai)}
+function installNext(phs){
+  window.NX_PH=phs;const _act=act;
+  act=function(G,p,a){const isN=a==='next'||(a&&a.t==='next');
+    if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
+    const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
+    if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
+    if(G.seq!=null&&typeof G.seq==='number')G.seq++;
+    return true};
+  if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+}
+function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
+  return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+const nxDis=()=>nxInfo().me?'disabled':'';
+const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
+setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
+
 /* ===================== 화면 ===================== */
 const SKEY='loveletter_ver2-solo-v1',CKEY='loveletter_ver2-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','하루','도윤'];
@@ -2089,7 +2110,7 @@ function render(){
     if(guess){const u=V.opts.count!==false?unseenCnt():null,ex=exOf(UI.tg),mg=memoOf(UI.tg).g;hand=`<div class="gg">${Object.keys(EDc().values).filter(t=>t!=='guard').sort((a,b)=>EDc().values[a]-EDc().values[b]).map(t=>`<button class="${UI.gs===t?'on':''} ${ex.includes(t)?'zero':''} ${mg===t?'mg':''}" data-a="gs" data-t="${t}" style="--c:${TYPES[t].color}"><b>${VC(t)}</b>${TN(t)}${u?`<small>${u[t]}</small>`:''}</button>`).join('')}</div>`}
     else hand=h.map((t,i)=>{const dis=myT&&forced&&t!=='countess';return cardHTML(t,`hs ${sel===i?'on':''} ${dis?'off':''}`,myT&&!dis&&ph==='play'?`data-a="hc" data-i="${i}"`:`data-a="cdesc" data-t="${t}"`)}).join('');
     if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
-    else if(ph==='roundend')ctl=`<div class="acts2"><button data-a="showround">📜 라운드 결과</button><button class="go" data-a="nextr">다음 ▶</button></div>`;
+    else if(ph==='roundend')ctl=`<div class="acts2"><button data-a="showround">📜 라운드 결과</button>${nxBtn('go','nextr','다음 ▶')}</div>`;
     else if(watch)ctl=`<div class="waitp">관전 중</div>`;
     else if(!myT){help=!R.alive[ME]?'이번 라운드에서 탈락했습니다':'카드를 누르면 설명이 나옵니다'}
     else if(sel==null){help=forced?'왕이나 왕자와 함께 있어 <b>백작부인</b>을 내야 합니다':'낼 카드를 누르세요'}
@@ -2130,7 +2151,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><h2 style="justify-content:center">🏁 라운드 ${V.round}</h2><p class="sh-sub" style="text-align:center"><b>${L.winners.map(NN).join(', ')}</b> · ${why}${L.spy>=0?`<br>🕵️ 스파이 보너스: <b>${NN(L.spy)}</b>`:''}</p>
       <div class="rhands">${L.alive.map((j,q)=>`<div class="${L.winners.includes(j)?'w':''} flp" style="--d:${(q*.55+.2).toFixed(2)}s"><div class="fin"><div class="fb">${cardHTML(null,'sm')}</div><div class="ff">${cardHTML(L.hands[j][0],'sm')}</div></div><small>${NN(j)}${L.spy===j?' 🕵️':''}</small></div>`).join('')}${L.setAside?`<div>${cardHTML(L.setAside,'sm dim')}<small>빼 둔 카드</small></div>`:''}</div>
       <div class="rtok">${V.players.map((P,j)=>`<div><span>${NN(j)}</span>${hearts(P.tokens,V.target)}</div>`).join('')}</div>
-      ${V.phase==='roundend'?'<div class="acts"><button class="pri" data-a="nextr">다음 라운드 ▶</button></div>':''}<button class="sub" data-a="sheetx">닫기</button></div>`}
+      ${V.phase==='roundend'?`<div class="acts">${nxBtn('pri','nextr','다음 라운드 ▶')}</div>`:''}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.champs.includes(ME)?'🏆':'💌'}</div>
       <h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${R.champs.map(NN).join(', ')} 승리!</h2>
@@ -2225,7 +2246,7 @@ document.addEventListener('click',e=>{
   case 'kp':UI.keep=+b.dataset.i;UI.flip=false;render();break;
   case 'flip':UI.flip=!UI.flip;render();break;
   case 'chgo':if(UI.keep!=null)doAct(ME,{t:'ch',keep:UI.keep,flip:UI.flip});break;
-  case 'nextr':closeSheet();doAct(ME,{t:'next'});break;
+  case 'nextr':doAct(ME,{t:'next'});if(UI.sheet&&UI.sheet.k==='round')drawSheet(true);break;
   case 'showround':openSheet('round');break;
   }
 });
@@ -2248,6 +2269,8 @@ function pxMenu(){
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
+
+installNext(['roundend']);
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
@@ -2343,7 +2366,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
-  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;
+  if(d.t==='act'&&G&&d.a&&typeof d.a==='object'){const seat=seatOf(pid);if(seat<0)return;const a=d.a;if(a.t==='next'){doAct(seat,{t:'next'});return}
     if(ACTS.includes(a.t))doAct(seat,sanA(a))}
 }
 function netStart(opts){
