@@ -2256,13 +2256,13 @@ function histOf(j){const out=[];G.log.forEach(e=>{const R=(tag,cls,t)=>out.push(
   if(e.k==='place'&&e.p===j)R('출발','c',`<span class="hn" style="--c:${HCOL[e.h]}">${e.h}</span> ${e.end==='first'?'첫 말로':e.end==='back'?'맨 뒤에':'맨 앞에'} 놓음`);
   if(e.k==='token'&&e.p===j)R('토큰','u','🐴 다크호스 토큰을 가져감');
   if(e.k==='card'&&e.p===j)R('냄','u',`${KICON[e.card.k]} <b>${ctitle(e.card)}</b> → ${moveTxt(e)}`);
-  if(e.k==='swap'&&(e.p===j||e.to===j)){const sec=e.sec&&e.to===j?` · ${e.sec.gave}번 버리고 ${e.sec.got}번 받음`:'';
+  if(e.k==='swap'&&(e.p===j||e.to===j)){const sec=e.sec&&e.to===j&&j===ME?` · ${e.sec.gave}번 버리고 ${e.sec.got}번 받음`:'';
     if(e.p===e.to)R('교체','u',`🔁 마권 1장 교체${sec}`);else if(e.p===j)R('교체','u',`🔁 ${NN(e.to)}에게 마권 교체를 시킴`);else R('당함','h',`🔁 ${NN(e.p)}의 카드로 마권 1장 교체${sec}`)}
   if(e.k==='swapvoid'&&e.p===j)R('냄','u','🔁 마권 교체 (남은 마권이 없어 효과 없음)')});
   return out.length?out.reverse().join(''):'<p class="sh-sub">아직 행동이 없습니다</p>'}
 function lastLine(){const e=[...G.log].reverse().find(x=>['card','swap','swapvoid','token','place','dark'].includes(x.k));if(!e)return '';
   if(e.k==='card')return `<b>${NN(e.p)}</b> ${KICON[e.card.k]} ${ctitle(e.card)} → ${moveTxt(e)}`;
-  if(e.k==='swap')return `<b>${NN(e.p)}</b> 🔁 ${e.p===e.to?'마권 1장 교체':`${NN(e.to)}의 마권 1장 교체`}${e.sec?` · ${e.sec.gave}번 버리고 ${e.sec.got}번 받음`:''}`;
+  if(e.k==='swap')return `<b>${NN(e.p)}</b> 🔁 ${e.p===e.to?'마권 1장 교체':`${NN(e.to)}의 마권 1장 교체`}${e.sec&&e.to===ME?` · ${e.sec.gave}번 버리고 ${e.sec.got}번 받음`:''}`;
   if(e.k==='swapvoid')return `<b>${NN(e.p)}</b> 🔁 마권 교체 (남은 마권 없음, 효과 없음)`;
   if(e.k==='token')return `<b>${NN(e.p)}</b> 🐴 토큰을 가져감 (남은 토큰 ${e.left})`;
   if(e.k==='place')return `<b>${NN(e.p)}</b> ${e.h}번 말을 ${e.end==='first'?'출발선에':e.end==='back'?'맨 뒤에':'맨 앞에'} 놓음`;
@@ -2441,7 +2441,7 @@ function evText(e){
     case 'card':UI.slowMove=.35;if(e.card.k==='fall'){const fh=e.before[e.card.rank-1];UI.falling=fh;UI.slowMove=.8;setTimeout(()=>{UI.falling=null},1500)}return [`<b>${NN(e.p)}</b><div class="bk">${acard(e.card,'mini')}</div>`,'top',1700,'gallop'];
     case 'swapreq':return [`<b>${NN(e.p)}</b> 🔁 → <b>${NN(e.to)}</b><br><small>마권 교체를 시켰습니다</small>`,'',1200,'flip'];
     case 'swapvoid':return [`<b>${NN(e.p)}</b> 🔁 마권 교체<br><small>남은 마권이 없어 효과가 없습니다</small>`,'',1300,'tap'];
-    case 'swap':return [`🔁 <b>${NN(e.to)}</b> 마권 1장 교체${e.sec?`<br><small>${e.sec.gave}번을 버리고 <b>${e.sec.got}번</b>을 받았습니다</small>`:`<br><small>남은 마권 ${e.left}장</small>`}`,'gold',e.sec?2000:1200,'flip'];
+    case 'swap':return [`🔁 <b>${NN(e.to)}</b> 마권 1장 교체${e.sec&&e.to===ME?`<br><small>${e.sec.gave}번을 버리고 <b>${e.sec.got}번</b>을 받았습니다</small>`:`<br><small>남은 마권 ${e.left}장</small>`}`,'gold',e.sec&&e.to===ME?2000:1200,'flip'];
     case 'end':return ['🏁 경주 끝!','gold',1400,'fanfare'];
   }return null}
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};step()}
