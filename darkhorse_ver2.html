@@ -320,6 +320,8 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1e5236 0%,var(--bg2) 40%,var
 .tst2 i:nth-child(1){left:0;top:4px}.tst2 i:nth-child(2){left:3px;top:2px}.tst2 i:nth-child(3){left:6px;top:0}
 .ob.alt{background:rgba(255,255,255,.16);color:var(--ink)}
 .lastact{right:118px}
+.swrow{display:flex;gap:5px;flex:1 1 100%;min-width:0}
+.swrow .ob{flex:1 1 0;min-width:0;padding:11px 2px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1704,7 +1706,7 @@ const DH = (() => {
       case 'm1x2': return `두 말을 같은 방향으로 한 칸씩`;
       case 'm2': return c.dir === 'choice' ? `${c.rank}등 말을 앞이나 뒤로 두 칸` : `${c.rank}등 말을 ${c.dir === 'front' ? '앞으로' : '뒤로'} 두 칸`;
       case 'm3': return `${c.rank}등 말을 ${c.dir === 'front' ? '앞으로' : '뒤로'} 세 칸`;
-      case 'swap': return '나 또는 고른 사람이 마권 1장을 버리고 남은 마권에서 1장을 가져와요';
+      case 'swap': return '고른 사람이 마권 1장을 남은 마권으로 교체해요';
     }
   }
   // 같은 종류끼리 묶는 키 (남은 카드 확인용)
@@ -2290,18 +2292,18 @@ function render(){
   let opt='';
   if(watch){}
   else if(ph==='setup'&&myT)opt=`<div class="optbar mini"><div class="od">${UI.ph==null?'🐎 놓을 말을 누르거나 <b>끌어서</b> 줄 끝에 놓으세요':`<b>${UI.ph}번 말</b> · 반짝이는 자리를 누르세요`}</div>${UI.ph!=null?'<button class="ob gh" data-a="ph" data-h="-1">↺ 다시 고르기</button>':''}</div>`;
-  else if(ph==='swap'&&myT)opt=`<div class="optbar"><div class="ot">🔁 ${NN(V.pending.from)}이(가) 마권 교체를 시켰습니다</div><div class="od">버릴 내 마권을 고르세요. 남은 마권 ${V.tdeck.length}장 중 1장을 무작위로 가져옵니다.</div><div class="obs">${my.map((h,g)=>`<button class="ob" data-a="give" data-g="${g}">${h}번 마권 버리기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')}</div></div>`;
+  else if(ph==='swap'&&myT)opt=`<div class="optbar"><div class="ot">🔁 ${NN(V.pending.from)}이(가) 마권 교체를 시켰습니다</div><div class="od">버릴 마권을 고르세요. 남은 마권에서 1장을 가져옵니다.</div><div class="obs">${my.map((h,g)=>`<button class="ob" data-a="give" data-g="${g}">${h}번 마권 버리기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')}</div></div>`;
   else if(sel&&ph==='play'){
     let btns='';
     if(!myT)btns='<button class="ob gh" data-a="cancel">닫기</button>';
     else if(sel.k==='swap'){
       if(!V.tdeck.length)btns='<button class="ob" data-a="swvoid">그냥 내기 (효과 없음)<small>남은 마권이 없습니다</small></button><button class="ob gh" data-a="cancel">취소</button>';
-      else if(UI.swT==null)btns=`<button class="ob" data-a="swt" data-i="${ME}">🙋 내가 교체<small>내 마권 1장을 버리고 새로 뽑기</small></button>`+V.players.map((q,i)=>i===ME?'':`<button class="ob alt" data-a="swo" data-i="${i}">${esc(q.name)}에게 시키기<small>그 사람이 버릴 마권을 고름</small></button>`).join('')+'<button class="ob gh" data-a="cancel">취소</button>';
+      else if(UI.swT==null)btns=`<div class="swrow">${V.players.map((q,i)=>`<button class="ob ${i===ME?'':'alt'}" data-a="${i===ME?'swt':'swo'}" data-i="${i}">${i===ME?'나':esc(q.name)}</button>`).join('')}</div><button class="ob gh" data-a="cancel">취소</button>`;
       else btns=my.map((h,g)=>`<button class="ob" data-a="swgo" data-g="${g}">${h}번 마권 버리기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')+'<button class="ob gh" data-a="swback">◀ 다시 고르기</button>';}
     else{const os=DH.options(V,ME,sel).map((o,i)=>[o,i]).sort((x,y)=>(y[0].dir||0)-(x[0].dir||0)),hs=targetsOf(V,sel);
       btns=os.map(([o,i])=>{const af=preview(V,sel,o)||V.order;const lb=sel.k==='fall'?'⤓ 사용하기':o.dir<0?'앞으로 ▶':'◀ 뒤로';
         return `<button class="ob" data-a="opt" data-v="${i}">${lb}<small>${hs.map(h=>`${h}번 ${rk(V,h)}등→${af.indexOf(h)+1}등`).join(', ')}</small></button>`}).join('')+'<button class="ob gh" data-a="cancel">취소</button>'}
-    opt=`<div class="optbar"><div class="ot">${ctitle(sel)}</div><div class="od">${myT?(sel.k==='swap'?(!V.tdeck.length?'남은 마권이 없어 이 카드는 효과가 없습니다':UI.swT==null?`누가 마권을 교체할까요? 버린 마권은 뒷면으로 두고, 남은 마권 ${V.tdeck.length}장 중 1장을 무작위로 가져옵니다`:'버릴 내 마권을 고르세요'):cdesc(sel)):'내 차례에 쓸 수 있습니다 · '+cdesc(sel)}</div><div class="obs">${btns}</div></div>`}
+    opt=`<div class="optbar"><div class="ot">${ctitle(sel)}</div><div class="od">${myT?(sel.k==='swap'?(!V.tdeck.length?'남은 마권이 없어 이 카드는 효과가 없습니다':UI.swT==null?`선택한 플레이어가 자신의 마권 중 하나를 남은 마권으로 교체합니다 (남은 마권 ${V.tdeck.length}장)`:'버릴 내 마권을 고르세요'):cdesc(sel)):'내 차례에 쓸 수 있습니다 · '+cdesc(sel)}</div><div class="obs">${btns}</div></div>`}
   const canTok=ph==='play'&&myT&&!M.token&&V.tokens>0&&M.hand.length>=2;
   const tdk=ph==='setup'?'':`<button class="tdeck" data-a="score"><span class="tst2">${'<i></i>'.repeat(Math.min(3,V.tdeck.length))}</span><span><small>남은 마권</small>×${V.tdeck.length}</span></button>`;
   const pile=ph==='setup'?'':tdk+`<button class="dhpile ${canTok?'can':''}" data-a="tokpile"><span class="tk3">${Array.from({length:V.tokens},()=>'<i>🐴</i>').join('')||'<span style="color:var(--mute)">없음</span>'}</span><span>${V.tokens?'×'+V.tokens:''}</span></button>`;
