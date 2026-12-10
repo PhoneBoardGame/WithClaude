@@ -674,7 +674,7 @@ var L=[
 ['celestia','ce_wind',2,'순풍','한 번도 흔들리지 않았습니다.','한 판 동안 비행선이 한 번도 추락하지 않는다','l'],
 ['celestia','ce_full',2,'만원 비행선','아무도 내리지 않고 셋째 섬까지.','6명 모두 탑승한 채 세 번째 도시 이상 도착','6명'],
 ['darkhorse','dh_dark',3,'진짜 다크호스','꼴찌가 1등이 되었습니다.','꼴찌로 출발한 말에 내 마권이 있고, 그 말이 1등'],
-['darkhorse','dh_swap',2,'바꿔치기','바꾼 마권이 정답이었습니다.','교환으로 받은 마권의 말이 1등'],
+['darkhorse','dh_swap',2,'바꿔치기','바꾼 마권이 정답이었습니다.','마권 교체로 받은 마권의 말이 1등'],
 ['darkhorse','dh_allin',2,'올인','같은 말에 전부 걸었습니다.','같은 말의 마권 2장을 들고, 그 말이 1등','l'],
 ['davinci','dv_hacker',3,'해커','코드를 연달아 풀었습니다.','한 차례에 4번 연속 맞힌다'],
 ['davinci','dv_joker',2,'조커 사냥꾼','조커를 모두 찾아냈습니다.','한 게임에서 조커 2장을 모두 맞힌다'],
@@ -1145,10 +1145,10 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
       <div class="reqs"></div>
     </div>
     <div class="game dhorse" data-game="darkhorse">
-      <a class="main" href="darkhorse.html">
+      <a class="main" href="darkhorse_ver2.html">
       <span class="ic">🏇</span>
       <span class="tx"><span class="hd"><span class="hl"><b>다크호스</b><span class="tags"><span class="tag">경주</span><span class="tag">베팅</span><span class="tag">견제</span><span class="tag hide">카드</span><span class="tag hide">눈치</span><span class="tag hide">추리</span><span class="tag hide">카운팅</span><span class="tag hide">심리전</span></span></span><span class="nt"><span class="np">👥 2~6명</span><span>⏱ 10~20분</span></span></span><span class="desc">손에 쥔 마권, 내 말을 1등으로!</span></span></a>
-      <div class="acts"><a class="go" href="darkhorse.html">플레이</a><a class="tut" href="tutorial.html#darkhorse">게임 설명</a></div>
+      <div class="acts"><a class="go" href="darkhorse_ver2.html">플레이</a><a class="tut" href="tutorial.html#darkhorse">게임 설명</a></div>
       <div class="reqs"></div>
     </div>
     <div class="game davinci" data-game="davinci">
@@ -2748,7 +2748,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
    연결: MQTT 중계 서버(공개). 방장이 방 상태를 보관(retain)해서 늦게 온 사람도 바로 받음.
    게임 이동: 방장은 game.html?pbg=host&code=XXXX&name=…, 참가자는 ?pbg=join&code=XXXX&name=… */
 (function(){
-  var GAMES={century:{file:'century.html',name:'센추리'},hanamikoji:{file:'hanamikoji.html',name:'하나미코지'},carcassonne:{file:'carcassonne.html',name:'카르카손'},kingdomino:{file:'kingdomino.html',name:'킹도미노'},azul:{file:'azul.html',name:'아줄'},yacht:{file:'yacht.html',name:'요트 다이스'},blokus:{file:'blokus.html',name:'블로커스'},lostcities:{file:'lostcities.html',name:'로스트 시티'},spyfall:{file:'spyfall.html',name:'스파이폴'},scout:{file:'scout.html',name:'스카우트'},skull:{file:'skull.html',name:'스컬'},saboteur:{file:'saboteur.html',name:'사보타지'},werewolf:{file:'werewolf.html',name:'한밤의 늑대인간'},roach:{file:'roach.html',name:'바퀴벌레 포커'},rummikub:{file:'rummikub.html',name:'루미큐브'},splendor:{file:'splendor.html',name:'스플렌더'},bang:{file:'bang.html',name:'뱅!'},codenames:{file:'codenames.html',name:'코드네임'},avalon:{file:'avalon.html',name:'레지스탕스 아발론'},citadels:{file:'citadels.html',name:'시타델'},sushi:{file:'sushi.html',name:'스시 고!'},mind:{file:'mind.html',name:'더 마인드'},incan:{file:'incan.html',name:'잉카의 황금'},liars:{file:'liars.html',name:'라이어스 다이스'},sixnimmt:{file:'sixnimmt.html',name:'젝스님트'},nothanks:{file:'nothanks.html',name:'노 땡스!'},hanabi:{file:'hanabi.html',name:'하나비'},kraken:{file:'kraken.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter.html',name:'러브레터'},celestia:{file:'celestia.html',name:'셀레스티아'},darkhorse:{file:'darkhorse.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'},lasvegas:{file:'lasvegas.html',name:'라스베가스'},flip7:{file:'flip7.html',name:'플립 7'},mahe:{file:'mahe.html',name:'마헤'}};
+  var GAMES={century:{file:'century.html',name:'센추리'},hanamikoji:{file:'hanamikoji.html',name:'하나미코지'},carcassonne:{file:'carcassonne.html',name:'카르카손'},kingdomino:{file:'kingdomino.html',name:'킹도미노'},azul:{file:'azul.html',name:'아줄'},yacht:{file:'yacht.html',name:'요트 다이스'},blokus:{file:'blokus.html',name:'블로커스'},lostcities:{file:'lostcities.html',name:'로스트 시티'},spyfall:{file:'spyfall.html',name:'스파이폴'},scout:{file:'scout.html',name:'스카우트'},skull:{file:'skull.html',name:'스컬'},saboteur:{file:'saboteur.html',name:'사보타지'},werewolf:{file:'werewolf.html',name:'한밤의 늑대인간'},roach:{file:'roach.html',name:'바퀴벌레 포커'},rummikub:{file:'rummikub.html',name:'루미큐브'},splendor:{file:'splendor.html',name:'스플렌더'},bang:{file:'bang.html',name:'뱅!'},codenames:{file:'codenames.html',name:'코드네임'},avalon:{file:'avalon.html',name:'레지스탕스 아발론'},citadels:{file:'citadels.html',name:'시타델'},sushi:{file:'sushi.html',name:'스시 고!'},mind:{file:'mind.html',name:'더 마인드'},incan:{file:'incan.html',name:'잉카의 황금'},liars:{file:'liars.html',name:'라이어스 다이스'},sixnimmt:{file:'sixnimmt.html',name:'젝스님트'},nothanks:{file:'nothanks.html',name:'노 땡스!'},hanabi:{file:'hanabi.html',name:'하나비'},kraken:{file:'kraken_ver2.html',name:'노 터치 크라켄'},loveletter:{file:'loveletter_ver2.html',name:'러브레터'},celestia:{file:'celestia_ver2.html',name:'셀레스티아'},darkhorse:{file:'darkhorse_ver2.html',name:'다크호스'},davinci:{file:'davinci.html',name:'다빈치 코드'},ciao:{file:'ciao.html',name:'챠오챠오'},skullking:{file:'skullking.html',name:'스컬킹'},coyote:{file:'coyote.html',name:'코요테'},coup:{file:'coup.html',name:'쿠'},lasvegas:{file:'lasvegas.html',name:'라스베가스'},flip7:{file:'flip7.html',name:'플립 7'},mahe:{file:'mahe.html',name:'마헤'}};
   var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
   var TOP='pbg-hub-v1/',SKEY='pbg-hub-session',NKEY='pbg-name',STALE=15000,LATE=12000;
   var L={role:null,code:null,id:null,name:'',ready:false,req:[],mq:null,members:[],hostName:'',stateAt:0,joinedAt:0,goSeen:null,closed:false,conn:'',readySince:0};
