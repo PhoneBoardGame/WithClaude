@@ -216,6 +216,84 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .pw{margin:4px 0;font-size:12.5px;line-height:1.45}
 .bub .dice .die{width:38px;height:38px;font-size:22px}
 .rank2 .gg{font-weight:900;color:var(--gold);white-space:nowrap}.rank2 svg{border-radius:6px;flex:none}
+/* ===== 원래 배치 (ver2) ===== */
+.game.cel{display:flex;flex-direction:column;height:100%}
+.cel #pbar{flex:0 0 auto;display:flex;gap:4px;padding:4px 5px;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(255,255,255,.12)}
+.cchip{flex:1 1 0;min-width:0;border-radius:12px;background:rgba(255,255,255,.08);border:1.5px solid rgba(180,195,255,.14);display:flex;flex-direction:column;align-items:center;padding:4px 2px 3px;position:relative;cursor:pointer}
+.cchip.active{border-color:var(--gold,#ffd23f);background:rgba(255,210,63,.12);box-shadow:0 0 0 2px rgba(255,210,63,.3)}
+.cchip.off{opacity:.62}.cchip.me .cname{text-decoration:underline;text-underline-offset:2px}
+.cchip.tgok{border-color:#7dffb0;box-shadow:0 0 0 2px rgba(125,255,176,.45)}.cchip.tgon{background:rgba(125,255,176,.25)}
+.cchip .pt{position:relative;line-height:0}.cchip .pt svg{border-radius:8px}.cchip .capt{position:absolute;right:-8px;top:-3px;font-size:14px}
+.cchip .cname{font-size:10.5px;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:2px}
+.cchip .stats{display:flex;gap:3px;font-size:10.5px;margin-top:2px}.cchip .stats span{background:rgba(255,255,255,.1);border-radius:6px;padding:1px 4px;font-weight:800}
+.cchip .st{font-size:9px;color:var(--mute,#a9b8d8)}
+.cchip .mms{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;margin-top:1px}
+.mm{font-size:8.5px;font-weight:900;border-radius:5px;padding:0 3px;line-height:1.5;white-space:nowrap}.mm.g{background:#7c5cff;color:#fff}.mm.x{background:rgba(255,255,255,.18);color:#dfe6ff}
+.cboard{flex:1 1 auto!important;min-height:0;position:relative;display:block!important;padding:0!important;overflow:hidden;background:linear-gradient(180deg,#141e48 0%,#2a3f80 70%,#3c56a0 100%)}
+.cboard::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1px 1px at 12% 8%,#fff8,transparent),radial-gradient(1px 1px at 72% 4%,#fff9,transparent),radial-gradient(1.5px 1.5px at 40% 14%,#fff6,transparent),radial-gradient(1px 1px at 88% 22%,#fff7,transparent),radial-gradient(1px 1px at 22% 30%,#fff5,transparent)}
+.cboard .cgrid2{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;overflow-y:auto;max-height:100%}
+.cgrid2 .cg{display:flex;align-items:center;gap:6px;padding:6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;text-align:left}
+#cscroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
+.crow{height:92px;display:grid;grid-template-columns:52px 1fr 60px;align-items:center;border-bottom:1px dashed rgba(255,255,255,.1);position:relative}
+.crow.shiprow{height:176px}.crow.gone .isl{filter:grayscale(1);opacity:.5}
+.clc{display:flex;align-items:center;justify-content:center}.clc .cnt{font-weight:900;color:#fff}
+.cmc{position:relative;height:100%;display:flex;align-items:flex-end;justify-content:center}
+.cmc .isl{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:170px;height:70px}
+.cmc .isl-label{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);background:rgba(10,16,44,.75);color:#eef3ff;border:1px solid rgba(255,255,255,.15);border-radius:9px;padding:1px 7px;font-size:11px;font-weight:800;white-space:nowrap;z-index:1}
+.crow.next .isl-label{background:rgba(255,210,63,.92);color:#2a1d00}
+.crc{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;align-content:center;padding:2px}
+.cdot{width:17px;height:17px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 2px #0005}
+.cship{position:absolute;bottom:50px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:2;animation:shipb2 2.2s ease-in-out infinite}@keyframes shipb2{50%{transform:translate(-50%,-4px)}}
+.gondola{display:flex;gap:2px;align-items:flex-end;background:#8b5a2b;border:2px solid #5b3a1a;border-radius:4px 4px 12px 12px;padding:3px 6px 4px;min-width:60px;justify-content:center;margin-top:-2px}
+.pawn{width:20px;height:20px;border-radius:50%;border:2px solid #fff;position:relative;box-shadow:0 1px 2px #0005}
+.pawn.cap{width:25px;height:25px}.pawn.cap::after{content:"🎖";position:absolute;top:-11px;right:-7px;font-size:12px}
+.cbub{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#fff;color:#123;border-radius:12px;padding:5px 9px;font-size:11.5px;font-weight:800;width:max-content;max-width:170px;box-shadow:0 2px 8px #0004;z-index:5}
+.cbub::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:7px solid transparent;border-top-color:#fff}.cbub.yes{border:2px solid #86efac}.cbub.no{border:2px solid #fda4af}
+#dicePanel{position:absolute;right:4px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:4px;padding:5px;border-radius:12px;background:rgba(10,16,44,.82);box-shadow:0 2px 10px rgba(0,0,0,.4);z-index:6;cursor:pointer}
+#dicePanel .die{width:36px;height:36px;font-size:20px;border-radius:9px}#dicePanel button{background:none;border:0;padding:0}
+#dicePanel.rr{outline:2px solid var(--gold,#ffd23f)}
+.cext{position:absolute;left:4px;top:4px;z-index:6;font-size:11px;font-weight:900;color:var(--gold,#ffd23f);background:rgba(10,16,44,.8);border-radius:8px;padding:2px 7px}
+#btnbar{flex:0 0 auto;background:rgba(6,10,30,.7);border-top:1px solid rgba(255,255,255,.13);display:flex;flex-direction:column;padding:4px 8px 6px;gap:4px}
+.blabel{font-size:12.5px;text-align:center;color:var(--mute,#a9b8d8);font-weight:800;min-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blabel.mine{color:var(--gold,#ffd23f)}
+.bgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;height:62px}
+.cact{border-radius:12px;font-weight:900;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:3px;line-height:1.15;background:rgba(255,255,255,.1);color:#eef3ff;border:1px solid rgba(255,255,255,.12)}
+.cact .em{font-size:17px}.cact small{font-size:10.5px;font-weight:700;color:var(--mute,#a9b8d8)}
+.cact.go{background:linear-gradient(180deg,#4cc26a,#1f7a38);box-shadow:0 3px 0 #0e4a1e;border:0;color:#fff}
+.cact.stop{background:linear-gradient(180deg,#ee5a4a,#a0221a);box-shadow:0 3px 0 #5a0c08;border:0;color:#fff}
+.cact.item{background:linear-gradient(180deg,#ffe07a,#f0b92e);box-shadow:0 3px 0 #a87a10;border:0;color:#3a2204}
+.cact.go small,.cact.stop small{color:rgba(255,255,255,.85)}.cact.item small{color:#6a4a10}
+.cact:disabled{opacity:.36;box-shadow:none}.cact:not(:disabled):active{transform:translateY(2px);box-shadow:none}
+#handbar{flex:0 0 auto;height:76px;background:linear-gradient(180deg,#141c40,#0a0f26);border-top:1px solid rgba(255,255,255,.13);display:flex;align-items:center;padding:6px 10px 8px;gap:8px;min-width:0}
+#handbar .hlabel{color:#cbd5e1;font-size:10.5px;font-weight:800;writing-mode:vertical-rl;letter-spacing:1px;flex:none}
+#chand{flex:1;display:flex;align-items:flex-end;height:100%;min-width:0;padding-top:6px}.hempty{color:#94a3b8;font-size:12px;align-self:center}
+.hc2{flex:none;width:50px;height:60px;border-radius:7px;background:#fff;border:2px solid #cbd5e1;position:relative;box-shadow:-2px 0 4px #0004;transition:transform .15s;padding:0}
+.hc2 .cor{position:absolute;top:0;left:0;padding:2px 3px 3px;border-radius:5px 0 8px 0;background:#f1f5f9;font-size:15px;line-height:1;display:flex;flex-direction:column;align-items:center}
+.hc2 .cor small{font-size:8.5px;font-weight:900;color:#334155;margin-top:1px}.hc2 .mid2{position:absolute;bottom:3px;right:4px;font-size:22px;opacity:.25}
+.hc2.use{transform:translateY(-8px);border-color:#f59e0b;box-shadow:0 0 0 3px #fbbf24aa,-2px 0 4px #0004}.hc2.tr{background:#fef9c3}.hc2.on{transform:translateY(-14px);background:#dcfce7;border-color:#16a34a}
+.mh{font-size:13.5px;margin:12px 0 5px;font-weight:900}.mh small{font-size:10.5px;color:var(--mute,#a9b8d8);font-weight:700;margin-left:4px}
+.mopts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.mo{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border-radius:10px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#eef3ff;min-width:0}
+.mo i{font-style:normal;font-size:18px}.mo span{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.mo small{font-size:9.5px;color:var(--mute,#a9b8d8)}
+.mo.g{background:#7c5cff;border-color:#a996ff}.mo.g small{color:#fff}.mo.x{background:rgba(0,0,0,.3);opacity:.6}.mo.x span{text-decoration:line-through}.mo.au{opacity:.35}
+.hist{display:flex;flex-direction:column;gap:4px;max-height:34vh;overflow-y:auto}
+.hi{font-size:12px;line-height:1.45;padding:4px 7px;border-radius:8px;background:rgba(255,255,255,.05)}
+.tg2{display:inline-block;font-size:10px;font-weight:900;border-radius:6px;padding:0 5px;margin-right:5px}.tg2.u{background:#f0b92e;color:#3a2204}.tg2.h{background:#e8506b;color:#fff}.tg2.c{background:rgba(143,184,255,.35);color:#fff}
+.hrd{font-size:11px;font-weight:900;color:var(--mute,#a9b8d8);text-align:center;margin-top:4px}
+.trt{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}.trt div{display:flex;justify-content:space-between;align-items:center;padding:3px 7px;border-radius:7px;background:rgba(255,210,63,.1);font-size:11.5px}.trt div.z{opacity:.4}.trt b{color:var(--gold,#ffd23f)}
+.cgrid3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:6px 0}
+.ctile{border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:5px 2px;text-align:center;background:rgba(255,255,255,.06);min-width:0;cursor:pointer}
+.ctile .ci{font-size:18px;line-height:1.1}.ctile .cn{font-size:10.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ctile .cb{font-size:18px;font-weight:900;line-height:1.15}.ctile .cb small{font-size:10px;color:var(--mute,#a9b8d8)}.ctile.zero .cb{color:rgba(255,255,255,.3)}
+.igrid2{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.itile{border:1px solid rgba(255,255,255,.13);border-radius:10px;padding:4px;text-align:center;background:rgba(255,210,63,.07)}
+.itile .in{font-size:11px;font-weight:800}.itile .cb{font-size:17px;font-weight:900}.itile .cb small{font-size:10px;color:var(--mute,#a9b8d8)}.itile .comp{font-size:9.5px;color:var(--mute,#a9b8d8);line-height:1.3}
+.mlist{display:flex;flex-direction:column;gap:5px}.mrow{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.15);background:rgba(255,255,255,.05);color:#fff;text-align:left}
+.mrow b{flex:none;min-width:48px}.mrow>span{flex:1;display:flex;flex-wrap:wrap;gap:3px;align-items:center;font-size:11px}.mrow i{font-style:normal;opacity:.6}.mrow .mm{font-size:10.5px}
+.dicebox{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}.die.big{width:62px;height:62px;font-size:34px;border-radius:14px}
+.die.rolling{animation:dshake .12s infinite}@keyframes dshake{0%{transform:rotate(-8deg) translateY(-2px)}50%{transform:rotate(8deg) translateY(2px)}100%{transform:rotate(-8deg)}}
+.rollfx{position:fixed;inset:0;z-index:300;background:rgba(5,8,25,.55);display:flex;align-items:center;justify-content:center}
+.rollfx .rbox{background:linear-gradient(180deg,#24366c,#121b40);border:1.5px solid rgba(255,210,63,.5);border-radius:18px;padding:14px 18px;text-align:center;color:#fff;min-width:240px;box-shadow:0 10px 30px #0008}
+.rollfx small{display:block;font-size:12px;font-weight:800;color:var(--gold,#ffd23f)}
+.sub.go{background:linear-gradient(180deg,#4cc26a,#1f7a38);color:#fff;border:0}
+.mrow>span{flex:1}.mrow span.mm{flex:none}.mrow>span{display:flex}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -250,6 +328,16 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
+</style>
+<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
+.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
+.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
+.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
+.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
 </style>
 <!--PX-BEGIN-->
 <style>
@@ -678,16 +766,6 @@ const PXM=(()=>{
 })();
 </script>
 <!--PX-END-->
-<style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
-.top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
-.top .tst>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .tst b{font-size:13.5px;font-weight:900}.top .tst>div{font-size:13px;font-weight:900}
-.top .tst small{display:block;font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.top .ttl.tst2{display:flex;flex-direction:column;justify-content:center;line-height:1.25;min-width:0;flex:1;overflow:hidden}
-.top .ttl.tst2 b{font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .ttl.tst2>small{font-size:10.5px;font-weight:700;color:var(--mute,#9aa3b8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.top .myt{font-size:11px;font-weight:900;text-align:center;line-height:1.2;flex:none}
-</style>
 <!--PBGS-BEGIN-->
 <script>
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
@@ -2022,58 +2100,105 @@ function optHTML(o,i){if(o.type==='card'){const P=POWER[o.p];return `<button cla
   if(o.type==='spy')return `<button class="wo" data-a="wo" data-i="${i}"><i>🔭</i><b>마법 망원경</b><small>${SPY_INFO.eff}</small></button>`;
   if(o.type==='help')return `<button class="wo" data-a="wo" data-i="${i}"><i>🤝</i><b>작은 도움</b><small>${HELP_INFO.eff}</small></button>`;
   return `<button class="wo" data-a="wo" data-i="${i}"><i style="color:${COLORS[o.c].hex}">●</i><b>${CHAR[o.c].name}</b><small>${CHAR[o.c].desc}</small></button>`}
+const WIN_LABEL={preroll:'주사위 굴리기 전 — 쓸 카드가 있나요?',action:'선장이 카드를 내기 전 — 쓸 카드가 있나요?',success:'선장이 극복하려 합니다 — 방해할까요?',crisis:'⚠️ 추락 위기! 쓸 카드가 있나요?'};
+function myOpts(){return G&&G.phase==='win'&&actor(G)===ME&&!(NET&&NET.watch)?eligible(G,ME,G.win.kind):[]}
+
+function ctypes(){const V=G;return [...SYMS.map(s=>[`eq:${s}`,SYM[s].toolIcon,SYM[s].tool,EQ_COUNT[s]]),['turbo','⚙️','터보',8],...Object.keys(POWER).filter(p=>V.opts.exp||!POWER[p].exp).map(p=>['pw:'+p,POWER[p].icon,POWER[p].name,POWER[p].n])]}
+function ckey(c){return c.t==='pw'?'pw:'+c.p:c.t==='eq'?'eq:'+c.s:c.t}
+function unseen(){const seen={};[...G.discard,...G.players[ME].hand].forEach(c=>{const k=ckey(c);seen[k]=(seen[k]||0)+1});const u={};ctypes().forEach(([k,,,t])=>u[k]=Math.max(0,t-(seen[k]||0)));return u}
+function memoOf(j){UI.memo=UI.memo||{};const k=G.startAt+':'+j;return UI.memo[k]=UI.memo[k]||{g:[],ex:[]}}
+function autoEx(){if(G.opts.count===false)return [];const u=unseen();return Object.keys(u).filter(k=>!u[k])}
+function memoChips(j){const m=memoOf(j),a=autoEx(),T=Object.fromEntries(ctypes().map(r=>[r[0],r]));const ex=[...new Set([...m.ex,...a])].filter(k=>T[k]);
+  return (m.g.length?`<span class="mm g">예상 ${m.g.filter(k=>T[k]).map(k=>T[k][1]).join('')}</span>`:'')+(ex.length?`<span class="mm x">제외 ${ex.length}</span>`:'')}
+function memoEditor(j){const m=memoOf(j),a=autoEx(),u=unseen();
+  return `<h3 class="mh">예상·제외 <small>눌러서 바꾸기 · 예상 → 제외 → 없음${G.opts.count!==false?' · 회색은 다 나와서 자동 제외':''}</small></h3><div class="mopts">${ctypes().map(([k,ic,nm])=>{const au=a.includes(k),st=au?'x au':m.g.includes(k)?'g':m.ex.includes(k)?'x':'';
+    return `<button class="mo ${st}" ${au?'disabled':`data-a="mcyc" data-i="${j}" data-k="${k}"`}><i>${ic}</i><span>${nm}</span><small>${st.startsWith('x')?'제외':st==='g'?'예상':'남음 '+u[k]}</small></button>`}).join('')}</div>`}
+function cardTag(c){return c.t==='turbo'?'⚙️ 터보':c.t==='up'?SYM[c.s].toolIcon+'⭐ 상급 '+SYM[c.s].tool:SYM[c.s]?SYM[c.s].toolIcon+' '+SYM[c.s].tool:'?'}
+function histOf(j){const V=G,out=[];let jn=0;
+  V.log.forEach(e=>{if(e.k==='journey'){jn=e.j;out.push(`<div class="hrd">${e.j}번째 여정 · 선장 ${NN(e.p)}</div>`);return}
+    const R=(tag,cls,t)=>out.push(`<div class="hi"><span class="tg2 ${cls}">${tag}</span>${t}</div>`);
+    if(e.p===j){switch(e.k){
+      case 'power':R('냄','u',`${POWER[e.pw].icon} <b>${POWER[e.pw].name}</b>${e.tg!=null&&e.tg>=0?` → ${NN(e.tg)}`:''}`);break;
+      case 'spy':R('냄','u','🔭 <b>마법 망원경</b> → 재난 모두 무시');break;
+      case 'help':R('냄','u',`🤝 <b>작은 도움</b> ${e.n}장 엎어 냄`);break;
+      case 'char':R('능력','u',`<span style="color:${COLORS[V.players[j].color].hex}">●</span> <b>${CHAR[e.c].name}</b>${e.tg!=null&&e.tg>=0?` → ${NN(e.tg)}`:''}`);break;
+      case 'pay':if(e.cards.length||e.help)R('냄','u',`선장으로 ${e.cards.map(cardTag).join(', ')||''}${e.help?` (+도움 ${e.help})`:''} → 극복`);break;
+      case 'roll':R('선장','c',`🎲 ${e.dice.map(d=>FACE[d]||'○').join(' ')||'재난 없음'}`);break;
+      case 'talk':R('말','c',`“${esc(e.text)}”`);break;
+      case 'noturbo':R('선장','c','터보를 쓰지 않음 → 추락');break;
+      case 'crisis':R('선장','c','막을 수 없음 → 추락 위기');break;
+      case 'off':R('내림','c',`🏝 ${CITIES[e.city].name}${e.why&&WHY[e.why]?' ('+WHY[e.why]+')':''}${e.sec&&e.sec.c?` · ${e.sec.c.t==='spy'?'🔭':e.sec.c.v+'점'}`:''}`);break;
+      case 'reboard':R('당함','h','다시 태워짐 (보물 반납)');break;}}
+    else{if(e.k==='power'&&e.tg===j)R('당함','h',`${NN(e.p)}의 ${POWER[e.pw].icon} <b>${POWER[e.pw].name}</b> → 내림`);
+      if(e.k==='char'&&e.tg===j)R('당함','h',`${NN(e.p)}의 <b>${CHAR[e.c].name}</b>`);
+      if(e.k==='crash'&&(e.lost||[]).includes(j))R('당함','h','💥 추락 → 이번 여정 보물 없음');
+      if(e.k==='spy'&&V.captain!==e.p&&false)R('','','')}});
+  return out.length?out.reverse().join(''):'<p class="sh-sub">아직 행동이 없습니다</p>'}
+function trCountTable(P){const cnt=CITIES.map(()=>0);P.tr.forEach(c=>cnt[c.city]++);return `<div class="trt">${CITIES.map((c,k)=>`<div class="${cnt[k]?'':'z'}"><small>${k+1}. ${c.label}</small><b>${cnt[k]||'-'}</b></div>`).join('')}</div>`}
+function rollFx(e,done){const box=document.createElement('div');box.className='rollfx';const n=e.dice.length||1;
+  box.innerHTML=`<div class="rbox"><b>🎲 ${NN(e.p)} 선장의 주사위</b><div class="dicebox">${Array(n).fill(0).map(()=>face('blank','big rolling')).join('')}</div><small>&nbsp;</small></div>`;document.body.appendChild(box);sfx('flip');
+  const ks=Object.keys(FACE);let t=0;const iv=setInterval(()=>{box.querySelectorAll('.die').forEach(d=>{d.textContent=FACE[ks[(Math.random()*ks.length)|0]]||''});if(++t>6){clearInterval(iv);
+    box.querySelector('.dicebox').innerHTML=e.dice.length?e.dice.map(d=>face(d,'big')).join(''):'<b>재난 없음!</b>';box.querySelector('small').innerHTML=needOf(e.dice)&&SYMS.filter(s=>needOf(e.dice)[s]).map(s=>`${SYM[s].evIcon}×${needOf(e.dice)[s]} → ${SYM[s].toolIcon} ${SYM[s].tool}`).join(' · ')||'그냥 통과!';
+    setTimeout(()=>{box.remove();done()},1100*F())}},90*F())}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME&&!ANIM,M=V.players[ME];
-  const plsF=()=>V.players.map((P,j)=>`<div class="pl ${cur===j?'cur':''} ${P.status==='on'?'':'off'} ${j===ME?'me':''} ${UI.tgOK&&UI.tgOK.includes(j)?'tgok':''} ${UI.tg===j?'tgon':''}" data-pl="${j}" data-a="${UI.tgOK&&UI.tgOK.includes(j)?'tg':'pview'}" data-i="${j}">
-    ${portrait(P.color,30)}<div class="pi"><span class="nm">${j===V.captain&&ph!=='end'?'👨‍✈️':''}${j===ME?'나':esc(P.name)}</span><span class="ps">${P.status==='on'?'🛩':'🏝'} 💎${j===ME||ph==='end'?score(P):P.tr.length+'장'} 🃏${P.hand.length}</span></div></div>`).join('');
-  let ban='',tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
-  const who=cur>=0?NN(cur):"",sub=V.journey?`${V.journey}번째 여정 · ${CITIES[V.ship]?CITIES[V.ship].name:''}`:'출발 준비';
-  const T={color:'탐험가 색깔 고르기',alone:'혼자 남았습니다',roll:'주사위 굴리기',bluff:'선장의 한마디',board:'남을까, 내릴까',turbo:'터보를 쓸까?',rrpick:'다시 굴릴 주사위',win:V.win?{preroll:'굴리기 전 카드',action:'출발 전 카드',success:'극복! 카드 쓸 사람?',crisis:'추락 위기! 카드 쓸 사람?'}[V.win.kind]:''}[ph];
-  if(ph==='end'){const R=V.result;ban=`<b>🏆 ${NN(R.ord[0])} 승리!</b><small>${R.sc[R.ord[0]].total}점</small>`}
-  else ban=`<b>${myT?`<span class="hot">${T}</span>`:`${who} · ${T}`}${tm}</b><small>${sub}</small>`;
-  // 가운데
-  let mid='';
-  if(ph==='color'){mid=`<div class="cgrid">${COLOR_KEYS.map(c=>{const by=V.players.findIndex(q=>q.color===c);return `<button class="cg ${by>=0?'taken':''}" ${myT&&by<0?`data-a="pickc" data-c="${c}"`:'disabled'}>${portrait(c,44)}<div><b style="color:${COLORS[c].hex}">${COLORS[c].name}${by>=0?` · ${NN(by)}`:''}</b><small>${V.opts.exp?CHAR[c].name+': '+CHAR[c].desc:''}</small></div></button>`}).join('')}</div>`}
-  else{const dice=V.dice.length?`<div class="dice">${V.dice.map((d,k)=>ph==='rrpick'&&myT&&d!=='ignored'?`<button data-a="rrk" data-k="${k}">${face(d,UI.rr&&UI.rr.includes(k)?'sel':'')}</button>`:face(d)).join('')}</div>`:ph==='roll'?`<div class="dice">${Array(V.rollN).fill(0).map(()=>face('blank','q')).join('')||'<small class="lb">굴릴 주사위가 없습니다</small>'}</div>`:'';
-    const bub=V.bubble?`<div class="talk ${V.bubble.kind}">${portrait(V.players[V.bubble.pid].color,22)}<span>${esc(V.bubble.text)}</span></div>`:'';
-    const extra=[];if(V.helpPool.length)extra.push(`🤝 작은 도움 ${V.helpPool.length}장`);if(V.temp.length)extra.push(`긴급 보급 ${V.temp.map(cardIcon).join(' ')}`);if(V.extraDice)extra.push(`🦹 주사위 +${V.extraDice}`);if(V.setAside)extra.push(`주사위 −${V.setAside}`);
-    mid=`${dice}${bub}${extra.length?`<div class="ext">${extra.join(' · ')}</div>`:''}`}
-  // 조작
-  let ctl='',help='';const canLand=V.cities[V.ship]&&V.cities[V.ship].pile.length>0;
-  UI.tgOK=null;
-  if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
-  else if(watch)ctl=`<div class="waitp">관전 중</div>`;
-  else if(!myT)ctl=`<div class="waitp">${cur>=0?NN(cur)+(ph==='board'?'의 결정을 기다립니다':'의 차례입니다'):'진행 중'}</div>`;
-  else switch(ph){
-    case 'color':help='위에서 내 색깔을 고르세요';break;
-    case 'alone':help=`나 혼자 탔습니다. 지금 섬(${CITIES[V.ship].name}) 보물을 받고 내릴까요?`;ctl=`<div class="acts2"><button data-a="alone" data-v="go">✈️ 계속 날기</button><button class="go" data-a="alone" data-v="land" ${canLand?'':'disabled'}>🏝 착륙</button></div>`;break;
-    case 'roll':help=`다음 섬 ${CITIES[V.nxt].name}(${CITIES[V.nxt].label})`;ctl=`<div class="acts2"><button class="go" data-a="roll">🎲 주사위 ${V.rollN}개 굴리기</button></div>`;break;
-    case 'bluff':help=`재난 ${needLine(V)||'없음'} · 내 손으로는 <b>${myCover(V)}</b>`;ctl=`<div class="acts2"><button data-a="talk" data-v="no">👎 위험해요</button><button class="go" data-a="talk" data-v="yes">👍 문제없어요</button></div>`;break;
-    case 'board':help=`재난 ${needLine(V)||'없음'} · 지금 섬 평균 ${cityAvg(V.ship).toFixed(1)}점 → 다음 섬 평균 ${cityAvg(V.nxt).toFixed(1)}점`;
-      ctl=`<div class="acts2"><button data-a="board" data-v="leave" ${canLand?'':'disabled'}>🏝 내리기</button><button class="go" data-a="board" data-v="stay">🛩 남기</button></div>`;break;
-    case 'turbo':help=`장비가 모자랍니다. 터보 ${V.turboNeed}장을 쓰면 막을 수 있습니다`;ctl=`<div class="acts2"><button data-a="turbo" data-v="0">💥 추락시키기</button><button class="go" data-a="turbo" data-v="1">⚙️ 터보 ${V.turboNeed}장 쓰기</button></div>`;break;
-    case 'rrpick':help='다시 굴릴 주사위를 누르세요';ctl=`<div class="acts2"><button class="go" data-a="rrgo">🗺️ 다시 굴리기</button></div>`;break;
-    case 'win':{const opts=eligible(V,ME,V.win.kind);
-      if(UI.wo!=null&&opts[UI.wo]){const o=opts[UI.wo];
-        if(o.type==='card'&&o.p==='eject'){UI.tgOK=passengersFor(V,ME);help='위에서 내리게 할 탑승객을 누르세요'}
-        else if(o.type==='char'&&o.c==='purple'){UI.tgOK=purpleTargets(V,ME);help='위에서 대상을 누르세요'}
-        else if(o.type==='help'){help='낼 작은 도움 카드를 누르세요';UI.hsel=UI.hsel||[]}
-        ctl=`<div class="acts2"><button data-a="wcancel">취소</button><button class="go" data-a="wgo" ${(UI.tgOK&&UI.tg==null)||(o.type==='help'&&!(UI.hsel||[]).length)?'disabled':''}>사용하기</button></div>`}
-      else{help=V.win.kind==='crisis'?`재난 ${needLine(V)} · 선장이 막지 못합니다`:'';ctl=`<div class="wopts">${opts.map(optHTML).join('')}</div><div class="acts2"><button class="go" data-a="wpass">넘기기</button></div>`}
-      break}}
-  const hsMode=myT&&ph==='win'&&UI.wo!=null&&(eligible(V,ME,V.win.kind)[UI.wo]||{}).type==='help';
-  const hand=M.hand.length?handChips(M.hand,hsMode?(UI.hsel||[]):null):'<small class="lb">카드 없음</small>';
-  const cntB=V.opts.count!==false?`<button class="ib" data-a="cnt" aria-label="카운팅">📋</button>`:'';
-  const feed=V.log.filter(e=>logText(e)).slice(-1).map(e=>`<div class="fd">${logText(e)}</div>`).join('');
-  $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button>${cntB}<div class="tst">${ban}</div></div>
-   <div class="route" id="route">${islandStrip(V)}</div>
-   <div class="pls n${V.n}">${plsF()}</div>
-   <div class="mid" id="mid">${mid}</div>
-   <div class="feed">${feed}</div>
-   <div class="mine ${myT?'my':''}"><div class="hand">${hand}</div><div class="ctlw"><div class="help">${help}</div>${ctl}</div></div></div>`;
-  const r=$('#route'),h2=r&&r.querySelector('.here');if(r&&h2)r.scrollLeft=Math.max(0,h2.offsetLeft-r.clientWidth/2+h2.clientWidth/2);
+  const nxt=V.nxt!=null?V.nxt:nextCity(V,V.ship);
+  let tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
+  const status=ph==='end'?`<b>🏆 ${NN(V.result.ord[0])} 승리!</b><small>${V.result.sc[V.result.ord[0]].total}점</small>`:
+    `<b>${V.journey?V.journey+'번째 여정':'준비 중'}${tm}</b><small>${CITIES[V.ship].name} → ${nxt!=null?CITIES[nxt].name+' 🎲'+(V.phase==='roll'?V.rollN:CITIES[nxt].dice):'종착'} · 50점 넘기면 끝</small>`;
+  const chips=V.players.map((p,i)=>`<div class="cchip ${cur===i?'active':''} ${p.status!=='on'?'off':''} ${i===ME?'me':''} ${UI.tgOK&&UI.tgOK.includes(i)?'tgok':''} ${UI.tg===i?'tgon':''}" data-a="${UI.tgOK&&UI.tgOK.includes(i)?'tg':'pview'}" data-i="${i}" data-pl="${i}">
+    <div class="pt">${portrait(p.color,32)}${V.captain===i&&V.journey&&ph!=='end'?'<span class="capt">🎖</span>':''}</div><div class="cname">${i===ME?'나':esc(p.name)}</div>
+    <div class="stats"><span>🂠${p.hand.length}</span><span data-a="trv" data-i="${i}">💎${p.tr.length}</span></div><div class="st">${p.status==='on'?'탑승':'하차'}${i===ME?' · '+score(p)+'점':''}</div>${i!==ME?`<div class="mms">${memoChips(i)}</div>`:''}</div>`).join('');
+  let board='';
+  if(ph==='color')board=`<div class="cgrid2">${COLOR_KEYS.map(c=>{const by=V.players.findIndex(q=>q.color===c);return `<button class="cg ${by>=0?'taken':''}" ${myT&&by<0?`data-a="pickc" data-c="${c}"`:'disabled'}>${portrait(c,44)}<div><b style="color:${COLORS[c].hex}">${COLORS[c].name}${by>=0?` · ${NN(by)}`:''}</b><small>${V.opts.exp?CHAR[c].name+': '+CHAR[c].desc:''}</small></div></button>`}).join('')}</div>`;
+  else{let rows='';
+    for(let c=8;c>=0;c--){const city=V.cities[c],gone=!city.pile.length,here=c===V.ship&&V.journey&&ph!=='end';let ship='';
+      if(here){const ab=aboard(V);const pawns=ab.map(i=>`<div class="pawn ${i===V.captain?'cap':''}" style="background:${V.players[i].color?COLORS[V.players[i].color].hex:'#94a3b8'}"></div>`).join('');
+        const bub=V.bubble&&V.bubble.pid===V.captain?`<div class="cbub ${V.bubble.kind}"><span style="color:${COLORS[V.players[V.captain].color].hex}">●</span> ${esc(V.bubble.text)}</div>`:'';
+        ship=`<div class="cship">${bub}${shipSvg(96)}<div class="gondola">${pawns||'<span style="color:#fde68a;font-size:11px">빈 배</span>'}</div></div>`}
+      rows+=`<div class="crow ${gone?'gone':''} ${c===nxt&&V.journey?'next':''} ${here?'shiprow':''}" data-row="${c}"><div class="clc">${stackSvg(city.pile.length,c)}</div>
+        <div class="cmc">${islandSvg(gone,c)}<div class="isl-label">${c+1}. ${CITIES[c].name} · ${CITIES[c].label}${CITIES[c].dice?` · 🎲${CITIES[c].dice}`:''}</div>${ship}</div>
+        <div class="crc">${(V.offMarks[c]||[]).map(i=>`<div class="cdot" style="background:${COLORS[V.players[i].color]?COLORS[V.players[i].color].hex:'#999'}"></div>`).join('')}</div></div>`}
+    const rr=ph==='rrpick'&&myT;const extra=[];if(V.helpPool.length)extra.push(`🤝${V.helpPool.length}`);if(V.temp.length)extra.push(`보급 ${V.temp.map(cardIcon).join('')}`);if(V.extraDice)extra.push(`🦹+${V.extraDice}`);if(V.setAside)extra.push(`🎲−${V.setAside}`);
+    board=`<div id="cscroll">${rows}</div>${V.dice.length&&ph!=='roll'?`<div id="dicePanel" ${rr?'class="rr"':'data-a="dicebig"'}>${V.dice.map((d,k)=>rr&&d!=='ignored'?`<button data-a="rrk" data-k="${k}">${face(d,UI.rr&&UI.rr.includes(k)?'sel':'')}</button>`:face(d)).join('')}</div>`:''}${extra.length?`<div class="cext">${extra.join(' · ')}</div>`:''}`}
+  // 버튼 3칸 (원래 배치)
+  const B=(em,txt,cls,a,dis,sub,extra)=>({em,txt,cls,a,dis,sub,extra});let label='',btns=[null,null,null],mine=false;const canLand=V.cities[V.ship]&&V.cities[V.ship].pile.length>0;
+  const opts=myOpts();
+  if(myT){mine=true;switch(ph){
+    case 'color':label='탐험가 색깔을 고르세요';break;
+    case 'alone':label='혼자 남았습니다 — 착륙할까요, 더 갈까요?';btns=[B('🛬','착륙','stop','alone',!canLand,'보물 1장','data-v="land"'),B('✈️','계속 비행','go','alone',false,'','data-v="go"'),B('🎒','아이템','item','',true)];break;
+    case 'roll':label='선장입니다! 주사위를 굴리세요';btns=[null,B('🎲','주사위 굴리기','go','roll',false,`${V.rollN}개`),null];break;
+    case 'bluff':label=`선장의 한마디! (${myCover(V)})`;btns=[B('💬','가능합니다','go','talk',false,'블러핑 가능','data-v="yes"'),B('💬','불가능합니다','stop','talk',false,'블러핑 가능','data-v="no"'),B('🎒','아이템','item','',true)];break;
+    case 'board':label=`탑승을 유지할까요, 내릴까요? (재난 ${needLine(V)||'없음'})`;btns=[B('🛫','탑승하기','go','board',false,'','data-v="stay"'),B('🪂','내리기','stop','board',!canLand,canLand?'보물 1장':'보물 없음','data-v="leave"'),B('🎒','아이템','item','',true)];break;
+    case 'turbo':label=`장비가 부족합니다 — 터보 ${V.turboNeed}장으로 극복할까요?`;btns=[B('⚙️','터보로 극복','go','turbo',false,`${V.turboNeed}장 사용`,'data-v="1"'),B('💥','포기','stop','turbo',false,'추락','data-v="0"'),B('🎒','아이템','item','',true)];break;
+    case 'rrpick':label='🗺️ 오른쪽 주사위 중 다시 굴릴 것을 누르세요';btns=[null,B('🎲','다시 굴리기','go','rrgo',false,`${(UI.rr||[]).length}개 선택`),null];break;
+    case 'win':{const o=UI.wo!=null&&opts[UI.wo];UI.tgOK=null;
+      if(o){const nm=o.type==='card'?POWER[o.p].icon+' '+POWER[o.p].name:o.type==='help'?'🤝 작은 도움':o.type==='char'?CHAR[o.c].name:'🔭 망원경';
+        if(o.type==='card'&&o.p==='eject'){UI.tgOK=passengersFor(V,ME);label=`${nm}: 위에서 내리게 할 사람을 누르세요`}
+        else if(o.type==='char'&&o.c==='purple'){UI.tgOK=purpleTargets(V,ME);label=`${nm}: 위에서 대상을 누르세요`}
+        else{label=`${nm}: 아래에서 낼 작은 도움 카드를 누르세요`}
+        btns=[B('↩️','취소','stop','wcancel',false),B('✅','사용하기','go','wgo',(UI.tgOK&&UI.tg==null)||(o.type==='help'&&!(UI.hsel||[]).length),UI.tg!=null?NN(UI.tg):o.type==='help'?`${(UI.hsel||[]).length}장`:''),null]}
+      else{label=WIN_LABEL[V.win.kind]+(V.win.kind==='crisis'?` (재난 ${needLine(V)})`:'');btns=[null,B('⏭','패스','','wpass',false),B('🎒','아이템','item','items',!opts.length,`${opts.length}개 사용 가능`)]}
+      break}}}
+  else if(ph==='end'){label='게임이 끝났습니다';btns=[null,B('🏁','결과 보기','go','showend',false),null]}
+  else{label=cur>=0?`${NN(cur)} ${ph==='board'?'결정 중…':ph==='roll'?'주사위 굴리는 중…':ph==='bluff'?'선장의 한마디…':'선택 중…'}`:'';
+    btns=V.captain===ME?[B('💬','가능합니다','go','',true),B('💬','불가능합니다','stop','',true),B('🎒','아이템','item','',true)]:[B('🛫','탑승하기','go','',true),B('🪂','내리기','stop','',true),B('🎒','아이템','item','',true)]}
+  // 손패 (원래처럼 겹쳐 펼침)
+  const usable=new Set(opts.filter(o=>o.id!=null).map(o=>o.id)),helpOK=opts.some(o=>o.type==='help');
+  const list=[...M.hand.map(c=>({c})),...M.tr.filter(t=>t.t==='spy').map(c=>({c,tr:true}))].sort((a,b)=>({eq:0,up:1,help:2,turbo:3,pw:4,spy:5}[a.c.t]-{eq:0,up:1,help:2,turbo:3,pw:4,spy:5}[b.c.t])||String(a.c.s||a.c.p||'').localeCompare(String(b.c.s||b.c.p||'')));
+  const n=list.length,step=n>1?Math.min(42,(330-50)/(n-1)):0;
+  const hsMode=myT&&ph==='win'&&UI.wo!=null&&(opts[UI.wo]||{}).type==='help';const hand=n?list.map((x,k)=>{const c=x.c,use=hsMode?c.t==='help':usable.has(c.id)||(helpOK&&c.t==='help');const col=c.s?SYM[c.s].col:c.t==='turbo'?'#64748b':c.t==='spy'?'#a16207':'#7c3aed';
+    const sub=c.t==='up'?'×2':c.t==='help'?'도움':c.t==='turbo'?'조커':'';const ic=c.t==='help'||c.t==='up'?SYM[c.s].toolIcon:cardIcon(c);
+    return `<button class="hc2 ${use?'use':''} ${x.tr?'tr':''} ${hsMode&&(UI.hsel||[]).includes(c.id)?'on':''}" data-a="${hsMode?'hsel':'hcard'}" data-id="${c.id}" ${x.tr?'data-tr="1"':''} style="margin-left:${k?step-50:0}px;border-color:${use?'#f59e0b':col}"><span class="cor">${ic}${sub?`<small>${sub}</small>`:''}</span><span class="mid2">${ic}</span></button>`}).join(''):'<span class="hempty">카드 없음</span>';
+  const cntB=V.opts.count!==false?`<button class="ib" data-a="cnt" aria-label="카드 카운팅">🃏</button>`:'';
+  $('#app').innerHTML=`<div class="game cel">
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${status}</div>${cntB}</div>
+   <div id="pbar">${chips}</div>
+   <div id="mid" class="mid cboard">${board}</div>
+   <div id="btnbar"><div class="blabel ${mine?'mine':''}">${label}</div><div class="bgrid">${btns.map(b=>b?`<button class="cact ${b.cls}" ${b.dis||!b.a?'disabled':`data-a="${b.a}"`} ${b.extra||''}>${b.em?`<span class="em">${b.em}</span>`:''}${b.txt}${b.sub?`<small>${b.sub}</small>`:''}</button>`:'<div></div>').join('')}</div></div>
+   <div id="handbar"><span class="hlabel">내 카드</span><div id="chand">${hand}</div></div></div>`;
+  const sc=$('#cscroll'),row=sc&&sc.querySelector(`[data-row="${V.ship}"]`);if(sc&&row){sc.scrollTop=row.offsetTop+row.offsetHeight-sc.clientHeight}
   if(UI.sheet&&UI.sheet.k==='end'&&!$('#sheet'))drawSheet(true);
 }
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
@@ -2082,16 +2207,24 @@ function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 셀레스티아 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
-  else if(k==='cinfo'){center=true;const c=UI.sheet.d,I=cardInfo(c);h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${I.icon} ${I.name}</h2><p class="sh-sub"><b>언제</b> ${I.when}</p><p class="sh-sub">${I.eff}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='cnt'){const seen={};[...V.discard,...V.players[ME].hand].forEach(c=>{const key=c.t==='pw'?'pw:'+c.p:c.s?c.t+':'+c.s:c.t;seen[key]=(seen[key]||0)+1});
-    const rows=[...SYMS.map(s=>[`eq:${s}`,SYM[s].toolIcon+' '+SYM[s].tool,EQ_COUNT[s]]),['turbo','⚙️ 터보',8],...Object.keys(POWER).filter(p=>V.opts.exp||!POWER[p].exp).map(p=>['pw:'+p,POWER[p].icon+' '+POWER[p].name,POWER[p].n])];
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📋 아직 안 나온 카드</h2><p class="sh-sub">버려진 카드와 내 손 카드를 뺀 수입니다(다른 사람 손과 덱에 있음).</p>
-      <div class="cnt">${rows.map(([k2,nm,tot])=>`<div><span>${nm}</span><b>${tot-(seen[k2]||0)}</b><small>/ ${tot}</small></div>`).join('')}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='cinfo'){center=true;const c=UI.sheet.d,I=c.info||cardInfo(c),oi=c.oi;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${I.icon} ${I.name}</h2><p class="sh-sub"><b>언제</b> ${I.when}</p><p class="sh-sub">${I.eff}</p>${oi!=null?`<button class="sub go" data-a="wo" data-i="${oi}">사용하기</button>`:''}<button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='cnt'){const u=unseen(),T=ctypes();
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🃏 카운팅 · 예상과 제외</h2><p class="sh-sub">덱 ${V.deck.length}장 · 버림 ${V.discard.length}장 · 큰 숫자 = 아직 안 나온 장수(버림·내 손 제외) / 전체</p>
+      <div class="cgrid3">${T.map(([k2,ic,nm,tot])=>`<div class="ctile ${u[k2]?'':'zero'}" data-a="tinfo" data-k="${k2}"><div class="ci">${ic}</div><div class="cn">${nm}</div><div class="cb">${u[k2]}<small>/${tot}</small></div></div>`).join('')}</div>
+      <h3 class="mh">점수 카드 <small>섬별 남은 수</small></h3><div class="igrid2">${CITIES.map((c,k3)=>{const comp={};c.cards.forEach(v=>comp[v]=(comp[v]||0)+1);return `<div class="itile"><div class="in">${k3+1}. ${c.label}</div><div class="cb">${V.cities[k3].pile.length}<small>/${c.cards.length}</small></div><div class="comp">${Object.entries(comp).map(([v,n])=>v==='S'?'🔭':`${v}×${n}`).join(' ')}</div></div>`}).join('')}</div>
+      <h3 class="mh">사람별 예상·제외 <small>눌러서 고치기</small></h3><div class="mlist">${V.players.map((P,j)=>j===ME?'':`<button class="mrow" data-a="pview" data-i="${j}"><b>${esc(P.name)}</b><span>🂠${P.hand.length} ${memoChips(j)||'<small>메모 없음</small>'}</span><i>›</i></button>`).join('')}</div>
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pview'){const j=UI.sheet.d,P=V.players[j];
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${portrait(P.color,30)} ${j===ME?'나':esc(P.name)}</h2>
-      <p class="sh-sub">${P.status==='on'?'🛩 탑승 중':'🏝 내림'} · 손 카드 ${P.hand.length}장${V.opts.exp&&P.color?` · ${COLORS[P.color].name} 능력 ${CHAR[P.color].name}${P.charUsed?' (사용함)':''}`:''}</p>
-      <div class="trs">${j===ME||V.phase==='end'?P.tr.map(c=>`<span class="tr2">${c.t==='spy'?'🔭':c.v}</span>`).join('')+`<b>합 ${score(P)}점</b>`:`보물 ${P.tr.length}장 (점수는 끝날 때 공개)`}</div>
-      ${j===ME?`<div class="hand">${handChips(P.hand,null)}</div>`:''}<button class="sub" data-a="sheetx">닫기</button></div>`}
+      <p class="sh-sub">${V.captain===j&&V.journey?'🎖 선장 · ':''}${P.status==='on'?'🛩 탑승 중':'🏝 내림'} · 손 카드 ${P.hand.length}장 · 보물 ${P.tr.length}장${V.opts.exp&&P.color?` · ${CHAR[P.color].name}${P.charUsed?' (사용함)':' (미사용)'}`:''}</p>
+      ${j===ME||V.phase==='end'?`<div class="trs">${P.tr.map(c=>`<span class="tr2">${c.t==='spy'?'🔭':c.v}</span>`).join('')}<b>합 ${score(P)}점</b></div>`:''}
+      ${j===ME||V.phase==='end'?`<div class="hand">${handChips(P.hand,null)}</div>`:''}
+      <h3 class="mh">보물 카드 <small>어느 섬 카드인지만 보입니다</small></h3>${trCountTable(P)}
+      ${j!==ME&&V.phase!=='end'?memoEditor(j):''}
+      <h3 class="mh">행동 내역 <small>최근 순</small></h3><div class="hist">${histOf(j)}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='items'){const opts=myOpts();h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🎒 지금 쓸 수 있는 것</h2><div class="wopts">${opts.map(optHTML).join('')}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='dicebig'){center=true;const need=needOf(V.dice);h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">현재 주사위</h2><div class="dicebox">${V.dice.map(d=>face(d,'big')).join('')}</div>
+      <div class="cnt">${SYMS.filter(s2=>need[s2]).map(s2=>`<div><span>${SYM[s2].evIcon} ${SYM[s2].ev} ×${need[s2]}</span><b>${SYM[s2].toolIcon}</b><small>${SYM[s2].tool}</small></div>`).join('')||'<div><span>재난 없음 — 그냥 통과!</span></div>'}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'🎈'}</div>
       <h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${NN(R.ord[0])} 승리!</h2>
@@ -2138,7 +2271,7 @@ function evText(e){
   }return null}
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift();if(!e){ANIM=null;render();afterAnim();return}
-  if(e.p!=null)flash(e.p);const t=evText(e);
+  if(e.p!=null)flash(e.p);if(e.k==='roll'&&!window.BOT_FAST){render();rollFx(e,()=>setTimeout(step,80));return}const t=evText(e);
   if(t){if(t[3])sfx(t[3]);render();if(t[0]){bubble(t[0],t[1],t[2]*F());setTimeout(step,(t[2]+80)*F())}else setTimeout(step,(t[2]||60)*F())}else setTimeout(step,0)}
 function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')&&!UI.shownEnd){UI.shownEnd=1;setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');setTimeout(()=>sfx('win'),G.n*250)}},600)}
@@ -2194,7 +2327,14 @@ document.addEventListener('click',e=>{
   case 'turbo':doAct(ME,{t:'turbo',v:b.dataset.v==='1'});break;
   case 'rrk':{const k=+b.dataset.k;UI.rr=UI.rr||[];UI.rr=UI.rr.includes(k)?UI.rr.filter(x=>x!==k):UI.rr.concat(k);render();break}
   case 'rrgo':doAct(ME,{t:'rr',idx:UI.rr||[]});break;
-  case 'wo':{const i=+b.dataset.i,o=eligible(G,ME,G.win.kind)[i];if(!o)break;const needMore=(o.type==='card'&&o.p==='eject')||(o.type==='char'&&o.c==='purple')||o.type==='help';
+  case 'mcyc':{const m=memoOf(+b.dataset.i),k=b.dataset.k;if(m.g.includes(k)){m.g=m.g.filter(x=>x!==k);m.ex.push(k)}else if(m.ex.includes(k))m.ex=m.ex.filter(x=>x!==k);else m.g.push(k);drawSheet(true);render();break}
+  case 'tinfo':{const k=b.dataset.k,[t,x]=k.split(':');const c=t==='pw'?{t,p:x}:t==='eq'?{t,s:x}:{t};openSheet('cinfo',{...c,info:t==='turbo'?TURBO_INFO:t==='pw'?POWER[x]:cardInfo(c)});break}
+  case 'items':openSheet('items');break;
+  case 'dicebig':openSheet('dicebig');break;
+  case 'trv':openSheet('pview',+b.dataset.i);break;
+  case 'hcard':{const M=G.players[ME],id=+b.dataset.id,tr=b.dataset.tr,c=tr?M.tr.find(x=>x.id===id):M.hand.find(x=>x.id===id);if(!c)break;const opts=myOpts();
+    let oi=opts.findIndex(o=>o.id===id);if(oi<0&&c.t==='help')oi=opts.findIndex(o=>o.type==='help');openSheet('cinfo',{...c,info:tr?SPY_INFO:undefined,oi:oi>=0?oi:null});break}
+  case 'wo':{if(UI.sheet)closeSheet();const i=+b.dataset.i,o=eligible(G,ME,G.win.kind)[i];if(!o)break;const needMore=(o.type==='card'&&o.p==='eject')||(o.type==='char'&&o.c==='purple')||o.type==='help';
     if(!needMore){doAct(ME,{t:'use',o:i});break}UI.wo=i;UI.tg=null;UI.hsel=[];render();break}
   case 'tg':UI.tg=+b.dataset.i;render();break;
   case 'hsel':{const M=G.players[ME],c=M.hand.find(x=>x.id===+b.dataset.id);if(!c||c.t!=='help')break;const grp=M.hand.filter(x=>x.t==='help'&&x.s===c.s).map(x=>x.id);UI.hsel=UI.hsel||[];
