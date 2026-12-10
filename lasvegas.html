@@ -187,6 +187,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pc .pm{display:inline-block;transform-origin:left center}
 .pc .crn{position:absolute;right:4px;bottom:3px;font-size:12px;line-height:1;pointer-events:none}
 @keyframes billin{0%{transform:translateX(-160px) scale(.8);opacity:0}70%{opacity:1}100%{transform:none;opacity:1}}
+.fg{position:relative}
+.fg .rtag{position:absolute;left:50%;top:-9px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px;font-weight:800;padding:1px 5px;border-radius:7px;background:#7dffb0;color:#123;box-shadow:0 1px 3px rgba(0,0,0,.4);max-width:110px;overflow:hidden;text-overflow:ellipsis}
+.fgr{cursor:pointer;touch-action:auto}.fgr.on{border-color:#7dffb0;background:rgba(125,255,176,.18)}
+.fgcap{text-align:center;font-size:12px;color:var(--mute);margin:-2px 0 6px;font-weight:700}
+.cs.rcd{box-shadow:inset 0 0 0 2px rgba(125,255,176,.7)}
+.cn{position:relative}.rcb{position:absolute;right:-8px;top:-8px;font-size:11px;font-weight:900;background:#7dffb0;color:#123;border-radius:9px;padding:0 4px;line-height:16px}
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
 .ss-top .hubback{margin:0}
@@ -1565,13 +1571,15 @@ function payoutPreview(G){const g=G.players.map(()=>0);G.cas.forEach(C=>casRank(
 function nextWithDice(G,p){for(let k=1;k<=G.n;k++){const q=(p+k)%G.n;if(diceLeft(G,q)>0)return q}return -1}
 function act(G,p,a,x){
   if(a==='next'){if(G.phase!=='pay')return '지금은 할 수 없습니다';return nextRound(G)}
+  if(a==='rec'){if(G.phase!=='place'||!G.roll)return '지금은 추천할 수 없습니다';if(p===G.cur)return '내 차례에는 추천할 수 없습니다';
+    const f=+x;if(!G.roll.vals.some(d=>d.v===f))return '그 숫자의 주사위가 없습니다';G.recs=G.recs||{};if(G.recs[p]===f)delete G.recs[p];else G.recs[p]=f;addLog(G,{k:'rec',p,f:G.recs[p]||0});return true}
   if(p!==G.cur)return '내 차례가 아닙니다';
   if(a==='roll'){
     if(G.phase!=='roll')return '지금은 굴릴 수 없습니다';
     const P=G.players[p],vals=[];
     for(let k=0;k<P.dice;k++)vals.push({v:1+Math.floor(Math.random()*6),o:p});
     for(let k=0;k<P.neu;k++)vals.push({v:1+Math.floor(Math.random()*6),o:NEU});
-    G.roll={p,vals,seed:Math.floor(Math.random()*2**31)};G.phase='place';
+    G.roll={p,vals,seed:Math.floor(Math.random()*2**31)};G.phase='place';G.recs={};
     addLog(G,{k:'roll',p});return true;
   }
   if(a==='place'){
@@ -1582,7 +1590,7 @@ function act(G,p,a,x){
     if(own)C.dice[p]=(C.dice[p]||0)+own;
     if(neu)C.dice[NEU]=(C.dice[NEU]||0)+neu;
     P.dice-=own;P.neu-=neu;
-    G.last={p,f,own,neu,seed:G.roll.seed};G.roll=null;
+    G.last={p,f,own,neu,seed:G.roll.seed};G.roll=null;G.recs={};
     addLog(G,{k:'place',p,f,own,neu});
     const q=nextWithDice(G,p);
     if(q<0){payout(G);return true}
@@ -1948,6 +1956,7 @@ function _renderSetup(){
 
 /* ---------- 게임 화면 ---------- */
 let rendered=false;
+function recTag(f){if(!G||!G.recs)return '';const w=Object.keys(G.recs).filter(k=>G.recs[k]===f).map(Number);return w.length?`<span class="rtag">👉${w.map(k=>k===ME?'나':esc(pname(k))).join(',')}</span>`:''}
 function rankNow(){return G.players.map((P,i)=>i).sort((a,b)=>G.players[b].money-G.players[a].money)}
 function render(){
   if(!G){trayClear();rendered=false;if(NET)renderRoom();else renderSetup();return}
@@ -1971,7 +1980,8 @@ function render(){
     const pv=canPlace&&fx?`<span class="dc pv" style="--pc:${PCOL[ME]}">+${fx.own}${fx.neu?`<small>+⚪${fx.neu}</small>`:''}</span>`:'';
     const cls=canPlace&&fx?(UI.sel===f?'sel':'can'):'';
     const just=G.last&&G.last.f===f&&UI.justSeq===G.seq?'just':'';
-    return `<div class="cs ${cls} ${just}" data-cas="${f}" ${canPlace&&fx?'data-a="cas"':''}><div class="cn">${casIcon(f)}</div><div class="cr"><div class="bl ${C.bills.length>3?'many':''}">${bills}</div><div class="dg">${dice}${pv}</div></div></div>`}).join('');
+    const rcN=ph==='place'&&G.recs?Object.keys(G.recs).filter(k=>G.recs[k]===f).length:0;
+    return `<div class="cs ${cls} ${just} ${rcN?'rcd':''}" data-cas="${f}" ${canPlace&&fx?'data-a="cas"':''}><div class="cn">${casIcon(f)}${rcN?`<span class="rcb">👉${rcN>1?rcN:''}</span>`:''}</div><div class="cr"><div class="bl ${C.bills.length>3?'many':''}">${bills}</div><div class="dg">${dice}${pv}</div></div></div>`}).join('');
   // 아래
   const myRank=1+MON.filter(v=>v>MON[ME]).length;
   const info=`<div class="myinfo">💰 내 돈 <b>${won(MON[ME])}</b>${TOP>0?`<span>·</span><span>${myRank===1?'👑 ':''}${myRank}등</span>`:''}<span>·</span><span>🎲 ${M.dice}${M.neu?` ⚪${M.neu}`:''}</span></div>`;
@@ -1980,7 +1990,8 @@ function render(){
   else if(ph==='pay')ctl=`<div class="acts" style="margin:0;display:flex;gap:6px"><button class="pri" data-a="showpay" style="background:rgba(255,255,255,.12);color:inherit">💰 정산 보기</button>${nxBtn('pri','next','다음 라운드 ▶')}</div>`;
   else if(myTurn&&ph==='roll')ctl=`<button class="throw" data-a="roll">🎲 주사위 던지기</button>`;
   else if(myTurn&&ph==='place'&&!canPlace)ctl=`<div class="waitp">🎲 굴리는 중…</div>`;
-  else if(canPlace)ctl=`<div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f];return `<div class="fg ${UI.sel===f?'on':''}" data-f="${f}">${dieSVG(f,PCOL[ME])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}</div>`}).join('')}</div>`;
+  else if(canPlace)ctl=`<div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f];return `<div class="fg ${UI.sel===f?'on':''}" data-f="${f}">${dieSVG(f,PCOL[ME])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}${recTag(f)}</div>`}).join('')}</div>`;
+  else if(ph==='place'&&G.roll&&!TRAY.busy&&!watch&&!myTurn)ctl=`<div class="fgcap">${esc(pname(G.cur))}님이 굴린 주사위 · 눌러서 👉 추천</div><div class="fgs">${Object.keys(faces).map(Number).sort((a,b)=>a-b).map(f=>{const o=faces[f],mine=G.recs&&G.recs[ME]===f;return `<div class="fg fgr ${mine?'on':''}" data-a="rec" data-f="${f}">${dieSVG(f,PCOL[G.cur])}<b>×${o.own+o.neu}</b>${o.neu?`<small>⚪${o.neu} 포함</small>`:''}${recTag(f)}</div>`}).join('')}</div>`;
   else ctl=`<div class="waitp">${esc(pname(G.cur))}님 차례${ph==='place'&&TRAY.busy?' · 🎲':''}…</div>`;
   const help=CFG.help&&canPlace?'<div class="help">숫자를 카지노로 끌어 놓거나, 누른 뒤 카지노를 누르세요.</div>':'';
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
@@ -2143,7 +2154,7 @@ function rollFaces(){const o={};if(G&&G.roll)G.roll.vals.forEach(d=>{const x=o[d
 function askPlace(f){const o=rollFaces()[f];if(!o)return;UI.sel=f;render();openSheet('place',{f,o})}
 let DRAG=null;
 document.addEventListener('pointerdown',e=>{
-  const c=e.target.closest('.fg');if(!c||!G||G.phase!=='place')return;
+  const c=e.target.closest('.fg:not(.fgr)');if(!c||!G||G.phase!=='place')return;
   DRAG={f:+c.dataset.f,x:e.clientX,y:e.clientY,on:false,gh:null,over:null};
 });
 document.addEventListener('pointermove',e=>{
@@ -2188,6 +2199,7 @@ document.addEventListener('click',e=>{
   case 'sheetx':closeSheet();break;
   case 'menu':pxMenu();break;
   case 'next':doAct(ME,'next');break;
+  case 'rec':doAct(ME,'rec',+b.dataset.f);break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
