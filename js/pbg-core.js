@@ -1,0 +1,107 @@
+/* PhoneBoardGame 공통 모듈: pbg-core.js
+   화면을 벗어나면 소리 멈춤, 긴 이름 흘러가기, 뒤로가기 확인, 혼자 하기 저장 12시간 만료, 규칙 보기 필터. 다른 공통 파일보다 먼저 불러옴.
+   여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
+/* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시 */
+(function(){
+  var AC=window.AudioContext||window.webkitAudioContext;if(!AC||AC.__pxw)return;var all=[];
+  function W(a){var c=a===undefined?new AC():new AC(a);all.push(c);if(document.hidden){try{c.suspend()}catch(e){}c.__pxWas=true}return c}
+  W.prototype=AC.prototype;W.__pxw=true;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;
+  function hide(){all.forEach(function(c){if(c.state==='running'){c.__pxWas=true;c.suspend().catch(function(){})}});
+    document.querySelectorAll('audio,video').forEach(function(a){if(!('__pxM' in a)){a.__pxM=a.muted;a.muted=true}})}
+  function show(){all.forEach(function(c){if(c.__pxWas){c.__pxWas=false;c.resume().catch(function(){})}});
+    document.querySelectorAll('audio,video').forEach(function(a){if('__pxM' in a){a.muted=a.__pxM;delete a.__pxM}})}
+  document.addEventListener('visibilitychange',function(){document.hidden?hide():show()});
+  addEventListener('pagehide',hide);addEventListener('pageshow',function(){if(!document.hidden)show()});
+})();
+
+/* ===== 긴 이름: 칸보다 길어 "…"으로 잘린 글자는 천천히 흘러가며 전체를 보여 줌 (모든 게임 공통) ===== */
+(function(){
+  let t=null;
+  function marquee(el,over){
+    const txt=el.textContent;el.__pxmq=txt;
+    const dur=(4+over/18).toFixed(1);
+    el.innerHTML='<span class="pxmq" style="--d:-'+(over+6)+'px;animation-duration:'+dur+'s"></span>';
+    el.firstChild.textContent=txt;el.style.textOverflow='clip';
+  }
+  function scan(){
+    t=null;
+    const all=document.body?document.body.getElementsByTagName('*'):[];
+    for(let i=0;i<all.length;i++){
+      const el=all[i];
+      if(el.childElementCount||el.__pxmq===el.textContent||!el.textContent.trim()||el.closest('.pxm-back,.px-bar'))continue;
+      if(el.scrollWidth-el.clientWidth<=2)continue;
+      const cs=getComputedStyle(el);if(cs.whiteSpace!=='nowrap'||(cs.textOverflow!=='ellipsis'&&cs.overflowX!=='hidden'))continue;
+      marquee(el,el.scrollWidth-el.clientWidth);
+    }
+  }
+  const go=()=>{if(!t)t=setTimeout(scan,160)};
+  const start=()=>{new MutationObserver(go).observe(document.body,{childList:true,subtree:true,characterData:true});go();addEventListener('resize',go)};
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
+/* 뒤로가기 확인: 게임 중에 뒤로가기를 누르면 바로 나가지 않고 확인 창을 띄움 */
+(()=>{
+  if(window.__pbgBack)return;window.__pbgBack=1;
+  const web=()=>{try{return typeof BUILD==='undefined'||BUILD==='web'}catch(e){return true}};
+  const inGame=()=>{try{if(window.PBG_inGame)return !!window.PBG_inGame()}catch(e){}
+    try{if(typeof G!=='undefined')return !!G}catch(e){}
+    const g=document.getElementById('game');return !!(g&&!g.classList.contains('hidden'))};
+  let armed=false,dlg=null,leaving=false;
+  try{const rs=history.replaceState.bind(history);history.replaceState=function(st,t,u){if(history.state&&history.state.pbgGuard&&!(st&&st.pbgGuard))st=Object.assign({},st||{},{pbgGuard:1});return rs(st,t,u)}}catch(e){}
+  const arm=()=>{if(armed||leaving||!web())return;if(history.state&&history.state.pxm)return;try{history.pushState({pbgGuard:1},'');armed=true}catch(e){}};
+  const hide=()=>{if(dlg){dlg.remove();dlg=null}};
+  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{location.href='index.html'},400)};
+  const show=()=>{hide();
+    dlg=document.createElement('div');dlg.className='pxm-back';dlg.style.zIndex=10000;
+    dlg.innerHTML='<div class="pxm-sheet pxm-ask" role="dialog"><h2>로비로 돌아가시겠습니까?</h2><p class="pxm-info">게임을 눌러 방으로 재진입할 수 있습니다.</p><button class="pxm-item" data-bg="yes" style="justify-content:center">로비로</button><button class="pxm-close" data-bg="no">취소</button></div>';
+    dlg.addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(e.target===dlg||(b&&b.dataset.bg==='no')){hide();return}if(b&&b.dataset.bg==='yes')leave()});
+    document.body.appendChild(dlg)};
+  addEventListener('popstate',()=>{
+    if(leaving||!armed)return;
+    if(history.state&&history.state.pbgGuard)return; // 메뉴 등 위에 쌓인 창이 닫힘
+    if(history.state&&history.state.pxm)return;
+    armed=false;
+    if(dlg){hide();arm();return}            // 확인 창이 떠 있을 때 뒤로가기 = 취소
+    if(inGame()){show();arm()}else history.back();
+  });
+  setInterval(()=>{if(!armed&&inGame())arm()},700);
+})();
+
+/* AI와 한 방(혼자 하기 저장)은 마지막 플레이 후 12시간이 지나면 새로 시작 */
+(function(){var TTL=12*36e5,RX=/-solo-v\d+$/,LS;try{LS=window.localStorage}catch(e){return}if(!LS)return;
+  var T=function(k){return k+':t'},dead=false;
+  function sweep(){var now=Date.now(),gone=0;try{for(var i=LS.length-1;i>=0;i--){var k=LS.key(i);if(!k||!RX.test(k))continue;var t=+LS.getItem(T(k))||0;if(now-t>TTL){LS.removeItem(k);LS.removeItem(T(k));gone++}}}catch(e){}return gone}
+  /* 전역 래핑은 한 번만(스크립트가 두 번 실행돼도 이중으로 감싸지 않음) */
+  try{var sp=Storage.prototype;if(!sp.setItem.__pbgsTtl){var si=sp.setItem,ri=sp.removeItem;
+    sp.setItem=function(k,v){if(dead&&this===LS&&RX.test(k))return;si.call(this,k,v);if(this===LS&&RX.test(k))try{si.call(this,T(k),String(Date.now()))}catch(e){}};
+    sp.setItem.__pbgsTtl=1;
+    if(!ri.__pbgsTtl){sp.removeItem=function(k){ri.call(this,k);if(this===LS&&RX.test(k))try{ri.call(this,T(k))}catch(e){}};sp.removeItem.__pbgsTtl=1}}}catch(e){}
+  sweep();
+  /* 화면을 오래 켜 둔 채 돌아온 경우: 저장이 만료됐으면 새로 불러오기 */
+  var hid=0;document.addEventListener('visibilitychange',function(){if(document.hidden){hid=Date.now();return}
+    if(!hid)return;var had=false;try{for(var i=0;i<LS.length;i++){var k=LS.key(i);if(k&&RX.test(k)&&Date.now()-(+LS.getItem(T(k))||0)>TTL)had=true}}catch(e){}
+    if(had&&sweep()&&!/[#&]room=/.test(location.hash))(dead=true,location.reload())});
+})();
+
+/* 규칙 보기: 게임 중 위쪽 ? = 이번 판 규칙, ☰ 메뉴·로비의 게임 규칙 = 전체 규칙
+   규칙 HTML에서 조건부 부분은 data-rc="n:2-3 o:exp o:!rain o:ed=v2019" 로 표시 */
+(function(){
+  let FULL=true;
+  const gG=()=>{try{return typeof G!=='undefined'&&G&&G.players?G:null}catch(e){return null}};
+  document.addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('[data-pxm="rules"],[data-a="rules"],[data-a="rule"],[data-a="help"],#rulesBtn,.rulesBtn');
+    if(!b)return;FULL=!(gG()&&b.closest('.top,.topbar,#top,.hdr,header'))},true);
+  function test(c,g){return c.trim().split(/\s+/).every(t=>t.includes('|')?t.split('|').some(u=>test(u,g)):tok(t,g))}
+  function tok(t,g){if(t==='full')return false;if(t==='ingame')return true;const i=t.indexOf(':');if(i<0)return true;const k=t.slice(0,i),v=t.slice(i+1);
+    if(k==='n'){const n=g.n||g.players.length;if(v.endsWith('+'))return n>=+v.slice(0,-1);if(v.endsWith('-'))return n<=+v.slice(0,-1);const [a,b]=v.split('-');return n>=+a&&n<=+(b==null?a:b)}
+    if(k==='o'){const neg=v[0]==='!',x=neg?v.slice(1):v,j=x.indexOf('='),key=j<0?x:x.slice(0,j),val=j<0?null:x.slice(j+1),o=g.opts||{};
+      const ov=key.split('.').reduce((a,k2)=>a==null?a:a[k2],o);let r=val!=null?String(ov)===val:!!ov&&ov!=='0';return neg?!r:r}
+    return true}
+  window.rcTest=c=>{const g=gG();return !g||test(c,g)};
+  function fix(sh){if(sh.__rc)return;const g=gG();const els=sh.querySelectorAll('[data-rc]');
+    if(FULL||!g){sh.__rc=1;sh.querySelectorAll('[data-rc~="ingame"]').forEach(e=>e.remove());if(g&&els.length){const h=sh.querySelector('h2');if(h&&!sh.querySelector('.rcx'))h.insertAdjacentHTML('afterend','<p class="rcx" style="font-size:11.5px;opacity:.75;margin:-2px 0 8px">전체 규칙입니다 · 이번 판에 맞춘 규칙은 게임 화면 위쪽 ?</p>')}return}
+    sh.__rc=1;els.forEach(el=>{if(!el.isConnected||test(el.dataset.rc,g))return;if(/^H[3-4]$/.test(el.tagName)){let n=el.nextSibling;while(n&&!(n.nodeType===1&&/^H[2-4]$/.test(n.tagName))){const x=n.nextSibling;n.remove();n=x}}el.remove()});
+    const h=sh.querySelector('h2');if(h&&!sh.querySelector('.rcx'))h.insertAdjacentHTML('afterend',`<p class="rcx" style="font-size:11.5px;opacity:.75;margin:-2px 0 8px">이번 판(${g.n||g.players.length}명${g.opts&&Object.keys(g.opts).length?' · 고른 설정':''})에 맞춘 규칙입니다 · 전체 규칙은 ☰ 메뉴 → 규칙 보기</p>`)}
+  function scan(){document.querySelectorAll('.sheet,.modal,.rules,#rulesBox,.ss-rbody').forEach(sh=>{if(/규칙/.test((sh.querySelector('h2,h3')||{}).textContent||'')||sh.querySelector('[data-rc]'))fix(sh)})}
+  const mo=new MutationObserver(()=>scan());
+  const start=()=>mo.observe(document.body,{childList:true,subtree:true});
+  if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
+})();
