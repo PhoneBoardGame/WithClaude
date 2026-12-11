@@ -456,11 +456,11 @@ var L=[
 ['loveletter','ll_shutout',3,'완봉승','공주의 마음은 처음부터 제 것이었습니다.','상대에게 토큰을 하나도 내주지 않고 승리','2명'],
 ['kraken','kr_lie',1,'새빨간 거짓말','제 상자는 비어 있습니다.','해적일 때 보물 2장 이상을 가지고 "0개"라고 선언하고 해적 승리'],
 ['kraken','kr_key',1,'마지막 열쇠','마지막 한 장이 보물이었습니다.','마지막 라운드의 마지막 공개로 남은 보물을 찾아 탐험대 승리'],
-['kraken','kr_stone',2,'황금 보기를 돌같이 하라','게임이 끝날 때까지 단 한 번도 보물상자가 들어온 적이 없습니다.','한 게임 동안 내 손패에 보물이 한 장도 들어오지 않는다','l'],
+['kraken','kr_stone',2,'황금 보기를 돌같이 하라','게임이 끝날 때까지 단 한 번도 보물상자가 들어온 적이 없습니다.','마지막 라운드까지 간 게임에서 내 손패에 보물이 한 장도 들어오지 않는다','l'],
 ['celestia','ce_term',3,'종착역','셀레스티아에 도착했습니다.','마지막 도시까지 비행선에서 내리지 않는다'],
 ['celestia','ce_crash',2,'함께 추락','아무도 내리지 않았습니다.','첫 섬을 제외하고, 모두 탑승한 채로 추락한다'],
 ['celestia','ce_wind',2,'순풍','한 번도 흔들리지 않았습니다.','한 판 동안 비행선이 한 번도 추락하지 않는다','l'],
-['celestia','ce_full',2,'만원 비행선','아무도 내리지 않고 셋째 섬까지.','6명 모두 탑승한 채 세 번째 도시 이상 도착','6명'],
+['celestia','ce_full',2,'만원 비행선','아무도 내리지 않고 다섯째 섬까지.','6명 모두 탑승한 채 다섯 번째 도시 이상 도착','6명'],
 ['darkhorse','dh_dark',3,'진짜 다크호스','꼴찌가 1등이 되었습니다.','꼴찌로 출발한 말에 내 마권이 있고, 그 말이 1등'],
 ['darkhorse','dh_swap',2,'바꿔치기','바꾼 마권이 정답이었습니다.','마권 교체로 받은 마권의 말이 1등'],
 ['darkhorse','dh_allin',2,'올인','같은 말에 전부 걸었습니다.','같은 말의 마권 2장을 들고, 그 말이 1등','l'],
@@ -506,7 +506,7 @@ var L=[
 ['incan','ic_curse',1,'저주받은 신전','들어가자마자 무너졌습니다.','라운드의 처음 두 장이 같은 위험 카드','l'],
 ['incan','ic_lone',2,'마지막 탐험가','모두 떠난 신전에 홀로 남았습니다.','다른 7명이 모두 돌아간 뒤 혼자 남아 살아 돌아온다','8명'],
 ['sushi','su_wasabi',2,'와사비 마스터','매운맛 오징어 세 접시.','한 게임에서 와사비 위에 오징어 3번'],
-['sushi','su_star',3,'미슐랭 1스타','마키도 푸딩도 최고였습니다.','마키 1등과 푸딩 1등을 함께 차지하고 승리'],
+['sushi','su_star',3,'미슐랭 1스타','마키도 푸딩도 최고였습니다.','세 라운드 마키 합계 1등과 푸딩 1등을 함께 차지하고 승리'],
 ['sushi','su_omakase',2,'오마카세','둘만의 만찬이었습니다.','한 라운드에 30점 이상','2명'],
 ['mind','md_tele',3,'텔레파시','말하지 않아도 압니다.','생명을 잃지 않고 레벨 6 이상','',1],
 ['mind','md_nostar',2,'수리검 없이','도움은 필요 없었습니다.','수리검을 한 번도 쓰지 않고 클리어','',1],
@@ -662,7 +662,7 @@ var TICK={
  sushi:function(c){var S=c.S,G2=c.G,r=G2.round;S.sq=S.sq||{};S.mk=S.mk||{};
    var q=(c.P.played||[]).filter(function(x){return x.c==='squ'&&x.w}).length;S.sq[r]=Math.max(S.sq[r]||0,q);
    if(Object.keys(S.sq).reduce(function(a,k){return a+S.sq[k]},0)>=3)c.aw('su_wasabi');
-   if(typeof makiOf==='function'){var mine=makiOf(c.P),mx=Math.max.apply(null,G2.players.map(makiOf));if((c.P.played||[]).length)S.mk[r]=mine>0&&mine>=mx}},
+   if(typeof makiOf==='function'){var cur=G2.players.map(makiOf),old=S.mk[r]||[];S.mk[r]=cur.map(function(v,i){return Math.max(v,old[i]||0)})}},
  loveletter:function(c){var S=c.S,G2=c.G,R=G2.R;if(!R)return;var me=c.me,nm=G2.players[me].name,rn=G2.roundNo;
    if(S.rr!==rn){S.rr=rn;S.li=0;S.fa=0;S.lp=0;S.lpb=0;var h0=(R.hands&&R.hands[me])||[];if(h0.indexOf('princess')>=0)S.lp=1}
    var h=(R.hands&&R.hands[me])||[];if(S.lp&&h.indexOf('princess')<0&&!(R.out&&R.out[me]))S.lpb=1;
@@ -676,7 +676,7 @@ var TICK={
    if(S.ln==null)S.ln=lg.length;for(;S.ln<lg.length;S.ln++){if(String(lg[S.ln]).indexOf('추락')>=0){S.crashed=1;if(S.pAll&&S.pShip>=1)c.aw('ce_crash')}}
    S.pAll=on===G2.players.length&&on>0;S.pShip=G2.ship;
    if(G2.cities&&G2.ship===G2.cities.length-1&&c.P.on)c.aw('ce_term');
-   if(c.n===6&&on===6&&G2.ship>=2)c.aw('ce_full')},
+   if(c.n===6&&on===6&&G2.ship>=4)c.aw('ce_full')},
  darkhorse:function(c){var S=c.S,G2=c.G,pl=c.P;if(!S.tk0&&pl.tickets)S.tk0=pl.tickets.slice();if(!S.st0&&G2.order&&G2.order.length===7)S.st0=G2.order.slice()}
 };
 var TAIL={incan:function(c){c.S.arts=(c.P.arts||[]).length},splendor:function(c){c.S.tok=tokSum(c.P)}};
@@ -687,7 +687,7 @@ var D2={
  cy_safe:function(c){return c.end&&c.n>=8&&c.rank===1&&!c.S.lost},
  cp_david:function(c){return c.end&&c.win&&!!c.S.dav},
  sx_augeas:function(c){return c.end&&c.rank===1&&!!c.S.t55},
- su_star:function(c){if(!c.end||c.rank!==1)return false;var mx=Math.max.apply(null,c.G.players.map(function(p){return p.pud||0}));return (c.P.pud||0)>0&&c.P.pud>=mx&&Object.keys(c.S.mk||{}).some(function(k){return c.S.mk[k]})},
+ su_star:function(c){if(!c.end||c.rank!==1)return false;var mx=Math.max.apply(null,c.G.players.map(function(p){return p.pud||0}));if(!((c.P.pud||0)>0&&c.P.pud>=mx))return false;var mk=c.S.mk||{},tot=c.G.players.map(function(p,i){return Object.keys(mk).reduce(function(a,k){return a+((mk[k]||[])[i]||0)},0)}),mm=Math.max.apply(null,tot);return tot[c.me]>0&&tot[c.me]>=mm},
  ct_phoenix:function(c){return c.end&&c.win&&(c.S.kd||0)>=2},
  ct_city:function(c){return c.end&&c.S.first===c.me&&scoreOf(c.G,c.me).five>0},
  bg_justice:function(c){return c.end&&c.win&&c.P.role==='S'&&(c.S.outs||0)>0&&!c.S.notme},
@@ -700,7 +700,7 @@ var D2={
  ll_shutout:function(c){return c.end&&c.n===2&&c.win&&(c.G.players[1-c.me].tokens||0)===0},
  kr_lie:function(c){return c.G.phase==='over'&&!!c.G.winner&&c.P.role==='P'&&c.G.winner==='P'&&!!c.S.lie},
  kr_key:function(c){var g=c.G;return g.phase==='over'&&g.winner==='E'&&c.P.role==='E'&&g.round>=4&&g.reveals>=g.n},
- kr_stone:function(c){return c.G.phase==='over'&&!!c.G.winner&&!c.S.gotT},
+ kr_stone:function(c){return c.G.phase==='over'&&!!c.G.winner&&c.G.round>=4&&!c.S.gotT},
  ce_wind:function(c){return c.end&&!c.S.crashed},
  dh_dark:function(c){var g=c.G,w=g.order&&g.order[0],s0=c.S.st0;return g.phase==='over'&&!!s0&&s0[s0.length-1]===w&&c.P.tickets.indexOf(w)>=0},
  dh_swap:function(c){var g=c.G,w=g.order&&g.order[0],t0=c.S.tk0;return g.phase==='over'&&!!t0&&c.P.tickets.indexOf(w)>=0&&t0.indexOf(w)<0},
@@ -726,12 +726,12 @@ var V2={
      if(pl.role==='P'&&pl.claim&&!pl.claim.hid&&pl.claim.t===0&&hd.filter(function(x){return x.c==='T'}).length>=2)S.lie=1},
    d:{kr_lie:function(c){var g=c.G;return g.phase==='end'&&g.result&&g.result.w==='P'&&c.P.role==='P'&&!!c.S.lie},
       kr_key:function(c){var g=c.G;return g.phase==='end'&&g.result&&g.result.w==='E'&&c.P.role==='E'&&g.round>=4&&g.reveals>=g.n},
-      kr_stone:function(c){return c.G.phase==='end'&&!!c.G.result&&!c.S.gotT}}},
+      kr_stone:function(c){return c.G.phase==='end'&&!!c.G.result&&c.G.round>=4&&!c.S.gotT}}},
  celestia_ver2:{log:function(e,c){var S=c.S;if(e.k==='crash'){S.crashed=1;if(S.pAll&&S.pShip>=1)c.aw('ce_crash')}},
    tick:function(c){var S=c.S,G2=c.G,on=G2.players.filter(function(p){return p.status==='on'}).length;
      if(G2.journey){S.pAll=on===G2.players.length&&on>0;S.pShip=G2.ship}
      if(G2.journey&&G2.ship===8&&c.P.status==='on')c.aw('ce_term');
-     if(c.n===6&&on===6&&G2.journey&&G2.ship>=2)c.aw('ce_full')},
+     if(c.n===6&&on===6&&G2.journey&&G2.ship>=4)c.aw('ce_full')},
    d:{ce_wind:function(c){return c.G.phase==='end'&&!c.S.crashed}}},
  darkhorse_ver2:{tick:function(c){var S=c.S,G2=c.G,pl=c.P;if(!S.tk0&&pl.tickets&&pl.tickets.length)S.tk0=pl.tickets.slice();if(!S.st0&&G2.order&&G2.order.length===7)S.st0=G2.order.slice()},
    d:{dh_dark:function(c){var g=c.G,w=g.order&&g.order[0],s0=c.S.st0;return g.phase==='end'&&!!s0&&s0[6]===w&&c.P.tickets.indexOf(w)>=0},
@@ -907,7 +907,9 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 <p class="sub">버전별 새 게임, 기존 게임별 수정, 로비나 여러 게임에 함께 적용된 시스템 변경, 오류 수정(잘못 동작하던 것 · 어색한 AI 행동 · 터치 영역 · 잘못된 링크 등)입니다.</p>
 
 <section class="day"><h2>v16 <small>12월 11일 (금)</small></h2>
- <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>로비 즐겨찾기: 게임 카드 왼쪽 위의 희미한 ☆를 누르면 즐겨찾기(★), 다시 누르면 해제 · 즐겨찾기한 게임은 어떤 정렬에서도 항상 맨 앞 (휴대폰에 기억)</li><li>로비 🏆 도전과제 창의 정렬을 난이도 줄 오른쪽의 버튼 하나로 바꿈 — 누를 때마다 ㄱㄴㄷ → ABC → 최근 달성순으로 순환 (로비 게임 정렬과 같은 방식)</li></ul></div></section>
+ <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>로비 즐겨찾기: 게임 카드 왼쪽 위의 희미한 ☆를 누르면 즐겨찾기(★), 다시 누르면 해제 · 즐겨찾기한 게임은 어떤 정렬에서도 항상 맨 앞 (휴대폰에 기억)</li><li>로비 🏆 도전과제 창의 정렬을 난이도 줄 오른쪽의 버튼 하나로 바꿈 — 누를 때마다 ㄱㄴㄷ → ABC → 최근 달성순으로 순환 (로비 게임 정렬과 같은 방식)</li></ul></div>
+ <div class="sec p"><h3>🕹️ 게임별 수정</h3><ul><li><b>스시 고</b>: 카운팅 창에서 마키 순위를 뺌</li><li><b>스시 고</b>: 도전과제 <b>미슐랭 1스타</b> 조건 변경 — 세 라운드 마키 합계 1등과 푸딩 1등을 함께 차지하고 승리</li></ul></div>
+ <div class="sec f"><h3>🐞 오류 수정</h3><ul><li><b>셀레스티아</b>: 확장 규칙에서 작은 도움을 낼 때 낸 장수 대신 엉뚱한 숫자(예: 112장)가 나오던 문제</li><li><b>셀레스티아</b>: 섬 목록을 위아래로 스크롤해 두어도 다른 플레이어가 행동할 때마다 배 위치로 되돌아가던 문제 (이제 배가 다음 섬으로 움직일 때만 배 위치로 맞춤)</li></ul></div></section>
 <section class="day"><h2>v15 <small>12월 10일 (목)</small></h2>
  <div class="sec s"><h3>⚙️ 시스템</h3><ul><li>모든 게임 화면 맨 위의 소리·진동 버튼을 없앰 (☰ 메뉴에서 조절, 각 게임 첫 화면에는 그대로)</li><li>그 자리에 지금 차례와 현재 상황·승리 조건을 짧게 표시하고, 따로 있던 안내 줄을 없애 게임 화면을 넓힘</li><li>라운드·레벨이 끝나면 사람 모두가 <b>다음 라운드</b>를 눌러야 넘어감 (AI는 바로 누름 · 버튼에 누른 인원 표시 · 저절로 넘어가던 타이머 없앰) — 하나미코지, 잉카의 황금, 라이어스 다이스, 로스트 시티, 사보타지, 스카우트, 젝스님트, 스시 고, 플립 7, 스컬킹, 스컬, 코요테, 더 마인드, 라스베가스</li><li>규칙 보기를 둘로 나눔: 게임 화면 위쪽 <b>?</b>는 이번 판(인원수·고른 확장과 설정)에 맞는 규칙만, ☰ 메뉴의 <b>규칙 보기</b>와 로비는 인원·확장별 차이를 모두 담은 전체 규칙</li><li>로비 🏆 도전과제 창에 정렬 추가: ㄱㄴㄷ · ABC · 최근 달성순 (고른 방식은 휴대폰에 기억)</li><li>AI와 하던 판은 마지막 플레이 후 12시간이 지나면 저장이 지워지고 새로 시작 (QR 방은 그대로)</li></ul></div>
 
