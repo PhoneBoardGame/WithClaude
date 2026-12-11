@@ -104,9 +104,16 @@ var L=[
 ['werewolf','ww_nowolf',1,'늑대 없는 밤','늑대는 처음부터 없었습니다.','늑대인간 카드 2장이 모두 가운데에 있다','l'],
 ['werewolf','ww_square',2,'광장의 재판','제 표가 늑대를 찾았습니다.','내가 투표한 사람이 늑대인간으로 처형되고 마을 팀 승리','10명'],
 ['spyfall','sf_spy',3,'완벽한 스파이','여기가 어딘지 알았습니다.','스파이로 장소를 맞혀 승리'],
-['spyfall','sf_sharp',2,'날카로운 질문','첫 투표에 잡았습니다.','시민으로 첫 투표에서 스파이를 찾는다']
+['spyfall','sf_sharp',2,'날카로운 질문','첫 투표에 잡았습니다.','시민으로 첫 투표에서 스파이를 찾는다'],
+['highsociety','hs_salon',2,'사교계의 꽃','명성은 모두 제 차지였습니다.','한 게임에서 명성 카드 3장을 모두 가진 채 끝낸다'],
+['highsociety','hs_castle',2,'성주','성 한 채면 충분합니다.','성(10)을 가진 채 1등'],
+['highsociety','hs_hasbeen',1,'한물간 신사','한때는 잘나갔습니다.','한물감을 가진 채 1등'],
+['highsociety','hs_front',1,'1면 기사','신문에 났지만 괜찮습니다.','추문을 가진 채 1등','l'],
+['highsociety','hs_penny',2,'마지막 한 푼','아슬아슬하게 남았습니다.','탈락한 사람보다 남은 동전이 딱 1 많고 1등'],
+['highsociety','hs_both',3,'부와 명예','둘 다 챙겼습니다.','남은 동전이 가장 많은 채로 1등'],
+['highsociety','hs_five',3,'다섯 가문의 연회','연회의 주인공이었습니다.','5명 게임에서 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall','highsociety'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -273,7 +280,15 @@ var D2={
  ce_wind:function(c){return c.end&&!c.S.crashed},
  dh_dark:function(c){var g=c.G,w=g.order&&g.order[0],s0=c.S.st0;return g.phase==='over'&&!!s0&&s0[s0.length-1]===w&&c.P.tickets.indexOf(w)>=0},
  dh_swap:function(c){var g=c.G,w=g.order&&g.order[0],t0=c.S.tk0;return g.phase==='over'&&!!t0&&c.P.tickets.indexOf(w)>=0&&t0.indexOf(w)<0},
- dh_allin:function(c){var g=c.G,w=g.order&&g.order[0];return g.phase==='over'&&c.P.tickets.filter(function(h){return h===w}).length>=2}
+ dh_allin:function(c){var g=c.G,w=g.order&&g.order[0];return g.phase==='over'&&c.P.tickets.filter(function(h){return h===w}).length>=2},
+ // 하이 소사이어티: 카드 번호 9 성 · 10~12 명성 · 14 한물감 · 15 추문. G.result={sc,mo,out,rank}
+ hs_salon:function(c){var k=c.P.cards||[];return c.end&&!!c.G.result&&[10,11,12].every(function(x){return k.indexOf(x)>=0})},
+ hs_castle:function(c){return c.end&&c.rank===1&&(c.P.cards||[]).indexOf(9)>=0},
+ hs_hasbeen:function(c){return c.end&&c.rank===1&&(c.P.cards||[]).indexOf(14)>=0},
+ hs_front:function(c){return c.end&&c.rank===1&&(c.P.cards||[]).indexOf(15)>=0},
+ hs_penny:function(c){var R=c.G.result;if(!c.end||c.rank!==1||!R||!R.out)return false;var lo=R.mo.filter(function(m,i){return R.out[i]});return lo.length>0&&R.mo[c.me]===lo[0]+1},
+ hs_both:function(c){var R=c.G.result;return c.end&&c.rank===1&&!!R&&R.mo[c.me]>=Math.max.apply(null,R.mo)},
+ hs_five:function(c){return c.end&&c.n===5&&c.rank===1}
 };
 Object.keys(D2).forEach(function(k){D[k]=D2[k]});
 var HAND={sb_eureka:1,sb_crime:1,sb_alone:1,sb_elim:1,sb_empty:1,sb_sisyphus:1,sb_third:1,sb_peace:1,ll_detective:1,ll_loyal:1,ll_god:1,ce_term:1,ce_crash:1,ce_full:1,dv_hacker:1,dv_joker:1,sk_mermaid:1,sk_flag:1,cy_exact:1,cp_steel:1,cp_duke:1,lv_king:1,lv_tie:1,f7_save:1,f7_lucky:1,mh_bus:1,sx_bull:1,ld_eye:1,ic_indy:1,ic_brave:1,ic_curse:1,ic_lone:1,su_wasabi:1,av_two:1,bg_outlaw:1,cn_four:1,sp_nogem:1};
