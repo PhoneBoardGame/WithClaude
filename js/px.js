@@ -86,16 +86,17 @@ const PX=(()=>{
     bar.classList.add('on','pre');clearTimeout(bar._pre);bar._pre=setTimeout(()=>{place();bar.classList.remove('pre')},650);
     // 처음엔 화면 위쪽(키보드에 가리지 않는 곳)에 두고 포커스 → 브라우저가 화면을 밀어 올리지 않음
     const vv=window.visualViewport;bar.style.top=((vv?vv.offsetTop:0)+64)+'px';
-    inp.focus({preventScroll:true});
+    inp.focus({preventScroll:true});histFit();
     setTimeout(place,60);setTimeout(place,350);setTimeout(place,700);
   }
-  function closeBar(){if(!bar)return;bar.classList.remove('on','pre');if(document.activeElement===inp)inp.blur()}
+  function closeBar(){if(!bar)return;bar.classList.remove('on','pre');if(document.activeElement===inp)inp.blur();histFit()}
   function place(){
     if(!bar||!bar.classList.contains('on'))return;
     if(scrollY||document.documentElement.scrollTop)scrollTo(0,0);
     const vv=window.visualViewport,H=innerHeight,bh=bar.offsetHeight||52;
     if(vv&&vv.height<H*0.86){bar.style.top=Math.max(4,vv.offsetTop+vv.height-bh-6)+'px';bar.classList.remove('pre')} // 키보드 바로 위
     else bar.style.top=(H-bh-12)+'px';
+    histFit();
   }
   function sendChat(){
     const t=inp.value.replace(/\s+/g,' ').trim().slice(0,MAX);if(!t)return;
@@ -145,12 +146,13 @@ const PX=(()=>{
     }
     return false;
   }
-  function bubble(from,html,ms,key){
+  // 자리 옆에 뜨면 누구 말인지 자리로 알 수 있으니 이름 없이 메시지만, 자리를 못 찾아 위쪽에 모일 때만 이름을 붙임
+  function bubble(from,body,ms,key){
     key=key||('c'+from);
     const old=S.bubs[key];if(old){old.el.remove();clearTimeout(old.t)}
-    const st=seatOf(from);let el=h('div','px-bub',html);
+    const st=seatOf(from);let el=h('div','px-bub',body);
     if(st){document.body.append(el);if(!fit(el,st.r,st.sides)){el.remove();el=null}}else el=null;
-    if(!el){el=h('div','px-bub px-flat',html);stack.append(el)}
+    if(!el){el=h('div','px-bub px-flat','<i>'+esc(nm(from))+'</i>'+body);stack.append(el)}
     const t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);if(S.bubs[key]&&S.bubs[key].el===el)delete S.bubs[key]},ms);
     S.bubs[key]={el,t};
   }
@@ -175,9 +177,17 @@ const PX=(()=>{
     if(hov)return;closeBar();
     hov=h('div','px-hov',`<div class="px-hs" role="dialog" aria-modal="true" aria-label="채팅 내역"><div class="px-hh"><b>💬 채팅 내역</b><button class="px-hc" aria-label="닫기">✕</button></div><div class="px-hl"></div><button class="px-hw">메시지 보내기</button></div>`);
     document.body.append(hov);S.unread=0;histB.classList.remove('new');drawHist();
-    hov.addEventListener('click',e=>{if(e.target===hov||e.target.closest('.px-hc'))closeHist();else if(e.target.closest('.px-hw')){closeHist();openBar()}});
+    hov.addEventListener('click',e=>{if(e.target===hov||e.target.closest('.px-hc'))closeHist();else if(e.target.closest('.px-hw'))openBar()});
   }
-  function closeHist(){if(hov){hov.remove();hov=null}}
+  function closeHist(){if(hov){hov.remove();hov=null;if(bar&&bar.classList.contains('on'))closeBar()}}
+  // 내역을 띄운 채 입력창을 열면: 입력창은 내역 위에, 내역 창은 입력창 바로 위까지 올라가 최근 메시지가 보이게
+  function histFit(){
+    if(!hov)return;const hs=hov.querySelector('.px-hs'),on=bar&&bar.classList.contains('on');
+    hov.classList.toggle('typing',!!on);
+    if(on&&!bar.classList.contains('pre')){const top=parseFloat(bar.style.top)||innerHeight;hov.style.paddingBottom=Math.max(0,innerHeight-top+6)+'px';hs.style.maxHeight=Math.max(120,top-16)+'px'}
+    else{hov.style.paddingBottom='';hs.style.maxHeight=''}
+    const L=hov.querySelector('.px-hl');if(L)L.scrollTop=L.scrollHeight;
+  }
   document.addEventListener('keydown',e=>{if(hov&&(e.key==='Escape'||e.key==='Esc')){e.stopPropagation();e.preventDefault();closeHist()}},true);
   function css2(){ // 말풍선 꼬리 방향·채팅 내역 (px.js에서 새로 생긴 모양)
     if(document.getElementById('px-css2'))return;const st=document.createElement('style');st.id='px-css2';st.textContent=
@@ -192,6 +202,7 @@ const PX=(()=>{
     '.px-hn{font-size:11.5px;font-weight:800;color:#ffb37a}.px-hr.me .px-hn{color:#ffd23f}.px-hn small{font-weight:600;color:rgba(255,255,255,.5);margin-left:6px;font-size:10.5px}'+
     '.px-hx{background:#fff;color:#1b1b1b;border-radius:12px;padding:6px 10px;font-size:13.5px;font-weight:700;line-height:1.35;word-break:break-all}.px-hr.me .px-hx{background:#ffd23f}'+
     '.px-he{color:rgba(255,255,255,.6);text-align:center;font-size:13px;margin:18px 0}'+
+    '.px-hov.typing .px-hw{display:none}.px-hov.typing .px-hs{border-radius:18px;border-bottom:1px solid rgba(255,255,255,.2);padding-bottom:10px}body .px-bar{z-index:970}'+
     '.px-hw{margin-top:6px;height:42px;border-radius:12px;border:0;background:#ffd23f;color:#1b1b1b;font-weight:800;font-size:14px;cursor:pointer}';
     document.head.appendChild(st);
   }
@@ -207,7 +218,7 @@ const PX=(()=>{
   }
   function recv(b){
     if(!b||!built)return;
-    if(b.k==='chat'){bubble(b.from,'<i>'+esc(nm(b.from))+'</i>'+esc(b.x),3200+b.x.length*120);logChat(b.from,b.x);return}
+    if(b.k==='chat'){bubble(b.from,esc(b.x),3200+b.x.length*120);logChat(b.from,b.x);return}
     if(b.k==='vc')vc(b);
   }
 
@@ -267,7 +278,7 @@ const PX=(()=>{
   async function vc(b){
     const me=A.me(),f=b.from;if(f===me&&b.t!=='talk')return;
     try{
-      if(b.t==='talk'){S.talkers[f]=!!b.on;paint();if(b.on&&f!==me)bubble(f,'<i>'+esc(nm(f))+'</i>🔊 말하는 중',60000,'v'+f);else{const o=S.bubs['v'+f];if(o){o.el.remove();clearTimeout(o.t);delete S.bubs['v'+f]}}return}
+      if(b.t==='talk'){S.talkers[f]=!!b.on;paint();if(b.on&&f!==me)bubble(f,'🔊 말하는 중',60000,'v'+f);else{const o=S.bubs['v'+f];if(o){o.el.remove();clearTimeout(o.t);delete S.bubs['v'+f]}}return}
       if(b.t==='who'){if(S.stream)send({k:'vc',t:'hi',to:f});return}
       if(b.t==='hi'){if(window.RTCPeerConnection)send({k:'vc',t:'req',to:f});return}
       if(b.t==='req'){ // 내가 말하는 쪽: 연결 만들기
