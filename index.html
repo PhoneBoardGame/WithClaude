@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#081a30">
 <title>휴대폰에서 즐기는 보드게임</title>
+<script src="js/pbg-sound.js?v=20261211"></script>
 <script>
   // 예전 러브레터 초대 QR(주소/#room-XXXX)로 들어온 경우 러브레터로 보내기
   (function () {
@@ -1118,6 +1119,7 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 <body>
 <div class="app">
   <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button></div>
+  <script>/* 🏆 도전과제 버튼을 페이지가 다 받아질 때까지 기다리지 않고 바로 붙임 */try{window.PBGA&&PBGA.lobby()}catch(e){}</script>
   <header>
     <div class="dice">🎲</div>
     <h1>휴대폰에서 즐기는 보드게임</h1>
@@ -1410,7 +1412,9 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 (function(){
   var KEY='pbg-hub-snd',S={bgm:true,sfx:true},ctx=null,master=null,bgmG=null,timer=null,pos=0,next=0;
   try{var p=JSON.parse(localStorage.getItem(KEY)||'{}');if(p.bgm===false)S.bgm=false;if(p.sfx===false)S.sfx=false}catch(e){}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  // 게임과 같이 쓰는 소리 설정(js/pbg-sound.js): 게임에서 음소거하면 로비도 음소거
+  if(window.PBGSnd){var g=PBGSnd.get(S);S.bgm=g.bgm;S.sfx=g.sfx}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.PBGSnd&&PBGSnd.set({bgm:S.bgm,sfx:S.sfx})}catch(e){}}
   function ac(){
     if(ctx)return ctx;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
     try{ctx=new A();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);
@@ -1478,6 +1482,7 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
     var d=document.querySelector('.dice');
     if(d)d.addEventListener('click',function(){unlock();d.classList.remove('spin');void d.offsetWidth;d.classList.add('spin');setTimeout(function(){sfx('dice')},30)});
     window.HubSound={sfx:sfx,unlock:unlock,stopBGM:stopBGM,on:function(){return S.sfx}};
+    if(window.PBGSnd)PBGSnd.on(function(v){if(v.bgm===S.bgm&&v.sfx===S.sfx)return;S.bgm=v.bgm;S.sfx=v.sfx;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paint();if(!S.bgm)stopBGM();else startBGM()});
   });
   document.addEventListener('visibilitychange',function(){if(document.hidden)stopBGM();else startBGM()});
   window.addEventListener('pageshow',function(){if(ctx&&ctx.state==='running')startBGM()});

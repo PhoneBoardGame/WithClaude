@@ -448,5 +448,9 @@ function gameBtns(){var g=gid();if(!ACH.some(function(a){return a.g===g}))return
 window.PBGA={ready:ready,run:run,open:openA,list:ACH,lobby:lobby,award:award};
 function init(){if(document.querySelector('.sndbar')&&/index|^$/.test((location.pathname.split('/').pop()||'').replace('.html','')||'')){lobby();window.addEventListener('focus',lobby);document.addEventListener('visibilitychange',lobby)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
+if(!/^(index)?$/.test(gid())){setInterval(gameBtns,500);
+  /* 게임 화면이 다시 그려질 때마다 버튼 칸(.sndb)이 새로 생기므로, 0.5초 기다리지 않고 바로 🏆 버튼을 붙임 (그래서 늦게 뜨던 문제 해결) */
+  var gq=false;function gnow(){if(gq)return;gq=true;Promise.resolve().then(function(){gq=false;try{gameBtns()}catch(e){}})}
+  function gobs(){try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.classList.contains('sndb')||n.querySelector&&n.querySelector('.sndb'))){gnow();return}}}}).observe(document.body,{childList:true,subtree:true})}catch(e){}gameBtns()}
+  if(document.body)gobs();else document.addEventListener('DOMContentLoaded',gobs)}
 })();

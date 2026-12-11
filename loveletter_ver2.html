@@ -420,11 +420,12 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 @keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
 <script src="js/pbg-core.js?v=20261211"></script>
+<script src="js/pbg-sound.js?v=20261211"></script>
 <script src="js/px.js?v=20261211e"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
 <script src="js/pbgs.js?v=20261211"></script>
-<script src="js/pbga.js?v=20261211"></script>
+<script src="js/pbga.js?v=20261211b"></script>
 <!--PBGS-END-->
 </head>
 <body>
@@ -620,6 +621,9 @@ let ME=0;
 let CFG={name:'나',ais:['잭','몰리'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai'};
 let G=null,UI={sheet:null,view:null};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
+// 소리·진동은 모든 게임과 로비가 같이 쓰는 설정(js/pbg-sound.js)을 따름
+if(window.PBGSnd){const g=PBGSnd.get({bgm:CFG.bgm,sfx:CFG.sfx,vib:CFG.vib});CFG.bgm=g.bgm;CFG.sfx=g.sfx;CFG.vib=g.vib}
+const sndPush=()=>{try{window.PBGSnd&&PBGSnd.set({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false})}catch(e){}};
 if(!Array.isArray(CFG.ais)||CFG.ais.length<1)CFG.ais=['잭','몰리','토비'];
 if(!Array.isArray(CFG.lv))CFG.lv=[];while(CFG.lv.length<CFG.ais.length)CFG.lv.push(1);CFG.lv.length=CFG.ais.length;
 const LVN=['쉬움','중간','어려움'];
@@ -1094,8 +1098,8 @@ document.addEventListener('click',e=>{
   case 'tl':CFG.tl=+b.dataset.s;saveCfg();renderSetup();break;
   case 'mode':if(b.dataset.m==='qr'&&BUILD!=='web'){toast('각자 휴대폰 방은 게임 사이트에서 만들 수 있습니다');return}CFG.mode=b.dataset.m;saveCfg();renderSetup();break;
   case 'rtoggle':UI.rulesOpen=!UI.rulesOpen;renderSetup();break;
-  case 'tsfx':CFG.sfx=!CFG.sfx;CFG.bgm=CFG.sfx;saveCfg();if(G)render();else renderSetup();break;
-  case 'tvib':CFG.vib=CFG.vib===false;saveCfg();if(CFG.vib)vib(60);if(G)render();else renderSetup();break;
+  case 'tsfx':CFG.sfx=!CFG.sfx;CFG.bgm=CFG.sfx;saveCfg();sndPush();if(G)render();else renderSetup();break;
+  case 'tvib':CFG.vib=CFG.vib===false;saveCfg();sndPush();if(CFG.vib)vib(60);if(G)render();else renderSetup();break;
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'showend':openSheet('end');break;
@@ -1140,7 +1144,7 @@ function pxMenu(){
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
   PXM.open({info:`${G.n}명 · 차례 시간 ${G.opts.tl?G.opts.tl+'초':'없음'}`,
-    sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();if(G)render()}},
+    sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'내 차례에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
@@ -1428,6 +1432,7 @@ function boot(){
 }
 
 /* 전적·결산 연결 (공통 모듈 PBGS, js/pbgs.js) */
+if(window.PBGSnd)PBGSnd.on(v=>{if(v.bgm===!!CFG.bgm&&v.sfx===!!CFG.sfx&&v.vib===(CFG.vib!==false))return;CFG.bgm=v.bgm;CFG.sfx=v.sfx;CFG.vib=v.vib;saveCfg();try{if(G)render();else renderSetup()}catch(e){}});
 if(window.PBGS&&PBGS.T)PBGS.reg('loveletter_ver2',PBGS.T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return '토큰 '+G.players[i].tokens+'개'}}));
 /* 채팅 연결 (공통 모듈 PX, js/px.js) */
 if(typeof PX!=='undefined')PX.init({
