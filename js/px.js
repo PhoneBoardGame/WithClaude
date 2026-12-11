@@ -271,7 +271,8 @@ const PX=(()=>{
     pcClose(key);
     const pc=new RTCPeerConnection(ICE);S.pcs[key]=pc;S.pend[key]=[];
     pc.onicecandidate=e=>{if(e.candidate)send({k:'vc',t:'ice',to:peer,d:dir,c:e.candidate})};
-    pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&S.pcs[key]===pc)pcClose(key)};
+    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&key[0]==='i'&&S.pcs[key]===pc)say('🔇 '+nm(peer)+'님과 음성 연결이 안 됐어요. 두 기기를 같은 와이파이에 연결해 보세요');
+      if(['failed','closed'].includes(pc.connectionState)&&S.pcs[key]===pc)pcClose(key)};
     return pc;
   }
   async function flush(key){const pc=S.pcs[key],q=S.pend[key]||[];S.pend[key]=[];for(const c of q){try{await pc.addIceCandidate(c)}catch(e){}}}
@@ -290,7 +291,7 @@ const PX=(()=>{
       if(b.t==='offer'){ // 듣는 쪽
         const pc=newPc('i'+f,f,'a');
         pc.ontrack=e=>{let a=S.auds[f];if(!a){a=h('audio','px-aud');a.autoplay=true;a.setAttribute('playsinline','');document.body.append(a);S.auds[f]=a}
-          a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>{})};
+          a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>say('🔈 화면을 한 번 누르면 상대 목소리가 들려요'))};
         await pc.setRemoteDescription(b.sdp);await flush('i'+f);
         const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
         send({k:'vc',t:'ans',to:f,sdp:pc.localDescription});return}
