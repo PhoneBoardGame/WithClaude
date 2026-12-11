@@ -7,14 +7,17 @@
            me()      내 아이디, isHost() 방장인가, name(id) 이름
            up(b)     참가자 → 방장으로 보내기
            to(id,b)  방장 → 참가자 한 명에게, all(b) 방장 → 모든 참가자에게
-   말풍선은 화면에서 data-px="아이디"가 붙은 요소 위에 뜬다. */
+           seat(id)  (선택) 게임 화면에서 그 사람 칸(요소)을 돌려줌. {el, sides:['right','left','below','above']}로 놓을 쪽 순서도 정할 수 있음
+   말풍선은 그 사람 칸 바깥 옆(기본 순서: 오른쪽 → 왼쪽 → 아래 → 위)에 떠서 이름을 가리지 않는다.
+   seat가 없거나 칸이 안 보이면 data-px="아이디"가 붙은 요소(대기실 줄 등)를 쓰고, 그것도 없으면 위쪽 가운데에 쌓인다.
+   채팅 내역(📜)은 이번 방에서 오간 채팅을 보여 준다(새로고침해도 이 탭에서는 남음, 방을 나가면 지움). */
 const PX=(()=>{
   const MAX=30;
   const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
   let A=null,was=false,built=false;
   const S={stream:null,latched:false,talking:false,pcs:{},pend:{},auds:{},talkers:{},last:0,bubs:{},dragged:0};
   const M={pressed:false,down:0,wasOn:false}; // 마이크 버튼 누름 상태
-  let dock,chatB,micB,bar,inp,cnt,pill,stack,tip;
+  let dock,chatB,micB,histB,bar,inp,cnt,pill,stack,tip,hov=null;
   const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ok=()=>{try{return !!(A&&A.active())}catch(e){return false}};
@@ -25,12 +28,14 @@ const PX=(()=>{
     dock=h('div','px-dock');
     chatB=h('button','px-b','💬');chatB.setAttribute('aria-label','채팅');
     micB=h('button','px-b px-mic','🎤');micB.setAttribute('aria-label','음성 채팅');
-    dock.append(chatB,micB);
+    histB=h('button','px-b px-hb','📜<span class="px-dot"></span>');histB.setAttribute('aria-label','채팅 내역');
+    dock.append(chatB,histB,micB);css2();loadLog();
     pill=h('div','px-pill');stack=h('div','px-stack');tip=h('div','px-tip');
     bar=h('div','px-bar',`<input class="px-in" maxlength="${MAX}" enterkeyhint="send" autocomplete="off" placeholder="메시지 (최대 ${MAX}자)"><span class="px-cnt">0/${MAX}</span><button class="px-send" aria-label="보내기">➤</button><button class="px-x" aria-label="닫기">✕</button>`);
     inp=bar.querySelector('.px-in');cnt=bar.querySelector('.px-cnt');
     document.body.append(dock,pill,stack,tip,bar);
     chatB.onclick=()=>{if(Date.now()-S.dragged<400)return;openBar()};
+    histB.onclick=()=>{if(Date.now()-S.dragged<400)return;openHist()};
     dragEvents();
     inp.oninput=()=>{if(inp.value.length>MAX)inp.value=inp.value.slice(0,MAX);cnt.textContent=inp.value.length+'/'+MAX;cnt.classList.toggle('full',inp.value.length>=MAX)};
     inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendChat()}};
@@ -99,24 +104,96 @@ const PX=(()=>{
     send({k:'chat',x:t});
   }
 
-  /* ---------- 말풍선 ---------- */
+  /* ---------- 말풍선: 그 사람 칸 바깥 옆에 (이름을 가리지 않게) ---------- */
+  function seatOf(from){
+    const vis=e=>{if(!e||!e.getBoundingClientRect)return null;const q=e.getBoundingClientRect();return q.width>0&&q.height>0&&q.bottom>40&&q.top<innerHeight-40?q:null};
+    let r=null,sides=null;
+    try{if(A&&A.seat){const x=A.seat(from);if(x){if(x.nodeType===1)r=vis(x);else{r=vis(x.el);sides=x.sides||null}}}}catch(e){}
+    if(!r)for(const a of document.querySelectorAll('[data-px="'+CSS.escape(String(from))+'"]')){r=vis(a);if(r)break}
+    return r?{r,sides}:null;
+  }
+  function lowEdge(){ // 말풍선이 내려갈 수 있는 맨 아래(키보드·입력창 위)
+    const vv=window.visualViewport;let b=vv?vv.offsetTop+vv.height:innerHeight;
+    if(bar&&bar.classList.contains('on')&&!bar.classList.contains('pre')){const q=bar.getBoundingClientRect();if(q.height)b=Math.min(b,q.top)}
+    return b-6;
+  }
+  function fit(el,r,sides){
+    const pad=6,gap=8,top0=46,lim=lowEdge();
+    const dk=dock&&dock.classList.contains('on')?dock.getBoundingClientRect():null;
+    const hit=(x,y,w,hh)=>!!dk&&x<dk.right&&x+w>dk.left&&y<dk.bottom&&y+hh>dk.top;
+    const cx=r.left+r.width/2,cy=r.top+r.height/2;
+    el.style.maxWidth='';const w0=el.offsetWidth;
+    for(const sd of (sides&&sides.length?sides:['right','left','below','above'])){
+      el.className='px-bub';el.style.maxWidth='';
+      if(sd==='right'||sd==='left'){
+        const sp=Math.floor(sd==='right'?innerWidth-r.right-gap-pad:r.left-gap-pad);
+        if(sp<Math.min(w0,96))continue;
+        el.style.maxWidth=Math.min(190,sp)+'px';
+        const w=el.offsetWidth,hh=el.offsetHeight,x=sd==='right'?r.right+gap:r.left-gap-w;
+        const y=Math.max(top0,Math.min(lim-hh,cy-hh/2));
+        if(y+hh>lim+1||hit(x,y,w,hh))continue;
+        el.classList.add(sd==='right'?'lf':'rt');el.style.left=x+'px';el.style.top=y+'px';
+        el.style.setProperty('--ty',Math.max(10,Math.min(hh-10,cy-y))+'px');return true;
+      }else{
+        const w=el.offsetWidth,hh=el.offsetHeight,y=sd==='below'?r.bottom+gap:r.top-gap-hh;
+        if(y<top0||y+hh>lim)continue;
+        const x=Math.max(pad,Math.min(innerWidth-w-pad,cx-w/2));
+        if(hit(x,y,w,hh))continue;
+        if(sd==='below')el.classList.add('dn');el.style.left=x+'px';el.style.top=y+'px';
+        el.style.setProperty('--tx',Math.max(10,Math.min(w-10,cx-x))+'px');return true;
+      }
+    }
+    return false;
+  }
   function bubble(from,html,ms,key){
     key=key||('c'+from);
     const old=S.bubs[key];if(old){old.el.remove();clearTimeout(old.t)}
-    let r=null; // 숨은 화면의 같은 자리는 건너뛰고 보이는 것만
-    for(const a of document.querySelectorAll('[data-px="'+CSS.escape(String(from))+'"]')){const q=a.getBoundingClientRect();if(q.width>0&&q.height>0){r=q;break}}
-    const vis=r&&r.width>0&&r.bottom>40&&r.top<innerHeight-40;
-    let el;
-    if(vis){
-      el=h('div','px-bub',html);document.body.append(el);
-      const w=el.offsetWidth,bh=el.offsetHeight;
-      const cx=r.left+r.width/2;let x=cx-w/2;x=Math.max(6,Math.min(innerWidth-w-6,x));
-      let y=r.top-bh-8,down=false;if(y<46){y=r.bottom+8;down=true}
-      el.style.left=x+'px';el.style.top=y+'px';el.classList.toggle('dn',down);
-      el.style.setProperty('--tx',Math.max(10,Math.min(w-10,cx-x))+'px');
-    }else{el=h('div','px-bub px-flat',html);stack.append(el)}
+    const st=seatOf(from);let el=h('div','px-bub',html);
+    if(st){document.body.append(el);if(!fit(el,st.r,st.sides)){el.remove();el=null}}else el=null;
+    if(!el){el=h('div','px-bub px-flat',html);stack.append(el)}
     const t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);if(S.bubs[key]&&S.bubs[key].el===el)delete S.bubs[key]},ms);
     S.bubs[key]={el,t};
+  }
+
+  /* ---------- 채팅 내역 ---------- */
+  const LKEY='px-log:'+location.pathname;S.log=[];S.unread=0;
+  function loadLog(){try{const v=JSON.parse(sessionStorage.getItem(LKEY)||'null');if(Array.isArray(v))S.log=v.slice(-100)}catch(e){}}
+  function saveLog(){try{sessionStorage.setItem(LKEY,JSON.stringify(S.log.slice(-100)))}catch(e){}}
+  function clearLog(){S.log=[];S.unread=0;try{sessionStorage.removeItem(LKEY)}catch(e){}if(histB)histB.classList.remove('new')}
+  function logChat(from,text){
+    let me=false;try{me=from===A.me()}catch(e){}
+    S.log.push({t:Date.now(),f:String(from),n:nm(from),x:text,me});if(S.log.length>100)S.log.splice(0,S.log.length-100);saveLog();
+    if(hov)drawHist();else if(!me){S.unread++;histB.classList.add('new')}
+  }
+  const hm=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+  function drawHist(){
+    if(!hov)return;const L=hov.querySelector('.px-hl');
+    L.innerHTML=S.log.length?S.log.map(m=>`<div class="px-hr${m.me?' me':''}"><span class="px-hn">${m.me?'나':esc(m.n)}<small>${hm(m.t)}</small></span><span class="px-hx">${esc(m.x)}</span></div>`).join(''):'<p class="px-he">아직 채팅이 없어요.</p>';
+    L.scrollTop=L.scrollHeight;
+  }
+  function openHist(){
+    if(hov)return;closeBar();
+    hov=h('div','px-hov',`<div class="px-hs" role="dialog" aria-modal="true" aria-label="채팅 내역"><div class="px-hh"><b>💬 채팅 내역</b><button class="px-hc" aria-label="닫기">✕</button></div><div class="px-hl"></div><button class="px-hw">메시지 보내기</button></div>`);
+    document.body.append(hov);S.unread=0;histB.classList.remove('new');drawHist();
+    hov.addEventListener('click',e=>{if(e.target===hov||e.target.closest('.px-hc'))closeHist();else if(e.target.closest('.px-hw')){closeHist();openBar()}});
+  }
+  function closeHist(){if(hov){hov.remove();hov=null}}
+  document.addEventListener('keydown',e=>{if(hov&&(e.key==='Escape'||e.key==='Esc')){e.stopPropagation();e.preventDefault();closeHist()}},true);
+  function css2(){ // 말풍선 꼬리 방향·채팅 내역 (px.js에서 새로 생긴 모양)
+    if(document.getElementById('px-css2'))return;const st=document.createElement('style');st.id='px-css2';st.textContent=
+    '.px-bub.lf::after,.px-bub.rt::after{bottom:auto;top:var(--ty,50%);transform:translateY(-50%);border:6px solid transparent}'+
+    '.px-bub.lf::after{left:-6px;border-right-color:#fff;border-left:0}.px-bub.rt::after{left:auto;right:-6px;border-left-color:#fff;border-right:0}'+
+    '.px-hb{position:relative;font-size:17px}.px-hb .px-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid rgba(20,20,28,.9);display:none}.px-hb.new .px-dot{display:block}'+
+    '.px-hov{position:fixed;inset:0;z-index:960;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center}'+
+    '.px-hs{width:100%;max-width:520px;max-height:70vh;display:flex;flex-direction:column;background:rgba(18,18,26,.97);color:#fff;border:1px solid rgba(255,255,255,.2);border-bottom:0;border-radius:18px 18px 0 0;padding:12px 12px calc(12px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.5);animation:pxin .18s ease-out}'+
+    '.px-hh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font-size:15px}.px-hc{width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:15px;cursor:pointer}'+
+    '.px-hl{overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 2px 8px;min-height:80px;overscroll-behavior:contain}'+
+    '.px-hr{align-self:flex-start;max-width:85%;display:flex;flex-direction:column;gap:2px}.px-hr.me{align-self:flex-end;align-items:flex-end}'+
+    '.px-hn{font-size:11.5px;font-weight:800;color:#ffb37a}.px-hr.me .px-hn{color:#ffd23f}.px-hn small{font-weight:600;color:rgba(255,255,255,.5);margin-left:6px;font-size:10.5px}'+
+    '.px-hx{background:#fff;color:#1b1b1b;border-radius:12px;padding:6px 10px;font-size:13.5px;font-weight:700;line-height:1.35;word-break:break-all}.px-hr.me .px-hx{background:#ffd23f}'+
+    '.px-he{color:rgba(255,255,255,.6);text-align:center;font-size:13px;margin:18px 0}'+
+    '.px-hw{margin-top:6px;height:42px;border-radius:12px;border:0;background:#ffd23f;color:#1b1b1b;font-weight:800;font-size:14px;cursor:pointer}';
+    document.head.appendChild(st);
   }
 
   /* ---------- 보내기·중계 ---------- */
@@ -130,7 +207,7 @@ const PX=(()=>{
   }
   function recv(b){
     if(!b||!built)return;
-    if(b.k==='chat'){bubble(b.from,'<i>'+esc(nm(b.from))+'</i>'+esc(b.x),3200+b.x.length*120);return}
+    if(b.k==='chat'){bubble(b.from,'<i>'+esc(nm(b.from))+'</i>'+esc(b.x),3200+b.x.length*120);logChat(b.from,b.x);return}
     if(b.k==='vc')vc(b);
   }
 
@@ -221,7 +298,7 @@ const PX=(()=>{
   function tick(){
     const on=ok();
     if(on&&!was){build();dock.classList.add('on');loadPos();pillPos();paint();send({k:'vc',t:'who'})}
-    if(!on&&was&&built){dock.classList.remove('on');closeBar();stopVoice();stack.innerHTML=''}
+    if(!on&&was&&built){dock.classList.remove('on');closeBar();closeHist();stopVoice();stack.innerHTML='';clearLog()}
     was=on;
   }
   return {

@@ -429,7 +429,7 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 @keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
 <script src="js/pbg-core.js?v=20261211"></script>
-<script src="js/px.js?v=20261211"></script>
+<script src="js/px.js?v=20261211b"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
 <script src="js/pbgs.js?v=20261211"></script>
@@ -1186,6 +1186,8 @@ function mqConnect(){
     })();
   });
 }
+/* 이 기기에서 연 방(6시간 안)이면 코드로 다시 들어와도 방장으로 이어서 엶 */
+function hostResume(c){const h=lsGet('ct-host-'+c,null);if(h&&h.room&&h.room.players&&h.room.players[0]&&Date.now()-(h.t||0)<6*3600e3){hostOpen(c,h.room.players[0].name,h);return true}return false}
 const dec=p=>{try{return JSON.parse(typeof p==='string'?p:new TextDecoder().decode(p))}catch(e){return null}};
 function mpub(topic,obj){if(!NET||!NET.mq)return;try{NET.mq.publish(NETP+NET.code+'/'+topic,JSON.stringify(obj),{qos:1})}catch(e){}}
 
@@ -1240,8 +1242,12 @@ function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
-  if(d.t==='hello'){
+  if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
     const name=String(d.name||'').trim().slice(0,8)||'손님';
+    if(!p){ // 저장된 아이디가 없는 기기(다른 브라우저·앱)로 돌아와도, 연결이 끊긴 같은 이름이 있으면 그 자리로
+      const now=Date.now(),old=NET.room.players.find(x=>!x.ai&&!x.host&&x.name===name&&(x.on===false||now-(x.seen||0)>8000));
+      if(old){const was=old.pid;old.pid=pid;if(G)G.players.forEach(P=>{if(P.pid===was)P.pid=pid});try{PX.leave(was)}catch(e){}p=old;toast(name+'님이 다시 들어왔어요')}
+    }
     if(!p){
       if(G){mpub('to/'+pid,{t:'err',m:'이미 게임이 진행 중이에요. 이번 판이 끝나면 들어올 수 있어요.',fatal:false});mpub('to/'+pid,{t:'room',room:roomPub(),ts:Date.now(),watch:true});return}
       if(NET.room.players.length>=MAXP){mpub('to/'+pid,{t:'err',m:'방이 꽉 찼어요 (최대 '+MAXP+'명).',fatal:true});return}
@@ -1294,7 +1300,7 @@ async function guestJoin(code,name){
     if(!NET)return;
     netSend({t:NET.got?'ping':'hello',name:NET.name});
     const gap=Date.now()-(NET.got||NET.joined);
-    const st=NET.got&&gap>14000?'방장 연결을 확인하는 중… (방장 화면이 켜져 있어야 해요)':!NET.got&&gap>12000?'방을 찾지 못했어요. 방 코드가 맞는지, 방장 화면이 켜져 있는지 확인해 주세요.':'';
+    const st=NET.got&&gap>14000?'방장 연결을 확인하는 중… (방장 화면이 켜져 있어야 해요)':!NET.got&&gap>12000?'방을 찾지 못했어요. 방 코드가 맞는지, 방장 화면이 켜져 있는지 확인해 주세요. 방장이 나갔다면 방장이 처음 방을 만든 기기·브라우저에서 같은 코드로 다시 들어와야 방이 다시 열려요.':'';
     if(st!==NET.status){NET.status=st;render()}
   },3500);
 }
@@ -1406,8 +1412,8 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='mkroom'){if(G){openSheet('confirm',{t:'방을 만들까요?',s:'AI와 하던 게임은 사라져요.',y:'방 만들기',f:()=>{G=null;saveG();hostOpen(code4(),CFG.name||'방장')}});return}hostOpen(code4(),CFG.name||'방장')}
   else if(a==='joinask'){const j=$('#joinbox');if(j){j.style.display='flex';$('#jcode').focus()}}
-  else if(a==='joincode'){const c=($('#jcode').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){toast('방 코드 4글자를 입력해 주세요');return}renderJoin(c)}
-  else if(a==='joingo'){const n=($('#jname').value||'').trim().slice(0,8);if(!n){toast('이름을 입력해 주세요');return}CFG.name=n;saveCfg();guestJoin(b.dataset.code,n)}
+  else if(a==='joincode'){const c=($('#jcode').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(c)){toast('방 코드 4글자를 입력해 주세요');return}if(hostResume(c))return;renderJoin(c)}
+  else if(a==='joingo'){const n=($('#jname').value||'').trim().slice(0,8);if(!n){toast('이름을 입력해 주세요');return}CFG.name=n;saveCfg();if(hostResume(b.dataset.code))return;guestJoin(b.dataset.code,n)}
   else if(a==='joinx'){try{history.replaceState(null,'',location.pathname)}catch(e){}render()}
 });
 function boot(){
@@ -1416,13 +1422,13 @@ function boot(){
     if((pb==='host'||pb==='join')&&/^[A-Z]{4}$/.test(pc)){
       const nm=(q.get('name')||'').trim().slice(0,8)||CFG.name||'손님';CFG.name=nm;saveCfg();
       try{history.replaceState(null,'',location.pathname+'#room-'+pc)}catch(e){}
-      if(pb==='host')hostOpen(pc,nm);else guestJoin(pc,nm);
+      if(hostResume(pc))return;if(pb==='host')hostOpen(pc,nm);else guestJoin(pc,nm);
       return;
     }
     const m=location.hash.match(/^#room-([A-Za-z]{4})$/);
     if(m){
       const c=m[1].toUpperCase(),h=lsGet('ct-host-'+c,null),s=lsGet('ct-sess',null);
-      if(h&&Date.now()-h.t<6*3600e3){hostOpen(c,h.room.players[0].name,h);return}
+      if(hostResume(c))return;
       if(s&&s.code===c&&s.role==='guest'&&Date.now()-s.t<6*3600e3){guestJoin(c,s.name);return}
       renderJoin(c);return;
     }
@@ -1439,7 +1445,9 @@ if(typeof PX!=='undefined')PX.init({
   name:id=>{const p=NET&&NET.room&&NET.room.players.find(q=>q.pid===id);return p?p.name:'?'},
   up:b=>mpub('in',{t:'px',pid:NET.pid,b}),
   to:(id,b)=>mpub('to/'+id,{t:'px',b}),
-  all:b=>mpub('all',{t:'px',b})
+  all:b=>mpub('all',{t:'px',b}),
+  /* 말풍선은 그 사람 칸 옆에: 게임 중이면 원판의 자리(data-pl), 대기실이면 참가자 줄(data-px) */
+  seat:id=>{if(typeof G==='undefined'||!G||!G.players)return null;const j=G.players.findIndex(p=>p.pid===id);return j<0?null:document.querySelector('[data-pl="'+j+'"]')}
 });
 
 boot();
