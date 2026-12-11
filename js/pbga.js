@@ -345,11 +345,12 @@ function run(A,ended,rec){
 var TB=false;
 function showToast(){if(TB||!Q.length||!document.body)return;css();TB=true;var a=BY[Q.shift()];
   var d=document.createElement('div');d.className='pbga-toast'+(a.hid?' hid':'');d.innerHTML='<span class="i">'+(a.hid?'🔓':'🏆')+'</span><span><b>'+(a.hid?'숨겨진 도전과제 발견! ':'')+cups(a.lv)+' '+esc(a.nm)+(a.hid?'':' 달성!')+'</b><small>'+esc(a.tx)+'</small></span>';
-  document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
+  document.body.appendChild(d);try{if(!window.PBGSnd||PBGSnd.get().vib)navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
   setTimeout(function(){d.classList.add('out')},3600);setTimeout(function(){d.remove();TB=false;showToast()},4100)}
 /* --- 도전과제 창 --- */
 var CSS='\
 .pbgs-sh.still{animation:none}\
+.pbgs-sh.hashd{padding-top:0}.pbgs-hd{position:sticky;top:0;z-index:3;margin:0 -14px 4px;padding:16px 14px 6px;background:#241d33}.pbgs-hd h2{margin:0}.pbgs-hd .pbgs-x{top:12px}\
 .pbga-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483002;width:min(92vw,380px);background:linear-gradient(135deg,#3b2f10,#22190a);border:1px solid #ffd23f;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#fff;font-family:inherit;animation:pbgain .3s ease;transition:opacity .4s,transform .4s}\
 .pbga-toast.hid{border-color:#b98cff;background:linear-gradient(135deg,#2b1f45,#170f28)}\
 .pbga-toast.out{opacity:0;transform:translate(-50%,-14px)}\
@@ -383,7 +384,7 @@ function close(){if(OV){OV.remove();OV=null}unlock()}
 document.addEventListener('keydown',function(e){if(OV&&(e.key==='Escape'||e.key==='Esc')){e.stopPropagation();e.preventDefault();close()}},true);
 function sheet(h){css();if(window.PBGS&&PBGS._css)PBGS._css();if(!OV){OV=document.createElement('div');OV.id='pbgs-ov';OV.setAttribute('role','dialog');OV.setAttribute('aria-modal','true');document.body.appendChild(OV);try{document.documentElement.classList.add('pbgs-lock')}catch(e){}
   OV.addEventListener('click',function(e){if(e.target===OV)return close();var b=e.target.closest('[data-ga]');if(b){e.stopPropagation();act(b.dataset.ga,b.dataset.v)}})}
-  var o=OV.querySelector('.pbgs-sh'),top=o&&VW.keep?o.scrollTop:0;OV.innerHTML='<div class="pbgs-sh'+(o?' still':'')+'">'+h+'</div>';if(top)OV.querySelector('.pbgs-sh').scrollTop=top;VW.keep=false}
+  var o=OV.querySelector('.pbgs-sh'),top=o&&VW.keep?o.scrollTop:0;OV.innerHTML='<div class="pbgs-sh'+(o?' still':'')+'">'+h+'</div>';/* 제목·닫기 버튼은 위에 고정, 아래만 스크롤 */var hs=OV.querySelector('.pbgs-sh');if(hs){var hh=hs.querySelector(':scope>h2');if(hh){var hd=document.createElement('div');hd.className='pbgs-hd';var hx=hs.querySelector(':scope>.pbgs-x');hs.insertBefore(hd,hs.firstChild);if(hx)hd.appendChild(hx);hd.appendChild(hh);hs.classList.add('hashd')}}if(top)OV.querySelector('.pbgs-sh').scrollTop=top;VW.keep=false}
 function gname(id){return window.PBGS&&PBGS._gname?PBGS._gname(id):id}
 function gico(id){return window.PBGS&&PBGS._gico?PBGS._gico(id):'🎲'}
 var X='<button class="pbgs-x" data-ga="close" aria-label="닫기">✕</button>';

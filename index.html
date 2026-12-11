@@ -374,8 +374,9 @@ function overall(R){
 var CSS='\
 #pbgs-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center;font-family:inherit;color:#eef4f6;-webkit-tap-highlight-color:transparent}\
 #pbgs-ov *{box-sizing:border-box}\
-.pbgs-sh{position:relative;width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#241d33;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.2);animation:pbgsup .18s ease}\
+.pbgs-sh{position:relative;width:100%;max-width:520px;max-height:92vh;max-height:92%;overflow:auto;background:#241d33;border-radius:22px 22px 0 0;padding:16px 14px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.2);animation:pbgsup .18s ease}\
 .pbgs-sh.still{animation:none}\
+.pbgs-sh.hashd{padding-top:0}.pbgs-hd{position:sticky;top:0;z-index:3;margin:0 -14px 4px;padding:16px 14px 6px;background:#241d33}.pbgs-hd h2{margin:0}.pbgs-hd .pbgs-x{top:12px}\
 @keyframes pbgsup{from{transform:translateY(30px);opacity:.5}to{transform:none;opacity:1}}\
 .pbgs-sh h2{margin:0 0 2px;font-size:17px;padding-right:36px}\
 .pbgs-sub{color:#c9bfae;font-size:12px;margin:0 0 10px;line-height:1.5}\
@@ -440,7 +441,7 @@ var OV=null,VIEW=null;
 function close(){if(OV){OV.remove();OV=null;VIEW=null}}
 function open(html,center){css();if(!OV){OV=document.createElement('div');OV.id='pbgs-ov';document.body.appendChild(OV);
   OV.addEventListener('click',function(e){if(e.target===OV){close();return}var b=e.target.closest('[data-pa]');if(b){e.stopPropagation();act(b.dataset.pa,b.dataset.v,b)}})}
-  OV.style.alignItems=center?'center':'flex-end';var o=OV.querySelector('.pbgs-sh'),top=o&&KEEP?o.scrollTop:0;OV.innerHTML='<div class="pbgs-sh'+(o?' still':'')+'">'+html+'</div>';if(top)OV.querySelector('.pbgs-sh').scrollTop=top;KEEP=false}
+  OV.style.alignItems=center?'center':'flex-end';var o=OV.querySelector('.pbgs-sh'),top=o&&KEEP?o.scrollTop:0;OV.innerHTML='<div class="pbgs-sh'+(o?' still':'')+'">'+html+'</div>';/* 제목·닫기 버튼은 위에 고정, 아래만 스크롤 */var hs=OV.querySelector('.pbgs-sh');if(hs){var hh=hs.querySelector(':scope>h2');if(hh){var hd=document.createElement('div');hd.className='pbgs-hd';var hx=hs.querySelector(':scope>.pbgs-x');hs.insertBefore(hd,hs.firstChild);if(hx)hd.appendChild(hx);hd.appendChild(hh);hs.classList.add('hashd')}}if(top)OV.querySelector('.pbgs-sh').scrollTop=top;KEEP=false}
 var KEEP=false;
 function ring(p){var d=Math.round(p*100);return '<div class="pbgs-ring" style="background:conic-gradient(#ffd23f 0 '+d+'%,rgba(255,255,255,.12) '+d+'% 100%)"><b>'+d+'%</b></div>'}
 function pill(x){if(x.kind==='rank'||(x.r&&x.kind!=='win'))return '<span class="pbgs-pill '+(x.w?'w':'')+'">'+(x.w?'🏆 ':'')+x.r+'등</span>';return '<span class="pbgs-pill '+(x.w?'w':'')+'">'+(x.w?'🏆 승리':'패배')+'</span>'}
@@ -986,11 +987,12 @@ function run(A,ended,rec){
 var TB=false;
 function showToast(){if(TB||!Q.length||!document.body)return;css();TB=true;var a=BY[Q.shift()];
   var d=document.createElement('div');d.className='pbga-toast'+(a.hid?' hid':'');d.innerHTML='<span class="i">'+(a.hid?'🔓':'🏆')+'</span><span><b>'+(a.hid?'숨겨진 도전과제 발견! ':'')+cups(a.lv)+' '+esc(a.nm)+(a.hid?'':' 달성!')+'</b><small>'+esc(a.tx)+'</small></span>';
-  document.body.appendChild(d);try{navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
+  document.body.appendChild(d);try{if(!window.PBGSnd||PBGSnd.get().vib)navigator.vibrate&&navigator.vibrate([30,40,30])}catch(e){}
   setTimeout(function(){d.classList.add('out')},3600);setTimeout(function(){d.remove();TB=false;showToast()},4100)}
 /* --- 도전과제 창 --- */
 var CSS='\
 .pbgs-sh.still{animation:none}\
+.pbgs-sh.hashd{padding-top:0}.pbgs-hd{position:sticky;top:0;z-index:3;margin:0 -14px 4px;padding:16px 14px 6px;background:#241d33}.pbgs-hd h2{margin:0}.pbgs-hd .pbgs-x{top:12px}\
 .pbga-toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483002;width:min(92vw,380px);background:linear-gradient(135deg,#3b2f10,#22190a);border:1px solid #ffd23f;border-radius:16px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.5);color:#fff;font-family:inherit;animation:pbgain .3s ease;transition:opacity .4s,transform .4s}\
 .pbga-toast.hid{border-color:#b98cff;background:linear-gradient(135deg,#2b1f45,#170f28)}\
 .pbga-toast.out{opacity:0;transform:translate(-50%,-14px)}\
@@ -1022,7 +1024,7 @@ var OV=null,VW={open:null,sub:null,msg:null};
 function close(){if(OV){OV.remove();OV=null}}
 function sheet(h){css();if(window.PBGS&&PBGS._css)PBGS._css();if(!OV){OV=document.createElement('div');OV.id='pbgs-ov';document.body.appendChild(OV);
   OV.addEventListener('click',function(e){if(e.target===OV)return close();var b=e.target.closest('[data-ga]');if(b){e.stopPropagation();act(b.dataset.ga,b.dataset.v)}})}
-  var o=OV.querySelector('.pbgs-sh'),top=o&&VW.keep?o.scrollTop:0;OV.innerHTML='<div class="pbgs-sh'+(o?' still':'')+'">'+h+'</div>';if(top)OV.querySelector('.pbgs-sh').scrollTop=top;VW.keep=false}
+  var o=OV.querySelector('.pbgs-sh'),top=o&&VW.keep?o.scrollTop:0;OV.innerHTML='<div class="pbgs-sh'+(o?' still':'')+'">'+h+'</div>';/* 제목·닫기 버튼은 위에 고정, 아래만 스크롤 */var hs=OV.querySelector('.pbgs-sh');if(hs){var hh=hs.querySelector(':scope>h2');if(hh){var hd=document.createElement('div');hd.className='pbgs-hd';var hx=hs.querySelector(':scope>.pbgs-x');hs.insertBefore(hd,hs.firstChild);if(hx)hd.appendChild(hx);hd.appendChild(hh);hs.classList.add('hashd')}}if(top)OV.querySelector('.pbgs-sh').scrollTop=top;VW.keep=false}
 function gname(id){return window.PBGS&&PBGS._gname?PBGS._gname(id):id}
 function gico(id){return window.PBGS&&PBGS._gico?PBGS._gico(id):'🎲'}
 var X='<button class="pbgs-x" data-ga="close" aria-label="닫기">✕</button>';
@@ -1118,7 +1120,7 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 </head>
 <body>
 <div class="app">
-  <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button></div>
+  <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button><button id="bVib" aria-label="진동 켜기/끄기" title="진동">📳</button></div>
   <script>/* 🏆 도전과제 버튼을 페이지가 다 받아질 때까지 기다리지 않고 바로 붙임 */try{window.PBGA&&PBGA.lobby()}catch(e){}</script>
   <header>
     <div class="dice">🎲</div>
@@ -1410,11 +1412,11 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 <script>
 /* 소리: 외부 파일 없이 브라우저에서 직접 합성 (밝은 마림바·오르골풍 대기실 음악) */
 (function(){
-  var KEY='pbg-hub-snd',S={bgm:true,sfx:true},ctx=null,master=null,bgmG=null,timer=null,pos=0,next=0;
+  var KEY='pbg-hub-snd',S={bgm:true,sfx:true,vib:true},ctx=null,master=null,bgmG=null,timer=null,pos=0,next=0;
   try{var p=JSON.parse(localStorage.getItem(KEY)||'{}');if(p.bgm===false)S.bgm=false;if(p.sfx===false)S.sfx=false}catch(e){}
   // 게임과 같이 쓰는 소리 설정(js/pbg-sound.js): 게임에서 음소거하면 로비도 음소거
-  if(window.PBGSnd){var g=PBGSnd.get(S);S.bgm=g.bgm;S.sfx=g.sfx}
-  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.PBGSnd&&PBGSnd.set({bgm:S.bgm,sfx:S.sfx})}catch(e){}}
+  if(window.PBGSnd){var g=PBGSnd.get(S);S.bgm=g.bgm;S.sfx=g.sfx;S.vib=g.vib}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}try{window.PBGSnd&&PBGSnd.set({bgm:S.bgm,sfx:S.sfx,vib:S.vib})}catch(e){}}
   function ac(){
     if(ctx)return ctx;var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
     try{ctx=new A();master=ctx.createGain();master.gain.value=.7;master.connect(ctx.destination);
@@ -1470,7 +1472,7 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
   }
   function paint(){
     var b=document.getElementById('bBgm'),f=document.getElementById('bSfx');
-    b.classList.toggle('off',!S.bgm);f.classList.toggle('off',!S.sfx);f.textContent=S.sfx?'🔊':'🔇';
+    b.classList.toggle('off',!S.bgm);f.classList.toggle('off',!S.sfx);f.textContent=S.sfx?'🔊':'🔇';var v=document.getElementById('bVib');if(v)v.classList.toggle('off',!S.vib);
     var h=document.getElementById('sndHint');if(h&&!S.bgm)h.style.opacity=0;
   }
   document.addEventListener('DOMContentLoaded',function(){
@@ -1479,10 +1481,11 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
     document.addEventListener('keydown',unlock);
     document.getElementById('bBgm').addEventListener('click',function(){S.bgm=!S.bgm;save();paint();if(S.bgm){unlock();sfx('on')}else{stopBGM();sfx('off')}});
     document.getElementById('bSfx').addEventListener('click',function(){S.sfx=!S.sfx;S.bgm=S.sfx;save();paint();unlock();if(S.sfx)sfx('on');else stopBGM()}); // 소리 버튼 하나로 배경음악·효과음 함께
+    document.getElementById('bVib').addEventListener('click',function(){S.vib=!S.vib;save();paint();if(S.vib)try{navigator.vibrate&&navigator.vibrate(60)}catch(e){}}); // 게임 로비의 📳 버튼과 같음
     var d=document.querySelector('.dice');
     if(d)d.addEventListener('click',function(){unlock();d.classList.remove('spin');void d.offsetWidth;d.classList.add('spin');setTimeout(function(){sfx('dice')},30)});
     window.HubSound={sfx:sfx,unlock:unlock,stopBGM:stopBGM,on:function(){return S.sfx}};
-    if(window.PBGSnd)PBGSnd.on(function(v){if(v.bgm===S.bgm&&v.sfx===S.sfx)return;S.bgm=v.bgm;S.sfx=v.sfx;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paint();if(!S.bgm)stopBGM();else startBGM()});
+    if(window.PBGSnd)PBGSnd.on(function(v){if(v.bgm===S.bgm&&v.sfx===S.sfx&&v.vib===S.vib)return;S.bgm=v.bgm;S.sfx=v.sfx;S.vib=v.vib;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}paint();if(!S.bgm)stopBGM();else startBGM()});
   });
   document.addEventListener('visibilitychange',function(){if(document.hidden)stopBGM();else startBGM()});
   window.addEventListener('pageshow',function(){if(ctx&&ctx.state==='running')startBGM()});
