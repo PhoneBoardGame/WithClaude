@@ -363,15 +363,11 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 </style>
 <!--PX-BEGIN-->
 <style>
-/* ===== PX: 채팅·음성 채팅 (모든 게임 공통) ===== */
+/* ===== PX: 채팅 (모든 게임 공통) ===== */
 .px-dock{position:fixed;right:6px;top:50%;transform:translateY(-50%);display:none;flex-direction:column;gap:8px;z-index:900}
 .px-dock.on{display:flex}
 .px-dock.drag .px-b{transform:scale(1.12);box-shadow:0 6px 18px rgba(0,0,0,.5)}
 .px-b{width:42px;height:42px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(20,20,28,.62);color:#fff;font-size:19px;line-height:1;padding:0;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.px-mic.none{opacity:.75}
-.px-mic.latched{background:#d63b3b;border-color:#ffb3b3}
-.px-mic.live{background:#e53935;border-color:#fff;animation:pxpulse 1s infinite}
-@keyframes pxpulse{0%{box-shadow:0 0 0 0 rgba(229,57,53,.6)}100%{box-shadow:0 0 0 12px rgba(229,57,53,0)}}
 .px-bar{position:fixed;left:8px;right:8px;display:none;align-items:center;gap:6px;padding:6px;border-radius:16px;background:rgba(18,18,26,.94);border:1px solid rgba(255,255,255,.25);box-shadow:0 6px 24px rgba(0,0,0,.5);z-index:950;max-width:520px;margin:0 auto}
 .px-bar.on{display:flex}
 .px-bar.pre{opacity:0;pointer-events:none}
@@ -390,11 +386,6 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 .px-stack .px-bub::after{display:none}
 .px-bub i{font-style:normal;font-size:11px;font-weight:800;color:#c2410c;margin-right:5px}
 @keyframes pxin{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
-.px-pill{position:fixed;right:54px;top:50%;transform:translateY(-50%);z-index:910;display:none;padding:5px 10px;border-radius:99px;background:rgba(229,57,53,.9);color:#fff;font-size:12px;font-weight:800;max-width:50vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-.px-pill.on{display:block}
-.px-tip{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:960;display:none;padding:9px 14px;border-radius:12px;background:rgba(0,0,0,.85);color:#fff;font-size:13px;font-weight:700;max-width:86vw;text-align:center}
-.px-tip.on{display:block}
-.px-aud{display:none}
 
 /* ===== PXM: 게임 내 메뉴 ===== */
 .pxm-back{position:fixed;inset:0;z-index:980;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;animation:pxfade .15s}
@@ -429,7 +420,7 @@ body{background:#1c0a10 radial-gradient(130% 70% at 50% 0%,#521f2f 0%,#2a1018 55
 @keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
 <script src="js/pbg-core.js?v=20261211"></script>
-<script src="js/px.js?v=20261211d"></script>
+<script src="js/px.js?v=20261211e"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
 <script src="js/pbgs.js?v=20261211"></script>
@@ -1438,7 +1429,7 @@ function boot(){
 
 /* 전적·결산 연결 (공통 모듈 PBGS, js/pbgs.js) */
 if(window.PBGS&&PBGS.T)PBGS.reg('loveletter_ver2',PBGS.T({result:function(){return {ranks:G.result.rank.slice()}},detail:function(i){return '토큰 '+G.players[i].tokens+'개'}}));
-/* 채팅·음성 채팅 연결 (공통 모듈 PX, js/px.js) */
+/* 채팅 연결 (공통 모듈 PX, js/px.js) */
 if(typeof PX!=='undefined')PX.init({
   active:()=>!!(NET&&NET.mq&&NET.code&&(NET.role==='host'||NET.room)),
   me:()=>NET.pid,isHost:()=>NET.role==='host',

@@ -1,7 +1,7 @@
 /* PhoneBoardGame 공통 모듈: px.js
-   채팅·음성 채팅(PX)과 게임 내 메뉴(PXM). 게임은 PX.init(어댑터), PXM.open(옵션)으로 연결. CSS는 아직 HTML의 PX-BEGIN 안 style에 있음.
+   채팅(PX)과 게임 내 메뉴(PXM). 게임은 PX.init(어댑터), PXM.open(옵션)으로 연결. CSS는 아직 HTML의 PX-BEGIN 안 style에 있음.
    여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
-/* ===== PX: 채팅·음성 채팅 (모든 게임 공통, 각자 휴대폰 모드에서만) =====
+/* ===== PX: 문자 채팅 (모든 게임 공통, 각자 휴대폰 모드에서만). 음성 채팅은 2026-12-11에 뺌 =====
    게임마다 PX.init(어댑터)로 연결한다.
    어댑터: active()  지금 여러 휴대폰으로 하는 중인가
            me()      내 아이디, isHost() 방장인가, name(id) 이름
@@ -13,11 +13,9 @@
    채팅 내역(📜)은 이번 방에서 오간 채팅을 보여 준다(새로고침해도 이 탭에서는 남음, 방을 나가면 지움). */
 const PX=(()=>{
   const MAX=30;
-  const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]};
   let A=null,was=false,built=false;
-  const S={stream:null,latched:false,talking:false,pcs:{},pend:{},auds:{},talkers:{},last:0,bubs:{},dragged:0};
-  const M={pressed:false,down:0,wasOn:false}; // 마이크 버튼 누름 상태
-  let dock,chatB,micB,histB,bar,inp,cnt,pill,stack,tip,hov=null;
+  const S={last:0,bubs:{},dragged:0};
+  let dock,chatB,histB,bar,inp,cnt,stack,hov=null;
   const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ok=()=>{try{return !!(A&&A.active())}catch(e){return false}};
@@ -27,13 +25,12 @@ const PX=(()=>{
     if(built)return;built=true;
     dock=h('div','px-dock');
     chatB=h('button','px-b','💬');chatB.setAttribute('aria-label','채팅');
-    micB=h('button','px-b px-mic','🎤');micB.setAttribute('aria-label','음성 채팅');
     histB=h('button','px-b px-hb','📜<span class="px-dot"></span>');histB.setAttribute('aria-label','채팅 내역');
-    dock.append(chatB,histB,micB);css2();loadLog();
-    pill=h('div','px-pill');stack=h('div','px-stack');tip=h('div','px-tip');
+    dock.append(chatB,histB);css2();loadLog();
+    stack=h('div','px-stack');
     bar=h('div','px-bar',`<input class="px-in" maxlength="${MAX}" enterkeyhint="send" autocomplete="off" placeholder="메시지 (최대 ${MAX}자)"><span class="px-cnt">0/${MAX}</span><button class="px-send" aria-label="보내기">➤</button><button class="px-x" aria-label="닫기">✕</button>`);
     inp=bar.querySelector('.px-in');cnt=bar.querySelector('.px-cnt');
-    document.body.append(dock,pill,stack,tip,bar);
+    document.body.append(dock,stack,bar);
     chatB.onclick=()=>{if(Date.now()-S.dragged<400)return;openBar()};
     histB.onclick=()=>{if(Date.now()-S.dragged<400)return;openHist()};
     dragEvents();
@@ -44,11 +41,8 @@ const PX=(()=>{
     bar.querySelectorAll('button').forEach(b=>b.addEventListener('pointerdown',e=>e.preventDefault()));
     bar.querySelector('.px-send').onclick=()=>{sendChat();inp.focus()};
     bar.querySelector('.px-x').onclick=()=>{inp.blur();closeBar()};
-    micEvents();
     if(window.visualViewport){visualViewport.addEventListener('resize',place);visualViewport.addEventListener('scroll',place)}
     addEventListener('resize',place);
-    // 소리 재생이 막혔으면 아무 데나 눌렀을 때 다시 재생
-    document.addEventListener('pointerdown',()=>{for(const k in S.auds){const a=S.auds[k];if(a.paused)a.play().catch(()=>{})}},true);
   }
 
   /* ---------- 버튼 묶음 끌어서 옮기기 (자리는 게임마다 기억) ---------- */
@@ -58,12 +52,6 @@ const PX=(()=>{
     l=Math.max(2,Math.min(innerWidth-w-2,l));t=Math.max(46,Math.min(innerHeight-hh-4,t));
     dock.style.left=l+'px';dock.style.top=t+'px';dock.style.right='auto';dock.style.transform='none';
     if(save)try{localStorage.setItem(PKEY,JSON.stringify({x:l/innerWidth,y:t/innerHeight}))}catch(e){}
-    pillPos();
-  }
-  function pillPos(){
-    if(!dock.classList.contains('on'))return;
-    const r=dock.getBoundingClientRect();pill.style.transform='none';pill.style.top=(r.top+r.height/2-12)+'px';
-    if(r.left>innerWidth/2){pill.style.right=(innerWidth-r.left+6)+'px';pill.style.left='auto'}else{pill.style.left=(r.right+6)+'px';pill.style.right='auto'}
   }
   function loadPos(){try{const v=JSON.parse(localStorage.getItem(PKEY)||'null');if(v)setPos(v.x*innerWidth,v.y*innerHeight)}catch(e){}}
   function dragEvents(){
@@ -71,8 +59,7 @@ const PX=(()=>{
     dock.addEventListener('pointerdown',e=>{const r=dock.getBoundingClientRect();d={x:e.clientX,y:e.clientY,l:r.left,t:r.top,on:false};try{e.target.closest('button').setPointerCapture(e.pointerId)}catch(_){}},true);
     dock.addEventListener('pointermove',e=>{
       if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;
-      if(!d.on&&Math.hypot(dx,dy)>10){d.on=true;dock.classList.add('drag');
-        if(M.pressed){M.cancel=true;if(!M.wasOn&&S.talking)talk(false)}} // 마이크를 끌면 말하기 취소
+      if(!d.on&&Math.hypot(dx,dy)>10){d.on=true;dock.classList.add('drag')}
       if(d.on)setPos(d.l+dx,d.t+dy);
     },true);
     const end=()=>{if(d&&d.on){S.dragged=Date.now();setPos(parseFloat(dock.style.left),parseFloat(dock.style.top),true);dock.classList.remove('drag')}d=null};
@@ -211,6 +198,7 @@ const PX=(()=>{
   function send(b){if(!ok())return;if(A.isHost())route(A.me(),b);else A.up(b)}
   function route(from,b){ // 방장만
     if(!b||typeof b!=='object')return;
+    if(b.k!=='chat')return; // 문자 채팅만 (예전 화면이 보내는 음성 신호는 버림)
     b.from=from;
     if(b.k==='chat'){b.x=String(b.x||'').replace(/\s+/g,' ').trim().slice(0,MAX);if(!b.x)return}
     if(b.to!=null){if(b.to===A.me())recv(b);else A.to(b.to,b);return}
@@ -219,104 +207,18 @@ const PX=(()=>{
   function recv(b){
     if(!b||!built)return;
     if(b.k==='chat'){bubble(b.from,esc(b.x),3200+b.x.length*120);logChat(b.from,b.x);return}
-    if(b.k==='vc')vc(b);
   }
 
-  /* ---------- 음성 채팅 ---------- */
-  const say=x=>{tip.textContent=x;tip.classList.add('on');clearTimeout(tip._t);tip._t=setTimeout(()=>tip.classList.remove('on'),2600)};
-  function micEvents(){
-    micB.addEventListener('contextmenu',e=>e.preventDefault());
-    micB.addEventListener('pointerdown',async e=>{
-      e.preventDefault();if(!ok())return;
-      M.pressed=true;M.down=Date.now();M.wasOn=S.latched;M.cancel=false;
-      try{micB.setPointerCapture(e.pointerId)}catch(_){}
-      if(!S.stream){const g=await getMic();if(!g){M.pressed=false;return}
-        if(!M.pressed){if(!M.cancel){S.latched=true;talk(true);say('🎤 마이크 켜짐 · 다시 누르면 꺼져요')}return}} // 권한 묻는 사이 손을 뗐으면 '켜기'로
-      if(!M.wasOn&&M.pressed&&!M.cancel)talk(true);
-    });
-    const up=()=>{
-      if(!M.pressed)return;M.pressed=false;const held=Date.now()-M.down;
-      if(!S.stream||M.cancel)return;
-      if(!M.wasOn){if(held<350){S.latched=true;say('🎤 마이크 켜짐 · 다시 누르면 꺼져요')}else talk(false)}
-      else{S.latched=false;talk(false);say('마이크 꺼짐')}
-      paint();
-    };
-    micB.addEventListener('pointerup',up);micB.addEventListener('pointercancel',up);
-  }
-  async function getMic(){
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.RTCPeerConnection){say('이 브라우저는 음성 채팅을 지원하지 않아요');return false}
-    try{S.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}
-    catch(e){say('마이크를 쓸 수 없어요. 브라우저에서 마이크 권한을 허용해 주세요');return false}
-    S.stream.getAudioTracks().forEach(t=>t.enabled=false);
-    say('짧게 누르면 켜기·끄기, 길게 누르면 누르는 동안만 말해요');
-    send({k:'vc',t:'hi'}); // 나 이제 말할 수 있어요 → 다들 연결 요청
-    return true;
-  }
-  function talk(on){
-    if(!S.stream)return;S.talking=on;
-    S.stream.getAudioTracks().forEach(t=>t.enabled=on);
-    send({k:'vc',t:'talk',on});paint();
-  }
-  function paint(){
-    micB.classList.toggle('live',S.talking);micB.classList.toggle('latched',S.latched);
-    micB.textContent=S.talking?'🎙️':'🎤';
-    micB.classList.toggle('none',!S.stream);
-    const ts=Object.keys(S.talkers).filter(k=>S.talkers[k]&&k!==String(A&&A.me()));
-    pill.innerHTML=ts.length?'🔊 '+ts.map(k=>esc(nm(k))).join(', '):'';
-    pill.classList.toggle('on',ts.length>0);
-  }
-  function pcClose(key){const p=S.pcs[key];if(p){try{p.close()}catch(e){}delete S.pcs[key]}delete S.pend[key];
-    if(key[0]==='i'){const a=S.auds[key.slice(1)];if(a){a.srcObject=null;a.remove();delete S.auds[key.slice(1)]}}}
-  function newPc(key,peer,dir){
-    pcClose(key);
-    const pc=new RTCPeerConnection(ICE);S.pcs[key]=pc;S.pend[key]=[];
-    pc.onicecandidate=e=>{if(e.candidate)send({k:'vc',t:'ice',to:peer,d:dir,c:e.candidate})};
-    pc.onconnectionstatechange=()=>{if(pc.connectionState==='failed'&&key[0]==='i'&&S.pcs[key]===pc)say('🔇 '+nm(peer)+'님과 음성 연결이 안 됐어요. 두 기기를 같은 와이파이에 연결해 보세요');
-      if(['failed','closed'].includes(pc.connectionState)&&S.pcs[key]===pc)pcClose(key)};
-    return pc;
-  }
-  async function flush(key){const pc=S.pcs[key],q=S.pend[key]||[];S.pend[key]=[];for(const c of q){try{await pc.addIceCandidate(c)}catch(e){}}}
-  async function vc(b){
-    const me=A.me(),f=b.from;if(f===me&&b.t!=='talk')return;
-    try{
-      if(b.t==='talk'){S.talkers[f]=!!b.on;paint();if(b.on&&f!==me)bubble(f,'🔊 말하는 중',60000,'v'+f);else{const o=S.bubs['v'+f];if(o){o.el.remove();clearTimeout(o.t);delete S.bubs['v'+f]}}return}
-      if(b.t==='who'){if(S.stream)send({k:'vc',t:'hi',to:f});return}
-      if(b.t==='hi'){if(window.RTCPeerConnection)send({k:'vc',t:'req',to:f});return}
-      if(b.t==='req'){ // 내가 말하는 쪽: 연결 만들기
-        if(!S.stream)return;
-        const pc=newPc('o'+f,f,'o');
-        S.stream.getAudioTracks().forEach(t=>pc.addTrack(t,S.stream));
-        const off=await pc.createOffer();await pc.setLocalDescription(off);
-        send({k:'vc',t:'offer',to:f,sdp:pc.localDescription});return}
-      if(b.t==='offer'){ // 듣는 쪽
-        const pc=newPc('i'+f,f,'a');
-        pc.ontrack=e=>{let a=S.auds[f];if(!a){a=h('audio','px-aud');a.autoplay=true;a.setAttribute('playsinline','');document.body.append(a);S.auds[f]=a}
-          a.srcObject=e.streams[0]||new MediaStream([e.track]);a.play().catch(()=>say('🔈 화면을 한 번 누르면 상대 목소리가 들려요'))};
-        await pc.setRemoteDescription(b.sdp);await flush('i'+f);
-        const ans=await pc.createAnswer();await pc.setLocalDescription(ans);
-        send({k:'vc',t:'ans',to:f,sdp:pc.localDescription});return}
-      if(b.t==='ans'){const pc=S.pcs['o'+f];if(pc){await pc.setRemoteDescription(b.sdp);await flush('o'+f)}return}
-      if(b.t==='ice'){const key=(b.d==='o'?'i':'o')+f,pc=S.pcs[key];
-        if(pc&&pc.remoteDescription)await pc.addIceCandidate(b.c);else(S.pend[key]=S.pend[key]||[]).push(b.c);return}
-    }catch(e){}
-  }
-  function stopVoice(){
-    for(const k in S.pcs)pcClose(k);
-    if(S.stream){S.stream.getTracks().forEach(t=>t.stop());S.stream=null}
-    S.latched=false;S.talking=false;S.talkers={};if(built)paint();
-  }
-
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&S.stream&&(S.talking||S.latched)){S.latched=false;talk(false)}});
   function tick(){
     const on=ok();
-    if(on&&!was){build();dock.classList.add('on');loadPos();pillPos();paint();send({k:'vc',t:'who'})}
-    if(!on&&was&&built){dock.classList.remove('on');closeBar();closeHist();stopVoice();stack.innerHTML='';clearLog()}
+    if(on&&!was){build();dock.classList.add('on');loadPos()}
+    if(!on&&was&&built){dock.classList.remove('on');closeBar();closeHist();stack.innerHTML='';clearLog()}
     was=on;
   }
   return {
     init(ad){A=ad;if(!PX._iv)PX._iv=setInterval(tick,700)},
     route,recv,
-    leave(id){pcClose('o'+id);pcClose('i'+id);delete S.talkers[id];if(built)paint()},
+    leave(id){}, // 예전 음성 연결 정리용, 이제 할 일 없음 (게임 쪽 호출은 그대로 둬도 됨)
     MAX
   };
 })();
