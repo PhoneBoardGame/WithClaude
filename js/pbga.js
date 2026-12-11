@@ -394,7 +394,7 @@ function itemH(a,done){var d=done[a.id];
   return '<div class="pbga-a '+(d?'done':'off')+'"><span class="pa-lv">'+cups(a.lv)+'</span><span class="pa-tx"><span class="pa-nm">'+esc(a.nm)+(d&&NEWV[a.id]?'<span class="pa-new">NEW</span>':'')+'</span><span class="pa-ds">'+esc(d?a.tx:a.cd)+'</span>'+(d?'<span class="pa-cd">'+esc(a.cd)+'</span>':'')+'</span><span class="pa-st">'+(d?dstr(d)+'<br>달성':'')+'</span></div>'}
 function sortM(){try{return localStorage.getItem('pbga-sort')||'ko'}catch(e){return 'ko'}}
 function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return done[a.id]}).length;
-  var h=X+'<h2>🏆 도전과제</h2><p class="pbgs-sub">AI와 연습한 판은 AI가 모두 어려움일 때만 인정됩니다</p>'+
+  var h=X+'<h2>🏆 도전과제</h2><p class="pbgs-sub">AI와 연습한 판은 AI 난이도가 상일 때만 인정됩니다</p>'+
    '<div class="pbga-warn">⚠️ <b>도전과제는 이 브라우저에만 저장됩니다.</b> 카톡에서 열면 카톡 안의 브라우저에, 크롬에서 열면 크롬에 따로 저장됩니다. 사이트 데이터를 지우거나 시크릿 모드로 하면 사라질 수 있고, 아이폰은 사이트를 오래(7일 이상) 열지 않으면 지워질 수 있습니다.</div>'+
    '<div class="pbgs-acts"><button class="pbgs-btn" data-ga="exp">📤 다른 브라우저로 옮기기</button><button class="pbgs-btn" data-ga="imp">📥 가져오기</button></div>'+
    '<div class="pbga-prog"><b>달성 '+got+' / '+tot+'</b><div class="pbga-bar"><i style="width:'+Math.round(got/tot*100)+'%"></i></div></div>';
@@ -408,7 +408,7 @@ function main(){var done=ld(),tot=ACH.length,got=ACH.filter(function(a){return d
     if(op){h+='<div class="pbga-l">'+s.map(function(a){return itemH(a,done)}).join('')+'</div>'}});
   return h+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn pri" data-ga="close">닫기</button></div>'}
 function gameH(g){var done=ld(),s=ACH.filter(function(a){return a.g===g}),n=s.filter(function(a){return done[a.id]}).length,coop=s.some(function(a){return a.coop});
-  var h=X+'<h2>🏆 '+esc(gname(g))+' 도전과제'+(coop?' <small style="font-size:12px;color:#c9bfae">(협동 · AI 제외)</small>':'')+'</h2><p class="pbgs-sub">AI와 연습한 판은 AI가 모두 어려움일 때만 인정됩니다</p>'+
+  var h=X+'<h2>🏆 '+esc(gname(g))+' 도전과제'+(coop?' <small style="font-size:12px;color:#c9bfae">(협동 · AI 제외)</small>':'')+'</h2><p class="pbgs-sub">AI와 연습한 판은 AI 난이도가 상일 때만 인정됩니다</p>'+
    '<div class="pbga-prog"><b>달성 '+n+' / '+s.length+'</b><div class="pbga-bar"><i style="width:'+Math.round(n/Math.max(1,s.length)*100)+'%"></i></div></div><div class="pbga-l" style="border-radius:12px">'+s.map(function(a){return itemH(a,done)}).join('')+'</div>'+
    '<p class="pbgs-note">전체 도전과제와 다른 브라우저로 옮기기는 게임 목록(로비)의 🏆에서 볼 수 있습니다</p>';
   return h+'<div class="pbgs-acts" style="grid-template-columns:1fr"><button class="pbgs-btn pri" data-ga="close">닫기</button></div>'}

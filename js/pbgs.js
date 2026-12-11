@@ -11,7 +11,7 @@
 (function(){
 'use strict';
 var EXPIRE=6*3600e3, KS='pbgs:s:', KR='pbgs:r:', KSEEN='pbgs:seen';
-var LVN=['쉬움','중간','어려움'];
+var LVN=['하','중','상']; // AI 난이도 (게임 화면에서는 게임마다 이름이 다르고, 기록에는 하·중·상으로 남김)
 var GN={loveletter_ver2:['러브레터 ver2','💌'],kraken_ver2:['노터치 크라켄 ver2','🐙'],celestia_ver2:['셀레스티아 ver2','🎈'],darkhorse_ver2:['다크호스 ver2','🐎'],hanamikoji:['하나미코지','🌸'],century:['센추리','🐫'],thecrew:['더 크루','🚀'],wonders:['세븐 원더스','🏛️'],yacht:['요트 다이스','🎲'],azul:['아줄','🟦'],kingdomino:['킹도미노','👑'],carcassonne:['카르카손','🏰'],kraken:['노 터치 크라켄','🐙'],loveletter:['러브레터','💌'],celestia:['셀레스티아','🎈'],darkhorse:['다크호스','🐎'],davinci:['다빈치 코드','🔢'],ciao:['챠오챠오','🐊'],skullking:['스컬킹','💀'],coyote:['코요테','🐺'],coup:['쿠','⚜️'],lasvegas:['라스베가스','🎰'],flip7:['플립 7','🃏'],mahe:['마헤','🐢'],hanabi:['하나비','🎆'],nothanks:['노 땡스!','🙅'],sixnimmt:['젝스님트','🐮'],liars:['라이어스 다이스','🎲'],incan:['잉카의 황금','💎'],sushi:['스시 고!','🍣'],mind:['더 마인드','🧠'],citadels:['시타델','🏰'],avalon:['레지스탕스 아발론','🛡'],bang:['뱅!','🤠'],codenames:['코드네임','🕵️'],splendor:['스플렌더','💠'],roach:['바퀴벌레 포커','🪳'],rummikub:['루미큐브','🀄'],werewolf:['한밤의 늑대인간','🌕'],saboteur:['사보타지','⛏️'],skull:['스컬','💀'],scout:['스카우트','🃏'],lostcities:['로스트 시티','🗺️'],blokus:['블로커스','🧩'],spyfall:['스파이폴','🗺️']};
 function gname(id){return (GN[id]||[id])[0]}
 function gico(id){return (GN[id]||['','🎲'])[1]}
