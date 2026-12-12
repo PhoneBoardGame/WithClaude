@@ -319,7 +319,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=6804a11e"></script>
+<script src="js/pbg-net.js?v=ba21b56c"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -875,7 +875,7 @@ function fxFrom(prev){
     else if(e.k==='puthid'||e.k==='putup'||e.k==='jplace')sfx('place');
     else if(e.k==='reveal')sfx('flip');
     else if(e.k==='out')setTimeout(()=>sfx('out'),350);
-    else if(e.k==='win')setTimeout(()=>{sfx('win');openSheet('end')},900);
+    else if(e.k==='win')setTimeout(()=>{if(!G||G.winner==null)return;sfx('win');openSheet('end')},900);
     else if((e.k==='turn'||e.k==='start')&&e.p===ME)setTimeout(()=>{sfx('turn');vib(40)},250);
   });
 }
@@ -1061,7 +1061,7 @@ async function hostOpen(code,name,resume){
       if(!G&&!on&&now-(p.seen||0)>25000){ch=true;return false} // 대기실에서 오래 없으면 빼기
       return true});
     if(ch){render();netSave()}
-    netBroadcast();
+    netBroadcast(1);
   },4000);
   render();netBroadcast();
   if(G){setDeadline();schedule()}
@@ -1086,6 +1086,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
+  if(d.t==='ping'){if(d.ts)mpub('to/'+pid,{t:'pong',ts:d.ts});if(d.rtt>0&&d.rtt<60000&&p.rtt!==d.rtt){p.rtt=d.rtt;if(!G)render()}return} // 응답 시간 재기
   if(d.t==='act'&&G){const seat=seatOf(pid);if(seat<0)return;doAct(seat,d.a,d.x)}
 }
 function netStart(opts){
@@ -1126,7 +1127,7 @@ async function guestJoin(code,name){
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     if(!NET)return;
-    netSend({t:NET.got?'ping':'hello',name:NET.name});
+    netSend({t:NET.got?'ping':'hello',name:NET.name,ts:Date.now(),rtt:NET.rtt||0});
     const gap=Date.now()-(NET.got||NET.joined);
     const st=NET.got&&gap>14000?'방장 연결을 확인하는 중… (방장 화면이 켜져 있어야 해요)':!NET.got&&gap>12000?'방을 찾지 못했어요. 방 코드가 맞는지, 방장 화면이 켜져 있는지 확인해 주세요. 방장이 나갔다면 방장이 처음 방을 만든 기기·브라우저에서 같은 코드로 다시 들어와야 방이 다시 열려요.':'';
     if(st!==NET.status){NET.status=st;render()}
@@ -1141,11 +1142,13 @@ function guestOnMsg(d){
   if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{location.href='index.html'},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
   if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
+  if(d.t==='pong'){if(d.ts)NET.rtt=Date.now()-d.ts;NET.got=Date.now();return}
+  if(d.t==='beat'){NET.got=Date.now();if(NET.status){NET.status='';render()}return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;UI={sel:null,pick:null,sheet:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt;if(d.v.nrdy&&d.v.nrdy.at)d.v.nrdy.at+=off; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const prev=G&&G.dealAt===d.v.dealAt?G.seq:null,first=!G||G.dealAt!==d.v.dealAt;
     if(first){UI={sel:null,pick:null,sheet:null};closeSheet()}
     G=d.v;ME=d.seat;UI.wait=0;
@@ -1172,7 +1175,7 @@ function renderRoom(){
   }else{
     const ps=R.players,o=R.opts;
     const rows=ps.map((p,i)=>{
-      const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':'';
+      const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':host&&p.rtt?'📶 '+(p.rtt/1000).toFixed(1)+'초':'';
       const nameEl=host&&p.ai?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
       const x=host&&!p.host?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
       return `<div class="prow" data-px="${esc(p.pid||'')}"><span class="av">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}<span class="tag">${tag}</span>${x}</div>`}).join('');

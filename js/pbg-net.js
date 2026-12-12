@@ -41,13 +41,17 @@ window.dec=p=>{try{return JSON.parse(typeof p==='string'?p:new TextDecoder().dec
 window.mpub=function mpub(topic,obj){if(!NET||!NET.mq)return;try{NET.mq.publish(NETP+NET.code+'/'+topic,JSON.stringify(obj),{qos:1})}catch(e){}};
 window.roomPub=()=>({code:NET.code,players:NET.room.players.map(p=>({pid:p.pid,name:p.name,ai:!!p.ai,lv:p.lv,host:!!p.host,on:p.ai||p.host?true:p.on!==false})),opts:NET.room.opts,phase:G?'game':'room'});
 window.seatOf=function seatOf(pid){return G?G.players.findIndex(p=>p.pid===pid):-1};
-window.netBroadcast=function netBroadcast(){
+/* beat=4초마다 확인용으로 부를 때: 참가자에게 보낸 판이 그대로면 작은 신호만 보냄(12초마다 한 번은 전체). 보내는 양을 줄여 중계 서버가 밀리지 않게 */
+window.netBroadcast=function netBroadcast(beat){
   if(!NET||NET.role!=='host')return;
-  const ts=Date.now(),room=roomPub();
+  const ts=Date.now(),room=roomPub();NET.lastK=NET.lastK||{};NET.beatN=(NET.beatN||0)+1;
+  const full=!beat||NET.beatN%3===0;
   NET.room.players.forEach(p=>{if(p.ai||p.host)return;
     const seat=seatOf(p.pid);
-    if(G&&seat>=0)mpub('to/'+p.pid,{t:'state',v:viewFor(seat),seat,room,ts});
-    else mpub('to/'+p.pid,{t:'room',room,ts,watch:!!G});
+    const m=G&&seat>=0?{t:'state',v:viewFor(seat),seat,room}:{t:'room',room,watch:!!G};
+    const k=JSON.stringify(m);
+    if(!full&&NET.lastK[p.pid]===k){mpub('to/'+p.pid,{t:'beat',ts});return}
+    NET.lastK[p.pid]=k;m.ts=ts;mpub('to/'+p.pid,m);
   });
 };
 window.netErr=function netErr(seat,msg){const P=G&&G.players[seat];if(P&&P.pid)mpub('to/'+P.pid,{t:'err',m:msg})};

@@ -317,7 +317,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=6804a11e"></script>
+<script src="js/pbg-net.js?v=ba21b56c"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -623,14 +623,21 @@ function installNext(phs){
     if(!isN||!G||!phs.includes(G.phase))return _act.apply(this,arguments);
     const k=nrKey(G);if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};
     if(!G.nrdy.v.includes(p))G.nrdy.v.push(p);
+    {const H=nrHum(G),left=H.filter(i=>!G.nrdy.v.includes(i));if(H.length>=2&&left.length===1&&!G.nrdy.at){G.nrdy.at=Date.now()+5000;G.nrdy.a=a}} // 1명 빼고 모두 누르면 5초 뒤 자동으로 넘어감
     if(nrHum(G).every(i=>G.nrdy.v.includes(i))){G.nrdy=null;return _act.apply(this,arguments)}
     if(G.seq!=null&&typeof G.seq==='number')G.seq++;
     return true};
   if(typeof tick==='function'){const _t=tick;tick=function(G){if(G&&phs.includes(G.phase))return false;return _t.apply(this,arguments)}}
+  let nxFired='';
+  setInterval(()=>{try{if(typeof G==='undefined'||!G||!phs.includes(G.phase)||!G.nrdy||G.nrdy.k!==nrKey(G)||!G.nrdy.at)return;
+    if(!(typeof NET!=='undefined'&&NET&&NET.role==='host')||Date.now()<G.nrdy.at)return;
+    const key=G.nrdy.k+':'+G.nrdy.at;if(nxFired===key)return;nxFired=key;
+    const left=nrHum(G).filter(i=>!G.nrdy.v.includes(i));if(left.length)doAct(left[0],G.nrdy.a||{t:'next'})}catch(e){}},300);
 }
 function nxInfo(){if(typeof G==='undefined'||!G||!G.players)return {n:0,t:1,me:false};const hum=nrHum(G),v=G.nrdy&&G.nrdy.k===nrKey(G)?G.nrdy.v:[];
   return {n:hum.filter(i=>v.includes(i)).length,t:hum.length,me:typeof ME!=='undefined'&&v.includes(ME)}}
-function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
+function nxLabel(base){const x=nxInfo();if(x.t<=1)return base;const at=G&&G.nrdy&&G.nrdy.k===nrKey(G)&&G.nrdy.at,s=at?Math.max(0,Math.ceil((at-Date.now())/1000)):0;
+  if(at)return x.me?`⏳ ${s}초 뒤 넘어가요 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${s}초</small>`;return x.me?`⏳ 기다리는 중 ${x.n}/${x.t}`:`${base} <small style="opacity:.8">${x.n}/${x.t}</small>`}
 const nxDis=()=>nxInfo().me?'disabled':'';
 const nxBtn=(cls,a,base)=>`<button class="${cls}" data-a="${a}" data-nx="${base}" ${nxDis()}>${nxLabel(base)}</button>`;
 setInterval(()=>{document.querySelectorAll('[data-nx]').forEach(b=>{const h=nxLabel(b.dataset.nx);if(b.innerHTML!==h)b.innerHTML=h;b.disabled=nxInfo().me})},400);
@@ -1142,7 +1149,7 @@ async function hostOpen(code,name,resume){
       if(!G&&!on&&now-(p.seen||0)>25000){ch=true;return false} // 대기실에서 오래 없으면 빼기
       return true});
     if(ch){render();netSave()}
-    netBroadcast();
+    netBroadcast(1);
   },4000);
   render();netBroadcast();
   if(G){setDeadline();schedule()}
@@ -1167,6 +1174,7 @@ function hostOnMsg(d){
   }
   if(!p)return;
   p.seen=Date.now();if(p.on===false){p.on=true;render();netBroadcast()}
+  if(d.t==='ping'){if(d.ts)mpub('to/'+pid,{t:'pong',ts:d.ts});if(d.rtt>0&&d.rtt<60000&&p.rtt!==d.rtt){p.rtt=d.rtt;if(!G)render()}return} // 응답 시간 재기
   if(d.t==='act'&&G){const seat=seatOf(pid);if(seat<0)return;doAct(seat,d.a,d.x)}
 }
 function netStart(opts){
@@ -1206,7 +1214,7 @@ async function guestJoin(code,name){
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     if(!NET)return;
-    netSend({t:NET.got?'ping':'hello',name:NET.name});
+    netSend({t:NET.got?'ping':'hello',name:NET.name,ts:Date.now(),rtt:NET.rtt||0});
     const gap=Date.now()-(NET.got||NET.joined);
     const st=NET.got&&gap>14000?'방장 연결을 확인하는 중… (방장 화면이 켜져 있어야 해요)':!NET.got&&gap>12000?'방을 찾지 못했어요. 방 코드가 맞는지, 방장 화면이 켜져 있는지 확인해 주세요. 방장이 나갔다면 방장이 처음 방을 만든 기기·브라우저에서 같은 코드로 다시 들어와야 방이 다시 열려요.':'';
     if(st!==NET.status){NET.status=st;render()}
@@ -1219,11 +1227,13 @@ function guestOnMsg(d){
   if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{location.href='index.html'},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
   if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
+  if(d.t==='pong'){if(d.ts)NET.rtt=Date.now()-d.ts;NET.got=Date.now();return}
+  if(d.t==='beat'){NET.got=Date.now();if(NET.status){NET.status='';render()}return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;UI={sheet:null,pick:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt;if(d.v.nrdy&&d.v.nrdy.at)d.v.nrdy.at+=off; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,prev=same?G.seq:null,first=!same;
     if(first){UI={sheet:null,pick:null};closeSheet()}
     G=d.v;ME=d.seat;
@@ -1245,7 +1255,7 @@ function renderRoom(){
   }else{
     const ps=R.players,o=R.opts;
     const rows=ps.map((p,i)=>{
-      const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':'';
+      const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':host&&p.rtt?'📶 '+(p.rtt/1000).toFixed(1)+'초':'';
       const nameEl=host&&p.ai?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
       const x=host&&!p.host?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
       return `<div class="prow" data-px="${esc(p.pid||'')}"><span class="av">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}<span class="tag">${tag}</span>${x}</div>`}).join('');
