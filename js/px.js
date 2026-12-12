@@ -15,7 +15,10 @@ const PX=(()=>{
   const MAX=30;
   let A=null,was=false,built=false;
   const S={last:0,bubs:{},dragged:0};
-  let dock,chatB,histB,bar,inp,cnt,stack,hov=null;
+  let dock,chatB,histB,bar,inp,cnt,stack,hov=null,rttE=null;
+  /* 참가자 본인 응답 시간: 채팅 내역 버튼 밑에 작게 (버튼을 옮기면 같이 움직임). 방장은 기준이라 표시 없음 */
+  function rttShow(){if(!rttE)return;let r=0;try{if(typeof NET!=='undefined'&&NET&&NET.role==='guest')r=NET.rtt||0}catch(e){}
+    const t=r?'📶 '+(r/1000).toFixed(1)+'초':'';if(rttE.textContent!==t){rttE.textContent=t;rttE.style.display=t?'block':'none'}}
   const h=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.innerHTML=x;return e};
   const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const ok=()=>{try{return !!(A&&A.active())}catch(e){return false}};
@@ -26,7 +29,9 @@ const PX=(()=>{
     dock=h('div','px-dock');
     chatB=h('button','px-b','💬');chatB.setAttribute('aria-label','채팅');
     histB=h('button','px-b px-hb','📜<span class="px-dot"></span>');histB.setAttribute('aria-label','채팅 내역');
-    dock.append(chatB,histB);css2();loadLog();
+    rttE=h('div','px-rtt','');rttE.setAttribute('aria-label','내 응답 시간');
+    dock.append(chatB,histB,rttE);css2();loadLog();
+    setInterval(rttShow,1000);
     stack=h('div','px-stack');
     bar=h('div','px-bar',`<input class="px-in" maxlength="${MAX}" enterkeyhint="send" autocomplete="off" placeholder="메시지 (최대 ${MAX}자)"><span class="px-cnt">0/${MAX}</span><button class="px-send" aria-label="보내기">➤</button><button class="px-x" aria-label="닫기">✕</button>`);
     inp=bar.querySelector('.px-in');cnt=bar.querySelector('.px-cnt');
@@ -184,6 +189,7 @@ const PX=(()=>{
   document.addEventListener('keydown',e=>{if(hov&&(e.key==='Escape'||e.key==='Esc')){e.stopPropagation();e.preventDefault();closeHist()}},true);
   function css2(){ // 말풍선 꼬리 방향·채팅 내역 (px.js에서 새로 생긴 모양)
     if(document.getElementById('px-css2'))return;const st=document.createElement('style');st.id='px-css2';st.textContent=
+    '.px-rtt{display:none;margin:-4px -6px 0;padding:2px 0;border-radius:8px;background:rgba(20,20,28,.62);color:#fff;font-size:10px;font-weight:800;text-align:center;white-space:nowrap;pointer-events:none;letter-spacing:-.3px}'+
     '.px-bub.lf::after,.px-bub.rt::after{bottom:auto;top:var(--ty,50%);transform:translateY(-50%);border:6px solid transparent}'+
     '.px-bub.lf::after{left:-6px;border-right-color:#fff;border-left:0}.px-bub.rt::after{left:auto;right:-6px;border-left-color:#fff;border-right:0}'+
     '.px-hb{position:relative;font-size:17px}.px-hb .px-dot{position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ff4d5e;border:2px solid rgba(20,20,28,.9);display:none}.px-hb.new .px-dot{display:block}'+
