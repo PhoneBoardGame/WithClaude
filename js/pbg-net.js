@@ -17,6 +17,12 @@
     P=SRC.reduce(function(p,u){return p.then(function(ok){return ok||one(u)})},Promise.resolve(false)).then(function(ok){if(!ok)P=null;return ok});
     return P};
   window.PBGNet={lib:window.libReady};
+
+/* 내 자리 이름: AI 연습에서는 '나', 각자 휴대폰 방에서는 내가 정한 닉네임 */
+window.meNm=function(){try{
+  if(typeof NET==='undefined'||!NET)return '나';
+  var V=(typeof UI!=='undefined'&&UI&&UI.view)||(typeof G!=='undefined'?G:null),P=V&&V.players&&V.players[typeof ME!=='undefined'?ME:-1];
+  var n=P&&P.name!=null?String(P.name).replace(/[<>&"']/g,'').trim():'';return n||'나'}catch(e){return '나'}};
 })();
 
 window.BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];

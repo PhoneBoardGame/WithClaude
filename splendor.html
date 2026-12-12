@@ -307,7 +307,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -454,7 +454,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){return p===ME?meNm():(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -640,7 +640,7 @@ function drawSheet(keep){
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const N=G.rank.length,D=.5,fin=(N*D+.3).toFixed(2);
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${G.rank[0]===ME?'🏆':'💎'}</div><h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${G.rank[0]===ME?'승리했습니다!':esc(G.players[G.rank[0]].name)+' 승리!'}</h2>
-      <div class="rank2">${G.rank.map((p,i)=>`<div class="${i===0?'w':''} rv" style="animation-delay:${((N-1-i)*D).toFixed(2)}s"><span class="en">${i+1}. ${esc(p===ME?'나':G.players[p].name)}</span><span>${points(G.players[p])}점 · 카드 ${G.players[p].cards.length}</span></div>`).join('')}</div>
+      <div class="rank2">${G.rank.map((p,i)=>`<div class="${i===0?'w':''} rv" style="animation-delay:${((N-1-i)*D).toFixed(2)}s"><span class="en">${i+1}. ${esc(p===ME?meNm():G.players[p].name)}</span><span>${points(G.players[p])}점 · 카드 ${G.players[p].cards.length}</span></div>`).join('')}</div>
       <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
@@ -652,7 +652,7 @@ let ANIM=null;
 const F=()=>window.BOT_FAST?.1:1;
 function bubble(html,cls,ms){const c=$('#mid');if(!c)return;c.querySelectorAll('.bub').forEach(b=>b.remove());const b=document.createElement('div');b.className='bub '+(cls||'');b.innerHTML=html;c.appendChild(b);setTimeout(()=>b.remove(),ms)}
 function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');void e.offsetWidth;e.classList.add('plf')}}
-function evText(e){const N=p=>p===ME?'나':esc(G.players[p].name);
+function evText(e){const N=p=>p===ME?meNm():esc(G.players[p].name);
   switch(e.k){
     case 'take':return [`${N(e.p)}: ${e.cs.map(c=>GIM(c)).join(' ')}`,'',800];
     case 'reserve':return [`📌 ${N(e.p)} 예약${e.c.hid?` (${'Ⅰ Ⅱ Ⅲ'.split(' ')[e.c.t-1]} 덱)`:`: ${GIM(e.c.c)}${e.c.pt?' '+e.c.pt+'점':''}`}${e.gold?' +'+GIM('j'):''}`,'',1000];
@@ -801,6 +801,7 @@ async function hostOpen(code,name,resume){
 }
 function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
+  if(!p&&NET.kick&&NET.kick[pid]&&(d.t!=='hello'||Date.now()-NET.kick[pid]<15000))return; // 내보낸 사람의 자동 재접속은 무시 (나중에 직접 다시 들어오는 건 허용)
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
   if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
@@ -869,13 +870,13 @@ function shiftTimes(v,off){
 }
 function guestOnMsg(d){
   if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;ANIM=null;UI={sheet:null,view:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,first=!same,prev=same?JSON.parse(JSON.stringify(G)):null;
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
@@ -935,7 +936,7 @@ function netClick(a,b){
   case 'ralv':if(host){NET.room.opts.alv=+b.dataset.v;CFG.alv=NET.room.opts.alv;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
-    if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
+    if(!p.ai){mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true,kick:true});(NET.kick=NET.kick||{})[p.pid]=Date.now()}
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rtl':if(host){NET.room.opts.tl=+b.dataset.s;CFG.tl=NET.room.opts.tl;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rcnt':if(host){const o=NET.room.opts;o.count=o.count===false;CFG.count=o.count;saveCfg();render();netSave();netBroadcast()}return true;

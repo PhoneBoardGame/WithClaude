@@ -260,7 +260,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 </head>
 <body>
 <div class="app">
@@ -815,8 +815,8 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 
   function setH(el,h){if(el&&el.__h!==h){el.__h=h;el.innerHTML=h}}
   window.pbgRoomN=function(){return L.role?L.members.length:0};
-  /* 방장 목록: 게임별 요청 수 (요청 많은 게임을 맨 위로) */
-  window.pbgReqCount=function(){var c={};if(L.role==='host')L.members.forEach(function(m){(m.req||[]).forEach(function(g){c[g]=(c[g]||0)+1})});return c};
+  /* 방 목록: 게임별 요청 수 (요청 많은 게임을 맨 위로, 방장·참가자 모두) */
+  window.pbgReqCount=function(){var c={};if(L.role)L.members.forEach(function(m){(m.req||[]).forEach(function(g){c[g]=(c[g]||0)+1})});return c};
   window.pbgHub=function(){return L.role?{code:L.code,host:L.role==='host'?L.name:(L.hostName||'')}:null};
   function render(){
     var box=$('#lobby'),inRoom=!!L.role,now=Date.now();
@@ -979,7 +979,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 })();
 </script>
 <script>
-/* 게임 목록 정렬 (방에서 방장은 요청 많은 게임이 맨 위): ㄱㄴㄷ(가나다) → ⏱(플레이 시간 짧은 순) → ★(최근 플레이 순) — 휴대폰에 기억 */
+/* 게임 목록 정렬 (방에서는 요청 많은 게임이 맨 위): ㄱㄴㄷ(가나다) → ⏱(플레이 시간 짧은 순) → ★(최근 플레이 순) — 휴대폰에 기억 */
 (function(){
   var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
   var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['lv','Lv','난이도순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];

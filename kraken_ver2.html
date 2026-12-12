@@ -382,7 +382,7 @@ svg.kci{width:1.15em;height:1.15em;vertical-align:-.2em}
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -537,7 +537,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){return p===ME?meNm():(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -583,7 +583,7 @@ const LINES = {
 };
 /* ---------- 그리기 ---------- */
 const pickRand=a=>a[Math.floor(Math.random()*a.length)];
-const NN=p=>p===ME?'나':esc(G.players[p].name);
+const NN=p=>p===ME?meNm():esc(G.players[p].name);
 const ig=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'이':'가'};
 const CI={T:'💰',X:'📦',K:'🐙'},CN={T:'보물 상자',X:'빈 상자',K:'크라켄'};
 const RN={E:'탐험대',P:'해적'},RI={E:'🧭',P:'🏴‍☠️'};
@@ -642,7 +642,7 @@ function render(){
   const card=(j,h,i)=>{const rb=recBy[j+'-'+i]||[],hov=V.hover&&V.hover.pl===j&&V.hover.idx===i&&ph==='pick',fl=UI.flipK===j+'-'+i;
     if(ph==='end'&&!h.up){const pk=UI.peek[j+'-'+i];return `<div class="mc ${pk?'up '+h.c+' peeked':'pkable'}" data-a="peek" data-pl="${j}" data-i="${i}">${pk?ICON[h.c]:''}</div>`}
     const can=canPick&&!h.up&&j!==V.picker&&j!==ME;const wh=UI.who&&UI.who.pl===j&&UI.who.i===i;const ex=can?`data-a="${amPicker?'pk':'rc'}" data-pl="${j}" data-i="${i}"`:h.up&&h.by!=null?`data-a="whoup" data-pl="${j}" data-i="${i}" data-by="${h.by}"`:'';
-    return `<div class="mc ${h.up?'up '+h.c:''} ${can&&amPicker?'can':''} ${hov?'hov':''} ${fl?'flip':''} ${rb.length&&!h.up?'rec':''} ${wh?'whoc':''}" ${ex}>${h.up?ICON[h.c]:''}${wh?`<span class="wtag">${h.by===ME?'나':esc(V.players[h.by].name)}</span>`:''}${rb.length&&!h.up?`<span class="rtag">${rb.map(x=>x===ME?'나':esc(V.players[x].name)).join(',')}</span>`:''}</div>`};
+    return `<div class="mc ${h.up?'up '+h.c:''} ${can&&amPicker?'can':''} ${hov?'hov':''} ${fl?'flip':''} ${rb.length&&!h.up?'rec':''} ${wh?'whoc':''}" ${ex}>${h.up?ICON[h.c]:''}${wh?`<span class="wtag">${h.by===ME?meNm():esc(V.players[h.by].name)}</span>`:''}${rb.length&&!h.up?`<span class="rtag">${rb.map(x=>x===ME?meNm():esc(V.players[x].name)).join(',')}</span>`:''}</div>`};
   const rvKey=V.startAt+':'+V.round;if(ph!=='declare'&&UI.clK!==rvKey){UI.clK=rvKey;UI.clT=Date.now()+1200*F()}const clEl=(Date.now()-(UI.clT||0))/1000;
   const rvOrd=[];for(let q=0;q<V.n;q++){const j=(V.picker+q)%V.n;if(j!==ME)rvOrd.push(j)}
   const claimTxt=(P,j)=>{const cl=P.claim;if(!cl)return '<span class="wt">선언 대기 중…</span>';if(cl.hid||ph==='declare'&&j!==ME&&j!=null)return '<span class="wt">🤫 선언 완료</span>';
@@ -879,6 +879,7 @@ async function hostOpen(code,name,resume){
 }
 function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
+  if(!p&&NET.kick&&NET.kick[pid]&&(d.t!=='hello'||Date.now()-NET.kick[pid]<15000))return; // 내보낸 사람의 자동 재접속은 무시 (나중에 직접 다시 들어오는 건 허용)
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
   if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
@@ -947,13 +948,13 @@ function shiftTimes(v,off){
 }
 function guestOnMsg(d){
   if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;ANIM=null;UI={sheet:null,view:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,first=!same,prev=same?JSON.parse(JSON.stringify(G)):null;
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
@@ -1013,7 +1014,7 @@ function netClick(a,b){
   case 'ralv':if(host){NET.room.opts.alv=+b.dataset.v;CFG.alv=NET.room.opts.alv;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
-    if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
+    if(!p.ai){mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true,kick:true});(NET.kick=NET.kick||{})[p.pid]=Date.now()}
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rdisc':if(host){const o=NET.room.opts;o.disc=+b.dataset.s;CFG.disc=o.disc;saveCfg();render();netSave();netBroadcast()}return true;
   case 'ropt':if(host){NET.room.opts[b.dataset.k]=+b.dataset.v;CFG[b.dataset.k]=+b.dataset.v;saveCfg();render();netSave();netBroadcast()}return true;

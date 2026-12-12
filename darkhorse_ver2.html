@@ -436,7 +436,7 @@ body{background:radial-gradient(120% 70% at 50% 0%,#1e5236 0%,var(--bg2) 40%,var
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -852,7 +852,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){return p===ME?meNm():(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -918,7 +918,7 @@ function horse(h,dark){return horseSVG(h,HCOL[h],!!dark)}
 const KIND={fall:'낙마',m1:'한 칸',m1x2:'두 마리 한 칸',m2:'두 칸',m3:'세 칸',swap:'마권 교체'};
 const KICON={fall:'💥',m1:'1️⃣',m1x2:'👯',m2:'2️⃣',m3:'3️⃣',swap:'🔁'};
 /* ---------- 그리기 ---------- */
-const NN=p=>p===ME?'나':esc(G.players[p].name);
+const NN=p=>p===ME?meNm():esc(G.players[p].name);
 const PTS=DH.PTS;
 const rk=(V,h)=>V.order.indexOf(h)+1;
 const ctitle=c=>DH.cardTitle(c),cdesc=c=>DH.cardDesc(c);
@@ -1000,7 +1000,7 @@ function render(){
   const sub=ph==='setup'?`출발 순서 ${V.order.length}/7`:end?`다크호스 ${V.dark}번 · ${rk(V,V.dark)}등`:`${Math.min(V.turnNo+1,V.hand*V.n)}/${V.hand*V.n} · ${lap}바퀴${lap===laps?' (마지막)':''} · 다크호스 <span class="hn" style="--c:${HCOL[V.dark]}">${V.dark}</span>`;
   const sel=UI.sel!=null?M.hand.find(c=>c.id===UI.sel):null;if(!sel)UI.sel=null;UI.swPick=false;
   const strip=`<div class="pstrip ${V.n>=5?'many':''}" style="grid-template-columns:repeat(${V.n},minmax(0,1fr))">${V.players.map((P,i)=>`<div class="pc ${i===ME?'me':''} ${i===cur&&!end?'cur':''} ${UI.swPick&&i!==ME?'tgok':''}" data-a="${UI.swPick&&i!==ME?'swt':'pview'}" data-i="${i}" data-pl="${i}">
-    <div class="pn">${i===ME?'나':esc(P.name)}${P.token?'<span class="tok">🐴</span>':''}</div>
+    <div class="pn">${i===ME?meNm():esc(P.name)}${P.token?'<span class="tok">🐴</span>':''}</div>
     <div class="prow">${P.tickets.map(h=>(end||i===ME)&&h?`<span class="mtk pk" style="--c:${HCOL[h]}">${h}</span>`:'<span class="mtk"></span>').join('')}</div>
     <div class="prow"><span class="mac"><i></i><i></i><i></i></span><b class="cnt">${P.hand.length}</b>${i!==ME&&!end?memoChips(i):''}</div></div>`).join('')}</div>`;
   // 보드 위 표시
@@ -1016,7 +1016,7 @@ function render(){
     if(!myT)btns='<button class="ob gh" data-a="cancel">닫기</button>';
     else if(sel.k==='swap'){
       if(!V.tdeck.length)btns='<button class="ob" data-a="swvoid">그냥 내기 (효과 없음)<small>남은 마권이 없습니다</small></button><button class="ob gh" data-a="cancel">취소</button>';
-      else if(UI.swT==null)btns=`<div class="swrow">${V.players.map((q,i)=>`<button class="ob ${i===ME?'':'alt'}" data-a="${i===ME?'swt':'swo'}" data-i="${i}">${i===ME?'나':esc(q.name)}</button>`).join('')}</div><button class="ob gh" data-a="cancel">취소</button>`;
+      else if(UI.swT==null)btns=`<div class="swrow">${V.players.map((q,i)=>`<button class="ob ${i===ME?'':'alt'}" data-a="${i===ME?'swt':'swo'}" data-i="${i}">${i===ME?meNm():esc(q.name)}</button>`).join('')}</div><button class="ob gh" data-a="cancel">취소</button>`;
       else btns=my.map((h,g)=>`<button class="ob" data-a="swgo" data-g="${g}">${h}번 마권 버리기<small>지금 ${rk(V,h)}등 · ${PTS[rk(V,h)-1]}점</small></button>`).join('')+'<button class="ob gh" data-a="swback">◀ 다시 고르기</button>';}
     else{const os=DH.options(V,ME,sel).map((o,i)=>[o,i]).sort((x,y)=>(y[0].dir||0)-(x[0].dir||0)),hs=targetsOf(V,sel);
       btns=os.map(([o,i])=>{const af=preview(V,sel,o)||V.order;const lb=sel.k==='fall'?'⤓ 사용하기':o.dir<0?'앞으로 ▶':'◀ 뒤로';
@@ -1124,7 +1124,7 @@ function drawSheet(keep){
       <h4>사람별 마권 예상</h4><div class="mlist">${V.players.map((P,j)=>j===ME?'':`<button class="mrow" data-a="pview" data-i="${j}"><b>${esc(P.name)}</b><span>${memoChips(j)||'<small>메모 없음</small>'}</span><i>›</i></button>`).join('')}</div>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pview'){const j=UI.sheet.d,P=V.players[j],end=V.phase==='end';
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?'나':esc(P.name)}</h2>
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?meNm():esc(P.name)}</h2>
       <p class="sh-sub">손 카드 ${P.hand.length}장 · 마권 ${P.tickets.length}장${P.token?' · 🐴 토큰 있음':''}</p>
       ${j===ME||end?`<div class="mytix">${P.tickets.map(x=>`<span class="tkt" style="--c:${HCOL[x]}"><span class="hn" style="--c:${HCOL[x]}">${x}</span><small>${rk(V,x)}등 · ${PTS[rk(V,x)-1]}점</small></span>`).join('')}</div>`:memoEditor(j)}
       <h4>행동 내역 <small>(최근 순)</small></h4><div class="hist">${histOf(j)}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
@@ -1318,6 +1318,7 @@ async function hostOpen(code,name,resume){
 }
 function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
+  if(!p&&NET.kick&&NET.kick[pid]&&(d.t!=='hello'||Date.now()-NET.kick[pid]<15000))return; // 내보낸 사람의 자동 재접속은 무시 (나중에 직접 다시 들어오는 건 허용)
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
   if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
@@ -1386,13 +1387,13 @@ function shiftTimes(v,off){
 }
 function guestOnMsg(d){
   if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;ANIM=null;UI={sheet:null,view:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,first=!same,prev=same?JSON.parse(JSON.stringify(G)):null;
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
@@ -1452,7 +1453,7 @@ function netClick(a,b){
   case 'ralv':if(host){NET.room.opts.alv=+b.dataset.v;CFG.alv=NET.room.opts.alv;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
-    if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
+    if(!p.ai){mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true,kick:true});(NET.kick=NET.kick||{})[p.pid]=Date.now()}
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rdisc':if(host){const o=NET.room.opts;o.disc=+b.dataset.s;CFG.disc=o.disc;saveCfg();render();netSave();netBroadcast()}return true;
   case 'ropt':if(host){NET.room.opts[b.dataset.k]=+b.dataset.v;CFG[b.dataset.k]=+b.dataset.v;saveCfg();render();netSave();netBroadcast()}return true;

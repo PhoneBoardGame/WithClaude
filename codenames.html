@@ -252,7 +252,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -407,7 +407,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){return p===ME?meNm():(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -476,7 +476,7 @@ function render(){
   const grid=V.words.map((x,i)=>{const col=x.up||iSpy?x.c:null;
     const cls=['wc',x.up?'up':'',col?'c'+col:'',iSpy&&!x.up?'spyv':'',V.sel===i&&V.phase==='guess'?'sel':''].join(' ');
     return `<button class="${cls}" data-a="${canGuess&&!x.up?'wsel':'winfo'}" data-i="${i}">${x.up&&x.c==='A'?'💀 ':''}${esc(x.w)}${x.up?`<i>${x.c==='R'?'🔴':x.c==='B'?'🔵':x.c==='N'?'':''}</i>`:''}</button>`}).join('');
-  const team=t=>V.players.map((P,i)=>[P,i]).filter(([P])=>P.team===t).map(([P,i])=>`<span class="pn ${i===ME?'me':''}">${P.spy?'👁':'🔎'}${P.ai?'🤖':''}${esc(i===ME?'나':P.name)}</span>`).join('');
+  const team=t=>V.players.map((P,i)=>[P,i]).filter(([P])=>P.team===t).map(([P,i])=>`<span class="pn ${i===ME?'me':''}">${P.spy?'👁':'🔎'}${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span>`).join('');
   const sb=`<div class="sb"><div class="tm R ${V.turn==='R'&&V.phase!=='end'?'on':''}"><b>${left(V,'R')}</b><div class="pns">${team('R')}</div></div><div class="tm B ${V.turn==='B'&&V.phase!=='end'?'on':''}"><div class="pns">${team('B')}</div><b>${left(V,'B')}</b></div></div>`;
   const C=V.clue,T=TN[V.turn];
   let ban;
@@ -728,6 +728,7 @@ async function hostOpen(code,name,resume){
 }
 function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
+  if(!p&&NET.kick&&NET.kick[pid]&&(d.t!=='hello'||Date.now()-NET.kick[pid]<15000))return; // 내보낸 사람의 자동 재접속은 무시 (나중에 직접 다시 들어오는 건 허용)
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
   if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
@@ -796,13 +797,13 @@ function shiftTimes(v,off){
 }
 function guestOnMsg(d){
   if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;ANIM=null;UI={sheet:null,view:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,first=!same,prev=same?JSON.parse(JSON.stringify(G)):null;
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
@@ -862,7 +863,7 @@ function netClick(a,b){
   case 'ralv':if(host){NET.room.opts.alv=+b.dataset.v;CFG.alv=NET.room.opts.alv;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
-    if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
+    if(!p.ai){mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true,kick:true});(NET.kick=NET.kick||{})[p.pid]=Date.now()}
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rtl':if(host){NET.room.opts.tl=+b.dataset.s;CFG.tl=NET.room.opts.tl;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rcnt':if(host){const o=NET.room.opts;o.count=o.count===false;CFG.count=o.count;saveCfg();render();netSave();netBroadcast()}return true;

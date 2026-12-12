@@ -414,7 +414,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -729,7 +729,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){return p===ME?meNm():(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -833,7 +833,7 @@ function cardInfo(c){
 }
 
 /* ---------- 그리기 ---------- */
-const NN=p=>p===ME?'나':esc(G.players[p].name);
+const NN=p=>p===ME?meNm():esc(G.players[p].name);
 const ig=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'이':'가'};
 const FACE={fog:'🌫️',storm:'⚡',bird:'🐦',pirate:'🏴‍☠️',blank:'',ignored:'✖'};
 const face=(d,cls)=>`<span class="die ${d} ${cls||''}" ${SYM[d]?`style="--k:${SYM[d].col}"`:''}>${FACE[d]||''}</span>`;
@@ -949,7 +949,7 @@ function render(){
   const status=ph==='end'?`<b>🏆 ${NN(V.result.ord[0])} 승리!</b><small>${V.result.sc[V.result.ord[0]].total}점</small>`:
     `<b>${V.journey?V.journey+'번째 여정':'준비 중'}${tm}</b><small>${CITIES[V.ship].name} → ${nxt!=null?CITIES[nxt].name+' 🎲'+(V.phase==='roll'?V.rollN:CITIES[nxt].dice):'종착'} · 50점 넘기면 끝</small>`;
   const chips=V.players.map((p,i)=>`<div class="cchip ${cur===i?'active':''} ${p.status!=='on'?'off':''} ${i===ME?'me':''} ${UI.tgOK&&UI.tgOK.includes(i)?'tgok':''} ${UI.tg===i?'tgon':''}" data-a="${UI.tgOK&&UI.tgOK.includes(i)?'tg':'pview'}" data-i="${i}" data-pl="${i}">
-    <div class="pt">${portrait(p.color,32)}${V.captain===i&&V.journey&&ph!=='end'?'<span class="capt">🎖</span>':''}</div><div class="cname">${i===ME?'나':esc(p.name)}</div>
+    <div class="pt">${portrait(p.color,32)}${V.captain===i&&V.journey&&ph!=='end'?'<span class="capt">🎖</span>':''}</div><div class="cname">${i===ME?meNm():esc(p.name)}</div>
     <div class="stats"><span>🂠${p.hand.length}</span><span data-a="trv" data-i="${i}">💎${p.tr.length}</span></div><div class="st">${p.status==='on'?'탑승':'하차'}${i===ME?' · '+score(p)+'점':''}</div>${i!==ME?`<div class="mms">${memoChips(i)}</div>`:''}</div>`).join('');
   let board='';
   if(ph==='color')board=`<div class="cgrid2">${COLOR_KEYS.map(c=>{const by=V.players.findIndex(q=>q.color===c);return `<button class="cg ${by>=0?'taken':''}" ${myT&&by<0?`data-a="pickc" data-c="${c}"`:'disabled'}>${portrait(c,44)}<div><b style="color:${COLORS[c].hex}">${COLORS[c].name}${by>=0?` · ${NN(by)}`:''}</b><small>${V.opts.exp?CHAR[c].name+': '+CHAR[c].desc:''}</small></div></button>`}).join('')}</div>`;
@@ -1019,7 +1019,7 @@ function drawSheet(keep){
       <h3 class="mh">사람별 예상·제외 <small>눌러서 고치기</small></h3><div class="mlist">${V.players.map((P,j)=>j===ME?'':`<button class="mrow" data-a="pview" data-i="${j}"><b>${esc(P.name)}</b><span>🂠${P.hand.length} ${memoChips(j)||'<small>메모 없음</small>'}</span><i>›</i></button>`).join('')}</div>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pview'){const j=UI.sheet.d,P=V.players[j];
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${portrait(P.color,30)} ${j===ME?'나':esc(P.name)}</h2>
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${portrait(P.color,30)} ${j===ME?meNm():esc(P.name)}</h2>
       <p class="sh-sub">${V.captain===j&&V.journey?'🎖 선장 · ':''}${P.status==='on'?'🛩 탑승 중':'🏝 내림'} · 손 카드 ${P.hand.length}장 · 보물 ${P.tr.length}장${V.opts.exp&&P.color?` · ${CHAR[P.color].name}${P.charUsed?' (사용함)':' (미사용)'}`:''}</p>
       ${j===ME||V.phase==='end'?`<div class="trs">${P.tr.map(c=>`<span class="tr2">${c.t==='spy'?'🔭':c.v}</span>`).join('')}<b>합 ${score(P)}점</b></div>`:''}
       ${j===ME||V.phase==='end'?`<div class="hand">${handChips(P.hand,null)}</div>`:''}
@@ -1233,6 +1233,7 @@ async function hostOpen(code,name,resume){
 }
 function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
+  if(!p&&NET.kick&&NET.kick[pid]&&(d.t!=='hello'||Date.now()-NET.kick[pid]<15000))return; // 내보낸 사람의 자동 재접속은 무시 (나중에 직접 다시 들어오는 건 허용)
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
   if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
@@ -1301,13 +1302,13 @@ function shiftTimes(v,off){
 }
 function guestOnMsg(d){
   if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;ANIM=null;UI={sheet:null,view:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,first=!same,prev=same?JSON.parse(JSON.stringify(G)):null;
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
@@ -1367,7 +1368,7 @@ function netClick(a,b){
   case 'ralv':if(host){NET.room.opts.alv=+b.dataset.v;CFG.alv=NET.room.opts.alv;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
-    if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
+    if(!p.ai){mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true,kick:true});(NET.kick=NET.kick||{})[p.pid]=Date.now()}
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rdisc':if(host){const o=NET.room.opts;o.disc=+b.dataset.s;CFG.disc=o.disc;saveCfg();render();netSave();netBroadcast()}return true;
   case 'ropt':if(host){NET.room.opts[b.dataset.k]=+b.dataset.v;CFG[b.dataset.k]=+b.dataset.v;saveCfg();render();netSave();netBroadcast()}return true;

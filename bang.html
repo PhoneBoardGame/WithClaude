@@ -387,7 +387,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-net.js?v=b81383e7"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -724,7 +724,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),2200)}
 const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
-function pname(p){return p===ME?'나':(UI.view||G).players[p].name}
+function pname(p){return p===ME?meNm():(UI.view||G).players[p].name}
 const cntOn=V=>V.opts.count!==false;
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
@@ -968,7 +968,7 @@ function render(){
     const mg=UI.memo&&UI.memo[i],showR=r&&!(i===ME&&r!=='S'&&V.phase!=='end'&&P.alive);
     const rb=showR?`<span class="rb" style="background:${RO[r].c}">${RO[r].i}</span>`:i===ME?`<span class="rb q">🎭</span>`:mg?`<span class="rb gs" style="border-color:${RO[mg].c}">${RO[mg].i}</span>`:`<span class="rb q">?</span>`;
     const node=`<div class="nd">${rb}<span class="chi">${CHR[P.ch].i}</span>${d!=null?`<span class="ds ${d<=range(M)?'in':''}">↔${d}</span>`:''}</div>`;
-    const info=`<div class="inf"><b>${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</b><small>${CHR[P.ch].n}</small>${P.alive?hearts(P.hp,P.max):`<span class="rip">${RO[P.role].i} ${RO[P.role].n}</span>`}${P.alive?handBacks(hN(P)):''}${P.eq.length?`<span class="eqs">${eqChips(P)}</span>`:''}</div>`;
+    const info=`<div class="inf"><b>${i===ME?meNm():(P.ai?'🤖':'')+esc(P.name)}</b><small>${CHR[P.ch].n}</small>${P.alive?hearts(P.hp,P.max):`<span class="rip">${RO[P.role].i} ${RO[P.role].n}</span>`}${P.alive?handBacks(hN(P)):''}${P.eq.length?`<span class="eqs">${eqChips(P)}</span>`:''}</div>`;
     return `<div class="pl ${cls}" style="left:${st.x}%;top:${st.y}%" data-pl="${i}" data-a="${tg.includes(i)?'tgt':'pinfo'}" data-i="${i}">${node}${info}</div>`}).join('');
   // 가운데
   const top=V.disc[V.disc.length-1];
@@ -1056,7 +1056,7 @@ function drawSheet(keep){
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='intro'){center=true;const ord=[...Array(V.n).keys()].map(k=>(V.sheriff+k)%V.n),done=V.intro?V.intro.filter(x=>x).length:V.n,mine=!V.intro||V.intro[ME];
     h=`<div class="sheet intro"><h2 style="justify-content:center">🤠 이번 판의 인물</h2><p class="sh-sub" style="text-align:center">보안관부터 차례 순서입니다.</p>
-      <div class="ilist">${ord.map((i,k)=>{const P=V.players[i];return `<div class="icard ${i===ME?'me':''}"><span class="io">${k+1}</span><span class="ii">${CHR[P.ch].i}</span><div class="it"><b>${i===ME?'나':esc(pname(i))}${i===V.sheriff?' <span class="srb">⭐ 보안관</span>':''}</b><small>${CHR[P.ch].n} · ❤️${P.max}</small><p>${CHR[P.ch].d}</p></div>${V.intro&&V.intro[i]?'<span class="ok">✓</span>':''}</div>`}).join('')}</div>
+      <div class="ilist">${ord.map((i,k)=>{const P=V.players[i];return `<div class="icard ${i===ME?'me':''}"><span class="io">${k+1}</span><span class="ii">${CHR[P.ch].i}</span><div class="it"><b>${i===ME?meNm():esc(pname(i))}${i===V.sheriff?' <span class="srb">⭐ 보안관</span>':''}</b><small>${CHR[P.ch].n} · ❤️${P.max}</small><p>${CHR[P.ch].d}</p></div>${V.intro&&V.intro[i]?'<span class="ok">✓</span>':''}</div>`}).join('')}</div>
       ${mine?`<p class="sh-sub" style="text-align:center;margin:10px 0 0">다른 플레이어를 기다리는 중… (${done}/${V.n})</p>`:`<div class="acts"><button class="pri" data-a="ready">확인 완료 (${done}/${V.n})</button></div>`}</div>`}
   else if(k==='cinfo'){const c=UI.sheet.d;center=true;h=`<div class="sheet" style="text-align:center"><div style="font-size:46px">${CD[c].i}</div><h2 style="justify-content:center">${CD[c].n}</h2><p class="sh-sub">${CD[c].d}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pick'){const {to}=UI.sheet.d,T=V.players[to];center=true;
@@ -1096,7 +1096,7 @@ function floatAt(i,txt,cls){const ring=$('.ring'),P=nodePos(i);if(!ring||!P)retu
 const ckHTML=(c,cls)=>`<span class="hc ${CD[c.k].t} ckc ${cls||''}">${sr(c)}<span class="ci">${CD[c.k].i}</span><span class="cn">${CD[c.k].n}</span>${cdSub(c.k)}</span>`;
 
 /* 최근 행동 (로그에서) — 공격과 그 대응을 한 줄로: "나 💥뱅! → 루나(💔−1)" */
-function recent(V,f,n){const N=p=>{const P=V.players[p],r=P&&RO[P.role],pub=r&&(P.role==='S'||!P.alive||V.phase==='end');return (p===ME?'나':esc(P.name))+(pub?`<span class="rln">(${r.n})</span>`:'')},G2=[];let cur=null;
+function recent(V,f,n){const N=p=>{const P=V.players[p],r=P&&RO[P.role],pub=r&&(P.role==='S'||!P.alive||V.phase==='end');return (p===ME?meNm():esc(P.name))+(pub?`<span class="rln">(${r.n})</span>`:'')},G2=[];let cur=null;
   const close=()=>{if(cur){G2.push(cur);cur=null}};
   const addR=(who,r)=>{if(!cur.tg.has(who))cur.tg.set(who,[]);cur.tg.get(who).push(r)};
   for(const e of V.log){
@@ -1370,6 +1370,7 @@ async function hostOpen(code,name,resume){
 }
 function hostOnMsg(d){
   const pid=d.pid.slice(0,16);let p=NET.room.players.find(x=>x.pid===pid);
+  if(!p&&NET.kick&&NET.kick[pid]&&(d.t!=='hello'||Date.now()-NET.kick[pid]<15000))return; // 내보낸 사람의 자동 재접속은 무시 (나중에 직접 다시 들어오는 건 허용)
   if(d.t==='px'){if(p)PX.route(pid,d.b);return}
   if(d.t==='bye'){if(p&&!p.host){if(!G)NET.room.players=NET.room.players.filter(x=>x!==p);else p.on=false;toast(p.name+'님이 나갔어요');render();netSave();netBroadcast()}return}
   if(d.t==='hello'||(d.t==='ping'&&!p)){ // 처음 보는 아이디의 ping도 입장 요청으로 봄(관전 중 자리 되찾기)
@@ -1438,13 +1439,13 @@ function shiftTimes(v,off){
 }
 function guestOnMsg(d){
   if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
   if(d.t==='room'){if(G){G=null;ANIM=null;UI={sheet:null,view:null};closeSheet()}render();return}
   if(d.t==='state'){
-    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);
+    const off=Date.now()-(d.ts||Date.now());shiftTimes(d.v,off);if(G&&d.v.gid&&G.gid===d.v.gid&&G.startAt)d.v.startAt=G.startAt; /* 같은 판이면 시작 시각을 처음 받은 값으로 고정 (4초마다 다시 받을 때 공개 연출·기록이 처음부터 반복되지 않게) */
     const same=G&&G.gid===d.v.gid,first=!same,prev=same?JSON.parse(JSON.stringify(G)):null;
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
@@ -1504,7 +1505,7 @@ function netClick(a,b){
   case 'ralv':if(host){NET.room.opts.alv=+b.dataset.v;CFG.alv=NET.room.opts.alv;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rlv':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(p&&p.ai){p.lv=+b.dataset.v;render();netSave();netBroadcast()}return true}
   case 'rmp':{if(!host)return true;const p=NET.room.players[+b.dataset.i];if(!p||p.host)return true;
-    if(!p.ai)mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true});
+    if(!p.ai){mpub('to/'+p.pid,{t:'err',m:'방장이 방에서 내보냈어요.',fatal:true,kick:true});(NET.kick=NET.kick||{})[p.pid]=Date.now()}
     NET.room.players.splice(+b.dataset.i,1);render();netSave();netBroadcast();return true}
   case 'rtl':if(host){NET.room.opts.tl=+b.dataset.s;CFG.tl=NET.room.opts.tl;saveCfg();render();netSave();netBroadcast()}return true;
   case 'rcnt':if(host){const o=NET.room.opts;o.count=o.count===false;CFG.count=o.count;saveCfg();render();netSave();netBroadcast()}return true;
