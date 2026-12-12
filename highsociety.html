@@ -276,14 +276,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pxmq{display:inline-block;will-change:transform;animation:pxmq 6s linear infinite}
 @keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
-<script src="js/pbg-core.js?v=20261212"></script>
-<script src="js/pbg-sound.js?v=20261211"></script>
-<script src="js/px.js?v=20261211e"></script>
+<script src="js/pbg-core.js?v=00b076ee"></script>
+<script src="js/pbg-sound.js?v=6c47454a"></script>
+<script src="js/px.js?v=108aba81"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=20261211c"></script>
-<script src="js/pbga.js?v=20261211e"></script>
+<script src="js/pbgs.js?v=d0d25ef7"></script>
+<script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
+<script src="js/pbg-net.js?v=bcb00210"></script>
+<script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -437,14 +439,6 @@ const vib=p=>{if(CFG.vib===false)return;try{navigator.vibrate&&navigator.vibrate
 const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a="tsfx" aria-label="소리" title="소리(배경음악·효과음)">${CFG.sfx?'🔊':'🔇'}</button><button class="${CFG.vib!==false?'':'off'}" data-a="tvib" aria-label="진동" title="진동">📳</button></div>`;
 const cntOn=V=>!!V.opts.count;
 /* ---------- 소리 ---------- */
-let AC=null,bgmT=null,bgmStep=0;
-function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC}
-function tone(f,t,d,o){o=o||{};const c=ac();if(!c)return;const g=c.createGain(),os=c.createOscillator();os.type=o.type||'triangle';os.frequency.setValueAtTime(f,t);
-  if(o.to)os.frequency.exponentialRampToValueAtTime(o.to,t+(o.tt||d));
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(o.vol||.15,t+(o.att||.012));g.gain.exponentialRampToValueAtTime(.0005,t+d);
-  os.connect(g);g.connect(c.destination);os.start(t);os.stop(t+d+.05)}
-function noise(t,d,f,vol){const c=ac();const b=c.createBuffer(1,Math.floor(c.sampleRate*d),c.sampleRate),x=b.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/x.length,2);
-  const s=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();bp.type='bandpass';bp.frequency.value=f;g.gain.value=vol;s.buffer=b;s.connect(bp);bp.connect(g);g.connect(c.destination);s.start(t)}
 const mf=m=>440*Math.pow(2,(m-69)/12);
 function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')return;const t=c.currentTime+.01;
   if(n==='tap')noise(t,.03,2600,.22);
@@ -463,8 +457,6 @@ function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')retur
    ms: 8분음표 하나의 길이 · key: 으뜸음(MIDI) · sc: 음계 · pr: 마디별 화음 뿌리(음계 단계)
    b: 베이스 8칸(x 뿌리, o 다섯째, h 한 옥타브 위, . 쉼) · a: 펼침화음 8칸(0~5 화음음, . 쉼)
    md: 가락이 나올 확률 · p: 타악기(k 큰북, s 작은북, h 하이햇, w 나무 소리) */
-const BSC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10],dor:[0,2,3,5,7,9,10],mix:[0,2,4,5,7,9,10],phr:[0,1,3,5,7,8,10],hij:[0,1,4,5,7,8,10],
-  hm:[0,2,3,5,7,8,11],pM:[0,2,4,7,9],pm:[0,3,5,7,10],ins:[0,1,5,7,8],yo:[0,2,5,7,9],blu:[0,3,5,6,7,10],lyd:[0,2,4,6,7,9,11]};
 const BGMS={
  _:{ms:260,key:52,sc:'min',pr:[0,6,5,4],b:'x...x...',a:'..1..2..',md:.25,mt:'sine',p:{h:'.x.x.x.x'}},
  hanamikoji:{ms:300,key:64,sc:'ins',pr:[0,0,3,1],b:'x.......',bt:'triangle',a:'0.2.1.3.',at:'triangle',ad:.5,ao:0,md:.45,mt:'triangle',mdur:.6,mo:0,p:{w:'x.....x.',wf:900}},
@@ -510,30 +502,7 @@ const BGMS={
  ciao:{ms:200,key:60,sc:'pM',pr:[0,3,1,2],b:'x.x.o.o.',bt:'square',bd:.1,a:'0.2.1.2.',at:'square',av:.35,md:.4,mt:'square',mv:.45,mdur:.12,p:{k:'x...x...',h:'..x...x.'}},
 };
 const BS=BGMS[typeof BGMID!=='undefined'?BGMID:'_']||BGMS._;BS._sc=BSC[BS.sc]||BSC.min;
-let bgmRng=1;function bR(){bgmRng=(bgmRng*16807)%2147483647;return bgmRng/2147483647}
-function bDeg(d){const s=BS._sc,n=s.length,o=Math.floor(d/n);return BS.key+s[((d%n)+n)%n]+12*o}
-function bgmTick(){const c=ac();if(!c||c.state!=='running'||!CFG.bgm)return;
-  const i=bgmStep%8,bar=Math.floor(bgmStep/8),sp=BS.ms/1000,t=c.currentTime+.05+(i%2?(BS.sw||0)*sp:0);
-  const root=BS.pr[bar%BS.pr.length],ch=[root,root+2,root+4].map(bDeg);
-  try{
-  if(i===0&&BS.pad)ch.forEach(m=>tone(mf(m),t,sp*8,{vol:.011*BS.pad,type:'sine',att:sp*2}));
-  if(i===0&&BS.dr)tone(mf(BS.key-12),t,sp*8,{vol:.012,type:BS.drt||'triangle',att:sp*2});
-  const b=BS.b[i];if(b&&b!=='.'){const m=(b==='o'?bDeg(root+4):b==='h'?bDeg(root)+12:bDeg(root))-12;tone(mf(m),t,BS.bd||sp*1.6,{vol:.045,type:BS.bt||'triangle'})}
-  const a=BS.a[i%BS.a.length];if(a&&a!=='.'){const k=+a;tone(mf(ch[k%3]+12*Math.floor(k/3)+12*(BS.ao||0)),t,BS.ad||sp,{vol:.018*(BS.av||1),type:BS.at||'sine',att:.004})}
-  if(BS.md){if(i===0||!BS._m){const ph=bar%4,sec=Math.floor(bar/16);bgmRng=1+ph*7919+sec*104729;let d=7;BS._m=[];
-      for(let k=0;k<8;k++){if(bR()<BS.md){d+=Math.round((bR()-.5)*4);d=Math.max(4,Math.min(13,d));BS._m.push(d)}else BS._m.push(null)}
-      if(ph===3){BS._m[5]=null;BS._m[6]=null;BS._m[7]=null;BS._m[4]=root+7}}
-    const md=BS._m[i];if(md!=null)tone(mf(bDeg(md)+12*(BS.mo||0)),t,BS.mdur||sp*1.2,{vol:.02*(BS.mv||1),type:BS.mt||'triangle',att:.008})}
-  const P=BS.p||{};
-  if(P.k&&P.k[i]==='x')tone(P.kf||110,t,.2,{vol:.07,type:'sine',to:40,tt:.14});
-  if(P.s&&P.s[i]==='x')noise(t,.09,P.sf||1800,.05);
-  if(P.h&&P.h[i]==='x')noise(t,.025,P.hf||7000,.03);
-  if(P.w&&P.w[i]==='x')tone(P.wf||1200,t,.05,{vol:.025,type:'square'});
-  }catch(e){}
-  bgmStep++}
-function bgmStart(){if(bgmT)return;bgmT=setInterval(bgmTick,BS.ms)}
 /*BGMX-END*/
-function unlock(){const c=ac();if(c&&c.state==='suspended')c.resume().catch(()=>{});bgmStart()}
 document.addEventListener('pointerdown',unlock,{passive:true});
 
 /* ---------- 그리기 ---------- */
@@ -772,19 +741,12 @@ function pxMenu(){
    방장이 모든 판 정보를 갖고, 참가자에게는 자기에게 보여도 되는 것만 보냄.
    주제: pbg-highsociety-v1/CODE/in (참가자→방장), /to/<pid> (방장→참가자), /all (방 닫힘) */
 const NETP='pbg-highsociety-v1/';
-const BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const CPY='<p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p>';
 const HUBLINK=()=>BUILD==='web'?'<a class="hubback" href="index.html">‹ 게임 목록</a>':'';
 if(BUILD==='web'){try{var _r=document.referrer,_fh=_r.indexOf(location.origin+'/')===0&&/\/(index\.html)?$/.test(_r.split(/[?#]/)[0]);if(!_fh&&!(history.state&&history.state.pbgHub)){const here=location.href;history.replaceState({pbgHub:1},'','index.html');history.pushState(null,'',here)}}catch(e){}
   addEventListener('popstate',e=>{if(e.state&&e.state.pbgHub)location.replace('index.html')})}
 const MULTI_URL='https://phoneboardgame.github.io/WithClaude/highsociety.html';
-const rid=n=>{const a='abcdefghijkmnpqrstuvwxyz23456789';let s='';for(let i=0;i<(n||10);i++)s+=a[Math.floor(Math.random()*a.length)];return s};
-const code4=()=>{const a='ABCDEFGHJKLMNPQRSTUVWXYZ';let s='';for(let i=0;i<4;i++)s+=a[Math.floor(Math.random()*a.length)];return s};
-const pageURL=()=>location.href.split('#')[0].split('?')[0];
-const lsGet=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k)||'null');return v==null?d:v}catch(e){return d}};
-const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 
-function libReady(){return new Promise(res=>{let k=0;(function w(){if(window.mqtt&&window.mqtt.connect)return res(true);if(++k>80)return res(false);setTimeout(w,100)})()})}
 function mqConnect(){
   return new Promise((res,rej)=>{let i=0;
     (function tryOne(){
@@ -799,25 +761,11 @@ function mqConnect(){
 }
 /* 이 기기에서 연 방(6시간 안)이면 코드로 다시 들어와도 방장으로 이어서 엶 */
 function hostResume(c){const h=lsGet('hs-host-'+c,null);if(h&&h.room&&h.room.players&&h.room.players[0]&&Date.now()-(h.t||0)<6*3600e3){hostOpen(c,h.room.players[0].name,h);return true}return false}
-const dec=p=>{try{return JSON.parse(typeof p==='string'?p:new TextDecoder().decode(p))}catch(e){return null}};
-function mpub(topic,obj){if(!NET||!NET.mq)return;try{NET.mq.publish(NETP+NET.code+'/'+topic,JSON.stringify(obj),{qos:1})}catch(e){}}
 
 /* ---------- 방장 ---------- */
-const roomPub=()=>({code:NET.code,players:NET.room.players.map(p=>({pid:p.pid,name:p.name,ai:!!p.ai,lv:p.lv,host:!!p.host,on:p.ai||p.host?true:p.on!==false})),opts:NET.room.opts,phase:G?'game':'room'});
-function seatOf(pid){return G?G.players.findIndex(p=>p.pid===pid):-1}
 function viewFor(seat){const c=JSON.parse(JSON.stringify(G));c.log=c.log.slice(-60);c.gid=G.startAt;c.deck.sort(byN);// 남은 카드 순서는 보내지 않음
   if(!c.opts.count&&c.phase!=='end')c.players.forEach((P,i)=>{if(i!==seat){P.hn=P.hand.length;P.hand=null}});return c}
-function netBroadcast(){
-  if(!NET||NET.role!=='host')return;
-  const ts=Date.now(),room=roomPub();
-  NET.room.players.forEach(p=>{if(p.ai||p.host)return;
-    const seat=seatOf(p.pid);
-    if(G&&seat>=0)mpub('to/'+p.pid,{t:'state',v:viewFor(seat),seat,room,ts});
-    else mpub('to/'+p.pid,{t:'room',room,ts,watch:!!G});
-  });
-}
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('hs-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('hs-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
-function netErr(seat,msg){const P=G&&G.players[seat];if(P&&P.pid)mpub('to/'+P.pid,{t:'err',m:msg})}
 async function hostOpen(code,name,resume){
   NET={role:'host',code,pid:resume?resume.pid:rid(),name,mq:null,status:'연결 중…',room:resume?resume.room:{players:[{pid:null,name,host:true}],opts:defOpts()}};
   if(NET.room.opts&&NET.room.opts.alv==null)NET.room.opts.alv=CFG.alv;
@@ -830,7 +778,7 @@ async function hostOpen(code,name,resume){
   const sub=()=>{try{NET.mq.subscribe(NETP+code+'/in')}catch(e){}};sub();
   NET.mq.on('connect',()=>{NET.status='';sub();netBroadcast();render()});
   NET.mq.on('offline',()=>{NET.status='연결이 끊겼어요. 다시 연결하는 중…';render()});
-  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&typeof d.pid==='string')hostOnMsg(d)});
+  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='host'&&typeof d.pid==='string')hostOnMsg(d)}); // 방을 닫은 뒤 늦게 온 메시지는 무시
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     const now=Date.now();let ch=false;
@@ -891,7 +839,6 @@ function closeRoom(){
 }
 
 /* ---------- 참가자 ---------- */
-function netSend(o){o.pid=NET.pid;mpub('in',o)}
 async function guestJoin(code,name){
   const pid=lsGet('hs-pid-'+code,null)||rid();lsSet('hs-pid-'+code,pid);
   NET={role:'guest',code,pid,name,mq:null,status:'방에 연결하는 중…',room:null,got:0,joined:Date.now()};
@@ -901,7 +848,7 @@ async function guestJoin(code,name){
   const sub=()=>{try{NET.mq.subscribe([NETP+code+'/to/'+pid,NETP+code+'/all'],{},()=>netSend({t:'hello',name:NET.name}))}catch(e){}};sub();
   NET.mq.on('connect',sub);
   NET.mq.on('offline',()=>{NET.status='연결이 끊겼어요. 다시 연결하는 중…';render()});
-  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d)guestOnMsg(d)});
+  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='guest')guestOnMsg(d)}); // 나간 뒤 늦게 온 메시지는 무시
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     if(!NET)return;
@@ -931,14 +878,8 @@ function guestOnMsg(d){
     fxFrom(prev);if(!ANIM)render();
   }
 }
-function setHash(){try{history.replaceState(null,'',location.pathname+'#room-'+NET.code)}catch(e){}}
 
 /* ---------- 대기실 화면 ---------- */
-function qrSvg(text){
-  try{const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(text);q.make();const n=q.getModuleCount(),m=2;let p='';
-    for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))p+='M'+(c+m)+' '+(r+m)+'h1v1h-1z';
-    return '<svg viewBox="0 0 '+(n+m*2)+' '+(n+m*2)+'" shape-rendering="crispEdges" style="width:180px;height:180px;display:block;margin:0 auto;border-radius:12px"><rect width="100%" height="100%" fill="#fff"/><path d="'+p+'" fill="#0b1d2b"/></svg>'}catch(e){return ''}
-}
 function renderRoom(){
   const old=document.querySelector('.setup'),keep=old?old.scrollTop:0;
   const host=NET.role==='host',R=NET.room;
@@ -1002,20 +943,9 @@ function netClick(a,b){
   }
   return false;
 }
-function netInput(e){
-  const i=e.target.dataset.rai;if(i==null||NET.role!=='host')return false;
-  const p=NET.room.players[+i];if(p&&p.ai){p.name=e.target.value.trim().slice(0,8)||'AI';netSave();clearTimeout(NET.nameT);NET.nameT=setTimeout(netBroadcast,400)}
-  return true;
-}
 window.addEventListener('beforeunload',()=>{if(NET&&NET.role==='guest'&&NET.mq)try{NET.mq.end(true)}catch(e){}});
 
 /* ---------- 시작 ---------- */
-function setupMultiCard(){
-  if(BUILD!=='web')return `<div class="card"><h3>각자 휴대폰으로 함께하기</h3><p style="color:var(--mute);font-size:13px;margin:0 0 10px;line-height:1.5">친구들과 각자 휴대폰으로 하려면 게임 사이트에서 방을 만들어요.</p><a class="sub" style="text-align:center;text-decoration:none;color:inherit" href="${MULTI_URL}" target="_blank" rel="noopener">🌐 게임 사이트에서 열기</a></div>`;
-  return `<div class="card"><h3>각자 휴대폰으로 함께하기</h3>
-    <div class="acts" style="margin:0"><button class="pri" data-a="mkroom">방 만들기</button><button class="sec" data-a="joinask">코드로 입장</button></div>
-    <div id="joinbox" style="display:none;margin-top:10px" class="prow"><input id="jcode" maxlength="4" placeholder="방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px;text-align:center"><button class="xbtn" style="width:auto;padding:0 14px" data-a="joincode">입장</button></div></div>`;
-}
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='mkroom'){if(G){openSheet('confirm',{t:'방을 만들까요?',s:'AI와 하던 게임은 사라져요.',y:'방 만들기',f:()=>{G=null;saveG();hostOpen(code4(),CFG.name||'방장')}});return}hostOpen(code4(),CFG.name||'방장')}
@@ -1059,6 +989,5 @@ if(typeof PX!=='undefined')PX.init({
 
 boot();
 </script>
-<script src="https://unpkg.com/mqtt@5/dist/mqtt.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js';document.head.appendChild(s)"></script>
-<script src="js/vendor/qrcode.js?v=20261211"></script>
+<script src="js/vendor/qrcode.js?v=e5b887d3"></script>
 </body></html>

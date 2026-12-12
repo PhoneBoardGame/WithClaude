@@ -1,6 +1,13 @@
 /* PhoneBoardGame 공통 모듈: pbg-core.js
    화면을 벗어나면 소리 멈춤, 긴 이름 흘러가기, 뒤로가기 확인, 혼자 하기 저장 12시간 만료, 규칙 보기 필터. 다른 공통 파일보다 먼저 불러옴.
-   여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
+   여러 게임이 같이 쓰는 파일. 고친 뒤에는 node tools/bump-version.js 로 ?v= 번호를 맞출 것. */
+/* 공통 반복 타이머: 공통 js들(도전과제 버튼·전적·채팅·뒤로가기 막기)이 각자 돌리던 0.5~0.7초 타이머를 0.5초 하나로 묶음.
+   화면이 안 보일 때는 쉬고, 다시 보이면 바로 한 번 돎 */
+(function(){var L=[];
+  function run(){if(document.hidden)return;for(var i=0;i<L.length;i++){try{L[i]()}catch(e){setTimeout(function(){throw e})}}}
+  setInterval(run,500);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()});
+  window.PBGTick={add:function(f){if(typeof f==='function')L.push(f)}};
+})();
 /* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시 */
 (function(){
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC||AC.__pxw)return;var all=[];
@@ -63,7 +70,7 @@
     if(dlg){hide();arm();return}            // 확인 창이 떠 있을 때 뒤로가기 = 취소
     if(inGame()){show();arm()}else history.back();
   });
-  setInterval(()=>{if(!armed&&inGame())arm()},700);
+  PBGTick.add(()=>{if(!armed&&inGame())arm()});
 })();
 
 /* AI와 한 방(혼자 하기 저장)은 마지막 플레이 후 12시간이 지나면 새로 시작 */

@@ -1,6 +1,6 @@
 /* PhoneBoardGame 공통 모듈: px.js
    채팅(PX)과 게임 내 메뉴(PXM). 게임은 PX.init(어댑터), PXM.open(옵션)으로 연결. CSS는 아직 HTML의 PX-BEGIN 안 style에 있음.
-   여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
+   여러 게임이 같이 쓰는 파일. 고친 뒤에는 node tools/bump-version.js 로 ?v= 번호를 맞출 것. */
 /* ===== PX: 문자 채팅 (모든 게임 공통, 각자 휴대폰 모드에서만). 음성 채팅은 2026-12-11에 뺌 =====
    게임마다 PX.init(어댑터)로 연결한다.
    어댑터: active()  지금 여러 휴대폰으로 하는 중인가
@@ -216,7 +216,7 @@ const PX=(()=>{
     was=on;
   }
   return {
-    init(ad){A=ad;if(!PX._iv)PX._iv=setInterval(tick,700)},
+    init(ad){A=ad;if(!PX._iv){if(window.PBGTick){PBGTick.add(tick);PX._iv=1}else PX._iv=setInterval(tick,700)}},
     route,recv,
     leave(id){}, // 예전 음성 연결 정리용, 이제 할 일 없음 (게임 쪽 호출은 그대로 둬도 됨)
     MAX

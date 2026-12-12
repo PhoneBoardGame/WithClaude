@@ -1,6 +1,6 @@
 /* PhoneBoardGame 공통 모듈: pbgs.js
    승률·전적·종합 결산·공유(PBGS). 게임은 PBGS.reg(게임id, PBGS.T({...}))로 자기 어댑터를 등록(아직 HTML로 옮기지 않은 게임의 어댑터는 8번 칸에 남아 있음).
-   여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
+   여러 게임이 같이 쓰는 파일. 고친 뒤에는 node tools/bump-version.js 로 ?v= 번호를 맞출 것. */
 /* ===== 공통 승률·전적·결산·공유 (PBGS) =====
    [러브레터 ver2 시험판] 이 블록은 다른 게임과 달리 안정성 개선을 먼저 넣어 본 버전이다.
    순서: 1 저장소 도구(저장 실패 처리·만료 기록 정리) → 2 방 키 → 3 결과 정리·기록 → 4 집계 → 5 화면(시트) → 6 공유 → 7 게임 연결(폴링) → 8 게임별 어댑터 → 9 로비
@@ -326,7 +326,7 @@ function tick(){var A=cur();if(!A)return;var on=false;try{on=!!A.ended()}catch(e
     r.children[1].addEventListener('click',function(e){e.stopPropagation();e.preventDefault();showFor(A);shareSheet()});
     if(an.before&&an.before.parentNode===an.el)an.el.insertBefore(r,an.before);else an.el.appendChild(r)}}catch(e){}
 }
-setInterval(tick,600);
+if(window.PBGTick)PBGTick.add(tick);else setInterval(tick,600);
 
 /* ---------- 8. 게임별 어댑터 ---------- */
 function hasG(){return typeof G!=='undefined'&&G&&G.players}

@@ -1,6 +1,6 @@
 /* PhoneBoardGame 공통 모듈: pbga.js
    도전과제(PBGA): 목록·판정·알림·창. pbgs.js 다음에 불러옴(이름·창 스타일을 PBGS에서 씀).
-   여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
+   여러 게임이 같이 쓰는 파일. 고친 뒤에는 node tools/bump-version.js 로 ?v= 번호를 맞출 것. */
 /* ===== 도전과제 (PBGA) =====
    순서: 1 도전과제 데이터(L) → 2 저장 → 3 판정 함수(D·LOGH·TICK·D2·V2) → 4 판정 실행(run) → 5 알림·창 → 6 로비·게임 버튼 */
 (function(){
@@ -464,7 +464,7 @@ function gameBtns(){var g=gid();if(!ACH.some(function(a){return a.g===g}))return
 window.PBGA={ready:ready,run:run,open:openA,list:ACH,lobby:lobby,award:award};
 function init(){if(document.querySelector('.sndbar')&&/index|^$/.test((location.pathname.split('/').pop()||'').replace('.html','')||'')){lobby();window.addEventListener('focus',lobby);document.addEventListener('visibilitychange',lobby)}}
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
-if(!/^(index)?$/.test(gid())){setInterval(gameBtns,500);
+if(!/^(index)?$/.test(gid())){if(window.PBGTick)PBGTick.add(gameBtns);else setInterval(gameBtns,500);
   /* 게임 화면이 다시 그려질 때마다 버튼 칸(.sndb)이 새로 생기므로, 0.5초 기다리지 않고 바로 🏆 버튼을 붙임 (그래서 늦게 뜨던 문제 해결) */
   var gq=false;function gnow(){if(gq)return;gq=true;Promise.resolve().then(function(){gq=false;try{gameBtns()}catch(e){}})}
   function gobs(){try{new MutationObserver(function(ms){for(var i=0;i<ms.length;i++){var a=ms[i].addedNodes;for(var j=0;j<a.length;j++){var n=a[j];if(n.nodeType===1&&(n.classList.contains('sndb')||n.querySelector&&n.querySelector('.sndb'))){gnow();return}}}}).observe(document.body,{childList:true,subtree:true})}catch(e){}gameBtns()}

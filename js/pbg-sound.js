@@ -4,7 +4,7 @@
    쓰는 법: PBGSnd.get(기본값) → {bgm,sfx,vib}   (공통 설정이 아직 없으면 그 페이지의 예전 설정을 기본값으로)
             PBGSnd.set({sfx:false,...})          (바꾼 것만 넘겨도 됨)
             PBGSnd.on(function(v){...})          (다른 페이지에서 바꾼 뒤 이 페이지로 돌아왔을 때 불림)
-   여러 게임이 같이 쓰는 파일. 고치면 이 파일을 쓰는 HTML의 ?v= 번호를 올릴 것. */
+   여러 게임이 같이 쓰는 파일. 고친 뒤에는 node tools/bump-version.js 로 ?v= 번호를 맞출 것. */
 (function(){
   var KEY='pbg-snd',fns=[];
   function rd(){try{var v=JSON.parse(localStorage.getItem(KEY)||'null');return v&&typeof v==='object'?v:null}catch(e){return null}}
