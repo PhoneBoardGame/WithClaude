@@ -105,3 +105,67 @@
   const start=()=>mo.observe(document.body,{childList:true,subtree:true});
   if(document.body)start();else document.addEventListener('DOMContentLoaded',start);
 })();
+
+/* 화면 꺼짐 방지: 방에 있거나 게임 중이면 휴대폰 화면이 꺼지지 않게 함 (방장 화면이 꺼지면 방 전체가 멈추기 때문)
+   지원하지 않는 브라우저에서는 아무 일도 하지 않음 */
+(function(){
+  if(!('wakeLock' in navigator))return;
+  var lock=null,busy=false;
+  function want(){
+    try{if(typeof NET!=='undefined'&&NET)return true}catch(e){}
+    try{if(typeof G!=='undefined'&&G&&G.players&&G.phase!=='end'&&G.phase!=='over')return true}catch(e){}
+    return false}
+  function on(){if(lock||busy||document.hidden)return;busy=true;
+    navigator.wakeLock.request('screen').then(function(l){lock=l;l.addEventListener('release',function(){if(lock===l)lock=null})}).catch(function(){}).then(function(){busy=false})}
+  function off(){if(!lock)return;var l=lock;lock=null;try{l.release().catch(function(){})}catch(e){}}
+  function sync(){want()?on():off()}
+  document.addEventListener('visibilitychange',sync);
+  addEventListener('pointerdown',sync,{capture:true,passive:true});
+  setInterval(sync,3000);
+  window.PBGWake={sync:sync,held:function(){return !!lock}};
+})();
+
+/* 오류 알림: 휴대폰에서 스크립트 오류가 나면 작은 알림을 띄우고, 내용을 복사해 Claude에게 붙여 넣을 수 있게 함 */
+(function(){
+  if(window.__pbgErr)return;window.__pbgErr=1;
+  var seen={},shown=0,box=null;
+  var IGN=/ResizeObserver loop|^Script error\.?$|NotAllowedError|AbortError|play\(\) request was interrupted/i;
+  function short(u){return String(u||'').split(/[?#]/)[0].split('/').pop()}
+  function stackOf(s){return String(s||'').split('\n').slice(0,6).map(function(l){return l.trim().replace(/https?:\/\/[^\s)]*\/([^\/\s)?#]+)(\?[^\s):]*)?/g,'$1')}).join('\n')}
+  function state(){var a=[];
+    try{if(typeof NET!=='undefined'&&NET)a.push(NET.role==='host'?'방장':'손님')}catch(e){}
+    try{if(typeof G!=='undefined'&&G){a.push('단계 '+G.phase);if(G.n)a.push(G.n+'명')}}catch(e){}
+    return a.join(' · ')||'게임 밖'}
+  function text(r){var d=new Date();
+    return '[보드게임 오류] '+short(location.pathname)+' · '+d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()+' '+d.getHours()+':'+('0'+d.getMinutes()).slice(-2)+'\n'+
+      r.msg+'\n위치: '+(r.at||'알 수 없음')+'\n상태: '+state()+(r.stack?'\n'+r.stack:'')+'\n기기: '+navigator.userAgent}
+  function copy(s,btn){
+    function done(){btn.textContent='복사됨'}
+    try{navigator.clipboard.writeText(s).then(done,fb)}catch(e){fb()}
+    function fb(){try{var t=document.createElement('textarea');t.value=s;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();done()}catch(e){}}}
+  function show(r){
+    if(!document.body){document.addEventListener('DOMContentLoaded',function(){show(r)});return}
+    if(box)box.remove();
+    box=document.createElement('div');box.className='pbg-err';box.setAttribute('role','alert');
+    box.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 8px);transform:translateX(-50%);z-index:100000;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 12px;border-radius:12px;background:rgba(40,10,10,.94);color:#fff;font:13px/1.3 system-ui,sans-serif;box-shadow:0 4px 16px rgba(0,0,0,.4);max-width:92vw';
+    var bs='border:0;border-radius:8px;padding:6px 9px;font:inherit;cursor:pointer;background:rgba(255,255,255,.16);color:#fff';
+    box.innerHTML='<span>⚠️ 오류가 생겼어요</span><button type="button" data-e="c" style="'+bs+'">복사</button><button type="button" data-e="r" style="'+bs+'">새로고침</button><button type="button" data-e="x" aria-label="닫기" style="'+bs+';background:none">✕</button>';
+    box.addEventListener('click',function(e){var b=e.target.closest('[data-e]');if(!b)return;e.stopPropagation();
+      if(b.dataset.e==='c')copy(text(r),b);else if(b.dataset.e==='r')location.reload();else{box.remove();box=null}},true);
+    document.body.appendChild(box)}
+  function report(msg,at,stack){
+    msg=String(msg||'').replace(/^Uncaught\s+/,'');
+    if(!msg||IGN.test(msg))return;
+    var key=msg+'|'+at;if(seen[key])return;seen[key]=1;
+    var r={msg:msg,at:at,stack:stack};window.PBGLastError=r;
+    if(shown>=3)return;shown++;show(r)}
+  addEventListener('error',function(e){
+    if(!e||e.target&&e.target!==window&&e.target.tagName)return; // 이미지·스크립트 파일 못 받은 경우는 제외
+    var at=e.filename?short(e.filename)+':'+e.lineno+':'+e.colno:'';
+    if(e.filename&&location.origin!=='null'&&e.filename.indexOf(location.origin)!==0)return; // 외부 라이브러리(연결 도구 등) 안 오류는 제외
+    report(e.message||(e.error&&e.error.message),at,stackOf(e.error&&e.error.stack))});
+  addEventListener('unhandledrejection',function(e){var x=e&&e.reason;
+    if(!x)return;if(x&&x.name&&IGN.test(x.name))return;
+    report(x&&x.message?(x.name&&x.name!=='Error'?x.name+': ':'')+x.message:String(x),'',stackOf(x&&x.stack))});
+  window.PBGErr={report:report,text:function(){return window.PBGLastError?text(window.PBGLastError):''}};
+})();
