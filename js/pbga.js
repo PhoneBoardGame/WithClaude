@@ -111,9 +111,15 @@ var L=[
 ['highsociety','hs_front',1,'1면 기사','신문에 났지만 괜찮습니다.','추문을 가진 채 1등','l'],
 ['highsociety','hs_penny',2,'마지막 한 푼','아슬아슬하게 남았습니다.','탈락한 사람보다 남은 동전이 딱 1 많고 1등'],
 ['highsociety','hs_both',3,'부와 명예','둘 다 챙겼습니다.','남은 동전이 가장 많은 채로 1등'],
-['highsociety','hs_five',3,'다섯 가문의 연회','연회의 주인공이었습니다.','5명 게임에서 1등','5명']
+['highsociety','hs_five',3,'다섯 가문의 연회','연회의 주인공이었습니다.','5명 게임에서 1등','5명'],
+['blokus','bk_clean',2,'깔끔한 정리','남은 조각이 없습니다.','조각 21개를 모두 놓는다'],
+['blokus','bk_mono',3,'마지막 한 칸','작은 조각은 아껴 두었습니다.','조각 21개를 모두 놓고, 마지막에 1칸 조각을 놓는다'],
+['blokus','bk_king',1,'땅따먹기 왕','판의 주인이었습니다.','4명 게임에서 1등','4명'],
+['blokus','bk_duel',1,'맞대결','작은 판에서 이겼습니다.','2명 게임에서 승리','2명'],
+['blokus','bk_close',2,'한 끗 차이','한두 칸이 갈랐습니다.','2등과 1~2점 차로 1등'],
+['blokus','bk_jam',1,'다 같이 막다른 길','모두 길이 막혔습니다.','3명 이상 게임에서, 모든 사람이 15칸 넘게 남긴 채 끝났는데 1등','l']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall','highsociety'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -287,6 +293,12 @@ var D2={
  hs_hasbeen:function(c){return c.end&&c.rank===1&&(c.P.cards||[]).indexOf(14)>=0},
  hs_front:function(c){return c.end&&c.rank===1&&(c.P.cards||[]).indexOf(15)>=0},
  hs_penny:function(c){var R=c.G.result;if(!c.end||c.rank!==1||!R||!R.out)return false;var lo=R.mo.filter(function(m,i){return R.out[i]});return lo.length>0&&R.mo[c.me]===lo[0]+1},
+ bk_clean:function(c){return c.end&&!!c.G.result&&Array.isArray(c.P.left)&&c.P.left.length===0},
+ bk_mono:function(c){return c.end&&!!c.G.result&&Array.isArray(c.P.left)&&c.P.left.length===0&&c.P.last===0},
+ bk_king:function(c){return c.end&&!!c.G.result&&c.n===4&&c.rank===1},
+ bk_duel:function(c){return c.end&&!!c.G.result&&c.n===2&&c.rank===1},
+ bk_close:function(c){var R=c.G.result;if(!c.end||c.rank!==1||!R||!R.sc)return false;var m=R.sc[c.me],o=R.sc.filter(function(v,i){return i!==c.me});if(!o.length)return false;var d=m-Math.max.apply(null,o);return d>=1&&d<=2},
+ bk_jam:function(c){var R=c.G.result;return c.end&&c.rank===1&&!!R&&!!R.sc&&R.sc.length>=3&&R.sc.every(function(v){return v<-15})},
  hs_both:function(c){var R=c.G.result;return c.end&&c.rank===1&&!!R&&R.mo[c.me]>=Math.max.apply(null,R.mo)},
  hs_five:function(c){return c.end&&c.n===5&&c.rank===1}
 };
