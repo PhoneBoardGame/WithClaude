@@ -790,7 +790,7 @@ function render(){
   let canP=()=>false,canC=()=>false;
   if(myStep){if(step==='seer'){canP=i=>i!==ME;canC=()=>true}
     if(step==='robber')canP=i=>i!==ME;if(step==='troublemaker')canP=i=>i!==ME;if(step==='drunk')canC=()=>true;if(step==='werewolf')canC=()=>true}
-  if(!watch&&ph==='vote'&&M.vote==null)canP=i=>i!==ME;
+  if(!watch&&ph==='vote')canP=i=>i!==ME; // 시간이 끝나기 전까지 바꿀 수 있음
   if(!watch&&ph==='day'&&UI.susMode)canP=i=>i!==ME;
   const R=V.result;
   const cells=V.players.map((P,i)=>{const cl=P.claim,dead=R&&R.dead.includes(i);
@@ -828,8 +828,8 @@ function render(){
   else if(ph==='day'){const rd=V.players.filter(P=>P.ready).length;
     help=UI.susMode?'수상한 사람을 위에서 누르세요':'';
     ctl=`<div class="acts2"><button class="go" data-a="claim">📢 주장하기</button><button data-a="sus" class="${UI.susMode?'on':''}">🤔 의심</button><button data-a="ready" class="${M.ready?'on':''}">✋ 투표로 (${rd}/${V.n})</button></div>`}
-  else if(ph==='vote'){if(M.vote!=null)ctl=`<div class="waitp">${NN(M.vote)}에게 투표했습니다. 다른 사람을 기다리는 중…</div>`;
-    else{help=UI.vsel!=null?`${NN(UI.vsel)}에게 투표할까요?`:'투표할 사람을 위에서 누르세요';ctl=`<div class="acts2"><button class="go" data-a="vote" ${UI.vsel==null?'disabled':''}>🗳 투표하기</button></div>`}}
+  else if(ph==='vote'){if(M.vote!=null&&UI.vsel==null)ctl=`<div class="waitp">${NN(M.vote)}에게 투표했습니다. 다른 사람을 기다리는 중…</div>`;
+    else{help=UI.vsel!=null?`${NN(UI.vsel)}에게 투표할까요?`:'투표할 사람을 위에서 누르세요';ctl=`<div class="acts2"><button class="go" data-a="vote" ${UI.vsel==null?'disabled':''}>🗳 ${M.vote!=null?'바꾸기':'투표하기'}</button></div>`}}
   const peek=`<div class="peekp" id="peekp"><div class="pr"><span class="ri">${RI(M.start)}</span><div><b>${RN(M.start)}</b><small>${RL[M.start]?RL[M.start].d:''}</small></div></div>${M.know.map(k=>`<div class="kn">🌙 ${knowText(k)}</div>`).join('')}</div>`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><div class="tst">${ban}</div><button class="ib" data-a="deck" style="padding:0 7px;font-size:13px;flex:none">📖 게임 규칙</button></div>
@@ -990,7 +990,7 @@ document.addEventListener('click',e=>{
       else if(step==='troublemaker'){UI.sel.push(i);if(UI.sel.length>2)UI.sel.shift()}
       else{UI.sel=[i];UI.cs=[]}
       render();break}
-    if(ph==='vote'&&M.vote==null&&i!==ME){UI.vsel=UI.vsel===i?null:i;render();break}
+    if(ph==='vote'&&i!==ME){UI.vsel=UI.vsel===i||M.vote===i?null:i;render();break}
     if(ph==='day'&&UI.susMode&&i!==ME){UI.susMode=false;doAct(ME,{t:'sus',p:i});break}
     openSheet('pview',i);break}
   case 'cc':{const c=+b.dataset.c;if(!myStep||!['werewolf','drunk','seer'].includes(step))break;UI.cs=UI.cs||[];
@@ -1017,7 +1017,7 @@ document.addEventListener('click',e=>{
     closeSheet();doAct(ME,{t:'claim',c:o});break}
   case 'sus':UI.susMode=!UI.susMode;render();break;
   case 'ready':doAct(ME,{t:'ready'});break;
-  case 'vote':if(UI.vsel!=null)doAct(ME,{t:'vote',p:UI.vsel});break;
+  case 'vote':if(UI.vsel!=null){const v=UI.vsel;UI.vsel=null;doAct(ME,{t:'vote',p:v});render()}break;
   }
 });
 document.addEventListener('input',e=>{if(NET&&netInput(e))return;if(e.target.id==='myname'){CFG.name=e.target.value.trim().slice(0,8)||'나';saveCfg()}else if(e.target.dataset.ai!=null){CFG.ais[+e.target.dataset.ai]=e.target.value.trim().slice(0,8)||'AI';saveCfg()}});

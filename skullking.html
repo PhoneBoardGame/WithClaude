@@ -258,7 +258,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bl{font-weight:800;font-size:14px;margin-bottom:8px;text-align:center}.bl small{color:var(--mute);font-weight:600}
 .bnums{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:8px}
 .bnums button{padding:9px 0;border-radius:11px;border:1px solid var(--line);background:rgba(255,255,255,.07);font-weight:900;font-size:17px}
-.bnums button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.bnums button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}.bnums button.pk{background:#6ee77a;color:#0d2a12;border-color:#6ee77a}
 .bidp .pri,.pri.wide{display:block;width:100%;padding:13px;border-radius:14px;border:0;font-weight:900;font-size:15px;background:linear-gradient(#f5d77f,#e3b54a);color:#2a1d00;box-shadow:0 4px 0 #9c7623}
 .bidp .pri[disabled]{opacity:.45;box-shadow:none}
 .pri.wide{margin-top:4px}
@@ -551,7 +551,7 @@ function act(G,p,a,x){
   switch(a){
   case 'bid':{
     if(G.phase!=='bid')return '지금은 예측할 때가 아니에요';
-    const P=G.players[p];if(P.bid!=null)return '이미 예측했어요';
+    const P=G.players[p];
     const b=x|0;if(b<0||b>G.h)return '0~'+G.h+' 사이에서 골라요';
     P.bid=b;addLog(G,{k:'bidin',p});
     if(G.players.every(Q=>Q.bid!=null)){G.phase='play';G.cur=G.lead;addLog(G,{k:'bids',bids:G.players.map(Q=>Q.bid)});addLog(G,{k:'turn',p:G.cur})}
@@ -1045,11 +1045,11 @@ function render(){
   // 예측 / 행동
   let acts='';
   if(ph==='bid'&&!M.ai){
-    if(M.bid==null){
-      const b=UI.bid;
-      acts=`<div class="bidp"><div class="bl">몇 판 이길까요? <small>(0~${G.h})</small></div><div class="bnums">${[...Array(G.h+1).keys()].map(k=>`<button class="${b===k?'on':''}" data-a="bidn" data-v="${k}">${k}</button>`).join('')}</div>
-        <button class="pri" data-a="bidgo" ${b==null?'disabled':''}>${b==null?'숫자를 고르세요':b===0?'0판 — 한 판도 안 이기기!':b+'판 이기기로 예측'}</button></div>`;
-    }else acts=`<div class="waitp">🎯 내 예측 <b>${M.bid}</b> · 다른 해적들을 기다리는 중 (${G.players.filter(P=>P.bid!=null).length}/${G.n})</div>`;
+    { // 모두 예측하기 전까지는 바꿀 수 있음
+      const b=UI.bid,mb=M.bid,wt=`${G.players.filter(P=>P.bid!=null).length}/${G.n}`;
+      acts=`<div class="bidp"><div class="bl">몇 판 이길까요? <small>(0~${G.h})</small></div><div class="bnums">${[...Array(G.h+1).keys()].map(k=>`<button class="${b===k?'on':b==null&&mb===k?'pk':''}" data-a="bidn" data-v="${k}">${k}</button>`).join('')}</div>
+        <button class="pri" data-a="bidgo" ${b==null||b===mb?'disabled':''}>${b==null||b===mb?(mb!=null?`✔ ${mb}판 예측 · 기다리는 중 ${wt}`:'숫자를 고르세요'):mb!=null?b+'판으로 바꾸기':b===0?'0판 — 한 판도 안 이기기!':b+'판 이기기로 예측'}</button></div>`;
+    }
   }else if(canPlayNow&&UI.sel!=null&&M.hand[UI.sel]){
     const c=M.hand[UI.sel];
     const tip=c.k!=='n'?`<div class="seltip"><b>${SP_NAME[c.k]}</b> · ${SP_DESC[c.k][0]} ${SP_DESC[c.k][1]}</div>`:'';

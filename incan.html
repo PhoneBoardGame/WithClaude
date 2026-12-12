@@ -145,6 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .myh{display:flex;align-items:center;gap:10px;font-size:13.5px;font-weight:800;min-height:22px;padding:0 2px}
 .myh .sp{flex:1}
 .acts2{display:flex;gap:8px}
+.acts2.chosen button:not(.pk){opacity:.4}.acts2 .pk{outline:3px solid #fff;outline-offset:2px}
 .acts2 button{flex:1;height:52px;border:0;border-radius:15px;font:inherit;font-weight:900;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
 .acts2 .stay{background:linear-gradient(180deg,#ffe07a,#f0b92e);color:#3a2204;box-shadow:0 3px 0 #a87a10}
 .acts2 .leave{background:linear-gradient(180deg,#7ed38a,#3a9a4a);color:#06260c;box-shadow:0 3px 0 #1d5a26}
@@ -353,7 +354,7 @@ function act(G,p,a){
   if(a.t==='dec'){
     if(G.phase!=='dec')return '지금은 고를 수 없습니다';
     if(!P.in)return '이미 텐트로 돌아왔습니다';
-    if(P.dec)return '이미 골랐습니다';
+    // 모두 고르기 전까지는 바꿀 수 있음
     if(a.go!=='stay'&&a.go!=='leave')return '알 수 없는 선택';
     P.dec=a.go;addLog(G,{k:'picked',p});
     if(inPl(G).every(i=>G.players[i].dec))decide(G,inPl(G).filter(i=>G.players[i].dec==='leave'));
@@ -624,7 +625,7 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,cnt=cntOn(V);
   const live=!UI.view&&!watch;
-  const myDec=live&&ph==='dec'&&M.in&&!M.dec&&!M.ai;
+  const myDec=live&&ph==='dec'&&M.in&&!M.ai,myD=M.dec?(M.dec===true?UI.myDec:M.dec):null;
   // 상단: 다른 플레이어 (차례 개념이 없으므로 자리 순서)
   const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
@@ -641,8 +642,8 @@ function render(){
   let ctl,help='';
   if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='roundend')ctl=`<div class="acts" style="margin:0;display:flex;gap:6px"><button class="pri" data-a="showround" style="background:rgba(255,255,255,.12);color:inherit">📋 신전 ${V.round} 결과</button>${nxBtn('pri','nextr','다음 신전으로 ▶')}</div>`;
-  else if(myDec){ctl=`<div class="acts2"><button class="stay" data-a="stay">⛏ 계속 탐험</button><button class="leave" data-a="leave">⛺ 돌아가기</button></div>`;
-    if(CFG.help)help=pathG||arts?`지금 돌아가면 길 위 보석 <b>${pathG}개</b>를 돌아가는 사람끼리 나눕니다.${arts?' <b>혼자</b> 돌아가면 유물도 가져갑니다.':''}`:'모두 동시에 고릅니다. 같은 위험이 <b>두 번</b> 나오면 이번 신전의 보석을 잃습니다.'}
+  else if(myDec){const ins=V.players.filter(P=>P.in);ctl=`<div class="acts2 ${myD?'chosen':''}"><button class="stay ${myD==='stay'?'pk':''}" data-a="stay">${myD==='stay'?'✔ ':''}⛏ 계속 탐험</button><button class="leave ${myD==='leave'?'pk':''}" data-a="leave">${myD==='leave'?'✔ ':''}⛺ 돌아가기</button></div>${myD?`<div class="waitp" style="margin-top:6px">기다리는 중 (${ins.filter(P=>P.dec).length}/${ins.length})</div>`:''}`;
+    if(myD)help='';else if(CFG.help)help=pathG||arts?`지금 돌아가면 길 위 보석 <b>${pathG}개</b>를 돌아가는 사람끼리 나눕니다.${arts?' <b>혼자</b> 돌아가면 유물도 가져갑니다.':''}`:'모두 동시에 고릅니다. 같은 위험이 <b>두 번</b> 나오면 이번 신전의 보석을 잃습니다.'}
   else{let t='';
     if(!M.in&&ph==='dec')t='텐트로 돌아왔습니다. 남은 탐험을 지켜보세요';
     else if(ph==='dec'&&M.dec){const ins=V.players.filter(P=>P.in),d=ins.filter(P=>P.dec).length;t=`${M.dec==='leave'||UI.myDec==='leave'?'⛺ 돌아가기를':'⛏ 계속 탐험을'} 골랐습니다 · 기다리는 중 (${d}/${ins.length})`}
@@ -872,7 +873,7 @@ document.addEventListener('click',e=>{
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
-  case 'stay':case 'leave':if(live&&G.phase==='dec'&&G.players[ME].in&&!G.players[ME].dec){UI.myDec=a;doAct(ME,{t:'dec',go:a})}break;
+  case 'stay':case 'leave':if(live&&G.phase==='dec'&&G.players[ME].in&&(G.players[ME].dec===true?UI.myDec:G.players[ME].dec)!==a){UI.myDec=a;doAct(ME,{t:'dec',go:a})}break;
   case 'nextr':if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
   }
 });

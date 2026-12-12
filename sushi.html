@@ -109,6 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .sc.sal,.sc.squ,.sc.egg{--bg:#ffd98a}.sc.pud{--bg:#ffc4e1}.sc.was{--bg:#9fe0b0}.sc.chp{--bg:#a9e6e6}
 .sc.w{box-shadow:inset 0 0 0 calc(var(--w)*.06) #3fbf5f,0 2px 4px rgba(0,0,0,.4)}
 .sc.sel{transform:translateY(-8px);box-shadow:inset 0 0 0 calc(var(--w)*.05) rgba(255,255,255,.8),0 0 0 3px var(--gold),0 6px 12px rgba(0,0,0,.5)}
+.sc.pk{transform:translateY(-8px);box-shadow:inset 0 0 0 calc(var(--w)*.05) rgba(255,255,255,.8),0 0 0 3px #6ee77a,0 6px 12px rgba(0,0,0,.5)}
 .sc.sel2{transform:translateY(-8px);box-shadow:inset 0 0 0 calc(var(--w)*.05) rgba(255,255,255,.8),0 0 0 3px #6ee7ff,0 6px 12px rgba(0,0,0,.5)}
 .sc.new{animation:cin .4s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes cin{0%{transform:scale(.5);opacity:0}100%{transform:none;opacity:1}}
@@ -327,7 +328,7 @@ function act(G,p,a){
   const P=G.players[p];if(!P)return '알 수 없는 플레이어';
   if(a.t==='pick'){
     if(G.phase!=='pick')return '지금은 고를 수 없습니다';
-    if(P.pick)return '이미 골랐습니다';
+    // 다른 사람이 모두 고르기 전까지는 바꿀 수 있음(마지막 사람이 고르는 순간 공개)
     const i=a.i|0,j=a.j==null?null:a.j|0;
     if(!(i>=0&&i<P.hand.length))return '알 수 없는 카드';
     if(j!=null){if(!hasChp(P))return '젓가락이 없습니다';if(!(j>=0&&j<P.hand.length)||j===i)return '두 장을 고르세요'}
@@ -636,7 +637,7 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,cnt=cntOn(V);
   const live=!UI.view&&!watch;
-  const canPick=live&&ph==='pick'&&!M.pick&&!M.ai&&!UI.sent;
+  const canPick=live&&ph==='pick'&&!M.ai;const pk=Array.isArray(M.pick)?M.pick:UI.sent&&UI.pk||[],done=!!(M.pick||UI.sent);
   if(!canPick)UI.sel=[];
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
   const cols=`grid-template-columns:repeat(${V.n},1fr)`;
@@ -659,13 +660,14 @@ function render(){
   const hand=Array.isArray(M.hand)?M.hand:[];
   const hw=Math.min(58,Math.floor((Math.min(innerWidth,520)-20-6*4)/Math.min(5,Math.max(1,hand.length))));
   const chp=M.played.some(x=>x.c==='chp');
-  const handH=hand.map((c,i)=>cardHTML(c,{w:hw,cls:UI.sel[0]===i?'sel':UI.sel[1]===i?'sel2':'',attr:canPick?`data-a="hc" data-i="${i}"`:''})).join('');
+  const handH=hand.map((c,i)=>cardHTML(c,{w:hw,cls:UI.sel[0]===i?'sel':UI.sel[1]===i?'sel2':!UI.sel.length&&pk.includes(i)?'pk':'',attr:canPick?`data-a="hc" data-i="${i}"`:''})).join('');
   let ctl,help='';
   if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='roundend')ctl=`<div class="acts" style="margin:0;display:flex;gap:6px"><button class="pri" data-a="showround" style="background:rgba(255,255,255,.12);color:inherit">📋 라운드 ${V.round} 결과</button>${nxBtn('pri','nextr','다음 라운드 ▶')}</div>`;
   else if(canPick){const n=UI.sel.length;
-    ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="send" ${n?'':'disabled style="opacity:.45"'}>${n===2?'🥢 2장 내기':n?`${CN[hand[UI.sel[0]]].replace(' 니기리','')} 내기`:'카드를 고르세요'}</button></div>`;
-    if(CFG.help)help=chp?'젓가락이 있어 <b>2장</b>까지 고를 수 있습니다.':`1장을 내면 남은 손패는 <b>오른쪽 ${esc(pname(seats[1]))}</b>에게 넘어갑니다.`}
+    const wt=`${V.players.filter(P=>P.pick).length}/${V.n}`;
+    ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="send" ${n?'':'disabled style="opacity:.45"'}>${n===2?(done?'🥢 2장으로 바꾸기':'🥢 2장 내기'):n?`${CN[hand[UI.sel[0]]].replace(' 니기리','')} ${done?'(으)로 바꾸기':'내기'}`:done?`✔ 냈어요 · 기다리는 중 ${wt}`:'카드를 고르세요'}</button></div>`;
+    if(done)help=CFG.help?'다른 카드를 누르면 모두 내기 전까지 바꿀 수 있어요.':'';else if(CFG.help)help=chp?'젓가락이 있어 <b>2장</b>까지 고를 수 있습니다.':`1장을 내면 남은 손패는 <b>오른쪽 ${esc(pname(seats[1]))}</b>에게 넘어갑니다.`}
   else{let t='';if(ph==='pick'&&(M.pick||UI.sent))t=`다른 플레이어를 기다리는 중… (${V.players.filter(P=>P.pick).length}/${V.n})`;else if(watch)t='관전 중';ctl=`<div class="waitp">${t}</div>`}
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>라운드 ${V.round}/3 · ${V.turn}번째</b><small>3라운드 합계가 가장 높으면 승리</small></span>${V.opts.tl&&G.deadline&&!UI.view?'<span class="hg" id="hg"></span>':''}${cnt?'<button class="ib cnt" data-a="count" aria-label="카운팅" style="padding:0 7px;font-size:13px">📊</button>':''}</div>
@@ -829,7 +831,7 @@ document.addEventListener('click',e=>{
   if(a==='dimx'){if(e.target===b&&UI.sheet&&!['end','round'].includes(UI.sheet.k)){closeSheet();if(G)render()}return}
   sfx('tap');
   if(NET&&netClick(a,b))return;
-  const live=G&&!UI.view&&!(NET&&NET.watch),my=live&&G.phase==='pick'&&!G.players[ME].pick&&!UI.sent;
+  const live=G&&!UI.view&&!(NET&&NET.watch),my=live&&G.phase==='pick'&&!G.players[ME].ai;
   switch(a){
   case 'addai':{if(1+CFG.ais.length>=MAXP)return;const used=new Set(CFG.ais);const pool=AINAMES.filter(n=>!used.has(n));CFG.ais.push(pool[Math.floor(Math.random()*pool.length)]||('AI'+(CFG.ais.length+1)));CFG.lv.push(1);saveCfg();renderSetup();break}
   case 'rmai':{if(1+CFG.ais.length<=MINP){toast(`최소 ${MINP}명이 필요합니다`);return}CFG.ais.splice(+b.dataset.i,1);CFG.lv.splice(+b.dataset.i,1);saveCfg();renderSetup();break}
@@ -853,7 +855,7 @@ document.addEventListener('click',e=>{
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'hc':if(my){const i=+b.dataset.i,chp=G.players[ME].played.some(x=>x.c==='chp');
     const k=UI.sel.indexOf(i);if(k>=0)UI.sel.splice(k,1);else if(chp&&UI.sel.length===1)UI.sel.push(i);else UI.sel=[i];render()}break;
-  case 'send':if(my&&UI.sel.length){const s=UI.sel.slice();UI.sel=[];UI.sent=1;if(!doAct(ME,s.length>1?{t:'pick',i:s[0],j:s[1]}:{t:'pick',i:s[0]}))UI.sent=null;else render()}break;
+  case 'send':if(my&&UI.sel.length){const s=UI.sel.slice();UI.sel=[];UI.sent=1;UI.pk=s;if(!doAct(ME,s.length>1?{t:'pick',i:s[0],j:s[1]}:{t:'pick',i:s[0]}))UI.sent=null;else render()}break;
   case 'nextr':if(G&&G.phase==='roundend')doAct(ME,{t:'next'});break;
   }
 });

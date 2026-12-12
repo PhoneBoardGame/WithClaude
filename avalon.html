@@ -158,6 +158,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rolechip{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:12px;font-size:12.5px;font-weight:900;border:0;font-family:inherit;cursor:pointer}
 .rolechip{white-space:nowrap;background:linear-gradient(180deg,#4a5a80,#2a3550);color:#fff;padding:8px 14px;font-size:13.5px;user-select:none;-webkit-user-select:none;touch-action:none}
 .acts2{display:flex;gap:8px}
+.acts2.chosen button:not(.pk){opacity:.4}.acts2 .pk{outline:3px solid #fff;outline-offset:2px}
 .acts2 button{flex:1;height:52px;border:0;border-radius:15px;font:inherit;font-weight:900;font-size:16px;cursor:pointer}
 .acts2 .yes{background:linear-gradient(180deg,#7ab8ff,#2a6ad0);color:#fff;box-shadow:0 3px 0 #163a7a}
 .acts2 .no{background:linear-gradient(180deg,#ff7a6e,#c0362a);color:#fff;box-shadow:0 3px 0 #6a1410}
@@ -371,7 +372,7 @@ function act(G,p,a){
     const t=[...new Set((a.team||[]).map(x=>x|0))].filter(x=>x>=0&&x<G.n);if(t.length!==qsize(G))return `${qsize(G)}명을 골라야 합니다`;
     G.team=t.sort((x,y)=>x-y);G.sel=[];G.phase='vote';G.players.forEach(Q=>Q.vote=null);addLog(G,{k:'propose',leader:p,team:G.team});return true}
   if(a.t==='vote'){
-    if(G.phase!=='vote')return '지금은 투표할 수 없습니다';if(P.vote!=null)return '이미 투표했습니다';
+    if(G.phase!=='vote')return '지금은 투표할 수 없습니다';/* 모두 투표하기 전까지는 바꿀 수 있음 */
     P.vote=!!a.ok;addLog(G,{k:'voted',p});
     if(G.players.every(Q=>Q.vote!=null)){
       const votes=G.players.map(Q=>Q.vote),yes=votes.filter(Boolean).length,ok=yes>G.n/2;
@@ -382,7 +383,7 @@ function act(G,p,a){
         G.leader=(G.leader+1)%G.n;G.team=[];G.sel=[];G.phase='team';addLog(G,{k:'team',leader:G.leader,quest:G.quest})}
     }return true}
   if(a.t==='quest'){
-    if(G.phase!=='quest')return '지금은 원정 중이 아닙니다';if(!G.team.includes(p))return '원정대가 아닙니다';if(P.qc!=null)return '이미 냈습니다';
+    if(G.phase!=='quest')return '지금은 원정 중이 아닙니다';if(!G.team.includes(p))return '원정대가 아닙니다';/* 모두 내기 전까지는 바꿀 수 있음 */
     P.qc=isEvil(P.role)?!!a.ok:true;addLog(G,{k:'qed',p});
     if(G.team.every(i=>G.players[i].qc!=null)){
       const fails=G.team.filter(i=>!G.players[i].qc).length,ok=fails<needFails(G,G.quest);
@@ -739,8 +740,8 @@ function render(){
   let ctl,help='';
   if(ph==='night')ctl=M.ready||!live?`<div class="waitp">다른 플레이어를 기다리는 중…</div>`:`<div class="acts2"><button class="go" data-a="ready">역할 확인 완료</button></div>`;
   else if(picking){ctl=`<div class="acts2"><button class="go" data-a="propose" ${sel.length===sz?'':'disabled'}>원정대 제안 (${sel.length}/${sz})</button></div>`;if(CFG.help)help='고르는 중인 원정대는 모두에게 보입니다.'}
-  else if(live&&ph==='vote'&&M.vote==null)ctl=`<div class="acts2"><button class="yes" data-a="vote" data-v="1">✅ 찬성</button><button class="no" data-a="vote" data-v="0">❌ 반대</button></div>`;
-  else if(live&&ph==='quest'&&V.team.includes(ME)&&M.qc==null){ctl=`<div class="acts2"><button class="yes" data-a="quest" data-v="1">✓ 성공</button><button class="no" data-a="quest" data-v="0" ${myEvil?'':'disabled'}>✕ 실패</button></div>`;if(CFG.help)help=myEvil?'실패를 내면 원정이 실패합니다. 누가 냈는지는 아무도 모릅니다.':'선은 <b>성공</b>만 낼 수 있습니다.'}
+  else if(live&&ph==='vote'){const v=M.vote;ctl=`<div class="acts2 ${v!=null?'chosen':''}"><button class="yes ${v===true?'pk':''}" data-a="vote" data-v="1">✅ 찬성</button><button class="no ${v===false?'pk':''}" data-a="vote" data-v="0">❌ 반대</button></div>${v!=null?`<div class="waitp" style="margin-top:6px">투표 집계 중… (${V.players.filter(P=>P.vote!=null).length}/${V.n})</div>`:''}`}
+  else if(live&&ph==='quest'&&V.team.includes(ME)){const q=M.qc;ctl=`<div class="acts2 ${q!=null?'chosen':''}"><button class="yes ${q===true?'pk':''}" data-a="quest" data-v="1">✓ 성공</button><button class="no ${q===false?'pk':''}" data-a="quest" data-v="0" ${myEvil?'':'disabled'}>✕ 실패</button></div>${q!=null?`<div class="waitp" style="margin-top:6px">다른 원정대를 기다리는 중…</div>`:''}`;if(q!=null)help='';else if(CFG.help)help=myEvil?'실패를 내면 원정이 실패합니다. 누가 냈는지는 아무도 모릅니다.':'선은 <b>성공</b>만 낼 수 있습니다.'}
   else if(killing&&V.asel!=null)ctl=`<div class="acts2"><button class="no" data-a="dokill">🗡 ${esc(pname(V.asel))} 암살</button></div>`;
   else if(ph==='end')ctl=`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else{let t='';if(ph==='vote')t=`투표 집계 중… (${V.players.filter(P=>P.vote!=null).length}/${V.n})`;else if(ph==='quest')t=V.team.includes(ME)?'다른 원정대를 기다리는 중…':'원정대를 기다리는 중…';else if(ph==='team')t=`대표 ${L}님이 고르는 중…`;else if(ph==='assassin')t=killing?'멀린이라고 생각하는 사람을 누르세요':'암살자가 고르는 중…';if(watch)t='관전 중';ctl=`<div class="waitp">${t}</div>`}
@@ -1001,8 +1002,8 @@ document.addEventListener('click',e=>{
     if(MEMO.g[i]===v){delete MEMO.g[i];x.push(v)}else if(k>=0)x.splice(k,1);else MEMO.g[i]=v;memoSave();drawSheet(true);render();break}
   case 'guess':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();if(v&&MEMO.g[i]!==v)MEMO.g[i]=v;else delete MEMO.g[i];memoSave();drawSheet(true);render();break}
   case 'excl':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();const x=MEMO.x[i]||(MEMO.x[i]=[]);const k=x.indexOf(v);if(k>=0)x.splice(k,1);else x.push(v);memoSave();drawSheet(true);render();break}
-  case 'vote':if(live&&G.phase==='vote')doAct(ME,{t:'vote',ok:b.dataset.v==='1'});break;
-  case 'quest':if(live&&G.phase==='quest')doAct(ME,{t:'quest',ok:b.dataset.v==='1'});break;
+  case 'vote':if(live&&G.phase==='vote'&&G.players[ME].vote!==(b.dataset.v==='1'))doAct(ME,{t:'vote',ok:b.dataset.v==='1'});break;
+  case 'quest':if(live&&G.phase==='quest'&&G.players[ME].qc!==(b.dataset.v==='1'))doAct(ME,{t:'quest',ok:b.dataset.v==='1'});break;
   case 'kill':if(live&&G.phase==='assassin'&&G.players[ME].role==='assassin'){const t=+b.dataset.i;const nt=G.asel===t?null:t;if(NET&&NET.role==='guest'){G.asel=nt;render()}doAct(ME,{t:'asel',target:nt})}break;
   case 'dokill':if(live&&G.phase==='assassin'&&G.players[ME].role==='assassin'&&G.asel!=null)doAct(ME,{t:'kill',target:G.asel});break;
   }

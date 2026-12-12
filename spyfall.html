@@ -430,7 +430,7 @@ function act(G,p,a){
   if(a.t==='av'){if(!G.accuse||p===G.accuse.t||P.av!=null)return 'no';P.av=!!a.y;return true}
   if(a.t==='guess'){if(p!==G.spy||G.phase==='look'||G.accuse)return 'no';if(!G.pool.includes(a.l))return 'l';
     addLog(G,{k:'guess',p,l:a.l,right:a.l===G.loc});finish(G,'guess',{l:a.l,right:a.l===G.loc});return true}
-  if(a.t==='fvote'){if(G.phase!=='final'||P.fvote!=null)return 'no';if(!(a.p>=0&&a.p<G.n)||a.p===p)return 'tgt';P.fvote=a.p;return true}
+  if(a.t==='fvote'){if(G.phase!=='final')return 'no'; /* 시간이 끝나기 전까지 바꿀 수 있음 */if(!(a.p>=0&&a.p<G.n)||a.p===p)return 'tgt';P.fvote=a.p;return true}
   return 'bad';
 }
 /* ---------- AI ---------- */
@@ -633,7 +633,7 @@ function render(){
   const V=G,M=V.players[ME],watch=NET&&NET.watch,ph=V.phase,amSpy=V.spy===ME,R=V.result;
   const myAsk=!watch&&ph==='play'&&!V.accuse&&V.cur===ME&&!V.q,myAns=!watch&&V.q&&V.q.to===ME&&!V.accuse;
   const pick=UI.pick;// 'ask' | 'acc' | 'fv'
-  const canP=i=>i!==ME&&(pick==='ask'?i!==V.last:true)&&(pick||(ph==='final'&&M.fvote==null));
+  const canP=i=>i!==ME&&(pick==='ask'?i!==V.last:true)&&(pick||ph==='final');
   const cells=V.players.map((P,i)=>{
     const st=ph==='end'?(i===V.spy?'<span class="tg2 spy">🕵️ 스파이</span>':''):
       V.accuse&&V.accuse.t===i?'<span class="tg2 hot">🚨 고발됨</span>':
@@ -667,8 +667,8 @@ function render(){
     if(A.t===ME)ctl=`<div class="waitp">나를 고발했습니다! 다른 사람들이 투표하는 중…</div>`;
     else if(M.av!=null)ctl=`<div class="waitp">${M.av?'찬성':'반대'}했습니다. 기다리는 중…</div>`;
     else{help=`${NN(A.t)}${A.t===ME?'':'님'}이 스파이일까요?`;ctl=`<div class="acts2"><button class="ly" data-a="av" data-y="0">✋ 반대</button><button class="tr" data-a="av" data-y="1">👍 찬성</button></div>`}}
-  else if(ph==='final'){if(M.fvote!=null)ctl=`<div class="waitp">${NN(M.fvote)}에게 투표했습니다. 기다리는 중…</div>`;
-    else{help=UI.ptgt!=null?`${NN(UI.ptgt)}에게 투표할까요?`:'위에서 스파이라고 생각하는 사람을 누르세요';ctl=`<div class="acts2"><button class="go" data-a="fvote" ${UI.ptgt==null?'disabled':''}>🗳 투표하기</button></div>`}}
+  else if(ph==='final'){if(M.fvote!=null&&UI.ptgt==null)ctl=`<div class="waitp">${NN(M.fvote)}에게 투표했습니다. 기다리는 중…</div>`;
+    else{help=UI.ptgt!=null?`${NN(UI.ptgt)}에게 투표할까요?`:'위에서 스파이라고 생각하는 사람을 누르세요';ctl=`<div class="acts2"><button class="go" data-a="fvote" ${UI.ptgt==null?'disabled':''}>🗳 ${M.fvote!=null?'바꾸기':'투표하기'}</button></div>`}}
   else if(guessMode){help='장소를 하나 누르면 바로 맞히기를 시도합니다. 틀리면 집니다!';ctl=`<div class="acts2"><button data-a="guessx">취소</button></div>`}
   else if(pick==='acc'){help=UI.ptgt!=null?`${NN(UI.ptgt)}님을 스파이로 고발할까요? (한 판에 한 번)`:'고발할 사람을 위에서 누르세요';ctl=`<div class="acts2"><button data-a="pickx">취소</button><button class="ly" data-a="accgo" ${UI.ptgt==null?'disabled':''}>🚨 고발</button></div>`}
   else if(myAns&&V.opts.free){help=`<b>${NN(V.q.by)}</b>의 질문에 <b>말로</b> 대답한 뒤 눌러 주세요`;ctl=`<div class="acts2"><button class="go" data-a="ans" data-v="-1">✅ 대답했어요</button></div>`}
@@ -795,7 +795,7 @@ document.addEventListener('click',e=>{
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'disc':CFG.disc=+b.dataset.s;saveCfg();renderSetup();break;
   case 'pc':{const i=+b.dataset.i;
-    if(i!==ME&&(UI.pick==='ask'&&i!==G.last||UI.pick==='acc'||ph==='final'&&M.fvote==null)){UI.ptgt=UI.ptgt===i?null:i;render();break}
+    if(i!==ME&&(UI.pick==='ask'&&i!==G.last||UI.pick==='acc'||ph==='final')){UI.ptgt=UI.ptgt===i||ph==='final'&&M.fvote===i?null:i;render();break}
     if(UI.pick==='ask'&&i===G.last){toast('방금 나에게 질문한 사람에게는 되물을 수 없습니다');break}
     openSheet('pview',i);break}
   case 'askst':UI.pick='ask';UI.ptgt=null;render();break;
@@ -807,7 +807,7 @@ document.addEventListener('click',e=>{
   case 'accgo':if(UI.ptgt!=null)doAct(ME,{t:'accuse',p:UI.ptgt});break;
   case 'pickx':UI.pick=null;UI.ptgt=null;render();break;
   case 'av':doAct(ME,{t:'av',y:b.dataset.y==='1'});break;
-  case 'fvote':if(UI.ptgt!=null)doAct(ME,{t:'fvote',p:UI.ptgt});break;
+  case 'fvote':if(UI.ptgt!=null){const v=UI.ptgt;UI.ptgt=null;doAct(ME,{t:'fvote',p:v});render()}break;
   case 'guess':UI.guess=true;UI.pick=null;render();break;
   case 'guessx':UI.guess=false;render();break;
   case 'loc':{const l=+b.dataset.l;if(UI.guess&&G.spy===ME&&G.phase!=='end'){openSheet('confirm',{t:`${LN(l)}일까요?`,s:'틀리면 바로 집니다.',y:'맞히기',f:()=>doAct(ME,{t:'guess',l})});break}
