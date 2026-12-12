@@ -285,7 +285,7 @@ svg.fi{width:1.15em;height:1.15em;vertical-align:-.22em;display:inline-block;ove
 </style>
 <script src="js/pbg-core.js?v=9481097b"></script>
 <script src="js/pbg-sound.js?v=6c47454a"></script>
-<script src="js/px.js?v=108aba81"></script>
+<script src="js/px.js?v=18ee91a4"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
 <script src="js/pbgs.js?v=d0d25ef7"></script>
@@ -1023,7 +1023,7 @@ function guestOnMsg(d){
   if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{location.href='index.html'},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
   if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
-  if(d.t==='pong'){if(d.ts)NET.rtt=Date.now()-d.ts;NET.got=Date.now();return}
+  if(d.t==='pong'){if(d.ts){const r=Date.now()-d.ts,ch=!NET.rtt||Math.round(r/100)!==Math.round(NET.rtt/100);NET.rtt=r;if(ch&&!G)render()}NET.got=Date.now();return} // 참가자는 대기실에서 본인 응답 시간을 봄
   if(d.t==='beat'){NET.got=Date.now();if(NET.status){NET.status='';render()}return}
   NET.got=Date.now();if(NET.status){NET.status=''}
   NET.room=d.room||NET.room;NET.watch=!!d.watch;
@@ -1051,7 +1051,7 @@ function renderRoom(){
   }else{
     const ps=R.players,o=R.opts;
     const rows=ps.map((p,i)=>{
-      const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':host&&p.rtt?'📶 '+(p.rtt/1000).toFixed(1)+'초':'';
+      const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':host&&p.rtt?'📶 '+(p.rtt/1000).toFixed(1)+'초':!host&&NET&&p.pid===NET.pid&&NET.rtt?'📶 '+(NET.rtt/1000).toFixed(1)+'초':'';
       const nameEl=host&&p.ai?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
       const x=host&&!p.host?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
       return `<div class="prow" data-px="${esc(p.pid||'')}"><span class="av">${p.ai?'🤖':p.host?'👑':'🙂'}</span>${nameEl}<span class="tag">${tag}</span>${x}</div>`}).join('');
@@ -1118,7 +1118,7 @@ function boot(){
     if((pb==='host'||pb==='join')&&/^[A-Z]{4}$/.test(pc)){
       const nm=(q.get('name')||'').trim().slice(0,8)||CFG.name||'손님';CFG.name=nm;saveCfg();
       try{history.replaceState(null,'',location.pathname+'#room-'+pc)}catch(e){}
-      if(hostResume(pc))return;if(pb==='host')hostOpen(pc,nm);else guestJoin(pc,nm);
+      if(pb==='host'){lsSet('su-host-'+pc,null);hostOpen(pc,nm)}else guestJoin(pc,nm); // 로비에서 오면 늘 새 판(로비 코드를 그대로 쓰므로 예전 저장은 지움)
       return;
     }
     const m=location.hash.match(/^#room-([A-Za-z]{4})$/);

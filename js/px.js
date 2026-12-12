@@ -141,8 +141,14 @@ const PX=(()=>{
     if(st){document.body.append(el);if(!fit(el,st.r,st.sides)){el.remove();el=null}}else el=null;
     if(!el){el=h('div','px-bub px-flat','<i>'+esc(nm(from))+'</i>'+body);stack.append(el)}
     const t=setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),300);if(S.bubs[key]&&S.bubs[key].el===el)delete S.bubs[key]},ms);
-    S.bubs[key]={el,t};
+    S.bubs[key]={el,t,from,flat:el.classList.contains('px-flat')};
   }
+  /* 대기실처럼 화면이 스크롤되면: 말풍선이 말한 사람 줄에 붙어 같이 움직이고, 그 줄이 화면 밖이면 잠깐 숨김 */
+  let rq=0;
+  function refit(){rq=0;for(const k in S.bubs){const b=S.bubs[k];if(!b||b.flat||!b.el.isConnected||b.el.classList.contains('out'))continue;
+    const st=seatOf(b.from),cls=b.el.className;
+    if(st&&fit(b.el,st.r,st.sides)){b.el.style.visibility='';if(/\bout\b/.test(cls))b.el.classList.add('out')}else b.el.style.visibility='hidden'}}
+  document.addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(refit)},true);
 
   /* ---------- 채팅 내역 ---------- */
   const LKEY='px-log:'+location.pathname;S.log=[];S.unread=0;

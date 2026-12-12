@@ -729,7 +729,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     var others=L.members.filter(function(m){return !m.host});
     var notReady=others.filter(function(m){return !m.ready});
     if(notReady.length){snd('off');toast('아직 준비 안 된 사람: '+notReady.map(function(m){return m.name}).join(', '));return}
-    var gc=code4();
+    var gc=L.code; /* 로비 방 코드를 게임 방 코드로 그대로 씀 */
     hostGo={game:g,code:gc,at:Date.now(),id:rid(6)};
     L.members.forEach(function(m){if(!m.host){m.ready=false;m.since=Date.now()}});
     publishState();saveSess();
