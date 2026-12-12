@@ -18,6 +18,11 @@
     return P};
   window.PBGNet={lib:window.libReady};
 
+/* 게임 목록(로비)으로 가기: 방장이면 참가자들에게 알려서 함께 로비로 돌아가게 한 뒤 이동 */
+window.pbgHubGo=function(nav){var h=false;try{if(typeof NET!=='undefined'&&NET&&NET.role==='host'&&NET.code){mpub('all',{t:'closed',hub:1});lsSet('ct-host-'+NET.code,null);h=true}}catch(e){}
+  if(h)setTimeout(nav,350);else nav()};
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.hubback');if(!a)return;
+  try{if(typeof NET!=='undefined'&&NET&&NET.role==='host'){e.preventDefault();window.pbgHubGo(function(){location.href=a.getAttribute('href')||'index.html'})}}catch(x){}},true);
 /* 내 자리 이름: AI 연습에서는 '나', 각자 휴대폰 방에서는 내가 정한 닉네임 */
 window.meNm=function(){try{
   if(typeof NET==='undefined'||!NET)return '나';

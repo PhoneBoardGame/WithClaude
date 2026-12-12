@@ -330,7 +330,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .pxmq{display:inline-block;will-change:transform;animation:pxmq 6s linear infinite}
 @keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
-<script src="js/pbg-core.js?v=00b076ee"></script>
+<script src="js/pbg-core.js?v=9481097b"></script>
 <script src="js/pbg-sound.js?v=6c47454a"></script>
 <script src="js/px.js?v=108aba81"></script>
 <!--PX-END-->
@@ -338,7 +338,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 <script src="js/pbgs.js?v=d0d25ef7"></script>
 <script src="js/pbga.js?v=2a867ae3"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=b81383e7"></script>
+<script src="js/pbg-net.js?v=6804a11e"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -709,7 +709,7 @@ function pxMenu(){
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'내 차례에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
-    hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
+    hub:BUILD==='web'?()=>{pbgHubGo(()=>{location.href='index.html'})}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
@@ -719,7 +719,7 @@ const NETP='pbg-kingdomino-v1/';
 const CPY='<p class="cpy">이 사이트는 보드게임을 좋아하는 개인이 만든 비상업적 팬 제작물이며, 각 게임의 규칙과 이름 등 모든 권리는 원작자와 출판사에 있습니다.</p>';
 const HUBLINK=()=>BUILD==='web'?'<a class="hubback" href="index.html">‹ 게임 목록</a>':'';
 if(BUILD==='web'){try{var _r=document.referrer,_fh=_r.indexOf(location.origin+'/')===0&&/\/(index\.html)?$/.test(_r.split(/[?#]/)[0]);if(!_fh&&!(history.state&&history.state.pbgHub)){const here=location.href;history.replaceState({pbgHub:1},'','index.html');history.pushState(null,'',here)}}catch(e){}
-  addEventListener('popstate',e=>{if(e.state&&e.state.pbgHub)location.replace('index.html')})}
+  addEventListener('popstate',e=>{if(e.state&&e.state.pbgHub)pbgHubGo(()=>location.replace('index.html'))})}
 const MULTI_URL='https://phoneboardgame.github.io/WithClaude/kingdomino.html';
 
 function mqConnect(){
@@ -838,7 +838,7 @@ function shiftTimes(v,off){
   ['deadline', 'startAt'].forEach(k=>{if(v[k])v[k]+=off});
 }
 function guestOnMsg(d){
-  if(d.t==='closed'){toast('방장이 방을 닫았어요');closeRoom();return}
+  if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{location.href='index.html'},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
   if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   NET.got=Date.now();if(NET.status){NET.status=''}
