@@ -117,9 +117,68 @@ var L=[
 ['blokus','bk_king',1,'땅따먹기 왕','판의 주인이었습니다.','4명 게임에서 1등','4명'],
 ['blokus','bk_duel',1,'맞대결','작은 판에서 이겼습니다.','2명 게임에서 승리','2명'],
 ['blokus','bk_close',2,'한 끗 차이','한두 칸이 갈랐습니다.','2등과 1~2점 차로 1등'],
-['blokus','bk_jam',1,'다 같이 막다른 길','모두 길이 막혔습니다.','3명 이상 게임에서, 모든 사람이 15칸 넘게 남긴 채 끝났는데 1등','l']
+['blokus','bk_jam',1,'다 같이 막다른 길','모두 길이 막혔습니다.','3명 이상 게임에서, 모든 사람이 15칸 넘게 남긴 채 끝났는데 1등','l'],
+['yacht','yt_yacht',1,'순풍에 돛 달고','다섯 개가 모두 같은 눈이었습니다.','요트 칸에 50점을 적는다'],
+['yacht','yt_course',2,'풀 코스','특별한 칸은 하나도 버리지 않았습니다.','포 카인드·풀 하우스·S. 스트레이트·L. 스트레이트·요트 칸을 모두 0점 없이 채운다'],
+['yacht','yt_nozero',3,'빈틈없는 항해','0점 칸이 하나도 없습니다.','12칸을 모두 0점 없이 채운다'],
+['yacht','yt_250',3,'250점 클럽','주사위가 제 편이었습니다.','총점 250점 이상'],
+['yacht','yt_last',2,'마지막 바람','마지막 라운드에 뒤집었습니다.','마지막 라운드를 시작할 때 뒤지고 있었는데 1등으로 끝낸다'],
+['yacht','yt_luck',1,'천운','굴리자마자 요트였습니다.','한 턴의 첫 굴림이 요트(다섯 개 모두 같은 눈)다','l'],
+['yacht','yt_twin',1,'쌍둥이 요트','요트가 두 번 찾아왔습니다.','한 게임에서 두 턴을 요트로 마친다','l'],
+['hanamikoji','hm_one',2,'단판 승부','한 라운드면 충분했습니다.','1라운드에서 바로 이긴다'],
+['hanamikoji','hm_charm',2,'인기 절정','매력 점수가 넘쳤습니다.','매력 14점 이상으로 이긴다'],
+['hanamikoji','hm_five',3,'다섯 송이 꽃','게이샤 다섯 명의 호감을 얻었습니다.','게임이 끝날 때 게이샤 5명 이상의 호감을 가진다'],
+['hanamikoji','hm_flip',2,'뒤집힌 판','첫 라운드는 연습이었습니다.','1라운드에서 매력과 게이샤 수 모두 뒤졌는데 이긴다'],
+['hanamikoji','hm_swing',2,'하룻밤의 반전','호감이 한꺼번에 넘어왔습니다.','한 라운드에 호감 표시 4개 이상이 내 쪽으로 옮겨 온다'],
+['hanamikoji','hm_bloom',1,'백화난만','처음 받은 6장이 모두 달랐습니다.','1라운드에 처음 받은 카드 6장이 모두 다른 게이샤다','l'],
+['lostcities','lc_eight',1,'8장의 행렬','긴 탐험이었습니다.','한 탐험에 카드 8장 이상을 놓는다'],
+['lostcities','lc_venture',1,'모험 자본','투자한 만큼 돌아왔습니다.','투자 카드 3장을 놓은 탐험을 0점보다 높게 끝낸다'],
+['lostcities','lc_safe',2,'무사 귀환','손해 본 탐험이 없었습니다.','모든 라운드에서 마이너스 탐험 없이 이긴다'],
+['lostcities','lc_big',2,'대박 탐험','한 길로 크게 벌었습니다.','한 탐험에서 80점 이상'],
+['lostcities','lc_gold',3,'황금 원정','한 라운드에 100점을 넘었습니다.','한 라운드 점수 100점 이상'],
+['lostcities','lc_legend',3,'전설의 탐험가','세 번의 원정 모두 빛났습니다.','3라운드 게임에서 총점 150점 이상'],
+['lostcities','lc_line',1,'외길 인생','한 색이 손에 몰렸습니다.','1라운드 첫 손패 8장 중 같은 색이 5장 이상','l'],
+['azul','az_col',1,'세로 한 줄','위에서 아래까지 채웠습니다.','벽의 세로줄 하나를 다 채운다'],
+['azul','az_color',2,'한 색의 완성','다섯 줄에 같은 색을 모두 놓았습니다.','한 색 타일 5개를 벽에 모두 놓는다'],
+['azul','az_cols2',3,'두 기둥','세로줄 두 개가 섰습니다.','벽의 세로줄 2개 이상을 다 채운다'],
+['azul','az_cross',3,'십자 무늬','타일 하나로 10점을 얻었습니다.','타일 한 개를 벽에 놓아 한 번에 10점 이상'],
+['azul','az_tidy',2,'깔끔한 바닥','바닥에 떨어진 타일이 거의 없었습니다.','바닥 줄 감점이 모두 합쳐 4점 이하인 채로 이긴다'],
+['azul','az_80',2,'80점 장인','궁전이 화려해졌습니다.','80점 이상으로 끝낸다'],
+['azul','az_gift',1,'선물 상자','공장 하나가 통째로 같은 색이었습니다.','공장 하나에서 같은 색 타일 4개를 한 번에 가져온다','l'],
+['kingdomino','kd_full',1,'빈틈없는 왕국','버린 도미노가 없습니다.','도미노를 하나도 버리지 않고 5×5를 채운다'],
+['kingdomino','kd_center',2,'왕국의 중심','성이 한가운데에 있습니다.','성을 가운데에 두고 5×5를 빈칸 없이 채운다'],
+['kingdomino','kd_lord',2,'대지주','넓고 풍요로운 땅을 가졌습니다.','한 지역의 점수(칸 수×왕관 수)가 30점 이상'],
+['kingdomino','kd_crowns',3,'왕관 수집가','왕관이 넘칩니다.','왕관을 12개 이상 모은다'],
+['kingdomino','kd_six',2,'여섯 지형의 왕','어느 땅에나 왕관이 있습니다.','6가지 지형 모두에 왕관이 있는 칸을 가진다'],
+['kingdomino','kd_60',3,'60점 왕국','부강한 나라를 세웠습니다.','60점 이상으로 끝낸다'],
+['century','cn_gold',2,'금화 셋','금화가 쌓였습니다.','금화 3개 이상을 가진다'],
+['century','cn_premium',1,'최고급 주문','값비싼 주문을 받았습니다.','점수 카드 중 18점 이상짜리를 가져온다'],
+['century','cn_thrift',3,'알뜰 상인','상인 카드는 조금이면 됐습니다.','상인 카드를 3장 이하로 사고 이긴다'],
+['century','cn_bulk',2,'도매상','한 번에 크게 바꿨습니다.','교환 카드 하나를 한 번에 4번 이상 쓴다'],
+['century','cn_late',2,'뒷심','마지막 주문은 남이 냈지만 웃은 건 저였습니다.','다른 사람이 게임 끝을 알린 판에서 1등'],
+['carcassonne','cc_cath',2,'대성당','웅장한 도시를 완성했습니다.','완성된 도시 하나로 20점 이상을 얻는다'],
+['carcassonne','cc_silk',2,'비단길','길이 끝없이 이어졌습니다.','완성된 길 하나로 8점 이상을 얻는다'],
+['carcassonne','cc_pilgrim',2,'순례자','수도원 세 곳을 완성했습니다.','한 게임에서 수도원 3개를 완성해 점수를 얻는다'],
+['carcassonne','cc_field',1,'들판의 왕','들판이 곡창지대가 됐습니다.','들판 점수를 모두 합쳐 21점 이상'],
+['carcassonne','cc_sleep',1,'적과의 동침','도시를 함께 차지했습니다.','다른 사람과 함께 완성된 도시의 점수를 나눠 받는다'],
+['carcassonne','cc_nofarm',3,'농부 없이','들판 없이도 이겼습니다.','들판 규칙을 켠 게임에서 들판 점수 0점으로 1등'],
+['skull','sl_perfect',3,'퍼펙트 게임','받침 하나 잃지 않았습니다.','받침을 하나도 잃지 않고 도전 2번 성공으로 이긴다'],
+['skull','sl_allin',3,'전부 아니면 전무','판 위의 받침을 모두 걸었습니다.','판 위에 놓인 받침 수와 같은 수를 걸고 성공한다'],
+['skull','sl_trojan',2,'트로이의 목마','제가 먼저 불렀지만 함정은 제 것이었습니다.','라운드 첫 입찰을 한 판에서 다른 사람이 내 해골을 뒤집는다'],
+['skull','sl_edge',2,'벼랑 끝','받침 하나로 버텼습니다.','받침이 1개만 남은 채 도전에 성공한다'],
+['skull','sl_flower',2,'꽃길만 걸어요','해골은 한 번도 내려놓지 않았습니다.','한 게임 내내 해골을 한 번도 놓지 않고 이긴다'],
+['skull','sl_self',1,'자승자박','제 해골에 걸렸습니다.','도전 중 내 해골을 뒤집어 받침을 잃는다'],
+['skull','sl_cursed',1,'저주받은 손','처음 잃은 받침이 해골이었습니다.','처음 잃은 받침이 해골이다','l'],
+['skull','sl_casino',2,'카지노 로얄','큰 판에 크게 걸었습니다.','6명 게임에서 6 이상을 걸고 성공한다','6명'],
+['scout','so_fort',2,'난공불락','아무도 넘지 못했습니다.','내 쇼를 아무도 이기지 못해 라운드가 끝난다'],
+['scout','so_catch',2,'대어 낚시','한 번에 많이 잡았습니다.','쇼 한 번으로 카드 4장 이상을 가져온다'],
+['scout','so_long',3,'긴 행렬','긴 줄을 한 번에 냈습니다.','카드 6장 이상을 한 번에 쇼한다'],
+['scout','so_target',2,'스카우트의 표적','다들 제 카드를 노렸습니다.','한 라운드에 스카우트 칩 5개 이상을 받는다'],
+['scout','so_finish',2,'마무리 스카우트','스카우트 & 쇼로 마무리했습니다.','스카우트 & 쇼로 손패를 다 내서 라운드를 끝낸다'],
+['scout','so_fate',1,'뒤집힌 운명','뒤집었더니 줄이 맞았습니다.','손패를 뒤집은 뒤 같은 숫자 3장이 나란히 있다','l'],
+['scout','so_five',2,'다섯 갈래 길','모든 라운드에서 웃었습니다.','5명 게임에서 모든 라운드 점수를 플러스로 마치고 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -305,6 +364,105 @@ var D2={
 Object.keys(D2).forEach(function(k){D[k]=D2[k]});
 var HAND={sb_eureka:1,sb_crime:1,sb_alone:1,sb_elim:1,sb_empty:1,sb_sisyphus:1,sb_third:1,sb_peace:1,ll_detective:1,ll_loyal:1,ll_god:1,ce_term:1,ce_crash:1,ce_full:1,dv_hacker:1,dv_joker:1,sk_mermaid:1,sk_flag:1,cy_exact:1,cp_steel:1,cp_duke:1,lv_king:1,lv_tie:1,f7_save:1,f7_lucky:1,mh_bus:1,sx_bull:1,ld_eye:1,ic_indy:1,ic_brave:1,ic_curse:1,ic_lone:1,su_wasabi:1,av_two:1,bg_outlaw:1,cn_four:1,sp_nogem:1};
 function ready(id){return !!(D[id]||HAND[id])}
+/* --- 요트·하나미코지·로스트 시티·아줄·킹도미노·센추리·카르카손·스컬·스카우트 (12월 13일) --- */
+function f0(S,e){if(S.f0==null)S.f0=e.n}
+function fromStart(S){return S.f0!=null&&S.f0<=3}   // 판 처음부터 로그를 봤을 때만 '한 게임 내내' 조건을 인정
+function same5(d){return Array.isArray(d)&&d.length===5&&d.every(function(v){return v===d[0]})}
+function ytTot(P){var up=0,t=0,sc=P.sc||[];for(var i=0;i<sc.length;i++){var v=sc[i]||0;t+=v;if(i<6)up+=v}return t+(up>=63?35:0)}
+function lcExp(col){if(!col||!col.length)return 0;var w=0,s=0;col.forEach(function(x){if(x.v===0)w++;else s+=x.v});return (s-20)*(w+1)+(col.length>=8?20:0)}
+function kdInfo(cells){var seen={},best=0,crowns=0,tc={},x0=1e9,x1=-1e9,y0=1e9,y1=-1e9,DR=[[1,0],[0,1],[-1,0],[0,-1]];
+  Object.keys(cells).forEach(function(k){var xy=k.split(',').map(Number);x0=Math.min(x0,xy[0]);x1=Math.max(x1,xy[0]);y0=Math.min(y0,xy[1]);y1=Math.max(y1,xy[1]);
+    var v=cells[k];if(v[0]>=0){crowns+=v[1]||0;if(v[1]>0)tc[v[0]]=1}});
+  Object.keys(cells).forEach(function(k){if(seen[k]||cells[k][0]<0)return;var t=cells[k][0],sz=0,cr=0,st=[k];seen[k]=1;
+    while(st.length){var q=st.pop(),xy=q.split(',').map(Number);sz++;cr+=cells[q][1]||0;
+      DR.forEach(function(d){var nk=(xy[0]+d[0])+','+(xy[1]+d[1]);if(!seen[nk]&&cells[nk]&&cells[nk][0]===t){seen[nk]=1;st.push(nk)}})}
+    best=Math.max(best,sz*cr)});
+  return {best:best,crowns:crowns,terr:Object.keys(tc).length,n:Object.keys(cells).length,center:x0===-2&&x1===2&&y0===-2&&y1===2}}
+LOGH.yacht=function(e,c){var S=c.S,me=c.me;f0(S,e);
+  if(e.k==='roll'&&e.p===me&&e.r===1&&same5(e.d))c.aw('yt_luck');
+  if(e.k==='pick'&&e.p===me&&same5(e.d)&&inc(S,'ytY')>=2)c.aw('yt_twin');
+  if(e.k==='round'&&e.r===12&&S.ytB==null){var lg=c.G.log,i=lg.indexOf(e),sc=c.G.players.map(ytTot);if(i<0)return;   // 마지막 라운드 시작 때의 점수 = 지금 점수 - 그 뒤에 적은 점수
+    for(var j=i+1;j<lg.length;j++){var x=lg[j];if(x.k==='pick')sc[x.p]-=x.v||0;if(x.k==='bonus')sc[x.p]-=35}
+    S.ytB=sc.some(function(v,p){return p!==me&&v>sc[me]})?1:0}};
+LOGH.hanamikoji=function(e,c){var S=c.S,me=c.me;f0(S,e);
+  if(e.k==='round'){S.hmR=e.r;return}
+  if(e.k==='score'){var s=e.s||[],a=s[me],b=s[1-me];if(S.hmR===1&&a&&b)S.hmL1=a.c<b.c&&a.n<b.n?1:0;
+    if((e.moves||[]).filter(function(g){return c.G.fav[g]===me}).length>=4)c.aw('hm_swing')}};
+TICK.hanamikoji=function(c){var S=c.S,G2=c.G,P=c.P;if(S.hmB||G2.round!==1||!Array.isArray(P.hand))return;
+  if((P.used||[]).some(Boolean)){S.hmB=1;return}   // 이미 행동했으면 처음 손패를 알 수 없음
+  var h=P.hand.slice();if(h.length===7){if(G2.cur!==c.me||G2.drew==null||h.indexOf(G2.drew)<0)return;h.splice(h.indexOf(G2.drew),1)}
+  if(h.length!==6)return;S.hmB=1;if(h.every(function(g,i){return h.indexOf(g)===i}))c.aw('hm_bloom')};
+TICK.lostcities=function(c){var S=c.S,G2=c.G,P=c.P,me=c.me;
+  (P.exp||[]).forEach(function(col){if(col.length>=8)c.aw('lc_eight')});
+  if((P.rs||[]).some(function(v){return v>=100}))c.aw('lc_gold');
+  if(!S.lcH&&G2.round===1&&G2.phase==='play'&&Array.isArray(P.hand)&&P.hand.length===8){S.lcH=1;
+    if(!(G2.log||[]).some(function(e){return (e.k==='play'||e.k==='disc')&&e.p===me})&&[0,1,2,3,4].some(function(k){return P.hand.filter(function(x){return x.c===k}).length>=5}))c.aw('lc_line')}
+  if((G2.phase==='roundend'||G2.phase==='end')&&S.lcRd!==G2.round){S.lcRd=G2.round;S.lcSeen=S.lcSeen||{};S.lcSeen[G2.round]=1;
+    (P.exp||[]).forEach(function(col){var s=lcExp(col);if(s>=80)c.aw('lc_big');if(col.filter(function(x){return x.v===0}).length>=3&&s>0)c.aw('lc_venture');if(s<0)S.lcNeg=1})}};
+TICK.azul=function(c){var W=c.P.wall;if(!Array.isArray(W)||W.length<5)return;var cols=0;
+  for(var x=0;x<5;x++)if(W.every(function(r){return r[x]}))cols++;if(cols>=1)c.aw('az_col');if(cols>=2)c.aw('az_cols2');
+  for(var k=0;k<5;k++){var ok=true;for(var r=0;r<5;r++)if(!W[r][(k+r)%5])ok=false;if(ok)c.aw('az_color')}};
+LOGH.azul=function(e,c){var S=c.S;f0(S,e);if(e.p!==c.me)return;
+  if(e.k==='wall'&&e.pts>=10)c.aw('az_cross');
+  if(e.k==='floor')S.azPen=(S.azPen||0)+(e.pts||0);
+  if(e.k==='take'&&e.src>=0&&e.cnt===4)c.aw('az_gift')};
+LOGH.century=function(e,c){var S=c.S,me=c.me;if(e.k==='last'&&S.cnL==null)S.cnL=e.p;if(e.p!==me)return;
+  if(e.k==='claim'&&e.v>=18)c.aw('cn_premium');if(e.k==='play'&&e.times>=4)c.aw('cn_bulk')};
+LOGH.carcassonne=function(e,c){var S=c.S,me=c.me;if(e.k==='final'){S.ccF=1;return}
+  if(e.k!=='score'||(e.ps||[]).indexOf(me)<0)return;
+  if(e.why==='field'){S.ccFd=(S.ccFd||0)+(e.pts||0);if(S.ccFd>=21)c.aw('cc_field');return}
+  if(e.fin)return;   // 끝날 때 미완성으로 받은 점수는 '완성'이 아님
+  if(e.why==='city'){if(e.pts>=20)c.aw('cc_cath');if(e.ps.length>=2)c.aw('cc_sleep')}
+  if(e.why==='road'&&e.pts>=8)c.aw('cc_silk');
+  if(e.why==='mon'&&inc(S,'ccM')>=3)c.aw('cc_pilgrim')};
+LOGH.skull=function(e,c){var S=c.S,me=c.me;f0(S,e);
+  if(e.k==='round'){S.slR=1;S.slT=0;S.slFb=null;S.slC=null;return}
+  if(e.k==='place0'||e.k==='add'){S.slT=(S.slT||0)+1;return}
+  if(e.k==='bid'){if(S.slFb==null)S.slFb=e.p;return}
+  if(e.k==='chal'){if(S.slFb==null)S.slFb=e.p;S.slC={p:e.p,v:e.v,T:S.slR?S.slT:null};return}
+  if(e.k==='flip'&&e.o===me&&e.p!==me&&e.d==='s'&&S.slFb===me)c.aw('sl_trojan');
+  if(e.k==='succ'&&e.p===me&&S.slC&&S.slC.p===me){var C=S.slC;if(C.T&&C.v>=C.T)c.aw('sl_allin');
+    if(c.P.f!=null&&c.P.f+c.P.s===1)c.aw('sl_edge');if(c.n===6&&C.v>=6)c.aw('sl_casino')}
+  if(e.k==='lose'&&e.p===me&&e.owner===me)c.aw('sl_self')};
+TICK.skull=function(c){var S=c.S,P=c.P;if((P.stack||[]).indexOf('s')>=0)S.slSk=1;if(P.lost&&P.lost[0]==='s')c.aw('sl_cursed')};
+LOGH.scout=function(e,c){var S=c.S,me=c.me,pv=S.soPv;S.soPv={k:e.k,p:e.p,ss:e.ss};
+  if(e.k==='show'&&e.p===me){if(e.cap>=4)c.aw('so_catch');if((e.vals||[]).length>=6)c.aw('so_long')}
+  if(e.k==='rend'&&e.ender===me){if(e.why==='scout')c.aw('so_fort');if(e.why==='empty'&&pv&&pv.k==='show'&&pv.p===me&&pv.ss)c.aw('so_finish')}
+  if(e.k==='hflip'&&e.p===me&&e.flip){var lg=c.G.log,i=lg.indexOf(e);if(i<0)return;
+    for(var j=i+1;j<lg.length;j++){var x=lg[j];if((x.k==='show'||x.k==='scout')&&x.p===me)return}   // 이미 손패가 바뀌었으면 판정하지 않음
+    var v=(c.P.hand||[]).map(function(x){return x.f?x.b:x.a});for(var k=2;k<v.length;k++)if(v[k]===v[k-1]&&v[k]===v[k-2]){c.aw('so_fate');break}}};
+TICK.scout=function(c){if((c.P.chips||0)>=5)c.aw('so_target')};
+var D3={
+ yt_yacht:function(c){return (c.P.sc||[])[11]===50},
+ yt_course:function(c){var sc=c.P.sc||[];return [7,8,9,10,11].every(function(k){return sc[k]>0})},
+ yt_nozero:function(c){var sc=c.P.sc||[];return c.end&&sc.length===12&&sc.every(function(v){return v>0})},
+ yt_250:function(c){return c.end&&ytTot(c.P)>=250},
+ yt_last:function(c){return c.end&&c.rank===1&&c.S.ytB===1},
+ hm_one:function(c){return c.end&&c.rank===1&&c.G.round===1},
+ hm_charm:function(c){var R=c.G.result;return c.end&&c.rank===1&&!!R&&!!R.s&&R.s[c.me].c>=14},
+ hm_five:function(c){var R=c.G.result;return c.end&&!!R&&!!R.s&&R.s[c.me].n>=5},
+ hm_flip:function(c){return c.end&&c.rank===1&&c.S.hmL1===1},
+ lc_safe:function(c){var S=c.S,rs=c.P.rs||[];return c.end&&c.rank===1&&!S.lcNeg&&rs.length>0&&!!S.lcSeen&&Object.keys(S.lcSeen).length===rs.length},
+ lc_legend:function(c){return c.end&&(c.P.rs||[]).length>=3&&c.P.total>=150},
+ az_tidy:function(c){return c.end&&c.rank===1&&fromStart(c.S)&&(c.S.azPen||0)>=-4},
+ az_80:function(c){var R=c.G.result;return c.end&&!!R&&R.sc[c.me]>=80},
+ kd_full:function(c){var P=c.P;return c.end&&!P.disc&&kdInfo(P.cells||{}).n===25},
+ kd_center:function(c){var P=c.P,k=kdInfo(P.cells||{});return c.end&&!P.disc&&k.n===25&&k.center},
+ kd_lord:function(c){return c.end&&kdInfo(c.P.cells||{}).best>=30},
+ kd_crowns:function(c){return c.end&&kdInfo(c.P.cells||{}).crowns>=12},
+ kd_six:function(c){return c.end&&kdInfo(c.P.cells||{}).terr>=6},
+ kd_60:function(c){var R=c.G.result;return c.end&&!!R&&R.sc[c.me]>=60},
+ cn_gold:function(c){return (c.P.gold||0)>=3},
+ cn_thrift:function(c){var P=c.P,own=(P.hand||[]).concat(P.played||[]);return c.end&&c.rank===1&&own.filter(function(id){return id>=0}).length<=3},   // 처음 받은 2장은 id가 음수
+ cn_late:function(c){return c.end&&c.rank===1&&c.S.cnL!=null&&c.S.cnL!==c.me},
+ cc_nofarm:function(c){return c.end&&c.rank===1&&!!(c.G.opts&&c.G.opts.farm)&&!!c.S.ccF&&!c.S.ccFd},
+ sl_perfect:function(c){var R=c.G.result;return c.end&&!!R&&R.w===c.me&&R.why==='two'&&!(c.P.lost||[]).length},
+ sl_flower:function(c){var R=c.G.result;return c.end&&!!R&&R.w===c.me&&fromStart(c.S)&&!c.S.slSk},
+ so_five:function(c){var rs=c.P.rs||[];return c.end&&c.n===5&&c.rank===1&&rs.length>=2&&rs.length>=(c.G.maxR||0)&&rs.every(function(v){return v>0})}
+};
+Object.keys(D3).forEach(function(k){D[k]=D3[k]});
+['yt_luck','yt_twin','hm_swing','hm_bloom','lc_eight','lc_gold','lc_line','lc_big','lc_venture','az_col','az_cols2','az_color','az_cross','az_gift','cn_premium','cn_bulk',
+ 'cc_field','cc_cath','cc_sleep','cc_silk','cc_pilgrim','sl_trojan','sl_allin','sl_edge','sl_casino','sl_self','sl_cursed','so_catch','so_long','so_fort','so_finish','so_fate','so_target'].forEach(function(k){HAND[k]=1});
 
 /* --- ver2(공통 틀) 판정: 도전과제 id는 원래 게임과 같음 --- */
 var V2={
