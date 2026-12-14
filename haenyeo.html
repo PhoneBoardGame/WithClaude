@@ -180,6 +180,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .trv span small{font-size:9.5px;font-weight:700}.trv span.got{background:rgba(255,214,10,.18);color:var(--gold)}
 h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 
+.it{position:relative}.it em{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:10px;font-weight:900;background:#ffd60a;color:#2a2200;border-radius:7px;padding:0 3px;line-height:13px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.it.fx{background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 0 0 1px rgba(0,60,90,.4);margin-right:5px}
+
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -302,7 +305,7 @@ const BUILD='web';
    해녀는 고른 깊이 d를 머리로 하여 d−1·d 두 칸을 차지(0은 0칸만).
    수면(0)부터 빈칸 없이 이어진 칸까지만 '연결'. 그보다 아래 해녀는 숨이 끊겨 아무것도 못 얻음(남의 해녀도 연결에 쓰임).
    연결된 해녀는 머리 칸(d)의 수확물을 얻음. 혼자면 모두, 여럿이면 선 플레이어부터 1개씩 번갈아 고름.
-   0칸(해변): 혼자 들어가면 알 2개, 여럿이면 1개씩. 알은 얕은 바다(1~6칸)에도 가끔 있음. 11칸: 늘 진주 1개만.
+   0칸(해변): 혼자 들어가면 알 2개, 여럿이면 1개씩. 알은 얕은 바다(1~6칸)에도 가끔 있음. 1~8칸은 고정 수확물 1개 + 추가 1~3개, 9~11칸은 추가만(11칸은 진주 1개가 늘 있음).
    수확물: 해초·소라·성게·전복·문어 (깊을수록 드물고 점수 규칙에서 값이 큼). 바다 쓰레기 10종류.
    점수: 3·6·8라운드 끝에 그때의 점수 카드(3·6라운드는 미션 2개, 8라운드는 3개 · 게임마다 무작위, 어려운 미션과 감점은 주로 8라운드)로 지금 가진 수확물을 계산해 더함.
      쓰레기는 종류별 1개만 의미(모은 종류 수에 따라 10·15·20·30·40·50·60·70·80·90 누적), 진주는 개당 15점.
@@ -319,13 +322,18 @@ const trashScore=P=>{const k=P.trash.filter(Boolean).length;let s=0;for(let i=0;
 const PEARL=15;
 /* 깊이별 수확물: 종류마다 평균 깊이(해초 2 · 소라 4 · 성게 6 · 전복 8 · 문어 10) 둘레로 많이 나옴 */
 const MU=[2,4,6,8,10];
+/* 1~8칸: 고정 수확물 1개씩(해초·해초·소라·소라·성게·성게·전복·문어) + 추가 수확물 1~3개.
+   9~11칸: 고정 없음, 추가 1~3개(11칸은 진주 1개가 늘 있음). 깊을수록 희귀한 수확물·쓰레기·2개 묶음이 조금씩 잘 나옴 */
+const FIXED=[null,0,0,1,1,2,2,3,4];
 function genRows(){const rows=[];for(let r=0;r<NR;r++){const it=[];
     if(r===0){rows.push([{t:'egg'},{t:'egg'}]);continue}// 해변: 혼자면 알 2개, 여럿이면 1개씩
-    if(r===11){rows.push([{t:'pearl'}]);continue}// 11칸: 늘 진주 1개
-    const n=Math.random()<.35?3:2;
-    for(let k=0;k<n;k++){if(r<=6&&Math.random()<.07){it.push({t:'egg'});continue}
-      if(Math.random()<.13){it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});continue}
-      const w=MU.map(m=>Math.exp(-(((r-m)/2.1)**2)));const s=w.reduce((a,b)=>a+b,0);let x=Math.random()*s,k2=0;while(x>w[k2]){x-=w[k2];k2++}it.push({t:'s',k:Math.min(4,k2)})}
+    if(r===11)it.push({t:'pearl',fx:1});
+    if(FIXED[r]!=null)it.push({t:'s',k:FIXED[r],fx:1});
+    const n=1+Math.floor(Math.random()*3),trP=.07+r*.012,bdP=r>=9?.3+(r-9)*.08:.02+r*.02;
+    for(let k=0;k<n;k++){if(r<=6&&Math.random()<.06){it.push({t:'egg'});continue}
+      if(Math.random()<trP){it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});continue}
+      const w=MU.map(m=>Math.exp(-(((r+.8-m)/2.3)**2)));const s=w.reduce((a,b)=>a+b,0);let x=Math.random()*s,k2=0;while(x>w[k2]){x-=w[k2];k2++}
+      const o={t:'s',k:Math.min(4,k2)};if(Math.random()<bdP)o.n=2;it.push(o)}
     rows.push(it)}return rows}
 /* 점수 카드: 규칙 3줄. per 1개당 · pair 2개마다 · tri 3개마다 · set2 두 종류 세트 · set4 서로 다른 4종 · set5 다섯 종 · most 가장 많음 · least 가장 적음 */
 function genCards(){const cards=[];
@@ -393,7 +401,7 @@ function reveal(G){const P=G.players;G.dives=[];
   G.phase='harvest';advance(G);setDL(G,Date.now())}
 function gain(G,p,it,r,i,why){const P=G.players[p];
   addLog(G,{k:'gain',p,it,r,i,why:why||''});
-  if(it.t==='s')P.sea[it.k]++;
+  if(it.t==='s')P.sea[it.k]+=it.n||1;
   else if(it.t==='tr')P.trash[it.k]++;
   else if(it.t==='pearl'){P.pearls++;const n=P.pearls;
     if(n===2||n===4)G.pend.push({p,kind:'sea',opts:[0,1,2,3,4],why:`진주 ${n}개`});
@@ -428,7 +436,7 @@ function tick(G,now){if(!G.deadline||now<G.deadline||G.phase==='end')return fals
    깊이 고르기: 다른 사람이 고를 깊이를 '수확물 값이 큰 얕은 칸' 쪽으로 여러 번 어림해 보고, 내 후보 조합마다 연결될지·몇 명과 나눌지까지 따져 기대값이 큰 조합.
    쉬움·중간은 어림 없이 '값 × 얕음'으로 고르고(쉬움은 흔들림 ±80%, 중간 ±25%), 어려움만 40번 어림해 연결·나눔까지 따짐. */
 function itemVal(G,p,it){const P=G.players[p];
-  if(it.t==='s'){let v=.5;for(let c=0;c<3;c++){if(P.sc[c]!=null)continue;const s2=P.sea.slice();s2[it.k]++;const Q=Object.assign({},P,{sea:s2});
+  if(it.t==='s'){let v=.5;for(let c=0;c<3;c++){if(P.sc[c]!=null)continue;const s2=P.sea.slice();s2[it.k]+=it.n||1;const Q=Object.assign({},P,{sea:s2});
       const all=G.players.map(X=>X===P?Q:X);v+=(cardScore(G.cards[c],Q,all)-cardScore(G.cards[c],P,G.players))*(c===0?1:c===1?.9:.85)}return v}
   if(it.t==='tr')return P.trash[it.k]?0:TRV[Math.min(9,P.trash.filter(Boolean).length)]*.9;
   if(it.t==='pearl')return PEARL+(P.pearls===1||P.pearls===3?6:P.pearls===2?12:0);
@@ -560,7 +568,7 @@ const URCHIN='<svg viewBox="0 0 24 24" class="ic"><g stroke="#4a1d6e" stroke-wid
 const PEARLI='<svg viewBox="0 0 24 24" class="ic"><defs><radialGradient id="pg" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#e8e4f0"/><stop offset="1" stop-color="#a9a2bd"/></radialGradient></defs><circle cx="12" cy="12" r="8.5" fill="url(#pg)"/></svg>';
 const seaIc=k=>k===2?URCHIN:`<i class="ic">${SEA[k][1]}</i>`;
 const itIc=it=>it.t==='s'?seaIc(it.k):it.t==='tr'?`<i class="ic">${TRASH[it.k][1]}</i>`:it.t==='pearl'?PEARLI:'<i class="ic">🥚</i>';
-const itNm=it=>it.t==='s'?SEA[it.k][0]:it.t==='tr'?TRASH[it.k][0]:it.t==='pearl'?'진주':'알';
+const itNm=it=>it.t==='s'?SEA[it.k][0]+(it.n>1?' ×2':''):it.t==='tr'?TRASH[it.k][0]:it.t==='pearl'?'진주':'알';
 const NN=p=>p===ME?meNm():esc(G.players[p].name);
 function diverSVG(c){return `<svg viewBox="0 0 20 44" preserveAspectRatio="none"><path d="M2.5 0.5h5.5l-1.2 7.5H3.6zM12 0.5h5.5l-1.1 7.5h-3.2z" fill="#151515"/><path d="M4.6 6.5h4.2v12.5H4.6zM11.2 6.5h4.2v12.5h-4.2z" fill="${c}"/><path d="M4.6 6.5h4.2v12.5H4.6zM11.2 6.5h4.2v12.5h-4.2z" fill="#000" opacity=".25"/><rect x="3.8" y="17" width="12.4" height="15" rx="4.5" fill="${c}"/><path d="M4.6 21.5 2.4 37.5M15.4 21.5l2.2 16" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="37.2" r="5" fill="#1a1a1a"/><rect x="6.2" y="36.6" width="7.6" height="3.4" rx="1.5" fill="#a8ecff" stroke="#fff" stroke-width=".7"/><circle cx="5" cy="42.6" r="1" fill="#e8fbff" opacity=".8"/><circle cx="14.5" cy="43" r=".8" fill="#e8fbff" opacity=".7"/></svg>`}
 const pmk=p=>`<span class="pm" style="--c:${PCOL[p%PCOL.length]}"></span>`;
@@ -642,7 +650,7 @@ function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.
   const divers=dv.map((D,i)=>{const top=Math.max(0,D.d-1)/NR*100,h=(D.d?2:1)/NR*100,fresh=UI.divesOv!==undefined&&i===UI.diveN-1&&Date.now()-(UI.dropT||0)<300;
     return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(PCOL[D.p])}<b style="--c:${PCOL[D.p]};--t:${PTX[D.p]}">${D.d}</b></div>`}).join('');
   let h='';for(let r=0;r<NR;r++){const R=rows[r]||[];
-    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${R.map((it,i)=>`<span class="it ${it.t} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}">${itIc(it)}</span>`).join('')}${r===0?'<small class="bnote">혼자 2 · 여럿 1</small>':''}</span></div>`}
+    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?'<small class="bnote">혼자 2 · 여럿 1</small>':''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
 function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
   if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
