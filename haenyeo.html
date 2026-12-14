@@ -184,6 +184,7 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 .it.fx{background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 0 0 1px rgba(0,60,90,.4);margin-right:5px}
 .it.empty{background:none;box-shadow:none;border:2px dashed rgba(255,255,255,.4);margin-right:5px}
 .trs span .ic{width:28px;height:28px}.it .ic{width:28px;height:28px}
+.tier{display:inline-flex;align-items:baseline;margin-left:2px}.tier small{font-size:10px;color:var(--mute);margin-left:5px}.tier b{margin-left:1px!important;font-size:13px!important}
 
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -341,10 +342,10 @@ function genRows(){const rows=[];for(let r=0;r<NR;r++){const it=[];
       if(Math.random()<trP){it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});continue}
       it.push({t:'s',k:seaAt(r)})}
     rows.push(it)}return rows}
-/* 점수 카드: 규칙 3줄. per 1개당 · pair 2개마다 · tri 3개마다 · set2 두 종류 세트 · set4 서로 다른 4종 · set5 다섯 종 · most 가장 많음 · least 가장 적음 */
+/* 점수 카드. cnt 개수 보상(1·3·5·7개 이상 → 10·15·20·30) · per 1개당 · pair 2개마다 · tri 3개마다 · set2 두 종류 세트 · set4 서로 다른 4종 · set5 다섯 종 · most 가장 많음 · least 가장 적음 */
 function genCards(){const cards=[];
   // 3·6라운드: 미션 2개, 쉬운 것 위주 · 8라운드: 3개, 어려운 미션과 감점(가장 적음)은 주로 여기
-  const W1={per:4,pair:3,set2:2,most:2,tri:.4,set4:.25,set5:.08},W3={per:2,pair:2,set2:2,most:2,tri:1,set4:.8,set5:.4};
+  const W1={per:4,pair:3,set2:2,most:2,cnt:2.5,tri:.4,set4:.25,set5:.08},W3={per:2,pair:2,set2:2,most:2,cnt:2,tri:1,set4:.8,set5:.4};
   const draw=(W,used)=>{const ks=Object.keys(W).filter(k=>!used.has(k));let t=ks.reduce((a,k)=>a+W[k],0),x=Math.random()*t;for(const k of ks){x-=W[k];if(x<=0)return k}return ks[ks.length-1]};
   for(let c=0;c<3;c++){const rs=[],used=new Set(),need=c<2?2:3;
     const kinds=[];if(c===2&&Math.random()<.75){kinds.push('least');used.add('least')}
@@ -352,20 +353,24 @@ function genCards(){const cards=[];
     used.clear();
     for(const kd of kinds){if(rs.length>=need)break;
       const x=Math.floor(Math.random()*5);let y=(x+1+Math.floor(Math.random()*4))%5;const m=RAR[x];let r;
-      if(kd==='per')r={k:kd,x,v:Math.round(5*m)};
-      else if(kd==='pair')r={k:kd,x,v:Math.round(12*m)};
-      else if(kd==='tri')r={k:kd,x,v:Math.round(22*m)};
-      else if(kd==='set2'){r={k:kd,x:Math.min(x,y),y:Math.max(x,y),v:Math.round(11*(m+RAR[y])/2)}}
-      else if(kd==='set4')r={k:kd,v:30};
-      else if(kd==='set5')r={k:kd,v:50};
-      else if(kd==='most')r={k:kd,x,v:Math.round(18*m)};
-      else r={k:kd,x,v:-Math.round(12*m)};
+      // 곱하기는 2~9, 더하기·빼기는 5단위
+      const mul=v=>Math.max(2,Math.min(9,Math.round(v))),five=v=>Math.max(5,Math.round(v/5)*5);
+      if(kd==='per')r={k:kd,x,v:mul(1.6*m)};
+      else if(kd==='pair')r={k:kd,x,v:mul(3.2*m)};
+      else if(kd==='tri')r={k:kd,x,v:mul(4.6*m)};
+      else if(kd==='set2'){r={k:kd,x:Math.min(x,y),y:Math.max(x,y),v:mul(2.8*(m+RAR[y])/2)}}
+      else if(kd==='set4')r={k:kd,v:8};
+      else if(kd==='set5')r={k:kd,v:9};
+      else if(kd==='cnt')r={k:kd,x};
+      else if(kd==='most')r={k:kd,x,v:five(9*m)};
+      else r={k:kd,x,v:-five(7*m)};
       used.add(kd);rs.push(r)}
     cards.push(rs)}return cards}
 function sets4(sea){const a=sea.slice();let n=0;for(;;){const idx=[0,1,2,3,4].filter(i=>a[i]>0).sort((i,j)=>a[j]-a[i]);if(idx.length<4)return n;idx.slice(0,4).forEach(i=>a[i]--);n++}}
 function ruleScore(r,P,all){const s=P.sea;
   switch(r.k){case 'per':return s[r.x]*r.v;case 'pair':return Math.floor(s[r.x]/2)*r.v;case 'tri':return Math.floor(s[r.x]/3)*r.v;
-  case 'set2':return Math.min(s[r.x],s[r.y])*r.v;case 'set4':return sets4(s)*r.v;case 'set5':return Math.min(...s)*r.v;
+  case 'set2':return Math.min(s[r.x],s[r.y])*r.v;
+  case 'cnt':{const n=s[r.x];return n>=7?30:n>=5?20:n>=3?15:n>=1?10:0}case 'set4':return sets4(s)*r.v;case 'set5':return Math.min(...s)*r.v;
   case 'most':{const mx=Math.max(...all.map(Q=>Q.sea[r.x]));return s[r.x]>0&&s[r.x]===mx?r.v:0}
   case 'least':{if(all.length<2)return 0;const mn=Math.min(...all.map(Q=>Q.sea[r.x]));return s[r.x]===mn?r.v:0}}return 0}
 const cardScore=(card,P,all)=>card.reduce((a,r)=>a+ruleScore(r,P,all),0);
@@ -584,7 +589,7 @@ const NN=p=>p===ME?meNm():esc(G.players[p].name);
 function diverSVG(c){return `<svg viewBox="0 0 20 44" preserveAspectRatio="none"><path d="M2.5 0.5h5.5l-1.2 7.5H3.6zM12 0.5h5.5l-1.1 7.5h-3.2z" fill="#151515"/><path d="M4.6 6.5h4.2v12.5H4.6zM11.2 6.5h4.2v12.5h-4.2z" fill="${c}"/><path d="M4.6 6.5h4.2v12.5H4.6zM11.2 6.5h4.2v12.5h-4.2z" fill="#000" opacity=".25"/><rect x="3.8" y="17" width="12.4" height="15" rx="4.5" fill="${c}"/><path d="M4.6 21.5 2.4 37.5M15.4 21.5l2.2 16" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="37.2" r="5" fill="#1a1a1a"/><rect x="6.2" y="36.6" width="7.6" height="3.4" rx="1.5" fill="#a8ecff" stroke="#fff" stroke-width=".7"/><circle cx="5" cy="42.6" r="1" fill="#e8fbff" opacity=".8"/><circle cx="14.5" cy="43" r=".8" fill="#e8fbff" opacity=".7"/></svg>`}
 const pmk=p=>`<span class="pm" style="--c:${PCOL[p%PCOL.length]}"></span>`;
 function ruleHTML(r){const x=r.x!=null?seaIc(r.x):'',v=`<b>× ${Math.abs(r.v)}</b>`;
-  switch(r.k){case 'per':return x+v;case 'pair':return x+x+v;case 'tri':return x+x+x+v;case 'set2':return x+seaIc(r.y)+v;
+  switch(r.k){case 'per':return x+v;case 'pair':return x+x+v;case 'tri':return x+x+x+v;case 'set2':return x+seaIc(r.y)+v;case 'cnt':return `${x}<span class="tier"><small>1개</small><b>10</b><small>3개</small><b>15</b><small>5개</small><b>20</b><small>7개+</small><b>30</b></span>`;
   case 'set4':return '<i class="any">?</i>'.repeat(4)+v+'<small>서로 다른 4종</small>';case 'set5':return [0,1,2,3,4].map(seaIc).join('')+v;
   case 'most':return `👑${x}<b>+${r.v}</b><small>가장 많음</small>`;case 'least':return `🔻${x}<b class="m">−${-r.v}</b><small>가장 적음</small>`}return ''}
 const nextCI=V=>V.players[0].sc.findIndex(x=>x==null);
