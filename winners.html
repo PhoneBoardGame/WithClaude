@@ -113,7 +113,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .hv .ic{font-size:13px}
 .hv.big{max-width:220px;margin:6px auto 12px;gap:6px;background:#d6ccb6;color:#1d1a15;border-radius:12px;padding:8px}
 .hv.big span{padding:6px 0;gap:3px}.hv.big .ic{font-size:30px}.hv.big b{font-size:22px;line-height:24px}
-.hb{display:flex;flex-wrap:wrap;justify-content:center;gap:1px;min-height:12px;padding:0 1px}
+.hb{display:flex;flex-wrap:wrap;justify-content:center;gap:3px 2px;min-height:12px;padding:0 1px}
 .hb.two{min-height:25px}
 .bm{width:12px;height:12px;border-radius:3px;background:var(--c);color:var(--t);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35);font-size:9px;font-weight:900;display:flex;align-items:center;justify-content:center;line-height:1}
 .mid{position:relative;flex:1 1 auto;min-height:0}
@@ -217,6 +217,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fcoin.c50{width:24px;height:24px;font-size:9px;background:radial-gradient(circle at 35% 30%,#cfcac0,#8a857b 55%,#4f4b45);color:#fff;box-shadow:0 0 0 2px #3a3733,0 2px 4px rgba(0,0,0,.5)}
 .flab{position:fixed;z-index:71;transform:translate(-50%,-50%);font-weight:900;font-size:15px;color:#bfe3a8;text-shadow:0 2px 4px rgba(0,0,0,.8);pointer-events:none;white-space:nowrap;animation:flab 1.3s ease-out both}.flab.m{color:#f0a08f}
 @keyframes flab{0%{opacity:0;transform:translate(-50%,-30%)}15%{opacity:1}100%{opacity:0;transform:translate(-50%,-160%)}}
+.bm.cur{position:relative;z-index:1;box-shadow:0 0 0 1.5px #fff,0 0 0 3px #1d1a15;transform:scale(1.08)}
+.hnw{position:relative;display:inline-flex}.hnw .pf{position:absolute;right:-9px;top:-7px;font-style:normal;font-size:11px;line-height:1}
 
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -656,7 +658,7 @@ function render(){
     let cls=UI.sh===h?'sel':'';
     if(pick&&(ph==='bet'?V.bets.some(b=>b.p===ME&&b.h===h):!eligible(V,h)))cls+=' no';
     if(ph==='race'&&H.mv&&!d.fin)cls+=' mv';if(d.fin)cls+=' fin';if(UI.fxH===h)cls+=' hot';
-    return `<div class="hc ${cls}" data-a="hz" data-h="${h}">${hn(h)}${d.fin?`<em class="fr">${d.fin}등</em>`:''}
+    return `<div class="hc ${cls}" data-a="hz" data-h="${h}"><span class="hnw">${hn(h)}${V.pace===h?'<i class="pf">🚩</i>':''}</span>${d.fin?`<em class="fr">${d.fin}등</em>`:''}
       ${valGrid(C,ph==='race'?sd:null)}<div class="hb ${V.n>3?'two':''}">${marks}</div></div>`}).reverse().join('');// 출발 줄과 같게 7~1 순서
   let ctl='';
   if(ph==='end')ctl=`<div class="acts2"><button data-a="showset">📋 3경주 정산</button><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
@@ -681,7 +683,8 @@ function render(){
 function valGrid(C,die,big){return `<div class="hv ${big?'big':''}">${[0,1,2,3].map(f=>`<span class="${die===f?'on':''}">${ICON[f]}<b>${C[1+f]}</b></span>`).join('')}</div>`}
 const gKey=(h,p)=>G.startAt+':'+G.race+':'+h+':'+p;
 function bmHTML(V,b,rev,big,flip){const v=rev||b.p===ME&&big?b.v:null,g=GUESS[gKey(b.h,b.p)];
-  return `<span class="bm ${big?'big':''} ${flip?'fl':''} ${v==null&&g!=null?'gs':''}" style="--c:${PCOL[b.p%PCOL.length]};--t:${PTX[b.p%PTX.length]}">${v!=null?v:g!=null?g:''}</span>`}
+  const cur=!big&&(V.phase==='bet'||V.phase==='race')&&b.p===actor(V);// 지금 차례인 사람이 건 칩 강조
+  return `<span class="bm ${big?'big':''} ${cur?'cur':''} ${flip?'fl':''} ${v==null&&g!=null?'gs':''}" style="--c:${PCOL[b.p%PCOL.length]};--t:${PTX[b.p%PTX.length]}">${v!=null?v:g!=null?g:''}</span>`}
 /* 트랙: 가운데 칸을 둘러싼 네모 고리 36칸, 위쪽에서 시계 방향. 1번 칸은 윗줄 오른쪽에서 두 번째, 결승선은 36번과 1번 사이 */
 let LAY=null;
 function cellXY(n){const {c,r,cw,ch}=LAY;let i=((c-2+n-1)%TRACK+TRACK)%TRACK,col,row;
