@@ -528,6 +528,11 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 
 /* ---------- 주사위 그림 ---------- */
 const PIPS={1:[[50,50]],2:[[27,27],[73,73]],3:[[27,27],[50,50],[73,73]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[27,25],[73,25],[27,50],[73,50],[27,75],[73,75]]};
+/* 주사위가 멈추기 전에는 눈(과 그걸로 계산한 확률)을 보이지 않음: 구르는 동안 아무 눈이나 바꿔 보여 주고, 멈추면 진짜 눈 */
+const ROLLHIDE={until:0,iv:0};
+function rollHideTick(){document.querySelectorAll('.mydice .dv').forEach(d=>{d.innerHTML=dieSVG(1+Math.floor(Math.random()*6))});const pr=document.querySelector('.ctlw .prob');if(pr)pr.style.visibility='hidden'}
+function rollHide(ms){ROLLHIDE.until=Date.now()+ms;clearInterval(ROLLHIDE.iv);rollHideTick();
+  ROLLHIDE.iv=setInterval(()=>{if(Date.now()>=ROLLHIDE.until){clearInterval(ROLLHIDE.iv);ROLLHIDE.until=0;if(G)render();return}rollHideTick()},90)}
 function dieSVG(v){return `<svg viewBox="0 0 100 100" aria-label="${v}"><rect x="4" y="4" width="92" height="92" rx="20" fill="#fffaf0" stroke="rgba(0,0,0,.25)" stroke-width="3"/>${PIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${v===1?13:9.5}" fill="${v===1?'#d22':'#1d2a24'}"/>`).join('')}</svg>`}
 const dv=(v,cls,attr)=>v?`<span class="dv ${cls||''}" ${attr||''}>${dieSVG(v)}</span>`:`<span class="dv cup ${cls||''}" ${attr||''}></span>`;
 const isMatch=(v,f,w)=>v===f||(w&&f!==1&&v===1);
@@ -644,7 +649,8 @@ function render(){
    <div class="mid" id="mid">${mid}</div>
    <div class="mine"><div class="myh ${myTurn?'cur':''}" data-pl="${ME}"><span>나</span>${myTurn?'<span style="font-size:12px">· 내 차례</span>':''}<span class="r">🎲 ${M.cnt}개</span></div>
      <div class="mydice ${UI.rollNew?'roll':''}">${dice}</div><div class="ctlw">${ctl}<div class="prob">${prob}</div><div class="help">${help}</div></div></div></div>`;
-  if(UI.rollNew){[...document.querySelectorAll('.mydice .dv')].forEach((d,i)=>d.style.animationDelay=(i*60)+'ms')}
+  if(UI.rollNew){[...document.querySelectorAll('.mydice .dv')].forEach((d,i)=>d.style.animationDelay=(i*60)+'ms');rollHide(1100)}
+  else if(Date.now()<ROLLHIDE.until)rollHideTick();
   UI.rollNew=false;UI.popBid=false;
   if(UI.sheet&&['end'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
