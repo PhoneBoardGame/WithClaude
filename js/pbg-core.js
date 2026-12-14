@@ -8,17 +8,24 @@
   setInterval(run,500);document.addEventListener('visibilitychange',function(){if(!document.hidden)run()});
   window.PBGTick={add:function(f){if(typeof f==='function')L.push(f)}};
 })();
-/* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시 */
+/* 화면을 벗어나면(홈 키, 다른 앱, 탭 전환) 모든 소리 멈춤 → 돌아오면 다시.
+   창이 여러 개면 마지막으로 누르거나 앞으로 가져온 창만 소리를 냄(다른 창은 멈춤) */
 (function(){
   var AC=window.AudioContext||window.webkitAudioContext;if(!AC||AC.__pxw)return;var all=[];
-  function W(a){var c=a===undefined?new AC():new AC(a);all.push(c);if(document.hidden){try{c.suspend()}catch(e){}c.__pxWas=true}return c}
+  var own=true;function W(a){var c=a===undefined?new AC():new AC(a);all.push(c);if(document.hidden||!own){try{c.suspend()}catch(e){}c.__pxWas=true}return c}
   W.prototype=AC.prototype;W.__pxw=true;window.AudioContext=W;if(window.webkitAudioContext)window.webkitAudioContext=W;
   function hide(){all.forEach(function(c){if(c.state==='running'){c.__pxWas=true;c.suspend().catch(function(){})}});
     document.querySelectorAll('audio,video').forEach(function(a){if(!('__pxM' in a)){a.__pxM=a.muted;a.muted=true}})}
   function show(){all.forEach(function(c){if(c.__pxWas){c.__pxWas=false;c.resume().catch(function(){})}});
     document.querySelectorAll('audio,video').forEach(function(a){if('__pxM' in a){a.muted=a.__pxM;delete a.__pxM}})}
-  document.addEventListener('visibilitychange',function(){document.hidden?hide():show()});
-  addEventListener('pagehide',hide);addEventListener('pageshow',function(){if(!document.hidden)show()});
+  var ID=Math.random().toString(36).slice(2),bc=null;try{bc=new BroadcastChannel('pbg-audio')}catch(e){}
+  function upd(){(document.hidden||!own)?hide():show()}
+  function claim(){own=true;if(bc)try{bc.postMessage({t:'claim',id:ID})}catch(e){}upd()}
+  if(bc)bc.onmessage=function(e){var d=e.data||{};if(d.t==='claim'&&d.id!==ID){own=false;upd()}};
+  addEventListener('pointerdown',claim,true);addEventListener('focus',claim);
+  document.addEventListener('visibilitychange',function(){document.hidden?hide():claim()});
+  addEventListener('pagehide',hide);addEventListener('pageshow',function(){if(!document.hidden)claim()});
+  claim();
 })();
 
 /* ===== 긴 이름: 칸보다 길어 "…"으로 잘린 글자는 천천히 흘러가며 전체를 보여 줌 (모든 게임 공통) ===== */
