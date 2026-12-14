@@ -406,15 +406,15 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .pxmq{display:inline-block;will-change:transform;animation:pxmq 6s linear infinite}
 @keyframes pxmq{0%,18%{transform:translateX(0)}62%,80%{transform:translateX(var(--d))}100%{transform:translateX(0)}}
 </style>
-<script src="js/pbg-core.js?v=9481097b"></script>
+<script src="js/pbg-core.js?v=aba89a81"></script>
 <script src="js/pbg-sound.js?v=6c47454a"></script>
 <script src="js/px.js?v=b10b28d5"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=d0d25ef7"></script>
+<script src="js/pbgs.js?v=1570621b"></script>
 <script src="js/pbga.js?v=e3e7fe2b"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=ba21b56c"></script>
+<script src="js/pbg-net.js?v=789c3526"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -1166,7 +1166,7 @@ function pxMenu(){
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'내 차례에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
-    hub:BUILD==='web'?()=>{pbgHubGo(()=>{location.href='index.html'})}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
+    hub:BUILD==='web'?()=>{pbgHubGo(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))})}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================
@@ -1302,8 +1302,8 @@ function shiftTimes(v,off){
   ['deadline', 'startAt'].forEach(k=>{if(v[k])v[k]+=off});
 }
 function guestOnMsg(d){
-  if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{location.href='index.html'},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
-  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{location.href='index.html'},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
+  if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
+  if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}
   if(d.t==='pong'){if(d.ts){const r=Date.now()-d.ts,ch=!NET.rtt||Math.round(r/100)!==Math.round(NET.rtt/100);NET.rtt=r;if(ch&&!G)render()}NET.got=Date.now();return} // 참가자는 대기실에서 본인 응답 시간을 봄
   if(d.t==='beat'){NET.got=Date.now();if(NET.status){NET.status='';render()}return}

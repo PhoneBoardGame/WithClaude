@@ -22,7 +22,7 @@
 window.pbgHubGo=function(nav){var h=false;try{if(typeof NET!=='undefined'&&NET&&NET.role==='host'&&NET.code){mpub('all',{t:'closed',hub:1});lsSet('ct-host-'+NET.code,null);h=true}}catch(e){}
   if(h)setTimeout(nav,350);else nav()};
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a.hubback');if(!a)return;
-  try{if(typeof NET!=='undefined'&&NET&&NET.role==='host'){e.preventDefault();window.pbgHubGo(function(){location.href=a.getAttribute('href')||'index.html'})}}catch(x){}},true);
+  try{if(typeof NET!=='undefined'&&NET&&NET.role==='host'){e.preventDefault();window.pbgHubGo(function(){var h=a.getAttribute('href')||'index.html';if(/^(\.\/)?(index\.html)?$/.test(h)&&window.pbgToLobby)window.pbgToLobby();else location.href=h})}}catch(x){}},true);
 /* 내 자리 이름: AI 연습에서는 '나', 각자 휴대폰 방에서는 내가 정한 닉네임 */
 window.meNm=function(){try{
   if(typeof NET==='undefined'||!NET)return '나';

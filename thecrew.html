@@ -676,7 +676,7 @@ const PXM=(()=>{
   try{const rs=history.replaceState.bind(history);history.replaceState=function(st,t,u){if(history.state&&history.state.pbgGuard&&!(st&&st.pbgGuard))st=Object.assign({},st||{},{pbgGuard:1});return rs(st,t,u)}}catch(e){}
   const arm=()=>{if(armed||leaving||!web())return;if(history.state&&history.state.pxm)return;try{history.pushState({pbgGuard:1},'');armed=true}catch(e){}};
   const hide=()=>{if(dlg){dlg.remove();dlg=null}};
-  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{location.href='index.html'},400)};
+  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},400)};
   const show=()=>{hide();
     dlg=document.createElement('div');dlg.className='pxm-back';dlg.style.zIndex=10000;
     dlg.innerHTML='<div class="pxm-sheet pxm-ask" role="dialog"><h2>로비로 돌아가시겠습니까?</h2><p class="pxm-info">게임을 눌러 방으로 재진입할 수 있습니다.</p><button class="pxm-item" data-bg="yes" style="justify-content:center">로비로</button><button class="pxm-close" data-bg="no">취소</button></div>';
@@ -2072,7 +2072,7 @@ function pxMenu(){
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'내 차례에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
-    hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
+    hub:BUILD==='web'?()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }
 
 /* ===================== 각자 휴대폰: 방 (MQTT 중계) =====================

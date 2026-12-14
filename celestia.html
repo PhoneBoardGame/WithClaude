@@ -747,7 +747,7 @@ const PXM=(()=>{
   try{const rs=history.replaceState.bind(history);history.replaceState=function(st,t,u){if(history.state&&history.state.pbgGuard&&!(st&&st.pbgGuard))st=Object.assign({},st||{},{pbgGuard:1});return rs(st,t,u)}}catch(e){}
   const arm=()=>{if(armed||leaving||!web())return;if(history.state&&history.state.pxm)return;try{history.pushState({pbgGuard:1},'');armed=true}catch(e){}};
   const hide=()=>{if(dlg){dlg.remove();dlg=null}};
-  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{location.href='index.html'},400)};
+  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},400)};
   const show=()=>{hide();
     dlg=document.createElement('div');dlg.className='pxm-back';dlg.style.zIndex=10000;
     dlg.innerHTML='<div class="pxm-sheet pxm-ask" role="dialog"><h2>로비로 돌아가시겠습니까?</h2><p class="pxm-info">게임을 눌러 방으로 재진입할 수 있습니다.</p><button class="pxm-item" data-bg="yes" style="justify-content:center">로비로</button><button class="pxm-close" data-bg="no">취소</button></div>';
@@ -4094,7 +4094,7 @@ function showMenu(){
     sound:{get:()=>({bgm:!!AU.bgmOn,sfx:!!AU.sfxOn,vib:store('cel_vib')!=='0'}),
       set:(k,on)=>{if(k==='bgm'){AU.bgmOn=on;store('cel_bgm',on?'1':'0');on?bgmStart():bgmStop()}else if(k==='sfx'){AU.sfxOn=on;store('cel_sfx',on?'1':'0')}else{store('cel_vib',on?'1':'0');if(on)buzz(60)}paintSnd()}},
     settings,rules:()=>showRules(),room,
-    hub:()=>{location.href='index.html'},hubConfirm:(qrHost||client)?'게임 목록으로 갈까요?':'',hubSub:qrHost?'방장이 나가면 방이 닫혀요':''});
+    hub:()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},hubConfirm:(qrHost||client)?'게임 목록으로 갈까요?':'',hubSub:qrHost?'방장이 나가면 방이 닫혀요':''});
 }
 function confirmBox(msg,yes){
   const m=openModal(`<h2>확인</h2><p style="text-align:center">${esc(msg)}</p><div class="mbtns"><button id="cn">취소</button><button class="primary" id="cy">확인</button></div>`);

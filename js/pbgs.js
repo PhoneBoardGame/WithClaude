@@ -8,6 +8,22 @@
    - 솔로: 게임별 내 전적(최근 10판 / 오늘)
    - 멀티: 같은 방(로비 방 코드 + 방장, 없으면 게임 방 코드 + 방장)의 판 기록. 마지막 판 뒤 6시간이 지나면 새로 시작
    - 로비: 방에 있을 때 종합 결산(게임별 순위 점수 × 플레이 시간 가중치) */
+/* ===== 로비로 돌아가기 (pbgToLobby) =====
+   게임 페이지 아래에는 항상 로비 기록이 있음(로비에서 들어왔으면 진짜 로비, 주소로 바로 들어왔으면 게임 코드가 넣어 둔 가짜 로비 기록 pbgHub).
+   '게임 목록'을 누르면 새로 쌓지 않고 그 로비 기록으로 되돌아감 → 로비에서 뒤로가기를 누르면 이전 게임이 아니라 사이트 밖으로 나감. */
+(function(){
+  var isLobby=/\/(index\.html)?$/.test(location.pathname),KEY='pbg-hl:'+location.pathname;
+  function mark(){try{var nt=(performance.getEntriesByType('navigation')[0]||{}).type;if(nt==='navigate'||!sessionStorage.getItem(KEY))sessionStorage.setItem(KEY,String(history.length))}catch(e){}}
+  if(!isLobby){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark()}
+  window.pbgToLobby=function(){
+    if(isLobby)return;
+    var st=0;try{st=+sessionStorage.getItem(KEY)||0}catch(e){}
+    if(st&&history.length>=st&&history.length>1){var d=history.length-st+1,t=setTimeout(function(){location.replace('index.html')},900);
+      addEventListener('pagehide',function(){clearTimeout(t)},{once:true});history.go(-d);return}
+    location.replace('index.html')};
+  /* 게임 화면의 '게임 목록' 링크(href="index.html")도 같은 방식으로 (방장 처리 등 다른 코드가 먼저 막았으면 건드리지 않음) */
+  if(!isLobby)addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(h!=='index.html'&&h!=='./'&&h!=='./index.html')return;if(a.target&&a.target!=='_self')return;e.preventDefault();window.pbgToLobby()});
+})();
 (function(){
 'use strict';
 var EXPIRE=6*3600e3, KS='pbgs:s:', KR='pbgs:r:', KSEEN='pbgs:seen';

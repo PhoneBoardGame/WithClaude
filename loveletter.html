@@ -782,7 +782,7 @@ const PXM=(()=>{
   try{const rs=history.replaceState.bind(history);history.replaceState=function(st,t,u){if(history.state&&history.state.pbgGuard&&!(st&&st.pbgGuard))st=Object.assign({},st||{},{pbgGuard:1});return rs(st,t,u)}}catch(e){}
   const arm=()=>{if(armed||leaving||!web())return;if(history.state&&history.state.pxm)return;try{history.pushState({pbgGuard:1},'');armed=true}catch(e){}};
   const hide=()=>{if(dlg){dlg.remove();dlg=null}};
-  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{location.href='index.html'},400)};
+  const leave=()=>{leaving=true;hide();history.back();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},400)};
   const show=()=>{hide();
     dlg=document.createElement('div');dlg.className='pxm-back';dlg.style.zIndex=10000;
     dlg.innerHTML='<div class="pxm-sheet pxm-ask" role="dialog"><h2>로비로 돌아가시겠습니까?</h2><p class="pxm-info">게임을 눌러 방으로 재진입할 수 있습니다.</p><button class="pxm-item" data-bg="yes" style="justify-content:center">로비로</button><button class="pxm-close" data-bg="no">취소</button></div>';
@@ -3256,7 +3256,7 @@ function act(a,v){
     case 'info':UI.sheet='info';break;
     case 'menu':pxMenu();return;
     case 'o-tolobby':if(O.role==='host'&&MODE==='online'){clearTimeout(O.bt);G=null;O.phase='lobby';UI.sheet=null;broadcast();saveOnline()}break;
-    case 'tohub':location.href='index.html';return;
+    case 'tohub':(window.pbgToLobby?pbgToLobby():location.replace('index.html'));return;
     case 'olog':UI.sheet='log';break;
     case 'spyinfo':UI.sheet='spy';break;
     case 'soundset':UI.sheet='sound';break;
@@ -3369,7 +3369,7 @@ function pxMenu(){
   PXM.open({info:G?`${EDITIONS[G.ed]?EDITIONS[G.ed].label+' · ':''}목표 토큰 ♥${G.target}${MODE==='online'?' · 시간 제한 '+(G.tl?G.tl+'초':'없음'):''} · 카운팅 ${G.cnt!==false?'켜짐':'꺼짐'}`:'',
     sound:{get:()=>({bgm:!!SND.bgm,sfx:!!SND.sfx,vib:!!SND.vib}),set:(k,on)=>{SND[k]=on;saveSnd();if(k==='bgm'){if(on)unlockAudio();else stopBGM()}if(k==='sfx'&&on){unlockAudio();setTimeout(()=>sfx('turn'),50)}if(k==='vib'&&on)vib(100);render()}},
     settings:[],rules:()=>{UI.sheet='grules';render()},room,
-    hub:BUILD==='web'?()=>{location.href='index.html'}:null,hubConfirm:host?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫혀요':''});
+    hub:BUILD==='web'?()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))}:null,hubConfirm:host?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫혀요':''});
 }
 
 /* 채팅·음성 채팅 연결 (공통 모듈 PX) */
