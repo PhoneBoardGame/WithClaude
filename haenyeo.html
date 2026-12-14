@@ -182,6 +182,7 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 
 .it{position:relative}.it em{position:absolute;right:-4px;bottom:-4px;font-style:normal;font-size:10px;font-weight:900;background:#ffd60a;color:#2a2200;border-radius:7px;padding:0 3px;line-height:13px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
 .it.fx{background:rgba(255,255,255,.42);box-shadow:inset 0 0 0 2px rgba(255,255,255,.9),0 0 0 1px rgba(0,60,90,.4);margin-right:5px}
+.it.empty{background:none;box-shadow:none;border:2px dashed rgba(255,255,255,.4);margin-right:5px}
 
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -651,7 +652,7 @@ function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.
   const divers=dv.map((D,i)=>{const top=Math.max(0,D.d-1)/NR*100,h=(D.d?2:1)/NR*100,fresh=UI.divesOv!==undefined&&i===UI.diveN-1&&Date.now()-(UI.dropT||0)<300;
     return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(PCOL[D.p])}<b style="--c:${PCOL[D.p]};--t:${PTX[D.p]}">${D.d}</b></div>`}).join('');
   let h='';for(let r=0;r<NR;r++){const R=rows[r]||[];
-    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?'<small class="bnote">혼자 2 · 여럿 1</small>':''}</span></div>`}
+    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?'<small class="bnote">혼자 2 · 여럿 1</small>':''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
 function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
   if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
