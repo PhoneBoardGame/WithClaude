@@ -304,7 +304,7 @@ const BUILD='web';
    연결된 해녀는 머리 칸(d)의 수확물을 얻음. 혼자면 모두, 여럿이면 선 플레이어부터 1개씩 번갈아 고름.
    0칸(해변): 혼자 들어가면 알 2개, 여럿이면 1개씩. 알은 얕은 바다(1~6칸)에도 가끔 있음. 11칸: 늘 진주 1개만.
    수확물: 해초·소라·성게·전복·문어 (깊을수록 드물고 점수 규칙에서 값이 큼). 바다 쓰레기 10종류.
-   점수: 3·6·8라운드 끝에 그때의 점수 카드(규칙 3줄, 게임마다 무작위)로 지금 가진 수확물을 계산해 더함.
+   점수: 3·6·8라운드 끝에 그때의 점수 카드(3·6라운드는 미션 2개, 8라운드는 3개 · 게임마다 무작위, 어려운 미션과 감점은 주로 8라운드)로 지금 가진 수확물을 계산해 더함.
      쓰레기는 종류별 1개만 의미(모은 종류 수에 따라 10·15·20·30·40·50·60·70·80·90 누적), 진주는 개당 15점.
    알: 3개 → 해녀 +1(최대 4명), 5개 → 해초·소라 중 1개, 7개 → 진주 1개, 9개 → 아무 수확물 1개.
    진주: 2개째 → 아무 수확물 1개, 3개째 → 아직 없는 쓰레기 1종류, 4개째 → 아무 수확물 1개. */
@@ -329,9 +329,14 @@ function genRows(){const rows=[];for(let r=0;r<NR;r++){const it=[];
     rows.push(it)}return rows}
 /* 점수 카드: 규칙 3줄. per 1개당 · pair 2개마다 · tri 3개마다 · set2 두 종류 세트 · set4 서로 다른 4종 · set5 다섯 종 · most 가장 많음 · least 가장 적음 */
 function genCards(){const cards=[];
-  for(let c=0;c<3;c++){const rs=[],used=new Set();
-    const kinds=shuffle(['per','pair','tri','set2','set4','most','least','per','pair','set5']);
-    for(const kd of kinds){if(rs.length>=3)break;if(used.has(kd))continue;
+  // 3·6라운드: 미션 2개, 쉬운 것 위주 · 8라운드: 3개, 어려운 미션과 감점(가장 적음)은 주로 여기
+  const W1={per:4,pair:3,set2:2,most:2,tri:.4,set4:.25,set5:.08},W3={per:2,pair:2,set2:2,most:2,tri:1,set4:.8,set5:.4};
+  const draw=(W,used)=>{const ks=Object.keys(W).filter(k=>!used.has(k));let t=ks.reduce((a,k)=>a+W[k],0),x=Math.random()*t;for(const k of ks){x-=W[k];if(x<=0)return k}return ks[ks.length-1]};
+  for(let c=0;c<3;c++){const rs=[],used=new Set(),need=c<2?2:3;
+    const kinds=[];if(c===2&&Math.random()<.75){kinds.push('least');used.add('least')}
+    while(kinds.length<need){const k=draw(c<2?W1:W3,used);used.add(k);kinds.push(k)}
+    used.clear();
+    for(const kd of kinds){if(rs.length>=need)break;
       const x=Math.floor(Math.random()*5);let y=(x+1+Math.floor(Math.random()*4))%5;const m=RAR[x];let r;
       if(kd==='per')r={k:kd,x,v:Math.round(5*m)};
       else if(kd==='pair')r={k:kd,x,v:Math.round(12*m)};
