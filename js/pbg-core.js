@@ -56,14 +56,14 @@
   try{const rs=history.replaceState.bind(history);history.replaceState=function(st,t,u){if(history.state&&history.state.pbgGuard&&!(st&&st.pbgGuard))st=Object.assign({},st||{},{pbgGuard:1});return rs(st,t,u)}}catch(e){}
   const arm=()=>{if(armed||leaving||!web())return;if(history.state&&history.state.pxm)return;try{history.pushState({pbgGuard:1},'');armed=true}catch(e){}};
   const hide=()=>{if(dlg){dlg.remove();dlg=null}};
-  const leave=()=>{leaving=true;hide();const go=()=>{const t=setTimeout(()=>{location.replace('index.html')},900);addEventListener('pagehide',()=>clearTimeout(t),{once:true});history.back()};if(window.pbgHubGo)window.pbgHubGo(go);else go()};
+  const leave=()=>{leaving=true;hide();const go=()=>{if(window.pbgToLobby){window.pbgToLobby();return}const t=setTimeout(()=>{location.replace('index.html')},900);addEventListener('pagehide',()=>clearTimeout(t),{once:true});history.back()};if(window.pbgHubGo)window.pbgHubGo(go);else go()};
   const show=()=>{hide();
     dlg=document.createElement('div');dlg.className='pxm-back';dlg.style.zIndex=10000;
     dlg.innerHTML='<div class="pxm-sheet pxm-ask" role="dialog"><h2>로비로 돌아가시겠습니까?</h2><p class="pxm-info">게임을 눌러 방으로 재진입할 수 있습니다.</p><button class="pxm-item" data-bg="yes" style="justify-content:center">로비로</button><button class="pxm-close" data-bg="no">취소</button></div>';
     dlg.addEventListener('click',e=>{const b=e.target.closest('[data-bg]');if(e.target===dlg||(b&&b.dataset.bg==='no')){hide();return}if(b&&b.dataset.bg==='yes')leave()});
     document.body.appendChild(dlg)};
   addEventListener('popstate',()=>{
-    if(leaving||!armed)return;
+    if(leaving||window.__pbgLeaving||!armed)return;
     if(history.state&&history.state.pbgGuard)return; // 메뉴 등 위에 쌓인 창이 닫힘
     if(history.state&&history.state.pxm)return;
     armed=false;

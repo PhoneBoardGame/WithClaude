@@ -12,16 +12,16 @@
    게임 페이지 아래에는 항상 로비 기록이 있음(로비에서 들어왔으면 진짜 로비, 주소로 바로 들어왔으면 게임 코드가 넣어 둔 가짜 로비 기록 pbgHub).
    '게임 목록'을 누르면 새로 쌓지 않고 그 로비 기록으로 되돌아감 → 로비에서 뒤로가기를 누르면 이전 게임이 아니라 사이트 밖으로 나감. */
 (function(){
-  var isLobby=/\/(index\.html)?$/.test(location.pathname),KEY='pbg-hl:'+location.pathname;
-  function mark(){try{var nt=(performance.getEntriesByType('navigation')[0]||{}).type;if(nt==='navigate'||!sessionStorage.getItem(KEY))sessionStorage.setItem(KEY,String(history.length))}catch(e){}}
-  if(!isLobby){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mark);else mark()}
+  var isLobby=/\/(index\.html)?$/.test(location.pathname);
+  /* 계산해서 한 번에 뛰지 않고(메뉴·뒤로가기 방지 기록이 열리고 닫히며 칸 수가 어긋남), 게임 페이지를 벗어날 때까지 한 칸씩 뒤로 감.
+     게임 기록 바로 아래는 언제나 로비 기록(진짜 로비, 또는 주소로 바로 들어왔을 때 넣어 둔 가짜 로비 pbgHub → 그 처리기가 로비로 바꿔 줌) */
   window.pbgToLobby=function(){
-    if(isLobby)return;
-    var st=0;try{st=+sessionStorage.getItem(KEY)||0}catch(e){}
-    if(st&&history.length>=st&&history.length>1){var d=history.length-st+1,t=setTimeout(function(){location.replace('index.html')},900);
-      addEventListener('pagehide',function(){clearTimeout(t)},{once:true});history.go(-d);return}
-    location.replace('index.html')};
-  /* 게임 화면의 '게임 목록' 링크(href="index.html")도 같은 방식으로 (방장 처리 등 다른 코드가 먼저 막았으면 건드리지 않음) */
+    if(isLobby||window.__pbgLeaving)return;window.__pbgLeaving=true;
+    var n=0,t=setTimeout(function(){location.replace('index.html')},2500);
+    addEventListener('pagehide',function(){clearTimeout(t)},{once:true});
+    function back(){if(++n>30){location.replace('index.html');return}history.back()}
+    addEventListener('popstate',function(e){if(e.state&&e.state.pbgHub)return;setTimeout(back,0)});
+    back()};
   if(!isLobby)addEventListener('click',function(e){if(e.defaultPrevented)return;var a=e.target&&e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href');if(h!=='index.html'&&h!=='./'&&h!=='./index.html')return;if(a.target&&a.target!=='_self')return;e.preventDefault();window.pbgToLobby()});
 })();
 (function(){
