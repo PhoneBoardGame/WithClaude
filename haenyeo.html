@@ -306,7 +306,7 @@ const BUILD='web';
 /* ===================== 해녀 규칙 (임시 규칙: 원작 세부 규칙을 확인하면서 고칠 것) =====================
    2~5명, 8라운드. 각자 잠수 카드 0~11을 갖고, 해녀 수만큼 서로 다른 카드를 뒷면으로 골라 동시에 공개(쓴 카드는 다시 손으로).
    해녀는 고른 깊이 d를 머리로 하여 d−1·d 두 칸을 차지(0은 0칸만).
-   수면(0)부터 빈칸 없이 이어진 칸까지만 '연결'. 그보다 아래 해녀는 숨이 끊겨 아무것도 못 얻음(남의 해녀도 연결에 쓰임).
+   1칸부터 빈칸 없이 이어진 칸까지만 '연결'(0은 해변이라 필요 없음. 2에 들어간 해녀는 1~2칸을 차지해 발이 수면에 닿으므로 혼자서도 연결). 그보다 아래 해녀는 숨이 끊겨 아무것도 못 얻음(남의 해녀도 연결에 쓰임).
    연결된 해녀는 머리 칸(d)의 수확물을 얻음. 혼자면 모두, 여럿이면 선 플레이어부터 1개씩 번갈아 고름.
    0칸(해변): 혼자 들어가면 알 2개, 여럿이면 1개씩. 알은 얕은 바다(1~6칸)에도 가끔 있음. 1~7칸은 고정 수확물 1개 + 추가 1~3개, 8~10칸은 추가 3개(쓰레기·2개 묶음이 잘 나오고 10칸은 전부 그렇다), 11칸은 진주 1개만.
    수확물: 해초·소라·성게·전복·문어 (깊을수록 드물고 점수 규칙에서 값이 큼). 바다 쓰레기 10종류.
@@ -388,7 +388,7 @@ const order=G=>[...Array(G.n).keys()].map(i=>(G.st+i)%G.n);
 function waiting(G){if(G.phase==='pick')return order(G).filter(p=>!G.sub[p]);if((G.phase==='draft'||G.phase==='choose')&&G.need)return [G.need.p];return []}
 const actor=G=>{const w=waiting(G);return G.phase==='pick'?-1:(w.length?w[0]:-1)};
 function connect(G){const cov=Array(NR).fill(false);G.dives.forEach(D=>{cov[D.d]=true;if(D.d>0)cov[D.d-1]=true});
-  let k=-1;while(k+1<NR&&cov[k+1])k++;G.dives.forEach(D=>D.ok=D.d<=k);return k}
+  let k=0;while(k+1<NR&&cov[k+1])k++;G.dives.forEach(D=>D.ok=D.d<=k);return k}
 function act(G,p,a){const now=Date.now();
   if(a.t==='pick'){if(G.phase!=='pick')return '지금은 깊이를 고를 때가 아닙니다';if(G.sub[p])return '이미 제출했습니다';
     const P=G.players[p],ds=[...new Set((a.ds||[]).map(x=>x|0))].filter(x=>x>=0&&x<NR);
@@ -458,7 +458,7 @@ function naivePick(G,p,noise){const P=G.players[p],w=[];for(let r=0;r<NR;r++){co
   return [...Array(NR).keys()].sort((a,b)=>w[b]-w[a]).slice(0,P.div)}
 var SHW=.4;
 function evalSet(G,p,mine,others,vals){const dv=[];mine.forEach(d=>dv.push({p,d}));others.forEach(o=>o.ds.forEach(d=>dv.push({p:o.p,d})));
-  const cov=Array(NR).fill(false);dv.forEach(D=>{cov[D.d]=true;if(D.d>0)cov[D.d-1]=true});let k=-1;while(k+1<NR&&cov[k+1])k++;
+  const cov=Array(NR).fill(false);dv.forEach(D=>{cov[D.d]=true;if(D.d>0)cov[D.d-1]=true});let k=0;while(k+1<NR&&cov[k+1])k++;
   let s=0;mine.forEach(d=>{if(d>k)return;const sh=others.reduce((a,o)=>a+(o.ds.includes(d)&&d<=k?1:0),0);s+=d===0?vals[0]:vals[d]/(1+sh*SHW)});return s}
 function botPick(G,p,lv){const P=G.players[p];if(lv<2)return {t:'pick',ds:naivePick(G,p,lv?.25:.8)};
   const vals=[...Array(NR).keys()].map(r=>rowVal(G,p,r)),S=40,cs=combos(NR,P.div);
@@ -622,7 +622,7 @@ function rulesHTML(){
   return `<h4>목표</h4>8라운드 동안 바다에 들어가 수확물을 모읍니다. <b>3·6·8라운드</b> 끝에 점수 카드로 점수를 내고, 쓰레기·진주 점수를 더해 가장 높은 사람이 이깁니다.
     <h4>잠수</h4>각자 잠수 카드 0~11을 갖고, <b>해녀 수만큼</b> 서로 다른 깊이를 뒷면으로 골라 동시에 공개합니다. 쓴 카드는 다시 손으로 돌아옵니다.
     <ul><li>해녀는 고른 깊이를 머리로 해서 <b>두 칸</b>을 차지합니다(0은 한 칸).</li>
-    <li>수면(0)부터 <b>빈칸 없이 이어진 곳까지만</b> 숨이 이어집니다. 다른 사람의 해녀도 이어 주는 데 쓰입니다. 끊긴 아래쪽 해녀는 아무것도 얻지 못합니다.</li></ul>
+    <li>수면 바로 아래 <b>1칸부터 빈칸 없이 이어진 곳까지만</b> 숨이 이어집니다(0은 해변이라 필요 없고, 2에 들어간 해녀는 발이 수면에 닿아 혼자서도 이어집니다). 다른 사람의 해녀도 이어 주는 데 쓰입니다. 끊긴 아래쪽 해녀는 아무것도 얻지 못합니다.</li></ul>
     <h4>수확</h4>숨이 이어진 해녀는 머리 칸의 수확물을 얻습니다. 혼자면 <b>모두</b>, 여럿이면 <b>선 플레이어부터 1개씩</b> 번갈아 고릅니다. 0칸에 들어간 해녀는 알을 1개 받습니다.
     <ul><li>수확물: ${seaIc(0)} 해초 · ${seaIc(1)} 소라 · ${seaIc(2)} 성게 · ${seaIc(3)} 전복 · ${seaIc(4)} 문어 (깊을수록 드물고 점수가 큼)</li>
     <li>쓰레기 10종류: 종류마다 1개만 의미가 있고, 모은 종류 수에 따라 10·15·20·30·40… 점이 쌓입니다.</li>
