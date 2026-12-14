@@ -349,6 +349,7 @@ function genCards(){const cards=[];
   const draw=(W,used)=>{const ks=Object.keys(W).filter(k=>!used.has(k));let t=ks.reduce((a,k)=>a+W[k],0),x=Math.random()*t;for(const k of ks){x-=W[k];if(x<=0)return k}return ks[ks.length-1]};
   for(let c=0;c<3;c++){const rs=[],used=new Set(),need=c<2?2:3;
     const kinds=[];if(c===2&&Math.random()<.75){kinds.push('least');used.add('least')}
+    if(c===0)used.add('cnt');// 개수 보상은 6·8라운드 카드에만
     while(kinds.length<need){const k=draw(c<2?W1:W3,used);used.add(k);kinds.push(k)}
     used.clear();
     for(const kd of kinds){if(rs.length>=need)break;
@@ -361,7 +362,7 @@ function genCards(){const cards=[];
       else if(kd==='set2'){r={k:kd,x:Math.min(x,y),y:Math.max(x,y),v:mul(2.8*(m+RAR[y])/2)}}
       else if(kd==='set4')r={k:kd,v:8};
       else if(kd==='set5')r={k:kd,v:9};
-      else if(kd==='cnt')r={k:kd,x,t:Math.random()<[.7,.6,.5,.35,.3][x]?[2,4,6,8]:[1,3,5,7],p:[10,15,20,30]};// 흔할수록 2·4·6·8이 잘 나옴
+      else if(kd==='cnt'){const hi=Math.random()<[.7,.6,.5,.35,.3][x];r={k:kd,x,t:c===2?(hi?[4,6,8,10]:[3,5,7,9]):(hi?[2,4,6,8]:[1,3,5,7]),p:[10,15,20,30]}}// 6라운드 1·3·5·7/2·4·6·8, 8라운드 3·5·7·9/4·6·8·10 (흔할수록 높은 쪽)
       else if(kd==='most')r={k:kd,x,v:five(9*m)};
       else r={k:kd,x,v:-five(7*m)};
       used.add(kd);rs.push(r)}
@@ -586,7 +587,19 @@ const EGGI=ART.egg;
 const itIc=it=>it.t==='s'?seaIc(it.k):it.t==='tr'?trIc(it.k):it.t==='pearl'?PEARLI:EGGI;
 const itNm=it=>it.t==='s'?SEA[it.k][0]+(it.n>1?' ×2':''):it.t==='tr'?TRASH[it.k][0]:it.t==='pearl'?'진주':'알';
 const NN=p=>p===ME?meNm():esc(G.players[p].name);
-function diverSVG(c){return `<svg viewBox="0 0 20 44" preserveAspectRatio="none"><path d="M2.5 0.5h5.5l-1.2 7.5H3.6zM12 0.5h5.5l-1.1 7.5h-3.2z" fill="#151515"/><path d="M4.6 6.5h4.2v12.5H4.6zM11.2 6.5h4.2v12.5h-4.2z" fill="${c}"/><path d="M4.6 6.5h4.2v12.5H4.6zM11.2 6.5h4.2v12.5h-4.2z" fill="#000" opacity=".25"/><rect x="3.8" y="17" width="12.4" height="15" rx="4.5" fill="${c}"/><path d="M4.6 21.5 2.4 37.5M15.4 21.5l2.2 16" stroke="${c}" stroke-width="3" stroke-linecap="round"/><circle cx="10" cy="37.2" r="5" fill="#1a1a1a"/><rect x="6.2" y="36.6" width="7.6" height="3.4" rx="1.5" fill="#a8ecff" stroke="#fff" stroke-width=".7"/><circle cx="5" cy="42.6" r="1" fill="#e8fbff" opacity=".8"/><circle cx="14.5" cy="43" r=".8" fill="#e8fbff" opacity=".7"/></svg>`}
+/* 해녀 그림(머리를 아래로, 검은 고무옷·왕눈 물안경). 한 사람의 해녀마다 모양이 다름: 0 테왁 · 1 망사리 · 2 색 두건과 빗창 */
+function diverSVG(c,v){const ink='#1b1b1e',skin='#e9b48c';v=(v||0)%3;
+  const gog=(x,y)=>`<path d="M${x-4.4} ${y}h8.8" stroke="${ink}" stroke-width="1"/><circle cx="${x-2.3}" cy="${y}" r="2" fill="#bfefff" stroke="${ink}" stroke-width="1"/><circle cx="${x+2.3}" cy="${y}" r="2" fill="#bfefff" stroke="${ink}" stroke-width="1"/><circle cx="${x-2.9}" cy="${y-.6}" r=".6" fill="#fff"/><circle cx="${x+1.7}" cy="${y-.6}" r=".6" fill="#fff"/>`;
+  const bub='<circle cx="7" cy="46.4" r="1" fill="#e8fbff" opacity=".85"/><circle cx="16.5" cy="47" r=".8" fill="#e8fbff" opacity=".7"/>';
+  let b='';
+  if(v===0)b=`<path d="M12 9.4c.4 2 1.6 3.4 3 4.4" stroke="#d9c08a" stroke-width=".9" fill="none"/><circle cx="10.6" cy="5" r="4.6" fill="${c}" stroke="${ink}" stroke-width=".8"/><path d="M6.4 3.6c2.8 1.2 5.6 1.2 8.4 0M6 6.4c3 1.2 6 1.2 9.2 0M8.4 1c-.6 2.6-.6 5.6.2 8.4M12.8 1c.6 2.6.6 5.6-.2 8.4" stroke="${ink}" stroke-width=".55" fill="none" opacity=".75"/><ellipse cx="9" cy="3.4" rx="1.6" ry="1" fill="#fff" opacity=".7"/>
+    <path d="M8.6 12h3v10.6h-3zM13.4 12h3v10.6h-3z" fill="${ink}"/><path d="M6.8 22c0-1 .8-1.6 1.6-1.6h8.2c1 0 1.6.6 1.6 1.6v10.4c0 1.2-1 2.2-2.2 2.2H9c-1.2 0-2.2-1-2.2-2.2z" fill="${ink}"/><path d="M6.8 25.4h11.4v1.8H6.8z" fill="${c}"/><path d="M7.4 26 4.4 41M17.6 26l3 15" stroke="${ink}" stroke-width="2.8" stroke-linecap="round"/><circle cx="12.4" cy="39.4" r="5.2" fill="${ink}"/><ellipse cx="12.4" cy="38.6" rx="3.8" ry="3.4" fill="${skin}"/>${gog(12.4,37.4)}`;
+  else if(v===1)b=`<path d="M7.4 1.2h3.4v14.4H7.4zM13.2 1.2h3.4v14.4h-3.4z" fill="${ink}"/><path d="M5.8 15c0-1 .8-1.8 1.8-1.8h8.8c1 0 1.8.8 1.8 1.8v16.4c0 1.4-1 2.4-2.4 2.4H8.2c-1.4 0-2.4-1-2.4-2.4z" fill="${ink}"/><path d="M5.8 19.6h12.4v2.4H5.8z" fill="${c}"/><path d="M6.4 22 3.6 40.4M17.6 22l2.8 18.4" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18.6 20.6c3.4.6 4.8 4 4.4 8.4-.4 4.6-2.4 7.6-4.6 7.6s-3.2-3-3-7.2c.2-4.6 1-8.6 3.2-8.8z" fill="${c}" fill-opacity=".6" stroke="${c}" stroke-width="1.1"/><path d="M16 26l6.6 2.4M15.8 30.4l7 1.6M16.4 34.4l5.2.8M18 21.4l-1 14.4M21 22.4l-1.6 13.4" stroke="${ink}" stroke-width=".5" opacity=".7"/><circle cx="12" cy="39.2" r="5.6" fill="${ink}"/><ellipse cx="12" cy="38.4" rx="4" ry="3.6" fill="${skin}"/>${gog(12,37.2)}`;
+  else b=`<path d="M7.4 1.2h3.4v14.4H7.4zM13.2 1.2h3.4v14.4h-3.4z" fill="${ink}"/><path d="M5.8 15c0-1 .8-1.8 1.8-1.8h8.8c1 0 1.8.8 1.8 1.8v16.4c0 1.4-1 2.4-2.4 2.4H8.2c-1.4 0-2.4-1-2.4-2.4z" fill="${ink}"/><path d="M8.6 15.2v6M15.4 15.2v6" stroke="${c}" stroke-width="1.6"/><path d="M6.4 22 3.4 39.4M17.6 22l2.4 12" stroke="${ink}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M20 33.6l1.4 11" stroke="#8a8f96" stroke-width="1.6" stroke-linecap="round"/><path d="M19.2 31.6h2.6l-.2 3h-2.2z" fill="#7a4f24"/><path d="M21.2 44.2l1.6-1.4" stroke="#8a8f96" stroke-width="1.4" stroke-linecap="round"/>
+    <circle cx="12" cy="39.2" r="5.8" fill="${c}" stroke="${ink}" stroke-width=".8"/><ellipse cx="12" cy="38.6" rx="3.8" ry="3.4" fill="${skin}"/><path d="M6.4 41.6c1.6 3 3.4 4.4 5.6 4.4s4-1.4 5.6-4.4" stroke="${ink}" stroke-width=".6" fill="none" opacity=".6"/>${gog(12,37.4)}`;
+  return `<svg viewBox="0 0 24 48" preserveAspectRatio="none">${b}${bub}</svg>`}
 const pmk=p=>`<span class="pm" style="--c:${PCOL[p%PCOL.length]}"></span>`;
 function ruleHTML(r){const x=r.x!=null?seaIc(r.x):'',v=`<b>× ${Math.abs(r.v)}</b>`;
   switch(r.k){case 'per':return x+v;case 'pair':return x+x+v;case 'tri':return x+x+x+v;case 'set2':return x+seaIc(r.y)+v;case 'cnt':{const t=r.t||[1,3,5,7],pt=r.p||[10,15,20,30];return `${x}<span class="tier">${t.map((th,i)=>`<small>${th}개${i===t.length-1?'+':''}</small><b>${pt[i]}</b>`).join('')}</span>`}
@@ -663,8 +676,9 @@ function render(){
 function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.draft?V.draft.r:-1,myDraft=V.phase==='draft'&&V.need&&V.need.p===ME&&!ANIM&&!(NET&&NET.watch);
   const lanes=[];const lane=dv.map(D=>{const a=Math.max(0,D.d-1),b=D.d;let L=0;for(;;L++){const occ=lanes[L]||(lanes[L]=[]);if(!occ.some(([x,y])=>!(b<x||a>y))){occ.push([a,b]);return L}}});
   const NL=Math.max(3,lanes.length);
+  const nth={},vix=dv.map(D=>{nth[D.p]=(nth[D.p]||0);return nth[D.p]++});
   const divers=dv.map((D,i)=>{const top=Math.max(0,D.d-1)/NR*100,h=(D.d?2:1)/NR*100,fresh=UI.divesOv!==undefined&&i===UI.diveN-1&&Date.now()-(UI.dropT||0)<300;
-    return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(PCOL[D.p])}<b style="--c:${PCOL[D.p]};--t:${PTX[D.p]}">${D.d}</b></div>`}).join('');
+    return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(PCOL[D.p],vix[i])}<b style="--c:${PCOL[D.p]};--t:${PTX[D.p]}">${D.d}</b></div>`}).join('');
   let h='';for(let r=0;r<NR;r++){const R=rows[r]||[];
     h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?'<small class="bnote">혼자 2 · 여럿 1</small>':''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
