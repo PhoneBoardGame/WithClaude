@@ -476,7 +476,7 @@ function botAct(G,p,lvOver){
     const sN=G.results.filter(x=>x==='S').length,fN=G.results.length-sN,crit=sN>=2||fN>=2;
     if(!crit&&Math.random()<K.hide*(G.quest===0?1.5:.7))return {t:'quest',ok:true};
     if(crit&&P.role!=='oberon'){const rank0=onTeam.slice().sort((a,b)=>a-b).indexOf(p);return {t:'quest',ok:rank0>=need}}
-    // 악이 여럿이면 필요한 만큼만 실패(자리 번호 작은 순)
+    // 악이 둘 이상이면 필요한 만큼만 실패(자리 번호 작은 순)
     const rank=onTeam.sort((a,b)=>a-b).indexOf(p);
     if(P.role==='oberon')return {t:'quest',ok:Math.random()<.15};
     return {t:'quest',ok:rank>=need};

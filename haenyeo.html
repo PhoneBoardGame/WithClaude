@@ -314,7 +314,7 @@ const BUILD='web';
    2~5명, 8라운드. 각자 잠수 카드 0~11을 갖고, 해녀 수만큼 서로 다른 카드를 뒷면으로 골라 동시에 공개(쓴 카드는 다시 손으로).
    해녀는 고른 깊이 d를 머리로 하여 d−1·d 두 칸을 차지(0은 0칸만).
    1칸부터 빈칸 없이 이어진 칸까지만 '연결'(2에 들어간 해녀는 혼자서도 연결). 그보다 아래 해녀는 숨이 끊겨 아무것도 못 얻음(남의 해녀도 연결에 쓰임).
-   연결된 해녀는 머리 칸(d)의 수확물을 얻음. 혼자면 모두, 여럿이면 선 플레이어부터 1개씩 번갈아 고름.
+   연결된 해녀는 머리 칸(d)의 수확물을 얻음. 혼자면 모두, 둘 이상이면 선 플레이어부터 1개씩 번갈아 고름.
    0칸(해변): 거북알을 씀 — 알 2개로 3번째 해녀(한 게임 한 번), 또는 알 1개→수확물 1개 · 2개→수확물 2개 · 3개→진주 1개.
    1~7칸은 고정 수확물 1개 + 추가 1~3개(알이 섞임), 8~10칸은 추가 3개(쓰레기·2개 묶음이 잘 나오고 10칸은 전부 그렇다), 11칸은 진주 1개만.
    점수: 3·6·8라운드 끝에 점수 카드로 지금 가진 수확물을 계산해 더함.
@@ -322,7 +322,7 @@ const BUILD='web';
      진주는 1~5개에 15·30·45·60·75점(5개까지). 2개째 수확물 1개, 3개째 쓰레기 1종, 4개째 수확물 2개, 5개째 수확물 1개+쓰레기 1종.
      남은 알은 1개당 1점. 동점이면 쓰레기 점수가 높은 사람.
    미니 확장 '바다거북의 부탁'(opts.turtle): 알을 쓰지 않고 모은 개수에 따라 바로 보상 — 3개 해녀 +1, 5개 해초·소라 중 1개, 7개 진주, 9개 성게, 11개 진주.
-     0칸은 알을 받는 곳으로 바뀜(혼자면 알 2개, 여럿이면 1개씩). */
+     0칸은 알을 받는 곳으로 바뀜(혼자면 알 2개, 둘 이상이면 1개씩). */
 /* 2명일 때 NPC(p=-1): 잠수 카드 12장 중 매 라운드 3장을 무작위로 뽑아 해녀 3명을 놓음. 쓴 카드는 버리고 3·6라운드가 끝난 뒤에만 다시 섞음.
    숨 연결에 쓰이고, 같은 칸에서는 가장 먼저 가장 왼쪽 수확물 1개를 가져가 버림(혼자면 모두). 점수는 없음. */
 const NPC=-1;
@@ -693,7 +693,7 @@ const nextCI=V=>V.players[0].sc.findIndex(x=>x==null);
 function expOf(V,p){const ci=nextCI(V);return ci<0?0:cardScore(V.cards[ci],V.players[p],V.players)}
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>차례 시간</b><span>시간이 지나면 자동으로 둡니다(깊이 고르기는 1.5배).</span></div>
   <div class="segs">${[0,30,60].map(s=>`<button class="${(cur||0)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
-const TUR_DESC=()=>`알을 쓰지 않고 모은 개수에 따라 바로 보상을 받습니다: 3개 🤿 해녀 +1 · 5개 ${seaIc(0)}/${seaIc(1)} · 7개 ${PEARLI} · 9개 ${seaIc(2)} · 11개 ${PEARLI}. 0칸(해변)은 알을 받는 곳이 됩니다(혼자면 2개, 여럿이면 1개씩).`;
+const TUR_DESC=()=>`알을 쓰지 않고 모은 개수에 따라 바로 보상을 받습니다: 3개 🤿 해녀 +1 · 5개 ${seaIc(0)}/${seaIc(1)} · 7개 ${PEARLI} · 9개 ${seaIc(2)} · 11개 ${PEARLI}. 0칸(해변)은 알을 받는 곳이 됩니다(혼자면 2개, 둘 이상이면 1개씩).`;
 function turRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>🐢 미니 확장: 바다거북의 부탁</b></div>
   <div class="segs">${[[0,'끄기'],[1,'켜기']].map(([v,t])=>`<button class="${(cur?1:0)===v?'on':''}" ${dis?'disabled':`data-a="${act}" data-k="turtle" data-v="${v}"`}>${t}</button>`).join('')}</div>${cur?`<div class="extd">${TUR_DESC()}</div>`:''}</div>`}
 function roomOpts(o,host){return tlRow(o.tl,'rtl',!host)+turRow(o.turtle,'ropt',!host)}
@@ -723,7 +723,7 @@ function rulesHTML(){
     <h4>잠수</h4>각자 잠수 카드 0~11을 갖고, <b>해녀 수만큼</b> 서로 다른 깊이를 뒷면으로 골라 동시에 공개합니다. 쓴 카드는 다시 손으로 돌아옵니다.
     <ul><li>해녀는 고른 깊이를 머리로 해서 <b>두 칸</b>을 차지합니다(0은 한 칸).</li>
     <li>수면 바로 아래 <b>1칸부터 빈칸 없이 이어진 곳까지만</b> 숨이 이어집니다(0은 해변이라 필요 없고, 2에 들어간 해녀는 발이 수면에 닿아 혼자서도 이어집니다). 다른 사람의 해녀도 이어 주는 데 쓰입니다. 끊긴 아래쪽 해녀는 아무것도 얻지 못합니다.</li></ul>
-    <h4>수확</h4>숨이 이어진 해녀는 머리 칸의 수확물을 얻습니다. 혼자면 <b>모두</b>, 여럿이면 <b>선 플레이어부터 1개씩</b> 번갈아 고릅니다.
+    <h4>수확</h4>숨이 이어진 해녀는 머리 칸의 수확물을 얻습니다. 혼자면 <b>모두</b>, 둘 이상이면 <b>선 플레이어부터 1개씩</b> 번갈아 고릅니다.
     <ul><li>수확물: ${seaIc(0)} 해초 · ${seaIc(1)} 소라 · ${seaIc(2)} 성게 · ${seaIc(3)} 전복 · ${seaIc(4)} 문어 (깊을수록 드뭅니다)</li>
     <li>8~10칸에는 쓰레기와 2개 묶음이 많고, ${PEARLI} 진주는 11칸에만 있습니다.</li></ul>
     ${G&&G.opts&&G.opts.turtle||!G&&CFG.turtle?`<h4>${EGGI} 거북알 · 🐢 바다거북의 부탁</h4>${TUR_DESC()} 남은 알은 게임이 끝날 때 1개당 1점입니다.`:`<h4>${EGGI} 거북알과 해변</h4>알은 얕은 바다에서 얻습니다. <b>0칸(해변)</b>에 해녀를 보내면 알을 쓸 수 있습니다.
@@ -771,7 +771,7 @@ function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.
   const divers=dv.map((D,i)=>{const top=Math.max(0,D.d-1)/NR*100,h=(D.d?2:1)/NR*100,fresh=UI.divesOv!==undefined&&i===UI.diveN-1&&Date.now()-(UI.dropT||0)<300;
     return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(D.p<0?NPCC:PCOL[D.p],vix[i],D.p<0?null:D.p)}<b style="--c:${D.p<0?NPCC:PCOL[D.p]};--t:${D.p<0?'#fff':PTX[D.p]}">${D.d}</b></div>`}).join('');
   let h='';for(let r=0;r<NR;r++){const R=rows[r]||[];
-    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?`<small class="bnote">${V.opts.turtle?`혼자 ${EGGI}${EGGI} · 여럿 ${EGGI}`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
+    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?`<small class="bnote">${V.opts.turtle?`혼자 ${EGGI}${EGGI} · 둘 이상 ${EGGI}`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
 function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
   if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
