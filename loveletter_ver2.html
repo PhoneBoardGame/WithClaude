@@ -424,13 +424,13 @@ html{background:#16070c!important}body{background:#1c0a10 radial-gradient(130% 7
 </style>
 <script src="js/pbg-core.js?v=66657d65"></script>
 <script src="js/pbg-sound.js?v=6c47454a"></script>
-<script src="js/px.js?v=b10b28d5"></script>
+<script src="js/px.js?v=a3f2a4f3"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
 <script src="js/pbgs.js?v=72f2cce9"></script>
 <script src="js/pbga.js?v=d6462f97"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=2ff0be92"></script>
+<script src="js/pbg-net.js?v=a760ff9d"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -1068,7 +1068,7 @@ document.addEventListener('click',e=>{
   case 'kp':UI.keep=+b.dataset.i;UI.flip=false;render();break;
   case 'flip':UI.flip=!UI.flip;render();break;
   case 'chgo':if(UI.keep!=null)doAct(ME,{t:'ch',keep:UI.keep,flip:UI.flip});break;
-  case 'nextr':doAct(ME,{t:'next'});if(UI.sheet&&UI.sheet.k==='round')drawSheet(true);break;
+  case 'nextr':nxDirect();doAct(ME,{t:'next'});if(UI.sheet&&UI.sheet.k==='round')drawSheet(true);break;
   case 'showround':openSheet('round');break;
   }
 });
@@ -1224,7 +1224,13 @@ async function guestJoin(code,name){
 function shiftTimes(v,off){
   ['deadline', 'startAt', 'until'].forEach(k=>{if(v[k])v[k]+=off});
 }
+/* 방장 이어받기 켜기 */
+window.NETTK={hostKey:'ct-host-',pidKey:'ct-pid-',open:(c,n,r)=>hostOpen(c,n,r),join:(c,n)=>guestJoin(c,n)};
+/* '다음 라운드' 누른 사람 표시는 참가자가 모두에게 직접 보냄(라운드 넘기기·공개는 방장) */
+function nxDirect(){try{if(!NET||NET.role!=='guest'||!G||!window.NX_PH||!NX_PH.includes(G.phase))return;const k=nrKey(G);
+  mpub('all',{t:'nx',k,p:ME});if(!G.nrdy||G.nrdy.k!==k)G.nrdy={k,v:[]};if(!G.nrdy.v.includes(ME))G.nrdy.v.push(ME);render()}catch(e){}}
 function guestOnMsg(d){
+  if(d.t==='nx'){if(G&&G.players&&typeof d.p==='number'&&d.k===nrKey(G)){if(!G.nrdy||G.nrdy.k!==d.k)G.nrdy={k:d.k,v:[]};if(!G.nrdy.v.includes(d.p)){G.nrdy.v.push(d.p);if(!ANIM)render()}}return}
   if(d.t==='closed'){if(d.hub){toast('방장이 게임 목록으로 돌아갔어요');closeRoom();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},1200);return} /* 방장이 로비로 가면 함께 로비로 */toast('방장이 방을 닫았어요');closeRoom();return}
   if(d.t==='err'){toast(d.m);if(d.kick){closeRoom();setTimeout(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))},1500);return} /* 내보내지면 다시 들어오지 않고 게임 로비로 */if(d.fatal){NET.status=d.m;render()}return}
   if(d.t==='px'){PX.recv(d.b);return}

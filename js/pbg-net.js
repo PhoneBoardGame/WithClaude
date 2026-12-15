@@ -53,6 +53,7 @@ window.netBroadcast=function netBroadcast(beat){
     if(!full&&NET.lastK[p.pid]===k){mpub('to/'+p.pid,{t:'beat',ts});return}
     NET.lastK[p.pid]=k;m.ts=ts;mpub('to/'+p.pid,m);
   });
+  if(full&&window.NETTK)netBackup();
 };
 window.netErr=function netErr(seat,msg){const P=G&&G.players[seat];if(P&&P.pid)mpub('to/'+P.pid,{t:'err',m:msg})};
 window.netSend=function netSend(o){o.pid=NET.pid;
@@ -63,13 +64,59 @@ window.netSend=function netSend(o){o.pid=NET.pid;
       방장 쪽이 ack를 아는 버전일 때만(한 번이라도 ack를 받은 뒤) 다시 보냄 → 예전 버전 방장과 섞여도 두 번 처리되지 않음.
    2) 판 순번: 판(state/room)은 보낸 시각(ts) 순서로만 적용. 늦게 도착한 예전 판은 버림.
    3) 화면 복귀: 방장이 돌아오면 바로 판 전체를 다시 보내고, 참가자가 돌아오면 최신 판을 요청. 방장 신호가 끊기면 참가자 화면에 '방장 연결 대기 중'. */
+/* ---------- 방장 이어받기 (게임이 window.NETTK={hostKey,pidKey,open,join}을 주면 켜짐) ----------
+   방장은 판 전체를 암호로 잠가 '다음 방장'(첫 번째 사람 참가자)에게 맡기고, 여는 열쇠는 다른 사람 참가자들에게 맡김(사람이 둘뿐이면 다음 방장이 둘 다 가짐).
+   다음 방장은 방장 신호가 20초 넘게 없으면 모두에게 열쇠를 부탁(방장이 살아 있으면 방장이 바로 판을 다시 보냄)하고, 4초 뒤에도 없으면 판을 열어 방장이 됨.
+   원래 방장 자리는 AI가 대신 두고, 원래 방장이 돌아오면 참가자로 다시 들어와 자기 자리를 되찾음. */
+var TK={};
+function b64e(u){var s='';for(var i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}
+function b64d(t){var s=atob(t),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function tkKey(raw){return crypto.subtle.importKey('raw',b64d(raw),'AES-GCM',false,['encrypt','decrypt'])}
+window.netBackup=function netBackup(){try{
+  if(!window.NETTK||!NET||NET.role!=='host'||typeof G==='undefined'||!G||!window.crypto||!crypto.subtle)return;
+  if(!NET.bkRaw)NET.bkRaw=b64e(crypto.getRandomValues(new Uint8Array(32)));
+  var hum=NET.room.players.filter(function(p){return !p.ai&&!p.host&&p.on!==false});if(!hum.length)return;
+  var succ=hum[0],hold=hum.length>1?hum.slice(1):[succ],raw=NET.bkRaw,body=JSON.stringify({G:G,room:NET.room,from:NET.pid});
+  var iv=crypto.getRandomValues(new Uint8Array(12));
+  tkKey(raw).then(function(k){return crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode(body))}).then(function(ct){
+    if(!NET||NET.role!=='host')return;
+    mpub('to/'+succ.pid,{t:'bk',d:b64e(new Uint8Array(ct)),iv:b64e(iv),ts:Date.now()});
+    hold.forEach(function(p){mpub('to/'+p.pid,{t:'bkk',k:raw})})}).catch(function(){})}catch(e){}};
+function tkTake(){if(TK.busy||!NET||!NET.bk||!NET.bkk)return;TK.busy=1;var bk=NET.bk;
+  tkKey(NET.bkk).then(function(k){return crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(bk.iv)},k,b64d(bk.d))}).then(function(pt){
+    var o=JSON.parse(new TextDecoder().decode(pt)),code=NET.code,name=NET.name,me=NET.pid,room=o.room,g=o.G;
+    if(!NET||NET.role!=='guest'||Date.now()-(NET.got||0)<15000){TK.busy=0;return}
+    room.players.forEach(function(p){if(p.host){p.host=false;p.on=false;p.seen=0;p.wasHost=1}});
+    var mine=room.players.find(function(p){return p.pid===me});if(!mine){TK.busy=0;return}
+    room.players=[mine].concat(room.players.filter(function(p){return p!==mine}));mine.host=true;mine.on=true;
+    (g.players||[]).forEach(function(P){var r=room.players.find(function(p){return p.pid===P.pid});if(r&&r.wasHost&&!P.ai){P.ai=true;P.tk=1;if(P.lv==null)P.lv=1}});
+    try{clearInterval(NET.timer)}catch(e){}var mq=NET.mq;try{mq&&mq.end(true)}catch(e){}
+    lsSet(NETTK.hostKey+code,{room:room,G:g,pid:me,t:Date.now(),f:typeof NETP!=='undefined'?NETP:''});
+    NET=null;G=null;
+    try{if(typeof toast==='function')toast('방장 연결이 끊겨 내가 방장을 이어받았어요')}catch(e){}
+    NETTK.open(code,name,{pid:me,room:room,G:g});if(NET)NET.took=1;TK.busy=0}).catch(function(){TK.busy=0})}
+function tkDemote(newPid){var code=NET.code,name=NET.name,pid=NET.pid;
+  lsSet(NETTK.hostKey+code,null);lsSet(NETTK.pidKey+code,pid);
+  try{clearInterval(NET.timer)}catch(e){}var mq=NET.mq;try{mq&&mq.end(true)}catch(e){}
+  NET=null;G=null;try{if(typeof toast==='function')toast('다른 참가자가 방장을 이어받았어요. 참가자로 다시 들어가요')}catch(e){}
+  NETTK.join(code,name)}
 window.netHostPre=function netHostPre(d){
+  if(window.NETTK){
+    if(d.t==='newhost'){if(d.pid!==NET.pid)tkDemote(d.pid);return false}
+    if(d.t==='tk?'){NET.lastK={};setTimeout(function(){try{netBroadcast()}catch(e){}},0);return false}// 방장이 살아 있음 → 판을 다시 보내 이어받기를 멈춤
+    if(typeof G!=='undefined'&&G&&(d.t==='hello'||d.t==='ping'||d.t==='sync')){var P=G.players.find(function(x){return x.pid===d.pid});if(P&&P.tk){P.ai=false;delete P.tk;setTimeout(function(){try{netBroadcast()}catch(e){}},0)}}// 원래 방장이 돌아오면 자리 되찾기
+  }
   if(d.t==='sync'){if(NET.lastK)NET.lastK[d.pid]=null;setTimeout(function(){try{netBroadcast()}catch(e){}},0);return true}
   if(d.t==='act'&&d.aid){NET.aids=NET.aids||{};var L=NET.aids[d.pid]||(NET.aids[d.pid]=[]);
     mpub('to/'+d.pid,{t:'ack',aid:d.aid});
     if(L.indexOf(d.aid)>=0)return false;L.push(d.aid);if(L.length>60)L.splice(0,L.length-60)}
   return true};
 window.netGuestPre=function netGuestPre(d){
+  if(d.t==='bk'){NET.bk=d;return false}
+  if(d.t==='bkk'){NET.bkk=d.k;return false}
+  if(d.t==='tk?'){if(d.pid!==NET.pid&&NET.bkk&&Date.now()-(NET.got||0)>8000)mpub('to/'+d.pid,{t:'tkk',k:NET.bkk});return false}
+  if(d.t==='tkk'){NET.bkk=d.k;return false}
+  if(d.t==='newhost'){NET.got=Date.now();NET.bk=null;NET.bkk=null;return false}
   if(d.t==='ack'){NET.ackOK=1;if(NET.pend)delete NET.pend[d.aid];NET.got=Date.now();return false}
   if((d.t==='state'||d.t==='room')&&d.ts){var L=NET.lastTs||0;if(d.ts<L&&L-d.ts<30000)return false;NET.lastTs=Math.max(L,d.ts)}
   return true};
@@ -84,6 +131,13 @@ window.netGuestPre=function netGuestPre(d){
     if(NET.role==='guest'&&NET.pend){for(var k in NET.pend){var P=NET.pend[k];if(now-P.at<1500)continue;
       if(!NET.ackOK||P.n>=5){delete NET.pend[k];if(NET.ackOK)warnUntil=now+3500;continue}
       P.n++;P.at=now;mpub('in',P.o)}}
+    if(window.NETTK&&NET.mq&&NET.mq.connected){
+      if(NET.role==='host'){if(NET.subAll!==NET.mq){NET.subAll=NET.mq;try{NET.mq.subscribe(NETP+NET.code+'/all')}catch(e){}}
+        if(NET.took&&now-(NET.tookAt||0)>4000){NET.tookAt=now;mpub('all',{t:'newhost',pid:NET.pid})}}
+      else if(typeof G!=='undefined'&&G&&NET.bk&&NET.got&&now-NET.got>20000){
+        if(!NET.tkAsk||now-NET.tkAsk>8000){NET.tkAsk=now;mpub('all',{t:'tk?',pid:NET.pid})}
+        else if(NET.bkk&&now-NET.tkAsk>4000)tkTake()}
+      else NET.tkAsk=0}
     var t='';
     if(NET.mq&&NET.mq.connected===false)t='📶 연결이 끊겨 다시 연결하는 중…';
     else if(NET.role==='guest'&&typeof G!=='undefined'&&G&&NET.got&&now-NET.got>9000)t='⏸ 방장 연결 대기 중…';

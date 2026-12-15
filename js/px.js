@@ -207,17 +207,24 @@ const PX=(()=>{
   }
 
   /* ---------- 보내기·중계 ---------- */
-  function send(b){if(!ok())return;if(A.isHost())route(A.me(),b);else A.up(b)}
+  /* 공개 채팅은 참가자가 모두에게 직접 보냄(방장을 거치지 않아 방장이 느려도 바로 뜸). 방장에게도 한 부 보내고, 같은 번호(id)는 한 번만 띄움 */
+  const seen=[];
+  function send(b){if(!ok())return;b.id=Math.random().toString(36).slice(2,10);
+    if(A.isHost()){route(A.me(),b);return}
+    if(b.to==null&&b.k==='chat'&&A.all){b.from=A.me();b.x=String(b.x||'').replace(/\s+/g,' ').trim().slice(0,MAX);if(!b.x)return;b.dx=1;A.all(b);A.up(b);recv(b);return}
+    A.up(b)}
   function route(from,b){ // 방장만
     if(!b||typeof b!=='object')return;
     if(b.k!=='chat')return; // 문자 채팅만 (예전 화면이 보내는 음성 신호는 버림)
     b.from=from;
+    if(b.dx){recv(b);return} // 참가자가 모두에게 직접 보낸 채팅: 방장은 띄우기만
     if(b.k==='chat'){b.x=String(b.x||'').replace(/\s+/g,' ').trim().slice(0,MAX);if(!b.x)return}
     if(b.to!=null){if(b.to===A.me())recv(b);else A.to(b.to,b);return}
     A.all(b);recv(b);
   }
   function recv(b){
     if(!b||!built)return;
+    if(b.id){if(seen.indexOf(b.id)>=0)return;seen.push(b.id);if(seen.length>200)seen.splice(0,100)}
     if(b.k==='chat'){bubble(b.from,esc(b.x),3200+b.x.length*120);logChat(b.from,b.x);return}
   }
 
