@@ -457,9 +457,12 @@ function advance(G){
     if(G.pend.length){const N=G.pend[0];
       if(N.kind==='trash'&&!N.opts){N.opts=TRASH.map((_,k)=>k).filter(k=>!G.players[N.p].trash[k]);if(!N.opts.length){G.pend.shift();continue}}
       if(N.kind==='beach'&&!N.opts){N.opts=beachOpts(G,N.p);if(N.opts.length<2){G.pend.shift();continue}}
+      if(N.kind!=='beach'&&N.opts.length===1){G.pend.shift();gain(G,N.p,N.kind==='trash'?{t:'tr',k:N.opts[0]}:{t:'s',k:N.opts[0]},-1,-1,N.why);continue}
       G.phase='choose';G.need=N;return}
     if(G.draft){const D=G.draft,R=G.rows[D.r];
       if(R.length&&D.order[D.i%D.order.length]===NPC){gain(G,NPC,R.shift(),D.r,0);D.i++;continue}
+      // 고를 게 없으면(1개만 남았거나 모두 같은 것) 자동으로 순서대로 나눠 줌
+      if(R.length&&R.every(it=>it.t===R[0].t&&it.k===R[0].k&&(it.n||1)===(R[0].n||1))){gain(G,D.order[D.i%D.order.length],R.shift(),D.r,0);D.i++;continue}
       if(R.length){if(R.length===1&&false){}G.phase='draft';G.need={p:D.order[D.i%D.order.length],r:D.r};return}G.draft=null}
     const T=G.tasks.shift();if(!T){G.need=null;endRound(G);return}
     if(T.r===0){if(G.opts.turtle){if(T.ps.length===1){gain(G,T.ps[0],{t:'egg'},0,0);gain(G,T.ps[0],{t:'egg'},0,0)}else T.ps.forEach(p=>gain(G,p,{t:'egg'},0,0));continue}
