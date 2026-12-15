@@ -197,8 +197,15 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 .it.own .ic,.opts2 button.own .ic{filter:grayscale(1) brightness(.85);opacity:.55}.it.own{position:relative}.it.own u{position:absolute;left:0;right:0;bottom:1px;text-align:center;text-decoration:none;font-size:7.5px;font-weight:900;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;line-height:1}
 .opts2 button.own small{color:var(--mute)}
 .row.r0{position:relative}.r0 .bnote{position:absolute;right:58px;top:50%;transform:translateY(-50%);z-index:3}
-.row.flip .its{animation:rflip .55s cubic-bezier(.3,.7,.4,1.2) both;animation-delay:var(--fd);transform-origin:50% 50%}
-@keyframes rflip{0%{transform:perspective(500px) rotateX(-90deg);opacity:0;filter:brightness(2)}60%{opacity:1}100%{transform:none;opacity:1;filter:none}}
+.its{overflow:visible}
+.it.gone{background:none;box-shadow:none;margin-right:5px}
+.ex{align-self:stretch;display:flex;align-items:center;gap:4px;width:116px;padding:0 5px;flex:none;box-sizing:border-box;border-left:1px solid rgba(255,255,255,.3);border-right:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.05);margin-bottom:-1px;backface-visibility:hidden}
+.r1 .ex,.r5 .ex{border-top:1px solid rgba(255,255,255,.3);border-radius:10px 10px 0 0;margin-top:3px}
+.r4 .ex,.r10 .ex{border-bottom:1px solid rgba(255,255,255,.3);border-radius:0 0 10px 10px;margin-bottom:3px}
+.r4 .ex{margin-bottom:2px}
+.ex.fo{animation:exo 260ms ease-in both}.ex.fi{animation:exi 340ms ease-out both}
+@keyframes exo{from{transform:perspective(900px) rotateY(0)}to{transform:perspective(900px) rotateY(90deg);filter:brightness(1.6)}}
+@keyframes exi{from{transform:perspective(900px) rotateY(-90deg);filter:brightness(1.6)}to{transform:perspective(900px) rotateY(0)}}
 
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -675,6 +682,11 @@ const itIc=it=>it.t==='s'?seaIc(it.k):it.t==='tr'?trIc(it.k):it.t==='pearl'?PEAR
 const itNm=it=>it.t==='s'?SEA[it.k][0]+(it.n>1?' ×2':''):it.t==='tr'?TRASH[it.k][0]:it.t==='pearl'?'진주':'알';
 const BEACH_NM={0:'<span>그대로</span><small>쓰지 않음</small>',9:`<span>${EGGI}${EGGI}→🤿</span><small>해녀 +1</small>`,1:`<span>${EGGI}→${SEAQ}</span><small>수확물 1</small>`,2:`<span>${EGGI}${EGGI}→${SEAQ}${SEAQ}</span><small>수확물 2</small>`,3:`<span>${EGGI}${EGGI}${EGGI}→${PEARLI}</span><small>진주 1</small>`};
 const NPCC='#8e98a3';
+/* 묶음 카드 뒤집기: 1~4칸 묶음, 5~10칸 묶음(각각 2번째 칸부터 통째로)이 차례로 옆으로 뒤집히며 새 묶음 등장 */
+const FLIPO=260,FLIPI=340,FLIPB=620;
+function startFlip(old){UI.flip={t:Date.now(),old};render();sfx('flip');setTimeout(()=>sfx('flip'),FLIPB);
+  [FLIPO,FLIPB,FLIPB+FLIPO,FLIPB+FLIPO+FLIPI+40].forEach(ms=>setTimeout(()=>{if(G&&UI.flip)render()},ms));
+  setTimeout(()=>{UI.flip=null;if(G)render()},FLIPB+FLIPO+FLIPI+60)}
 const MINI=`<svg viewBox="0 0 12 12" class="mini"><circle cx="6" cy="6.6" r="4.6" fill="#f2c39a" stroke="#b97a4c" stroke-width=".6"/><path d="M1.4 6.2a4.6 4.6 0 0 1 9.2 0c0-.8-.2-1.6-.6-2.2-.8-2.8-2.4-3.4-4-3.4s-3.2.6-4 3.4c-.4.6-.6 1.4-.6 2.2z" fill="#e8566c" stroke="#3a2416" stroke-width=".5"/><path d="M1.6 5.2c2.8 1 6 1 8.8 0" stroke="#fff" stroke-width=".6" opacity=".6" fill="none"/><circle cx="4.5" cy="7.8" r=".55" fill="#3a2416"/><circle cx="7.5" cy="7.8" r=".55" fill="#3a2416"/><path d="M5.2 9.4q.8.6 1.6 0" stroke="#3a2416" stroke-width=".45" fill="none"/><circle cx="3.2" cy="8.8" r=".7" fill="#ff8f8f" opacity=".55"/><circle cx="8.8" cy="8.8" r=".7" fill="#ff8f8f" opacity=".55"/></svg>`;
 const ownTr=(V,it)=>it.t==='tr'&&!(NET&&NET.watch)&&V.players[ME]&&V.players[ME].trash[it.k];
 const npcLeft=V=>(V.phase==='pick'?V.npc.deck.concat(V.npc.cur):V.npc.deck).slice().sort((a,b)=>a-b);
@@ -757,7 +769,7 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,watch=NET&&NET.watch,ph=V.phase,M=V.players[ME],w=waiting(V),me=!watch&&(ph==='pick'||!ANIM)&&w.includes(ME);// 깊이 고르기는 남이 제출하는 연출 중에도 그대로
   const sk=V.startAt+':'+V.round;if(UI.selK!==sk){UI.sel=[];UI.selK=sk}
-  if(UI.flipK!==sk&&(ph==='ready'||UI.rowsOv)){UI.flipK=sk;UI.flipT=Date.now()}
+  if(UI.flipK!==sk&&ph==='ready'&&!ANIM){UI.flipK=sk;startFlip(null)}
   const tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
   let ban='';
   if(ph==='ready')ban=`<b>${me?'<span class="hot">바다가 바뀌었습니다</span>':`라운드 시작을 기다리는 중 (${V.n-w.length}/${V.n})`}${tm}</b>`;
@@ -790,8 +802,12 @@ function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.
   const divers=dv.map((D,i)=>{const top=Math.max(0,D.d-1)/NR*100,h=(D.d?2:1)/NR*100,fresh=UI.divesOv!==undefined&&i===UI.diveN-1&&Date.now()-(UI.dropT||0)<300;
     return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(D.p<0?NPCC:PCOL[D.p],vix[i],D.p<0?null:D.p)}<b style="--c:${D.p<0?NPCC:PCOL[D.p]};--t:${D.p<0?'#fff':PTX[D.p]}">${D.d}</b></div>`}).join('');
   let h='';for(let r=0;r<NR;r++){const R=rows[r]||[];
-    const fe=Date.now()-(UI.flipT||0),fl=r>=1&&r<=10&&fe<1700?`flip" style="--dp:${r};--fd:${(r<=4?0:650)-fe}ms`:`" style="--dp:${r}`;
-    h+=`<div class="row r${r} ${r===drawR?'hot':''} ${fl}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${ownTr(V,it)?'own':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}${ownTr(V,it)?'<u>보유 중</u>':''}</span>`).join('')}${r===0?`<small class="bnote">${V.opts.turtle?`<span class="bt">${MINI}<b>1</b>${EGGI}${EGGI}</span><span class="bt">${MINI}<b>2+</b>${EGGI}</span>`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
+    let RR=R,fc='';if(r>=1&&r<=10&&UI.flip){const e=Date.now()-UI.flip.t-(r<=4?0:FLIPB);
+      if(e<FLIPO){RR=UI.flip.old?UI.flip.old[r]||[]:[];if(e>=0)fc=`fo" style="animation-delay:${-e}ms`}else if(e<FLIPO+FLIPI)fc=`fi" style="animation-delay:${-(e-FLIPO)}ms`}
+    const fxIt=RR[0]&&RR[0].fx?0:-1,fxNew=R[0]&&R[0].fx?0:-1,slot=(it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${ownTr(V,it)?'own':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}${ownTr(V,it)?'<u>보유 중</u>':''}</span>`;
+    const first=r===0||r===11?'':fxNew===0?slot(R[0],0):r>=8&&r<=10?'<span class="it empty"></span>':'<span class="it gone"></span>';
+    const body=r===0||r===11?RR.map(slot).join(''):`${first}<span class="ex ${fc}">${RR.map((it,i)=>i===fxIt?'':slot(it,i)).join('')}</span>`;
+    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${body}${r===0?`<small class="bnote">${V.opts.turtle?`<span class="bt">${MINI}<b>1</b>${EGGI}${EGGI}</span><span class="bt">${MINI}<b>2+</b>${EGGI}</span>`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
 function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
   if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
@@ -864,7 +880,7 @@ function step(){if(!ANIM)return;const e=ANIM.q.shift(),f=F();
   if(!e){ANIM=null;UI.rowsOv=null;UI.divesOv=undefined;UI.diveN=99;UI.drown=1;render();afterAnim();return}
   const nx=ms=>setTimeout(step,ms);
   switch(e.k){
-  case 'round':UI.rowsOv=clone(e.rows);UI.divesOv=[];UI.diveN=0;UI.flipK=null;render();sfx('flip');setTimeout(()=>sfx('flip'),650*f);bubble(`🌊 ${e.r}라운드`,'gold',900*f);return nx(1500*f);
+  case 'round':{const old=UI.rowsOv;UI.rowsOv=clone(e.rows);UI.divesOv=[];UI.diveN=0;UI.flipK=G.startAt+':'+e.r;startFlip(old)}bubble(`🌊 ${e.r}라운드`,'gold',900*f);return nx(1500*f);
   case 'rd':flash(e.p);if(e.p!==ME)sfx('tap');render();return nx(60);
   case 'go':render();sfx('turn');return nx(50);
   case 'sub':flash(e.p);if(e.p!==ME)sfx('tap');render();return nx(e.p===ME?30:120*f);
