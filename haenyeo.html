@@ -817,7 +817,7 @@ function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.
     h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${body}${r===0?`<small class="bnote">${V.opts.turtle?`<span class="bt">${MINI}<b>1</b>${EGGI}${EGGI}</span><span class="bt">${MINI}<b>2+</b>${EGGI}</span>`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
 function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
-  if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
+  if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend" ${ANIM?'disabled':''}>🏁 결과 보기</button></div>`;
   if(watch)return `<div class="waitp">관전 중</div>`;
   if(ph==='ready'){const n=V.n-waiting(V).length;return me?`<div class="acts2"><button class="go" data-a="ready">🌊 라운드 시작 <small>${n}/${V.n} 준비</small></button></div>`:`<div class="waitp">준비 완료 · 다른 해녀를 기다리는 중 (${n}/${V.n})</div>`}
   if(ph==='pick'&&me){const k=M.div,n=UI.sel.length;
@@ -907,7 +907,7 @@ function step(){if(!ANIM)return;const e=ANIM.q.shift(),f=F();
   case 'end':render();return nx(300*f);
   default:return nx(0)}}
 function afterAnim(){
-  if(G.phase==='end'&&!UI.shownEnd){UI.shownEnd=1;setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM){openSheet('end');sfx('win')}},500)}
+  if(G.phase==='end'&&!UI.shownEnd){UI.shownEnd=1;setTimeout(()=>{if(G&&G.phase==='end'&&!ANIM&&!(UI.sheet&&UI.sheet.k==='end')){openSheet('end');sfx('win')}},500)}
   if(waiting(G).includes(ME)&&!(NET&&NET.watch)&&G.phase!=='pick'){vib(50);sfx('turn')}}
 function doAct(p,a){
   if(NET&&NET.role==='guest'){if(p!==ME)return false;netSend({t:'act',a});return true}
