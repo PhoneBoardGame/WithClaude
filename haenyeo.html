@@ -206,6 +206,7 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 .ex.fo{animation:exo 260ms ease-in both}.ex.fi{animation:exi 340ms ease-out both}
 @keyframes exo{from{transform:perspective(900px) rotateY(0)}to{transform:perspective(900px) rotateY(90deg);filter:brightness(1.6)}}
 @keyframes exi{from{transform:perspective(900px) rotateY(-90deg);filter:brightness(1.6)}to{transform:perspective(900px) rotateY(0)}}
+.its{align-self:stretch}
 
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -691,7 +692,7 @@ const MINI=`<svg viewBox="0 0 12 12" class="mini"><circle cx="6" cy="6.6" r="4.6
 const ownTr=(V,it)=>it.t==='tr'&&!(NET&&NET.watch)&&V.players[ME]&&(UI.trOv||V.players[ME].trash)[it.k];// 연출 중에는 날아가 닿은 뒤에야 '보유 중'
 const npcLeft=V=>(V.phase==='pick'?V.npc.deck.concat(V.npc.cur):V.npc.deck).slice().sort((a,b)=>a-b);
 const NN=p=>p<0?'NPC':p===ME?meNm():esc(G.players[p].name);
-/* 해녀(머리를 아래로): 색 수영모·색 물옷, 맨팔·맨다리. 플레이어마다 함께 헤엄치는 바다 동물. 한 사람의 해녀마다 자세가 다름: 0 두 팔 모아 내려가기 · 1 평영 · 2 한 팔 뻗기 */
+/* 플레이어마다 함께 헤엄치는 바다 동물 */
 const ANIM_SVG=[
  c=>`<path d="M1.6 -3.2c1.6-.6 2.8.4 2.4 1.8-.3 1.2-1.6 1.4-1.6 2.8 0 1.6 1.8 2.2 1.4 3.6-.4 1.2-2 1.4-2.4.4" fill="none" stroke="#ff8a3d" stroke-width="1.5" stroke-linecap="round"/><circle cx="2.4" cy="-2.6" r=".35" fill="#1b1b1e"/>`,// 해마
  c=>`<path d="M-3.6 1.2c1-2.6 4-3.6 6.6-2.4l1.4-1.4.2 2c.8.8 1 1.6.6 2.4-2 1-5.4 1.2-8.8-.6zM-3.6 1.2l-1.6 1.4M-3.4.8l-1.8-.8" fill="#5ab8ff" stroke="#1d5f99" stroke-width=".5" stroke-linejoin="round"/><circle cx="2.6" cy=".2" r=".35" fill="#1b1b1e"/>`,// 돌고래
@@ -699,19 +700,25 @@ const ANIM_SVG=[
  c=>`<ellipse cx="0" cy="0" rx="2.8" ry="2.2" fill="#7fd87a" stroke="#2c6a28" stroke-width=".5"/><path d="M-1.2-1.1l1.2.9 1.2-.9M-1.2 1.1L0 .2l1.2.9" stroke="#2c6a28" stroke-width=".35" fill="none"/><circle cx="3.6" cy="0" r="1.1" fill="#a7e8a2" stroke="#2c6a28" stroke-width=".5"/><path d="M-1.6-2l-1-1.4M1.6-2l1-1.4M-1.6 2l-1 1.4M1.6 2l1 1.4" stroke="#7fd87a" stroke-width="1" stroke-linecap="round"/>`,// 거북
  c=>`<path d="M-4.6-.4c2.4-1.6 6.6-1.6 9.2 0-2.2 1.4-3 2.4-4.6 2.6-1.6-.2-2.4-1.2-4.6-2.6zM0 2.2v3" fill="#ffd34d" stroke="#8a6a06" stroke-width=".5" stroke-linejoin="round"/>`// 가오리
 ];
-function diverSVG(c,v,a){const skin='#f2c39a',sk2='#b97a4c',hair='#2a1d16',ink='#3a2416';v=(v||0)%3;
-  const head=(x,y)=>`<g transform="rotate(180 ${x} ${y})"><circle cx="${x}" cy="${y}" r="4.6" fill="${skin}" stroke="${sk2}" stroke-width=".6"/><path d="M${x-4.6} ${y-.4}a4.6 4.6 0 0 1 9.2 0c0-.8-.2-1.6-.6-2.2-.8-2.8-2.4-3.4-4-3.4s-3.2.6-4 3.4c-.4.6-.6 1.4-.6 2.2z" fill="${c}" stroke="${ink}" stroke-width=".5"/><path d="M${x-4.4} ${y-1.4}c2.8 1 6 1 8.8 0" stroke="#fff" stroke-width=".6" opacity=".6" fill="none"/><path d="M${x-3.6} ${y+.2}c.6 1 1.6.8 2-.2" stroke="${hair}" stroke-width=".9" fill="none"/><circle cx="${x-1.5}" cy="${y+1.4}" r=".55" fill="${ink}"/><circle cx="${x+1.5}" cy="${y+1.4}" r=".55" fill="${ink}"/><path d="M${x-.8} ${y+3}q.8.6 1.6 0" stroke="${ink}" stroke-width=".45" fill="none"/><circle cx="${x-2.8}" cy="${y+2.4}" r=".7" fill="#ff8f8f" opacity=".55"/><circle cx="${x+2.8}" cy="${y+2.4}" r=".7" fill="#ff8f8f" opacity=".55"/></g>`;
-  const suit=`<path d="M7 14.4h10l.8 4.6c.6 3.6.4 7.6-.6 11.4-.8 1.6-2.4 2.6-5.2 2.6s-4.4-1-5.2-2.6c-1-3.8-1.2-7.8-.6-11.4z" fill="${c}" stroke="${ink}" stroke-width=".55"/><path d="M8.6 15.4c.4 6 .6 11 .2 15.4" stroke="#fff" stroke-width=".8" opacity=".35" fill="none"/>`;
-  let legs='',arms='';
-  if(v===0){legs=`<path d="M9.4 15.6 9 2.4M14.6 15.6 15 2.4" stroke="${skin}" stroke-width="3" stroke-linecap="round"/><path d="M8 2.2l2.2-.2M13.8 2l2.2.2" stroke="${sk2}" stroke-width="1.6" stroke-linecap="round"/>`;
-    arms=`<path d="M7.6 20 8.8 44M16.4 20 15.2 44" stroke="${skin}" stroke-width="2.4" stroke-linecap="round"/>`}
-  else if(v===1){legs=`<path d="M9.4 15.6 4.4 9.6 7.4 2.6M14.6 15.6l5 -6-3-7" stroke="${skin}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
-    arms=`<path d="M7.6 21 2.6 33.6 7 43.4M16.4 21l5 12.6-4.4 9.8" stroke="${skin}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`}
-  else {legs=`<path d="M9.4 15.6 7.6 1.8M14.6 15.6 18 4.6" stroke="${skin}" stroke-width="3" stroke-linecap="round"/>`;
-    arms=`<path d="M7.6 21 9.6 45.4M16.4 21l4.4 9.4" stroke="${skin}" stroke-width="2.4" stroke-linecap="round"/>`}
-  const an=a!=null?`<g transform="translate(${v===1?12:v===0?19.4:3.4} ${v===1?47:41})">${ANIM_SVG[a%5](c)}</g>`:'';
-  return `<svg viewBox="0 0 24 50" preserveAspectRatio="none">${legs}${arms}${suit}${head(12,v===1?37.6:37)}${an}</svg>`}
-
+/* 해녀(머리를 아래로, 옆모습): 색 수영모·색 물옷, 맨팔·맨다리, 검은 오리발. 한 사람의 해녀마다 자세가 다름: 0 두 팔 뻗어 내려가기 · 1 팔을 젓기 · 2 다리를 크게 차기 */
+function diverSVG(c,v,a){const skin='#f2c39a',sk2='#b97a4c',ink='#3a2416',fin='#1d2733';v=(v||0)%3;
+  const leg=(x1,y1,x2,y2,w)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="${skin}" stroke-width="${w||3}" stroke-linecap="round"/>`;
+  const finAt=(x,y,ang)=>`<path transform="rotate(${ang} ${x} ${y})" d="M${x-1.4} ${y+.6}l-.8-5.6c1.4-.8 3.4-.8 4.8 0l-.8 5.6z" fill="${fin}"/>`;
+  const arm=(pts,w)=>`<path d="M${pts}" stroke="${skin}" stroke-width="${w||2.4}" stroke-linecap="round" stroke-linejoin="round" fill="none"/>`;
+  let back='',front='';
+  if(v===0){back=leg(11.2,16,10.4,4.4)+finAt(10.4,4.4,-4)+arm('11 30 10.2 47',2.2)+arm('13.2 30 12.6 47.6');front=leg(13.2,16,13.2,5.2)+finAt(13.2,5.2,4)}
+  else if(v===1){back=leg(11.2,16,9.6,4.6)+finAt(9.6,4.6,-8)+arm('11 30 7.4 36.6 6.6 44',2.2);front=leg(13.2,16,14,5.4)+finAt(14,5.4,6)+arm('13.4 30 17.6 34.6 19 26.6')}
+  else {back=leg(11.2,16,7,5.4)+finAt(7,5.4,-22)+arm('11 30 10.4 47',2.2);front=leg(13.2,16,16.8,6.6)+finAt(16.8,6.6,24)+arm('13.4 30 15.8 22.4 15 16')}
+  const body=`<path d="M9.6 14.6c1.6-1.2 4.2-1.2 5.4.2.8 3.4 1.4 7.6 1 11.6-.2 3-1.4 5.2-3.6 5.6-2.4.2-3.6-1.4-3.8-4-.4-4.4-.2-9.2 1-13.4z" fill="${c}" stroke="${ink}" stroke-width=".55"/><path d="M10.8 16.4c-.4 4-.4 8 .2 11.8" stroke="#fff" stroke-width=".8" opacity=".35" fill="none"/>`;
+  // 머리(옆모습, 거꾸로): 정수리가 아래, 얼굴은 오른쪽
+  const head=`<path d="M12 32.4c2.6 0 4.6 1.8 4.6 4.6 0 2.8-2 5-4.8 5-2.6 0-4.4-2-4.4-4.8 0-2.8 2-4.8 4.6-4.8z" fill="${skin}" stroke="${sk2}" stroke-width=".6"/>
+    <path d="M7.4 37.2c0 2.8 1.8 4.8 4.4 4.8 2 0 3.6-1 4.4-2.8-1.6-.6-3.2-1.8-4-3.6-1.4.8-3.2 1.4-4.8 1.6z" fill="${c}" stroke="${ink}" stroke-width=".5"/>
+    <path d="M8.4 39.4c1 1.2 2.4 1.8 3.8 1.6" stroke="#fff" stroke-width=".6" opacity=".6" fill="none"/>
+    <path d="M16.5 36.4l1.2.6-1 .7" fill="${skin}" stroke="${sk2}" stroke-width=".5" stroke-linejoin="round"/>
+    <circle cx="14.7" cy="35.4" r=".55" fill="${ink}"/><path d="M14.6 34.2l1.2-.4" stroke="${ink}" stroke-width=".4"/>
+    <path d="M15.8 33.6q.8-.2 1 .4" stroke="${ink}" stroke-width=".4" fill="none"/><circle cx="15" cy="33.8" r=".6" fill="#ff8f8f" opacity=".5"/>`;
+  const an=a!=null?`<g transform="translate(${v===1?4:19.4} ${v===1?46.6:43})">${ANIM_SVG[a%5](c)}</g>`:'';
+  return `<svg viewBox="0 0 24 50" preserveAspectRatio="none">${back}${body}${head}${front}${an}</svg>`}
 const DOL='<svg viewBox="0 0 16 22" class="dol"><path d="M3.2 21v-3.4C2 16.6 1.6 14.4 2 12c.4-2.4 1.2-3.8 1.2-5.6C3.2 3 5.2 1 8 1s4.8 2 4.8 5.4c0 1.8.8 3.2 1.2 5.6.4 2.4 0 4.6-1.2 5.6V21z" fill="#8e8a96" stroke="#2b2a30" stroke-width=".9"/><path d="M2.6 6.6h10.8v1.8H2.6z" fill="#77737f" stroke="#2b2a30" stroke-width=".8"/><circle cx="6" cy="10.4" r="1.1" fill="#2b2a30"/><circle cx="10" cy="10.4" r="1.1" fill="#2b2a30"/><path d="M7.2 11.4v2.2h1.6v-2.2M6 15.2q2 1 4 0M4.4 18.2h7.2" stroke="#2b2a30" stroke-width=".7" fill="none"/></svg>';
 const pmk=p=>`<span class="pm" style="--c:${p<0?'#8e98a3':PCOL[p%PCOL.length]}"></span>`;
 function ruleHTML(r){const x=r.x!=null?seaIc(r.x):'',v=`<b>× ${Math.abs(r.v)}</b>`;
