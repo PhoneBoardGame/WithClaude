@@ -192,6 +192,11 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 .ask small{color:var(--mute);font-weight:700}
 .extd{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:6px}.extd .ic{width:15px;height:15px;vertical-align:-3px}
 .pl.npc{flex:0 0 auto;min-width:62px;opacity:.85}.npcd{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0 10px}.npcd b{text-align:center;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.12);font-weight:900}.npcd b.used{opacity:.25;text-decoration:line-through}
+.bnote .bt{display:inline-flex;align-items:center;gap:1px;padding:2px 6px 2px 2px;font-size:12px;border-radius:7px;background:rgba(255,255,255,.45);margin-left:4px}.bnote .bt b{font-size:13px;margin:0 2px 0 1px}
+.mini{display:inline-block;width:13px;height:28px;transform:rotate(-90deg);margin:-8px 7px;line-height:0}.mini svg{width:100%;height:100%}
+.it.own .ic,.opts2 button.own .ic{filter:grayscale(1) brightness(.85);opacity:.55}.it.own{position:relative}.it.own u{position:absolute;left:0;right:0;bottom:1px;text-align:center;text-decoration:none;font-size:7.5px;font-weight:900;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;line-height:1}
+.opts2 button.own small{color:var(--mute)}
+.row.r0{position:relative}.r0 .bnote{position:absolute;right:58px;top:50%;transform:translateY(-50%);z-index:3}
 
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -660,6 +665,8 @@ const itIc=it=>it.t==='s'?seaIc(it.k):it.t==='tr'?trIc(it.k):it.t==='pearl'?PEAR
 const itNm=it=>it.t==='s'?SEA[it.k][0]+(it.n>1?' ×2':''):it.t==='tr'?TRASH[it.k][0]:it.t==='pearl'?'진주':'알';
 const BEACH_NM={0:'<span>그대로</span><small>쓰지 않음</small>',9:`<span>${EGGI}${EGGI}→🤿</span><small>해녀 +1</small>`,1:`<span>${EGGI}→${SEAQ}</span><small>수확물 1</small>`,2:`<span>${EGGI}${EGGI}→${SEAQ}${SEAQ}</span><small>수확물 2</small>`,3:`<span>${EGGI}${EGGI}${EGGI}→${PEARLI}</span><small>진주 1</small>`};
 const NPCC='#8e98a3';
+const MINI=`<i class="mini">${diverSVG('#e8566c',0,null)}</i>`;
+const ownTr=(V,it)=>it.t==='tr'&&!(NET&&NET.watch)&&V.players[ME]&&V.players[ME].trash[it.k];
 const npcLeft=V=>(V.phase==='pick'?V.npc.deck.concat(V.npc.cur):V.npc.deck).slice().sort((a,b)=>a-b);
 const NN=p=>p<0?'NPC':p===ME?meNm():esc(G.players[p].name);
 /* 해녀(머리를 아래로): 색 수영모·색 물옷, 맨팔·맨다리. 플레이어마다 함께 헤엄치는 바다 동물. 한 사람의 해녀마다 자세가 다름: 0 두 팔 모아 내려가기 · 1 평영 · 2 한 팔 뻗기 */
@@ -771,7 +778,7 @@ function seaHTML(V){const rows=dRows(V),dv=dDives(V),drawR=V.phase==='draft'&&V.
   const divers=dv.map((D,i)=>{const top=Math.max(0,D.d-1)/NR*100,h=(D.d?2:1)/NR*100,fresh=UI.divesOv!==undefined&&i===UI.diveN-1&&Date.now()-(UI.dropT||0)<300;
     return `<div class="dv ${D.d?'':'beach'} ${!D.ok&&UI.drown?'dead':''} ${fresh?'drop':''}" style="top:${top}%;height:${h}%;left:calc(${lane[i]} * min(34px, 100% / ${NL}));width:min(40px, 130% / ${NL});z-index:${10+lane[i]}">${diverSVG(D.p<0?NPCC:PCOL[D.p],vix[i],D.p<0?null:D.p)}<b style="--c:${D.p<0?NPCC:PCOL[D.p]};--t:${D.p<0?'#fff':PTX[D.p]}">${D.d}</b></div>`}).join('');
   let h='';for(let r=0;r<NR;r++){const R=rows[r]||[];
-    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}</span>`).join('')}${r===0?`<small class="bnote">${V.opts.turtle?`혼자 ${EGGI}${EGGI} · 둘 이상 ${EGGI}`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
+    h+=`<div class="row r${r} ${r===drawR?'hot':''}" style="--dp:${r}"><span class="dl">${r}${r===0?'<small>해변</small>':''}</span><span class="lane"></span><span class="its">${r>=8&&r<=10?'<span class="it empty"></span>':''}${R.map((it,i)=>`<span class="it ${it.t} ${it.fx?'fx':''} ${ownTr(V,it)?'own':''} ${myDraft&&r===drawR?'can':''}" id="it-${r}-${i}" ${myDraft&&r===drawR?`data-a="take" data-i="${i}"`:''} title="${itNm(it)}${it.n>1?' 2개 묶음':''}">${itIc(it)}${it.n>1?'<em>×2</em>':''}${ownTr(V,it)?'<u>보유 중</u>':''}</span>`).join('')}${r===0?`<small class="bnote">${V.opts.turtle?`<span class="bt">${MINI}<b>1</b>${EGGI}${EGGI}</span><span class="bt">${MINI}<b>2+</b>${EGGI}</span>`:`${EGGI} 알 쓰기`}</small>`:''}</span></div>`}
   return `<div class="rows">${h}</div><div class="deco"></div><div class="lanes">${divers}</div>`}
 function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
   if(ph==='end')return `<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
@@ -780,7 +787,7 @@ function ctlHTML(V,me){const ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
     return `<div class="nums">${[...Array(NR).keys()].map(d=>`<button class="nb ${UI.sel.includes(d)?'on':''}" data-a="dsel" data-d="${d}">${d}</button>`).join('')}</div>
       <div class="acts2"><button class="go" data-a="submit" ${n===k?'':'disabled'}>제출 <small>해녀 ${n}/${k}</small></button></div>`}
   if(ph==='pick'&&V.sub[ME])return `<div class="waitp">제출했습니다 · 내 깊이 ${Array.isArray(V.sub[ME])?V.sub[ME].join(' · '):''}</div>`;
-  if(ph==='draft'&&me){const R=V.rows[V.draft.r];return `<div class="ask">${V.draft.r}칸 · 가져갈 것 하나</div><div class="opts2">${R.map((it,i)=>`<button data-a="take" data-i="${i}">${itIc(it)}<small>${itNm(it)}</small></button>`).join('')}</div>`}
+  if(ph==='draft'&&me){const R=V.rows[V.draft.r];return `<div class="ask">${V.draft.r}칸 · 가져갈 것 하나</div><div class="opts2">${R.map((it,i)=>`<button data-a="take" data-i="${i}" class="${ownTr(V,it)?'own':''}">${itIc(it)}<small>${ownTr(V,it)?'보유 중':itNm(it)}</small></button>`).join('')}</div>`}
   if(ph==='choose'&&me){const N=V.need;
     if(N.kind==='beach')return `<div class="ask">해변에서 알을 쓰시겠습니까? <small>(지금 알 ${M.eggs}개)</small></div><div class="opts2 beachopt">${N.opts.map(k=>`<button data-a="choose" data-k="${k}">${BEACH_NM[k]}</button>`).join('')}</div>`;
     return `<div class="ask">${N.why} 보상으로 무엇을 선택하시겠습니까?</div><div class="opts2">${N.opts.map(k=>{const it=N.kind==='trash'?{t:'tr',k}:{t:'s',k};return `<button data-a="choose" data-k="${k}">${itIc(it)}<small>${itNm(it)}</small></button>`}).join('')}</div>`}
