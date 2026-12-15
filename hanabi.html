@@ -329,7 +329,7 @@ i[class^="dot-"]{display:inline-block;width:10px;height:10px;border-radius:50%;b
 <script src="js/pbgs.js?v=72f2cce9"></script>
 <script src="js/pbga.js?v=d6462f97"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=789c3526"></script>
+<script src="js/pbg-net.js?v=2ff0be92"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -1014,7 +1014,7 @@ async function hostOpen(code,name,resume){
   const sub=()=>{try{NET.mq.subscribe(NETP+code+'/in')}catch(e){}};sub();
   NET.mq.on('connect',()=>{NET.status='';sub();netBroadcast();render()});
   NET.mq.on('offline',()=>{NET.status='연결이 끊겼어요. 다시 연결하는 중…';render()});
-  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='host'&&typeof d.pid==='string')hostOnMsg(d)}); // 방을 닫은 뒤 늦게 온 메시지는 무시
+  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='host'&&typeof d.pid==='string'&&netHostPre(d))hostOnMsg(d)}); // 방을 닫은 뒤 늦게 온 메시지는 무시
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     const now=Date.now();let ch=false;
@@ -1085,7 +1085,7 @@ async function guestJoin(code,name){
   const sub=()=>{try{NET.mq.subscribe([NETP+code+'/to/'+pid,NETP+code+'/all'],{},()=>netSend({t:'hello',name:NET.name}))}catch(e){}};sub();
   NET.mq.on('connect',sub);
   NET.mq.on('offline',()=>{NET.status='연결이 끊겼어요. 다시 연결하는 중…';render()});
-  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='guest')guestOnMsg(d)}); // 나간 뒤 늦게 온 메시지는 무시
+  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='guest'&&netGuestPre(d))guestOnMsg(d)}); // 나간 뒤 늦게 온 메시지는 무시
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     if(!NET)return;

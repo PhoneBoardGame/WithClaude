@@ -55,7 +55,45 @@ window.netBroadcast=function netBroadcast(beat){
   });
 };
 window.netErr=function netErr(seat,msg){const P=G&&G.players[seat];if(P&&P.pid)mpub('to/'+P.pid,{t:'err',m:msg})};
-window.netSend=function netSend(o){o.pid=NET.pid;mpub('in',o)};
+window.netSend=function netSend(o){o.pid=NET.pid;
+  if(o.t==='act'&&!o.aid){o.aid=rid(6);NET.pend=NET.pend||{};NET.pend[o.aid]={o:o,n:0,at:Date.now()}}// 행동은 방장이 '받았음'을 보낼 때까지 다시 보냄
+  mpub('in',o)};
+/* ---------- 멀티 안정성 (모든 게임 공통) ----------
+   1) 행동 재전송: 참가자 행동마다 번호(aid). 방장은 받으면 ack, 같은 번호는 한 번만 처리. 참가자는 ack가 올 때까지 1.5초마다 다시 보냄(최대 5번).
+      방장 쪽이 ack를 아는 버전일 때만(한 번이라도 ack를 받은 뒤) 다시 보냄 → 예전 버전 방장과 섞여도 두 번 처리되지 않음.
+   2) 판 순번: 판(state/room)은 보낸 시각(ts) 순서로만 적용. 늦게 도착한 예전 판은 버림.
+   3) 화면 복귀: 방장이 돌아오면 바로 판 전체를 다시 보내고, 참가자가 돌아오면 최신 판을 요청. 방장 신호가 끊기면 참가자 화면에 '방장 연결 대기 중'. */
+window.netHostPre=function netHostPre(d){
+  if(d.t==='sync'){if(NET.lastK)NET.lastK[d.pid]=null;setTimeout(function(){try{netBroadcast()}catch(e){}},0);return true}
+  if(d.t==='act'&&d.aid){NET.aids=NET.aids||{};var L=NET.aids[d.pid]||(NET.aids[d.pid]=[]);
+    mpub('to/'+d.pid,{t:'ack',aid:d.aid});
+    if(L.indexOf(d.aid)>=0)return false;L.push(d.aid);if(L.length>60)L.splice(0,L.length-60)}
+  return true};
+window.netGuestPre=function netGuestPre(d){
+  if(d.t==='ack'){NET.ackOK=1;if(NET.pend)delete NET.pend[d.aid];NET.got=Date.now();return false}
+  if((d.t==='state'||d.t==='room')&&d.ts){var L=NET.lastTs||0;if(d.ts<L&&L-d.ts<30000)return false;NET.lastTs=Math.max(L,d.ts)}
+  return true};
+(function(){
+  var ban=null,warnUntil=0;
+  function show(t){if(!t){if(ban){ban.remove();ban=null}return}
+    if(!ban){ban=document.createElement('div');ban.id='pbg-netban';ban.style.cssText='position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 6px);transform:translateX(-50%);z-index:9999;padding:6px 14px;border-radius:999px;background:rgba(20,20,24,.88);color:#ffd27a;font:800 12.5px/1.3 system-ui,sans-serif;box-shadow:0 2px 10px rgba(0,0,0,.4);pointer-events:none;white-space:nowrap';document.body.appendChild(ban)}
+    if(ban.textContent!==t)ban.textContent=t}
+  setInterval(function(){
+    if(typeof NET==='undefined'||!NET){show('');return}
+    var now=Date.now();
+    if(NET.role==='guest'&&NET.pend){for(var k in NET.pend){var P=NET.pend[k];if(now-P.at<1500)continue;
+      if(!NET.ackOK||P.n>=5){delete NET.pend[k];if(NET.ackOK)warnUntil=now+3500;continue}
+      P.n++;P.at=now;mpub('in',P.o)}}
+    var t='';
+    if(NET.mq&&NET.mq.connected===false)t='📶 연결이 끊겨 다시 연결하는 중…';
+    else if(NET.role==='guest'&&typeof G!=='undefined'&&G&&NET.got&&now-NET.got>9000)t='⏸ 방장 연결 대기 중…';
+    else if(now<warnUntil)t='⚠️ 연결이 불안정해요. 반영되지 않았으면 다시 눌러 주세요';
+    show(t)},1000);
+  function back(){if(document.hidden||typeof NET==='undefined'||!NET)return;
+    try{if(NET.mq&&NET.mq.connected===false&&NET.mq.reconnect)NET.mq.reconnect()}catch(e){}
+    try{if(NET.role==='host'){NET.lastK={};netBroadcast()}else if(NET.mq)netSend({t:'sync',name:NET.name})}catch(e){}}
+  document.addEventListener('visibilitychange',back);window.addEventListener('pageshow',back);window.addEventListener('online',back);
+})();
 window.setHash=function setHash(){try{history.replaceState(null,'',location.pathname+'#room-'+NET.code)}catch(e){}};
 window.qrSvg=function qrSvg(text){
   try{const q=new QRLib.QRCode(-1,QRLib.ECL.M);q.addData(text);q.make();const n=q.getModuleCount(),m=2;let p='';

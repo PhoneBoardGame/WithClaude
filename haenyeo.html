@@ -318,7 +318,7 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 <script src="js/pbgs.js?v=72f2cce9"></script>
 <script src="js/pbga.js?v=d6462f97"></script>
 <!--PBGS-END-->
-<script src="js/pbg-net.js?v=789c3526"></script>
+<script src="js/pbg-net.js?v=2ff0be92"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
@@ -586,6 +586,7 @@ const PCOL=['#ff3b30','#0a84ff','#bf5af2','#30d158','#ffd60a'];
 const PTX=['#fff','#fff','#fff','#06210f','#2a2200'];
 let ME=0;
 let CFG={name:'나',ais:['순자','말순','옥자'],tl:0,bgm:true,sfx:true,vib:true,mode:'ai'};
+let botT=[];
 let G=null,UI={sheet:null,sel:[],selK:'',rowsOv:null,divesOv:undefined,diveN:99,drown:1};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 if(window.PBGSnd){const g=PBGSnd.get({bgm:CFG.bgm,sfx:CFG.sfx,vib:CFG.vib});CFG.bgm=g.bgm;CFG.sfx=g.sfx;CFG.vib=g.vib}
@@ -1018,7 +1019,7 @@ async function hostOpen(code,name,resume){
   const sub=()=>{try{NET.mq.subscribe(NETP+code+'/in')}catch(e){}};sub();
   NET.mq.on('connect',()=>{NET.status='';sub();netBroadcast();render()});
   NET.mq.on('offline',()=>{NET.status='연결이 끊겼어요. 다시 연결하는 중…';render()});
-  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='host'&&typeof d.pid==='string')hostOnMsg(d)}); // 방을 닫은 뒤 늦게 온 메시지는 무시
+  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='host'&&typeof d.pid==='string'&&netHostPre(d))hostOnMsg(d)}); // 방을 닫은 뒤 늦게 온 메시지는 무시
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     const now=Date.now();let ch=false;
@@ -1090,7 +1091,7 @@ async function guestJoin(code,name){
   const sub=()=>{try{NET.mq.subscribe([NETP+code+'/to/'+pid,NETP+code+'/all'],{},()=>netSend({t:'hello',name:NET.name}))}catch(e){}};sub();
   NET.mq.on('connect',sub);
   NET.mq.on('offline',()=>{NET.status='연결이 끊겼어요. 다시 연결하는 중…';render()});
-  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='guest')guestOnMsg(d)}); // 나간 뒤 늦게 온 메시지는 무시
+  NET.mq.on('message',(t,p)=>{const d=dec(p);if(d&&NET&&NET.role==='guest'&&netGuestPre(d))guestOnMsg(d)}); // 나간 뒤 늦게 온 메시지는 무시
   clearInterval(NET.timer);
   NET.timer=setInterval(()=>{
     if(!NET)return;
