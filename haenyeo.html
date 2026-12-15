@@ -193,7 +193,7 @@ h4 small{font-weight:700;color:var(--mute);margin-left:6px;font-size:11.5px}
 .extd{font-size:11.5px;color:var(--mute);line-height:1.5;margin-top:6px}.extd .ic{width:15px;height:15px;vertical-align:-3px}
 .pl.npc{flex:0 0 auto;min-width:62px;opacity:.85}.npcd{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:6px 0 10px}.npcd b{text-align:center;padding:6px 0;border-radius:8px;background:rgba(255,255,255,.12);font-weight:900}.npcd b.used{opacity:.25;text-decoration:line-through}
 .bnote .bt{display:inline-flex;align-items:center;gap:1px;padding:2px 6px 2px 2px;font-size:12px;border-radius:7px;background:rgba(255,255,255,.45);margin-left:4px}.bnote .bt b{font-size:13px;margin:0 2px 0 1px}
-.mini{display:inline-block;width:13px;height:28px;transform:rotate(-90deg);margin:-8px 7px;line-height:0}.mini svg{width:100%;height:100%}
+.mini{width:18px;height:18px;margin-right:1px;flex:none}
 .it.own .ic,.opts2 button.own .ic{filter:grayscale(1) brightness(.85);opacity:.55}.it.own{position:relative}.it.own u{position:absolute;left:0;right:0;bottom:1px;text-align:center;text-decoration:none;font-size:7.5px;font-weight:900;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000;line-height:1}
 .opts2 button.own small{color:var(--mute)}
 .row.r0{position:relative}.r0 .bnote{position:absolute;right:58px;top:50%;transform:translateY(-50%);z-index:3}
@@ -665,7 +665,7 @@ const itIc=it=>it.t==='s'?seaIc(it.k):it.t==='tr'?trIc(it.k):it.t==='pearl'?PEAR
 const itNm=it=>it.t==='s'?SEA[it.k][0]+(it.n>1?' ×2':''):it.t==='tr'?TRASH[it.k][0]:it.t==='pearl'?'진주':'알';
 const BEACH_NM={0:'<span>그대로</span><small>쓰지 않음</small>',9:`<span>${EGGI}${EGGI}→🤿</span><small>해녀 +1</small>`,1:`<span>${EGGI}→${SEAQ}</span><small>수확물 1</small>`,2:`<span>${EGGI}${EGGI}→${SEAQ}${SEAQ}</span><small>수확물 2</small>`,3:`<span>${EGGI}${EGGI}${EGGI}→${PEARLI}</span><small>진주 1</small>`};
 const NPCC='#8e98a3';
-const MINI=`<i class="mini">${diverSVG('#e8566c',0,null)}</i>`;
+const MINI=`<svg viewBox="0 0 12 12" class="mini"><circle cx="6" cy="6.6" r="4.6" fill="#f2c39a" stroke="#b97a4c" stroke-width=".6"/><path d="M1.4 6.2a4.6 4.6 0 0 1 9.2 0c0-.8-.2-1.6-.6-2.2-.8-2.8-2.4-3.4-4-3.4s-3.2.6-4 3.4c-.4.6-.6 1.4-.6 2.2z" fill="#e8566c" stroke="#3a2416" stroke-width=".5"/><path d="M1.6 5.2c2.8 1 6 1 8.8 0" stroke="#fff" stroke-width=".6" opacity=".6" fill="none"/><circle cx="4.5" cy="7.8" r=".55" fill="#3a2416"/><circle cx="7.5" cy="7.8" r=".55" fill="#3a2416"/><path d="M5.2 9.4q.8.6 1.6 0" stroke="#3a2416" stroke-width=".45" fill="none"/><circle cx="3.2" cy="8.8" r=".7" fill="#ff8f8f" opacity=".55"/><circle cx="8.8" cy="8.8" r=".7" fill="#ff8f8f" opacity=".55"/></svg>`;
 const ownTr=(V,it)=>it.t==='tr'&&!(NET&&NET.watch)&&V.players[ME]&&V.players[ME].trash[it.k];
 const npcLeft=V=>(V.phase==='pick'?V.npc.deck.concat(V.npc.cur):V.npc.deck).slice().sort((a,b)=>a-b);
 const NN=p=>p<0?'NPC':p===ME?meNm():esc(G.players[p].name);
