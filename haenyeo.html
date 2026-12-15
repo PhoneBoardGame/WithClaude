@@ -774,7 +774,7 @@ const dRows=V=>UI.rowsOv||V.rows;
 const dDives=V=>{const d=UI.divesOv!==undefined?UI.divesOv:V.dives;return d.slice(0,UI.divesOv!==undefined?UI.diveN:d.length)};
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
-  const V=G,watch=NET&&NET.watch,ph=V.phase,M=V.players[ME],w=waiting(V),me=!watch&&(ph==='pick'||!ANIM)&&w.includes(ME);// 깊이 고르기는 남이 제출하는 연출 중에도 그대로
+  const V=G,watch=NET&&NET.watch,ph=V.phase,M=V.players[ME],w=waiting(V),me=!watch&&(ph==='pick'||(ph==='ready'&&!UI.flip&&!(ANIM&&ANIM.q.some(e=>e.k==='round')))||!ANIM)&&w.includes(ME);// 깊이 고르기는 남이 제출하는 연출 중에도 그대로
   const sk=V.startAt+':'+V.round;if(UI.selK!==sk){UI.sel=[];UI.selK=sk}
   if(UI.flipK!==sk&&ph==='ready'&&!ANIM){UI.flipK=sk;startFlip(null)}
   const tl=timeLeft(),tm=tl?` <span id="tm" class="tmr">${tl}</span>`:'';
