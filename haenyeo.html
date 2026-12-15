@@ -688,7 +688,7 @@ function startFlip(old){UI.flip={t:Date.now(),old};render();sfx('flip');setTimeo
   [FLIPO,FLIPB,FLIPB+FLIPO,FLIPB+FLIPO+FLIPI+40].forEach(ms=>setTimeout(()=>{if(G&&UI.flip)render()},ms));
   setTimeout(()=>{UI.flip=null;if(G)render()},FLIPB+FLIPO+FLIPI+60)}
 const MINI=`<svg viewBox="0 0 12 12" class="mini"><circle cx="6" cy="6.6" r="4.6" fill="#f2c39a" stroke="#b97a4c" stroke-width=".6"/><path d="M1.4 6.2a4.6 4.6 0 0 1 9.2 0c0-.8-.2-1.6-.6-2.2-.8-2.8-2.4-3.4-4-3.4s-3.2.6-4 3.4c-.4.6-.6 1.4-.6 2.2z" fill="#e8566c" stroke="#3a2416" stroke-width=".5"/><path d="M1.6 5.2c2.8 1 6 1 8.8 0" stroke="#fff" stroke-width=".6" opacity=".6" fill="none"/><circle cx="4.5" cy="7.8" r=".55" fill="#3a2416"/><circle cx="7.5" cy="7.8" r=".55" fill="#3a2416"/><path d="M5.2 9.4q.8.6 1.6 0" stroke="#3a2416" stroke-width=".45" fill="none"/><circle cx="3.2" cy="8.8" r=".7" fill="#ff8f8f" opacity=".55"/><circle cx="8.8" cy="8.8" r=".7" fill="#ff8f8f" opacity=".55"/></svg>`;
-const ownTr=(V,it)=>it.t==='tr'&&!(NET&&NET.watch)&&V.players[ME]&&V.players[ME].trash[it.k];
+const ownTr=(V,it)=>it.t==='tr'&&!(NET&&NET.watch)&&V.players[ME]&&(UI.trOv||V.players[ME].trash)[it.k];// 연출 중에는 날아가 닿은 뒤에야 '보유 중'
 const npcLeft=V=>(V.phase==='pick'?V.npc.deck.concat(V.npc.cur):V.npc.deck).slice().sort((a,b)=>a-b);
 const NN=p=>p<0?'NPC':p===ME?meNm():esc(G.players[p].name);
 /* 해녀(머리를 아래로): 색 수영모·색 물옷, 맨팔·맨다리. 플레이어마다 함께 헤엄치는 바다 동물. 한 사람의 해녀마다 자세가 다름: 0 두 팔 모아 내려가기 · 1 평영 · 2 한 팔 뻗기 */
@@ -874,10 +874,10 @@ function flyItem(it,src,p,ms){const pl=$(`.pl[data-pl="${p}"]`);if(!src||!pl)ret
   an.onfinish=()=>{e.remove();flash(p)}}
 function fxFrom(prevV){if(!prevV){render();return}const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}
   if(ANIM){ANIM.q.push(...evs);return}
-  UI.rowsOv=clone(prevV.rows);UI.divesOv=prevV.phase==='pick'?[]:clone(prevV.dives);UI.diveN=UI.divesOv.length;UI.drown=1;
+  UI.trOv=prevV.players[ME]?clone(prevV.players[ME].trash):null;UI.rowsOv=clone(prevV.rows);UI.divesOv=prevV.phase==='pick'?[]:clone(prevV.dives);UI.diveN=UI.divesOv.length;UI.drown=1;
   ANIM={q:evs.slice()};render();step()}
 function step(){if(!ANIM)return;const e=ANIM.q.shift(),f=F();
-  if(!e){ANIM=null;UI.rowsOv=null;UI.divesOv=undefined;UI.diveN=99;UI.drown=1;render();afterAnim();return}
+  if(!e){ANIM=null;UI.trOv=null;UI.rowsOv=null;UI.divesOv=undefined;UI.diveN=99;UI.drown=1;render();afterAnim();return}
   const nx=ms=>setTimeout(step,ms);
   switch(e.k){
   case 'round':{const old=UI.rowsOv;UI.rowsOv=clone(e.rows);UI.divesOv=[];UI.diveN=0;UI.flipK=G.startAt+':'+e.r;startFlip(old)}bubble(`🌊 ${e.r}라운드`,'gold',900*f);return nx(1500*f);
@@ -890,7 +890,7 @@ function step(){if(!ANIM)return;const e=ANIM.q.shift(),f=F();
       if(dead){sfx('bad');bubble(`🫧 숨이 끊긴 해녀 ${dead}명`,'',900*f);return nx(950*f)}nx(300*f)};
     return one()}
   case 'gain':{let src=null;if(e.r>=0){src=$(`#it-${e.r}-${e.i}`);}else src=$('#sea');
-    const ms=520*f;flyItem(e.it,src,e.p,ms);sfx(e.it.t==='pearl'?'gem':'pop');
+    const ms=520*f;flyItem(e.it,src,e.p,ms);if(e.p===ME&&e.it.t==='tr'&&UI.trOv)setTimeout(()=>{if(UI.trOv){UI.trOv[e.it.k]=1;if(ANIM)render()}},ms);sfx(e.it.t==='pearl'?'gem':'pop');
     if(e.r>0&&UI.rowsOv&&UI.rowsOv[e.r]){UI.rowsOv[e.r].splice(e.i,1);setTimeout(()=>{if(ANIM)render()},60)}
     if(e.why)bubble(`${NN(e.p)} · ${e.why} 보상 ${itIc(e.it)}`,'gold',800*f);
     return nx(e.why?850*f:(e.r===0?260:380)*f)}
