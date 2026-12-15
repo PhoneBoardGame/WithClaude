@@ -344,16 +344,16 @@ const MU=[2,4,6,8,10];
    8~10칸: 고정 없이 추가 수확물이 늘 3개. 각 칸이 '쓰레기 또는 2개 묶음'일 확률 8칸 50% · 9칸 70% · 10칸 100%(10칸은 3개 모두 쓰레기 아니면 ×2).
      이 깊이는 희귀한 수확물(전복·문어)이 더 잘 나옴.
    11칸: 진주 1개만. 1~7칸도 깊을수록 희귀한 수확물·쓰레기가 조금씩 잘 나옴 */
-const FIXED=[null,'egg',1,0,2,2,3,4],DEEP={8:.5,9:.7,10:1};
-function seaAt(r){const w=MU.map(m=>.25+Math.exp(-(((r*.85+1.2-m)/3.6)**2)));/* 깊이 영향은 완만하게(10칸도 문어 35%쯤) */const s=w.reduce((a,b)=>a+b,0);let x=Math.random()*s,k=0;while(x>w[k]){x-=w[k];k++}return Math.min(4,k)}
+const FIXED=[null,'egg',1,0,2,2,3,4],DEEP={8:.7,9:.7,10:.7};
+function seaAt(r){/* 1~7칸 한 묶음, 8~10칸 한 묶음: 묶음 안에서는 깊이와 상관없이 다섯 종류가 고르게 */return Math.floor(Math.random()*5)}
 function genRows(){const rows=[];for(let r=0;r<NR;r++){const it=[];
     if(r===0){rows.push([]);continue}// 해변: 수확물 없음, 알을 쓰는 곳
     if(r===11){rows.push([{t:'pearl',fx:1}]);continue}// 11칸: 진주 1개만
     if(FIXED[r]==='egg')it.push({t:'egg',fx:1});else if(FIXED[r]!=null)it.push({t:'s',k:FIXED[r],fx:1});
     if(r>=8){for(let k=0;k<3;k++){if(Math.random()<DEEP[r]){if(Math.random()<.4)it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});else it.push({t:'s',k:seaAt(r),n:2})}else it.push({t:'s',k:seaAt(r)})}
       rows.push(it);continue}
-    const n=1+Math.floor(Math.random()*3),trP=.07+r*.012;
-    for(let k=0;k<n;k++){if(Math.random()<(r<=4?.2:.1)){it.push({t:'egg'});continue}
+    const n=1+Math.floor(Math.random()*3),trP=.1;
+    for(let k=0;k<n;k++){if(Math.random()<.15){it.push({t:'egg'});continue}
       if(Math.random()<trP){it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});continue}
       it.push({t:'s',k:seaAt(r)})}
     rows.push(it)}return rows}
