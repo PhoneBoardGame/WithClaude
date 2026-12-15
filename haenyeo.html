@@ -326,12 +326,12 @@ const BUILD='web';
      쓰레기는 종류 수로 2종 10 · 3종 15 · 4종 20 · 5종 30 · 6종 40 · 7종 55 · 8종 70 · 9종 이상 90.
      진주는 1~5개에 15·30·45·60·75점(5개까지). 2개째 수확물 1개, 3개째 쓰레기 1종, 4개째 수확물 2개, 5개째 수확물 1개+쓰레기 1종.
      남은 알은 1개당 1점. 동점이면 쓰레기 점수가 높은 사람.
-   미니 확장 '바다거북의 부탁'(opts.turtle): 알을 쓰지 않고 모은 개수에 따라 바로 보상 — 3개 해녀 +1, 5개 해초·소라 중 1개, 7개 진주, 9개 성게, 11개 진주.
+   미니 확장 '바다거북의 부탁'(opts.turtle): 알을 쓰지 않고 모은 개수에 따라 바로 보상 — 3개 해녀 +1, 5개 해초·소라 중 1개, 7개 진주, 9개 성게, 11개 진주, 13개 전복·문어 중 1개, 15개 진주.
      0칸은 알을 받는 곳으로 바뀜(혼자면 알 2개, 둘 이상이면 1개씩). */
 /* 2명일 때 NPC(p=-1): 잠수 카드 12장 중 매 라운드 3장을 무작위로 뽑아 해녀 3명을 놓음. 쓴 카드는 버리고 3·6라운드가 끝난 뒤에만 다시 섞음.
    숨 연결에 쓰이고, 같은 칸에서는 가장 먼저 가장 왼쪽 수확물 1개를 가져가 버림(혼자면 모두). 점수는 없음. */
 const NPC=-1;
-const TURTLE=[[3,'div'],[5,'ss'],[7,'pearl'],[9,'urchin'],[11,'pearl']];
+const TURTLE=[[3,'div'],[5,'ss'],[7,'pearl'],[9,'urchin'],[11,'pearl'],[13,'ao'],[15,'pearl']];
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>500)G.log.splice(0,G.log.length-500)}
 const NR=12,ROUNDS=8,CHECK=[3,6,8],MAXD=3;
@@ -350,36 +350,37 @@ const MU=[2,4,6,8,10];
      이 깊이는 희귀한 수확물(전복·문어)이 더 잘 나옴.
    11칸: 진주 1개만. 1~7칸도 깊을수록 희귀한 수확물·쓰레기가 조금씩 잘 나옴 */
 const FIXED=[null,'egg',1,0,2,2,3,4],DEEP={8:.7,9:.7,10:.7};
-function seaAt(r){/* 1~7칸 한 묶음, 8~10칸 한 묶음: 묶음 안에서는 깊이와 상관없이 다섯 종류가 고르게 */return Math.floor(Math.random()*5)}
+const SETW=[[1.3,1.3,1,.8,.6],[.75,.85,1,1.15,1.25]];// 1~4칸 묶음은 흔한 것 조금 더, 5칸부터는 희귀한 것 조금 더(묶음 안에서는 깊이와 상관없이 같음)
+function seaAt(r){const w=SETW[r<=4?0:1],s=w.reduce((a,b)=>a+b,0);let x=Math.random()*s,k=0;while(x>w[k]){x-=w[k];k++}return Math.min(4,k)}
 function genRows(){const rows=[];for(let r=0;r<NR;r++){const it=[];
     if(r===0){rows.push([]);continue}// 해변: 수확물 없음, 알을 쓰는 곳
     if(r===11){rows.push([{t:'pearl',fx:1}]);continue}// 11칸: 진주 1개만
     if(FIXED[r]==='egg')it.push({t:'egg',fx:1});else if(FIXED[r]!=null)it.push({t:'s',k:FIXED[r],fx:1});
     if(r>=8){for(let k=0;k<3;k++){if(Math.random()<DEEP[r]){if(Math.random()<.4)it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});else it.push({t:'s',k:seaAt(r),n:2})}else it.push({t:'s',k:seaAt(r)})}
       rows.push(it);continue}
-    const n=1+Math.floor(Math.random()*3),trP=.1;
-    for(let k=0;k<n;k++){if(Math.random()<.15){it.push({t:'egg'});continue}
+    const n=1+Math.floor(Math.random()*3),A=r<=4,trP=A?.08:.14;
+    for(let k=0;k<n;k++){if(Math.random()<(A?.2:.1)){it.push({t:'egg'});continue}
       if(Math.random()<trP){it.push({t:'tr',k:Math.floor(Math.random()*TRASH.length)});continue}
       it.push({t:'s',k:seaAt(r)})}
     rows.push(it)}return rows}
 /* 점수 카드. cnt 개수 보상(1·3·5·7개 또는 2·4·6·8개 이상 → 10·15·20·30) · per 1개당 · pair 2개마다 · tri 3개마다 · set2 두 종류 세트 · set4 서로 다른 4종 · set5 다섯 종 · most 가장 많음 · least 가장 적음 */
 function genCards(){const cards=[];
   // 3·6라운드: 미션 2개, 쉬운 것 위주 · 8라운드: 3개, 어려운 미션과 감점(가장 적음)은 주로 여기
-  const W1={per:4,pair:3,set2:2,most:2,cnt:2.5,tri:.4,set4:.25,set5:.08},W3={per:2,pair:2,set2:2,most:2,cnt:2,tri:1,set4:.8,set5:.4};
+  const W1={per:4,pair:3,set2:2.5,most:2,cnt:2.5,tri:1.2,set4:.25,set5:.08},W3={per:2,pair:2,set2:2.2,most:2,cnt:2,tri:1.4,set4:.8,set5:.4};
   const draw=(W,used)=>{const ks=Object.keys(W).filter(k=>!used.has(k));let t=ks.reduce((a,k)=>a+W[k],0),x=Math.random()*t;for(const k of ks){x-=W[k];if(x<=0)return k}return ks[ks.length-1]};
   for(let c=0;c<3;c++){const rs=[],used=new Set(),need=c<2?2:3;
     const kinds=[];if(c===2&&Math.random()<.75){kinds.push('least');used.add('least')}
-    if(c===0)used.add('cnt');// 개수 보상은 6·8라운드 카드에만
+    if(c===0){used.add('cnt');used.add('tri')}// 개수 보상·3개 묶음은 6·8라운드 카드에만
     while(kinds.length<need){const k=draw(c<2?W1:W3,used);used.add(k);kinds.push(k)}
     used.clear();
     for(const kd of kinds){if(rs.length>=need)break;
       const x=Math.floor(Math.random()*5);let y=(x+1+Math.floor(Math.random()*4))%5;const m=RAR[x];let r;
-      // 곱하기는 2~9, 더하기·빼기는 5단위
-      const mul=v=>Math.max(2,Math.min(9,Math.round(v))),five=v=>Math.max(5,Math.round(v/5)*5);
-      if(kd==='per')r={k:kd,x,v:mul(1.6*m)};
-      else if(kd==='pair')r={k:kd,x,v:mul(3.2*m)};
-      else if(kd==='tri')r={k:kd,x,v:mul(4.6*m)};
-      else if(kd==='set2'){r={k:kd,x:Math.min(x,y),y:Math.max(x,y),v:mul(2.8*(m+RAR[y])/2)}}
+      // 곱하기는 2~15, 더하기·빼기는 5단위
+      const mul=v=>Math.max(2,Math.min(15,Math.round(v))),five=v=>Math.max(5,Math.round(v/5)*5);
+      if(kd==='per')r={k:kd,x,v:mul(2.2*m)};
+      else if(kd==='pair')r={k:kd,x,v:mul(5*m)};
+      else if(kd==='tri')r={k:kd,x,v:mul(8.5*m)};
+      else if(kd==='set2'){r={k:kd,x:Math.min(x,y),y:Math.max(x,y),v:mul(4.5*(m+RAR[y])/2)}}
       else if(kd==='set4')r={k:kd,v:8};
       else if(kd==='set5')r={k:kd,v:9};
       else if(kd==='cnt'){const hi=Math.random()<[.7,.6,.5,.35,.3][x];r={k:kd,x,t:c===2?(hi?[4,6,8,10]:[3,5,7,9]):(hi?[2,4,6,8]:[1,3,5,7]),p:[10,15,20,30]}}// 6라운드 1·3·5·7/2·4·6·8, 8라운드 3·5·7·9/4·6·8·10 (흔할수록 높은 쪽)
@@ -446,6 +447,7 @@ function gain(G,p,it,r,i,why){const P=G.players[p];
   else if(it.t==='egg'){P.eggs++;if(G.opts.turtle){const m=TURTLE.find(x=>x[0]===P.eggs);if(m){const why=`알 ${m[0]}개`;
       if(m[1]==='div'){if(P.div<MAXD){P.div++;P.got3=1;addLog(G,{k:'diver',p,div:P.div})}}
       else if(m[1]==='ss')G.pend.push({p,kind:'sea',opts:[0,1],why});
+      else if(m[1]==='ao')G.pend.push({p,kind:'sea',opts:[3,4],why});
       else if(m[1]==='pearl')gain(G,p,{t:'pearl'},-1,-1,why);
       else if(m[1]==='urchin')gain(G,p,{t:'s',k:2},-1,-1,why)}}}}
 /* 해변에서 알 쓰기: 0 쓰지 않음 · 1 알1→수확물1 · 2 알2→수확물2 · 3 알3→진주 · 9 알2→해녀 +1 */
@@ -499,7 +501,7 @@ function pearlVal(G,p){const P=G.players[p],n=P.pearls+1;if(n>PMAX)return 0;cons
   return PEARL+(n===2?bs:n===3?tv:n===4?2*bs:n===5?bs+tv:0)}
 function eggVal(G,p){const P=G.players[p];
   if(G.opts.turtle){const n=P.eggs+1,m=TURTLE.find(x=>x[0]>=n);if(!m)return 1;const gap=m[0]-P.eggs;
-    const mv=m[1]==='div'?(P.div<MAXD?left(G)*5.5:0):m[1]==='ss'?Math.max(seaVal(G,p,0),seaVal(G,p,1)):m[1]==='urchin'?seaVal(G,p,2):pearlVal(G,p);return 1+mv/gap}
+    const mv=m[1]==='div'?(P.div<MAXD?left(G)*5.5:0):m[1]==='ss'?Math.max(seaVal(G,p,0),seaVal(G,p,1)):m[1]==='ao'?Math.max(seaVal(G,p,3),seaVal(G,p,4)):m[1]==='urchin'?seaVal(G,p,2):pearlVal(G,p);return 1+mv/gap}
   let v=1+Math.max(0,bestSea(G,p)-1)*.6;
   if(P.div<MAXD&&!P.got3&&P.eggs<2&&left(G)>=2)v+=left(G)*2.2;return v}
 function beachVal(G,p,k){const P=G.players[p];
@@ -700,7 +702,7 @@ const nextCI=V=>V.players[0].sc.findIndex(x=>x==null);
 function expOf(V,p){const ci=nextCI(V);return ci<0?0:cardScore(V.cards[ci],V.players[p],V.players)}
 function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>차례 시간</b><span>시간이 지나면 자동으로 둡니다(깊이 고르기는 1.5배).</span></div>
   <div class="segs">${[0,30,60].map(s=>`<button class="${(cur||0)===s?'on':''}" ${dis?'disabled':`data-a="${act}" data-s="${s}"`}>${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
-const TUR_DESC=()=>`알을 쓰지 않고 모은 개수에 따라 바로 보상을 받습니다: 3개 🤿 해녀 +1 · 5개 ${seaIc(0)}/${seaIc(1)} · 7개 ${PEARLI} · 9개 ${seaIc(2)} · 11개 ${PEARLI}. 0칸(해변)은 알을 받는 곳이 됩니다(혼자면 2개, 둘 이상이면 1개씩).`;
+const TUR_DESC=()=>`알을 쓰지 않고 모은 개수에 따라 바로 보상을 받습니다: 3개 🤿 해녀 +1 · 5개 ${seaIc(0)}/${seaIc(1)} · 7개 ${PEARLI} · 9개 ${seaIc(2)} · 11개 ${PEARLI} · 13개 ${seaIc(3)}/${seaIc(4)} · 15개 ${PEARLI}. 0칸(해변)은 알을 받는 곳이 됩니다(혼자면 2개, 둘 이상이면 1개씩).`;
 function turRow(cur,act,dis){return `<div class="opt" style="display:block"><div class="ol"><b>🐢 미니 확장: 바다거북의 부탁</b></div>
   <div class="segs">${[[0,'끄기'],[1,'켜기']].map(([v,t])=>`<button class="${(cur?1:0)===v?'on':''}" ${dis?'disabled':`data-a="${act}" data-k="turtle" data-v="${v}"`}>${t}</button>`).join('')}</div>${cur?`<div class="extd">${TUR_DESC()}</div>`:''}</div>`}
 function roomOpts(o,host){return tlRow(o.tl,'rtl',!host)+turRow(o.turtle,'ropt',!host)}
@@ -804,7 +806,7 @@ function drawSheet(keep){
   else if(k==='pview'||k==='egg'||k==='pearl'||k==='trash'||k==='mycards'){center=true;const j=k==='pview'?UI.sheet.d:ME,P=V.players[j],nt=P.trash.filter(Boolean).length;
     const tick=(ok)=>ok?'<em class="ok">✓</em>':'<em></em>',X='<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>';
     const secCards=`${cardsHTML(V,j)}`;
-    const secEgg=V.opts.turtle?`<div class="rw">${TURTLE.map(([n,t])=>`<div class="${P.eggs>=n?'got':''}"><span>${n}개</span><span>${t==='div'?'🤿 해녀 +1명 <small>(최대 3명)</small>':t==='ss'?`${seaIc(0)} 또는 ${seaIc(1)} 1개`:t==='urchin'?`${seaIc(2)} 성게 1개`:`${PEARLI} 진주 1개`}</span>${tick(P.eggs>=n)}</div>`).join('')}<p class="sh-sub">🐢 바다거북의 부탁: 알을 모으면 그 개수에서 바로 보상을 받습니다. 알은 게임이 끝날 때 1개당 1점입니다.</p></div>`:`<div class="rw">${[[2,'🤿 해녀 +1명 <small>(한 게임 한 번, 최대 3명)</small>',9],[1,`${SEAQ} 아무 수확물 1개`,1],[2,`${SEAQ}${SEAQ} 아무 수확물 2개`,2],[3,`${PEARLI} 진주 1개`,3]].map(([n,t,c])=>{const ok=c===9?(P.eggs>=2&&!P.got3&&P.div<MAXD):P.eggs>=n;return `<div class="${c===9&&P.got3?'got':ok?'can':''}"><span>${EGGI.repeat(n)}</span><span>${t}</span>${c===9&&P.got3?'<em class="ok">✓</em>':'<em></em>'}</div>`}).join('')}<p class="sh-sub">0칸(해변)에 해녀를 보내면 알을 씁니다. 남은 알은 게임이 끝날 때 1개당 1점입니다.</p></div>`;
+    const secEgg=V.opts.turtle?`<div class="rw">${TURTLE.map(([n,t])=>`<div class="${P.eggs>=n?'got':''}"><span>${n}개</span><span>${t==='div'?'🤿 해녀 +1명 <small>(최대 3명)</small>':t==='ss'?`${seaIc(0)} 또는 ${seaIc(1)} 1개`:t==='urchin'?`${seaIc(2)} 성게 1개`:t==='ao'?`${seaIc(3)} 또는 ${seaIc(4)} 1개`:`${PEARLI} 진주 1개`}</span>${tick(P.eggs>=n)}</div>`).join('')}<p class="sh-sub">🐢 바다거북의 부탁: 알을 모으면 그 개수에서 바로 보상을 받습니다. 알은 게임이 끝날 때 1개당 1점입니다.</p></div>`:`<div class="rw">${[[2,'🤿 해녀 +1명 <small>(한 게임 한 번, 최대 3명)</small>',9],[1,`${SEAQ} 아무 수확물 1개`,1],[2,`${SEAQ}${SEAQ} 아무 수확물 2개`,2],[3,`${PEARLI} 진주 1개`,3]].map(([n,t,c])=>{const ok=c===9?(P.eggs>=2&&!P.got3&&P.div<MAXD):P.eggs>=n;return `<div class="${c===9&&P.got3?'got':ok?'can':''}"><span>${EGGI.repeat(n)}</span><span>${t}</span>${c===9&&P.got3?'<em class="ok">✓</em>':'<em></em>'}</div>`}).join('')}<p class="sh-sub">0칸(해변)에 해녀를 보내면 알을 씁니다. 남은 알은 게임이 끝날 때 1개당 1점입니다.</p></div>`;
     const secPearl=`<div class="rw">${[[1,'15점',''],[2,'30점',`+ ${SEAQ} 1개`],[3,'45점','+ 🗑 쓰레기 1종'],[4,'60점',`+ ${SEAQ}${SEAQ} 2개`],[5,'75점',`+ ${SEAQ} 1개 · 🗑 1종`]].map(([n,v,t])=>`<div class="${P.pearls>=n?'got':''}"><span>${n}개</span><span><b>${v}</b> ${t}</span>${tick(P.pearls>=n)}</div>`).join('')}</div>`;
     const secTrash=`<div class="trs">${TRASH.map((t,i)=>`<span class="${P.trash[i]?'got':''}" title="${t[0]}">${trIc(i)}</span>`).join('')}</div><div class="trv">${TS.slice(2).map((v,i)=>`<span class="${i+2===Math.min(9,nt)?'got':''}"><small>${i+2}종${i+2===9?'+':''}</small>${v}</span>`).join('')}</div>`;
     if(k==='egg')h=`<div class="sheet">${X}<h2>${EGGI} 알 <small style="color:var(--gold);margin-left:4px">${P.eggs}개</small></h2>${secEgg}<button class="sub" data-a="sheetx">닫기</button></div>`;
