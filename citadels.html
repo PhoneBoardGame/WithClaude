@@ -825,9 +825,9 @@ function drawSheet(keep){
     const N=rk.length,D=.55,fin=(N*D+.3).toFixed(2);
     h=`<div class="sheet endbox ${keep?'':'rvl'}"><div class="crown rv" style="animation-delay:${fin}s">${me?'🏆':'🏰'}</div><h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${me?'승리했습니다!':esc(pname(rk[0]))+' 승리!'}</h2>
       <div class="rank2">${rk.map((p,i)=>{const s=G.scores[p];return `<div class="${i===0?'w':''} rv" style="animation-delay:${((N-1-i)*D).toFixed(2)}s"><span>${i+1}위</span><span class="en">${esc(pname(p))}</span><span class="ed">건물 ${s.base}${s.five?' · 다섯 색 3':''}${s.done?` · 완성 ${s.done}`:''}</span><span class="m">${s.total}점</span></div>`}).join('')}</div>
-      ${!NET?'<div class="acts rv" style="animation-delay:'+fin+'s"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts rv" style="animation-delay:'+fin+'s"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub rv" style="animation-delay:'+fin+'s">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub rv" style="animation-delay:${fin}s" data-a="sheetx">판 보기</button></div>`}
+      ${!NET?'<div class="acts rv" style="animation-delay:'+fin+'s"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts rv" style="animation-delay:'+fin+'s"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub rv" style="animation-delay:'+fin+'s">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      <button class="sub rv" style="animation-delay:${fin}s" data-a="${!NET?'quit':NET.role==='host'?'toroom':'sheetx'}">${!NET||NET.role==='host'?'게임 로비로 돌아가기':'판 보기'}</button></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 /* ---------- 연출: 사건마다 말풍선을 띄우고 그동안 다음 행동을 잠시 멈춤 ---------- */

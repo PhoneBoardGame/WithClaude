@@ -836,9 +836,9 @@ function drawSheet(keep){
     h=`<div class="sheet endbox"><div class="crown">${boom?'💥':'🎆'}</div><div class="sc">${score(G)}<small style="font-size:18px;color:var(--mute)"> / ${maxScore(G)}점</small></div><div class="rt">${rating(G)}</div>
       <div class="fwrow">${colsOf(G).map(c=>G.fw[c]?cardFace({c,v:G.fw[c]}):`<div class="hc empty" style="color:${COL_HEX[c]}"><span class="cn" style="font-size:16px">${COL_SYM[c]}</span></div>`).join('')}</div>
       <div class="reveal">${rev}</div>
-      ${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div>`;
+      ${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
+      ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div>`;
   }
   if(k!=='confirm'&&k!=='end'&&k!=='hcinfo')h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;

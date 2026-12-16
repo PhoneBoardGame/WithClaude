@@ -980,9 +980,9 @@ function drawSheet(keep){
     const me=G.winner===ME;
     h=`<div class="sheet endbox"><div class="crown">${me?'🏆':'⚜️'}</div><h2>${me?'내가 이겼어요!':esc(pname(G.winner))+' 승리!'}</h2>
       <div class="rank2">${order.map((p,k)=>`<div class="${k===0?'w':''}"><span>${k+1}위</span><span>${esc(pname(p))}</span><span style="margin-left:auto;display:flex;gap:3px">${G.players[p].cards.map(c=>roleCard(c.c,{cls:c.dead?'dead':'',attr:'style="--cw:24px"'})).join('')}</span></div>`).join('')}</div>
-      ${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div>`;
+      ${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어져요.</p>'}
+      ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div>`;
   }
   if(!['confirm','end','act','role','note'].includes(k))h=h.replace(/^(<div class="sheet[^"]*"[^>]*>)/,'$1<button class="sx" data-a="sheetx" aria-label="닫기">✕</button>');
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;

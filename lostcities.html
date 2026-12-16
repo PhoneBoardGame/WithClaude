@@ -638,9 +638,9 @@ function drawSheet(keep){
     h=`<div class="sheet endbox rvl"><div class="crown rv">${tie?'🤝':R.rank[ME]===1?'🏆':'🗺️'}</div>
       <h2 class="rv" style="justify-content:center">${tie?'무승부':NN(R.ord[0])+' 승리!'}</h2><p class="sh-sub rv">${V.opts.rounds}라운드 총점</p>
       <div class="rank2">${R.ord.map(p=>{const P=V.players[p];return `<div class="${R.rank[p]===1?'w':''} rv"><b>${R.rank[p]}</b><span class="en">${NN(p)} <small class="vto">${P.rs.length>1?P.rs.join(' / '):''}</small></span><span class="gg">${P.total}점</span></div>`}).join('')}</div>
-      <div class="rv">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub" data-a="showround2">마지막 라운드 점수</button><button class="sub" data-a="sheetx">판 보기</button></div></div>`}
+      <div class="rv">${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      <button class="sub" data-a="showround2">마지막 라운드 점수</button>${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }

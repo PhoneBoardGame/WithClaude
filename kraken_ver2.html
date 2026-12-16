@@ -721,9 +721,9 @@ function drawSheet(keep){
     h=`<div class="sheet endbox rvl"><div class="crown rv">${R.w==='E'?'🧭':'🏴‍☠️'}</div><h2 class="rv" style="justify-content:center">${R.w==='E'?'탐험대 승리!':'해적 승리!'}</h2>
       <p class="sh-sub rv" style="text-align:center">${mine?'🎉 우리 팀이 이겼습니다':'아쉽게 졌습니다'} · ${R.why==='kraken'?'크라켄이 깨어났습니다':R.why==='treasure'?`보물 상자 ${V.n}개를 모두 찾았습니다`:'4라운드가 끝났습니다'}</p>
       <div class="rlist rv">${V.players.map((P,j)=>`<div class="${P.role===R.w?'w':''}"><span>${NN(j)}</span><i class="rl r${P.role}">${RI[P.role]} ${RN[P.role]}</i></div>`).join('')}</div>
-      <div class="rv">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
+      <div class="rv">${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }

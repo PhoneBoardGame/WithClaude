@@ -912,9 +912,9 @@ function drawSheet(keep){
       <div class="rank2">${order.map((p,k2)=>`<div class="${R.wins[p]?'w':''} ${R.dead.includes(p)?'l':''} rv" style="animation-delay:${(k2*D).toFixed(2)}s"><span class="en">${R.dead.includes(p)?'💀 ':''}${NN(p)}${V.players[p].vote!=null?`<small class="vto">👉${NN(V.players[p].vote)}</small>`:''}</span><span>${RI(V.players[p].start)}${RN(V.players[p].start)} → <b>${RI(V.players[p].card)}${RN(V.players[p].card)}</b> · 🗳${R.cnt[p]}</span></div>`).join('')}</div>
       <p class="sh-sub rv" style="animation-delay:${fin}s">가운데: ${V.center.map(r=>RI(r)+RN(r)).join(' · ')}</p>
       <div class="rv" style="animation-delay:${fin}s">${nightHTML(V)}</div>
-      <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
+      <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }

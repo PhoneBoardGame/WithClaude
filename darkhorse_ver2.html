@@ -1140,9 +1140,9 @@ function drawSheet(keep){
       <div class="forder rv">${V.order.map((x,i)=>`<div class="${x===V.dark?'dk':''}"><span class="fh">${horse(x,x===V.dark)}</span><small>${i+1}등 · ${PTS[i]}</small></div>`).join('')}</div>
       <p class="sh-sub rv" style="text-align:center">다크호스 ${V.dark}번은 ${rk(V,V.dark)}등 · 토큰 ${rk(V,V.dark)<=3?'+5':'−3'}점</p>
       <div class="frows">${R.ord.map((j,q)=>{const sc=R.sc[j];return `<div class="fr rv ${R.rank[j]===1?'w':''}" style="animation-delay:${(.5+q*D).toFixed(2)}s"><span class="frk">${R.rank[j]}</span><b>${NN(j)}</b><span class="ft">${V.players[j].tickets.map((x,t)=>`<span class="hn" style="--c:${HCOL[x]}">${x}</span>${sc.tickets[t]}`).join(' ')}${sc.token?` · 🐴${sc.token>0?'+':''}${sc.token}`:''}</span><b class="fs">${sc.total}점</b></div>`}).join('')}</div>
-      <div class="rv" style="animation-delay:${(.6+V.n*D).toFixed(2)}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
+      <div class="rv" style="animation-delay:${(.6+V.n*D).toFixed(2)}s">${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div></div>`}
   else if(k==='score'){const pl=V.phase!=='setup',me=pl?DH.scoreOf(V,ME):null,hold=V.players.map((P,i)=>P.token?NN(i):null).filter(x=>x);
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🏆 점수판</h2><div class="ptable">${PTS.map((v,i)=>`<div>${i+1}등<b>${v}</b></div>`).join('')}</div>
       <p class="sh-sub">🐴 다크호스 토큰: 다크호스가 3등 안이면 <b style="color:var(--dgold)">+5</b>, 아니면 <b style="color:#ff7a7a">−3</b></p>

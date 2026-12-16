@@ -861,9 +861,9 @@ function drawSheet(keep){
     h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'🤿'}</div>
       <h2 class="rv" style="animation-delay:${fin}s">${R.win.map(NN).join(', ')} 승리!</h2>
       <div class="rank2">${R.ord.map((p,k2)=>{const P=V.players[p];return `<div class="${R.rank[p]===1?'w':''} rv" style="animation-delay:${(k2*D).toFixed(2)}s"><b>${R.rank[p]}</b><span class="en">${NN(p)} <small class="vto">카드 ${P.sc.join('·')} · 쓰레기 ${trashScore(P)} · 진주 ${pearlScore(P)} · 알 ${P.eggs}</small></span><span class="gg">${R.tot[p]}점</span></div>`}).join('')}</div>
-      <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="quit">방 설정</button><button class="pri" data-a="restart">한 판 더</button></div>':
-        NET.role==='host'?'<div class="acts"><button class="sec" data-a="toroom">대기실로</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
-      <button class="sub" data-a="sheetx">판 보기</button></div></div>`}
+      <div class="rv" style="animation-delay:${fin}s">${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
+        NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
+      ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}</div></div>`}
   else if(k==='npc'){center=true;const L=npcLeft(V);h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${pmk(-1)} NPC</h2>
     <p class="sh-sub">2명일 때 함께 잠수하는 NPC입니다. 매 라운드 남은 잠수 카드에서 3장을 무작위로 뽑아 해녀 3명을 놓습니다. 숨을 이어 주는 데 쓰이고, 같은 칸에 들어가면 가장 먼저 가장 왼쪽 수확물을 가져가 버립니다(혼자면 모두). 쓴 카드는 3·6라운드가 끝난 뒤에만 다시 섞습니다.</p>
     <h4>아직 나오지 않은 카드 <small>${L.length}장</small></h4><div class="npcd">${[...Array(NR).keys()].map(d=>`<b class="${L.includes(d)?'':'used'}">${d}</b>`).join('')}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
