@@ -100,7 +100,31 @@ function tkDemote(newPid){var code=NET.code,name=NET.name,pid=NET.pid;
   try{clearInterval(NET.timer)}catch(e){}var mq=NET.mq;try{mq&&mq.end(true)}catch(e){}
   NET=null;G=null;try{if(typeof toast==='function')toast('다른 참가자가 방장을 이어받았어요. 참가자로 다시 들어가요')}catch(e){}
   NETTK.join(code,name)}
+/* ---------- 한 판 더: 사람 모두가 눌러야 다음 판 (다음 라운드처럼, 1명 빼고 모두 누르면 5초 뒤 자동) ----------
+   누른 사람은 모두에게 직접 알리고(방장에게도 한 부), 방장이 모두 모였을 때 다음 판을 시작. 게임 결과 창의 '한 판 더'와 참가자 안내 문구를 자동으로 바꿔 씀. */
+var AG={k:null,s:[],at:0};
+function agKey(){try{return String(G&&(G.gid||G.startAt)||'')}catch(e){return ''}}
+function agSync(){var k=agKey();if(AG.k!==k){AG={k:k,s:[],at:0}}}
+function agHum(){return ((NET&&NET.room&&NET.room.players)||[]).filter(function(p){return !p.ai&&p.on!==false}).map(function(p){return p.pid})}
+function agAdd(pid){agSync();if(AG.s.indexOf(pid)<0)AG.s.push(pid);var H=agHum(),left=H.filter(function(x){return AG.s.indexOf(x)<0});
+  if(H.length>=2&&left.length===1&&!AG.at)AG.at=Date.now()+5000;agPaint()}
+function agInfo(){agSync();var H=agHum();return {n:H.filter(function(x){return AG.s.indexOf(x)>=0}).length,t:H.length,me:NET&&AG.s.indexOf(NET.pid)>=0,at:AG.at}}
+function agLabel(){var x=agInfo(),s=x.at?Math.max(0,Math.ceil((x.at-Date.now())/1000)):0;if(x.t<=1)return '한 판 더';
+  if(x.me)return x.at?'⏳ '+s+'초 뒤 시작 '+x.n+'/'+x.t:'⏳ 기다리는 중 '+x.n+'/'+x.t;
+  return '한 판 더 <small style="opacity:.8">'+(x.at?s+'초':x.n+'/'+x.t)+'</small>'}
+function agPaint(){var sh=document.getElementById('sheet');if(!sh||typeof NET==='undefined'||!NET||typeof G==='undefined'||!G)return;
+  sh.querySelectorAll('[data-a="restart"]').forEach(function(b){b.setAttribute('data-a','again');b.setAttribute('data-ag','1')});
+  sh.querySelectorAll('p.sh-sub').forEach(function(p){if(/방장이 다(음 판을|시) 시작하면/.test(p.textContent)){var d=document.createElement('div');d.className='acts';
+    d.innerHTML='<button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="again" data-ag="1"></button>';p.replaceWith(d);
+    sh.querySelectorAll('button.sub[data-a="sheetx"]').forEach(function(x){x.remove()})}});
+  var x=agInfo(),l=agLabel();sh.querySelectorAll('[data-ag]').forEach(function(b){if(b.innerHTML!==l)b.innerHTML=l;b.disabled=!!x.me})}
+function agPress(){if(!NET)return;agSync();mpub('all',{t:'ag',pid:NET.pid,k:AG.k});if(NET.role==='guest')netSend({t:'ag',k:AG.k});agAdd(NET.pid);agCheck()}
+function agCheck(){if(!NET||NET.role!=='host'||typeof G==='undefined'||!G)return;var H=agHum(),left=H.filter(function(x){return AG.s.indexOf(x)<0});
+  if(!H.length||!(left.length===0||(AG.at&&Date.now()>=AG.at)))return;AG={k:'started',s:[],at:0};var b=document.createElement('button');b.setAttribute('data-a','restart');b.style.display='none';document.body.appendChild(b);b.click();b.remove()}
+document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-a="again"]');if(!b)return;e.stopPropagation();e.preventDefault();if(!b.disabled)agPress()},true);
+setInterval(function(){try{if(typeof NET!=='undefined'&&NET){agPaint();agCheck()}}catch(e){}},300);
 window.netHostPre=function netHostPre(d){
+  if(d.t==='ag'){agAdd(d.pid);agCheck();return false}
   if(window.NETTK){
     if(d.t==='newhost'){if(d.pid!==NET.pid)tkDemote(d.pid);return false}
     if(d.t==='tk?'){NET.lastK={};setTimeout(function(){try{netBroadcast()}catch(e){}},0);return false}// 방장이 살아 있음 → 판을 다시 보내 이어받기를 멈춤
@@ -112,6 +136,7 @@ window.netHostPre=function netHostPre(d){
     if(L.indexOf(d.aid)>=0)return false;L.push(d.aid);if(L.length>60)L.splice(0,L.length-60)}
   return true};
 window.netGuestPre=function netGuestPre(d){
+  if(d.t==='ag'){if(d.pid)agAdd(d.pid);return false}
   if(d.t==='bk'){NET.bk=d;return false}
   if(d.t==='bkk'){NET.bkk=d.k;return false}
   if(d.t==='tk?'){if(d.pid!==NET.pid&&NET.bkk&&Date.now()-(NET.got||0)>8000)mpub('to/'+d.pid,{t:'tkk',k:NET.bkk});return false}
