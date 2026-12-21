@@ -318,7 +318,7 @@ button.cd:active{transform:scale(.96)}
 const BUILD='web';
 /* ===================== 피드 더 크라켄 규칙 =====================
    5~11명. 진영: 선원(S)·해적(P)·교주(L)·신도(C). 교주·신도는 교단(K) 팀.
-   선원은 동쪽 항구, 해적은 서쪽 항구, 교단은 북쪽 크라켄에 배가 닿으면 이김. 교주가 크라켄의 제물이 되어도 교단 승리.
+   선원은 오른쪽 끝 항구, 해적은 왼쪽 끝 해적 소굴, 교단은 가운데 끝 크라켄에 배가 닿으면 이김. 교주가 크라켄의 제물이 되어도 교단 승리.
    매 라운드: ① 선장이 부선장·항해사 지명 → ② 충성 확인(선장 빼고 모두 총 0개 이상을 숨겨 쥐고 동시 공개, 합이 기준 이상이면 반란 성공:
    가장 많이 낸 사람이 새 선장, 동점이면 선장이 고름, 낸 총은 모두 버림) → ③ 항해: 선장·부선장이 2장씩 뽑아 1장씩 남기고,
    섞어 받은 항해사가 1장을 골라 공개(또는 명령 거부: 바다로 뛰어내려 탈락, 선장이 새 항해사를 지명해 다시 항해)
@@ -338,12 +338,19 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>400)G.log.splice(0,G.log.length-400)}
 function mkDeck(long){const d=[];let id=0;const add=(col,act,n)=>{for(let i=0;i<n;i++)d.push({id:id++,col,act})};
   add('Y','cult',long?6:5);add('B','drunk',long?4:3);add('B','disarm',2);add('R','drunk',5);add('R','mermaid',2);add('R','tele',2);if(long)add('R','armed',2);return shuffle(d)}
-var XEQ=2,XPQ=3,YKQ=8,XEL=2,XPL=4,YKL=9;
-function mkMap(long){const M={XE:long?XEL:XEQ,XP:long?XPL:XPQ,YK:long?YKL:YKQ,tok:{}};
+/* 지도: 육각형(윗변이 평평) 칸. x=열(-3~3, 왼쪽=해적·오른쪽=선원), y=반 칸 단위 높이(x와 홀짝이 같음).
+   노랑=위로 한 칸(y+2), 빨강=왼쪽 위(x-1,y+1), 파랑=오른쪽 위(x+1,y+1). 가장자리에서 밖으로 나가는 화살표는 위로.
+   y+|x|가 END(14)에 닿으면 끝: 가운데(0,14)=크라켄(교단), 왼쪽 3칸=해적, 오른쪽 3칸=선원 */
+var MW=3,MEND=14,MWY=[0,1,1,1,2,2,2,3];
+function mkMap(long){const M={W:MW,END:MEND,tok:{}};
   const put=(x,y,t)=>M.tok[x+','+y]=t;
-  if(!long){put(1,0,'cs');put(-1,1,'cs');put(0,3,'cs');put(-2,0,'fk');put(1,2,'fk')}
-  else{put(1,0,'cs');put(-1,1,'cs');put(0,3,'cs');put(1,5,'cs');put(-2,0,'fk');put(1,2,'fk');put(-1,4,'fk');put(-3,1,'fl');put(0,5,'fl');put(-2,3,'tg')}
+  if(!long){put(-1,3,'cs');put(0,4,'cs');put(1,3,'cs');put(-1,11,'fk');put(1,11,'fk')}
+  else{put(-2,4,'cs');put(-1,3,'cs');put(0,4,'cs');put(1,3,'cs');put(-1,9,'fl');put(1,9,'fl');put(0,8,'tg');put(-1,11,'fk');put(0,12,'fk');put(1,11,'fk')}
   return M}
+function mw(M,y){return y<MWY.length?MWY[y]:M.W}
+function mv(M,x,y,col){if(col==='Y')return [x,y+2];const d=col==='B'?1:-1;if(Math.abs(x+d)>mw(M,y+1))return [x,y+2];return [x+d,y+1]}
+function zoneOf(M,x,y){if(y+Math.abs(x)<M.END)return null;return x<0?'P':x>0?'S':'K'}
+function mdist(M,x,y){const r=Math.max(0,(M.END-y-Math.abs(x))/2);return {S:Math.max(0,-x)+r,P:Math.max(0,x)+r,K:Math.abs(x)+r}}
 const NEED=n=>n<=7?3:n<=9?4:5;// 반란에 필요한 총
 function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0,long:0},opts||{});o.net=typeof NET!=='undefined'&&NET?1:0;
@@ -369,7 +376,7 @@ function waiting(G){const ph=G.phase;
   if(ph==='target')return [G.cap];
   if(ph==='look'||ph==='tele'||ph==='convert'||ph==='stash')return [G.need.p];
   return []}
-function winCheck(G){const s=G.ship,M=G.map;let w=null;if(s.x>=M.XE)w='S';else if(s.x<=-M.XP)w='P';else if(s.y>=M.YK)w='K';if(w)endGame(G,w,w==='K'?'kraken':'port');return !!w}
+function winCheck(G){const s=G.ship,M=G.map;const w=zoneOf(M,s.x,s.y);if(w)endGame(G,w,w==='K'?'kraken':'port');return !!w}
 function endGame(G,team,why){G.phase='end';G.deadline=0;G.result={team,why,win:G.players.map((P,i)=>i).filter(i=>TEAM(G.players[i].fac)===team)};addLog(G,{k:'end',team,why})}
 function draw(G,n){const out=[];for(let i=0;i<n;i++){if(!G.deck.length){if(!G.disc.length){/* 극단적인 경우: 이력 카드까지 다시 섞음 */G.players.forEach(P=>{G.disc.push(...P.res.map(id=>G.allCards[id]));P.res=[]})}G.deck=shuffle(G.disc);G.disc=[];addLog(G,{k:'reshuf'})}if(G.deck.length)out.push(G.deck.pop())}return out}
 function startNav(G){if(G.deck.length<4){G.deck=shuffle(G.deck.concat(G.disc));G.disc=[];addLog(G,{k:'reshuf'})}
@@ -425,11 +432,11 @@ function newCap(G,c,why){const old=G.cap;G.cap=c;G.lt=-1;G.nav=-1;G.tie=null;G.p
 /* 남은 사람이 3명보다 적으면 항해 팀을 꾸릴 수 없어 카드를 무작위로 펼쳐 끝까지 항해 */
 function fewCheck(G){if(G.phase==='end'||alive(G).filter(i=>i!==G.cap).length>=2)return false;addLog(G,{k:'few'});
   for(let k=0;k<60&&G.phase!=='end';k++){const c=draw(G,1)[0];if(!c)break;G.players[G.cap].res.push(c.id);(G.allCards=G.allCards||{})[c.id]=c;addLog(G,{k:'reveal',c,cap:G.cap,lt:-1,nav:-1});
-    const s=G.ship;if(c.col==='B')s.x++;else if(c.col==='R')s.x--;else s.y++;G.path.push([s.x,s.y]);addLog(G,{k:'move',x:s.x,y:s.y,col:c.col});winCheck(G)}
+    const s=G.ship;[s.x,s.y]=mv(G.map,s.x,s.y,c.col);G.path.push([s.x,s.y]);addLog(G,{k:'move',x:s.x,y:s.y,col:c.col});winCheck(G)}
   return true}
 function reveal(G,c){G.rev=c;G.navCount++;const cap=G.cap;G.players[cap].res.push(c.id);(G.allCards=G.allCards||{})[c.id]=c;
   addLog(G,{k:'reveal',c,cap,lt:G.lt,nav:G.nav});
-  const s=G.ship;if(c.col==='B')s.x++;else if(c.col==='R')s.x--;else s.y++;G.path.push([s.x,s.y]);addLog(G,{k:'move',x:s.x,y:s.y,col:c.col});
+  const s=G.ship;[s.x,s.y]=mv(G.map,s.x,s.y,c.col);G.path.push([s.x,s.y]);addLog(G,{k:'move',x:s.x,y:s.y,col:c.col});
   if(winCheck(G))return;
   G.q=[];const tk=G.map.tok[s.x+','+s.y];if(tk){delete G.map.tok[s.x+','+s.y];G.q.push({k:'map',t:tk})}
   G.q.push({k:'card',c});G.q.push({k:'off'});advance(G)}
@@ -493,10 +500,10 @@ function susp(G,p,q){const P=G.players[p];if(q===p)return {P:0,K:0};const kt=tea
 function susp0(G,p,q){const P=G.players[p];const kt=teamOf(G,p,q);if(kt)return kt==='S'?-9:9;let s=0;
   G.log.forEach(e=>{if(e.k==='reveal'){const w=(e.nav===q?1.3:0)+(e.cap===q?1:0)+(e.lt===q?1:0);if(w)s+=e.c.col==='B'?-w*.8:w}});return s}
 /* 배 위치 가치: 팀 T 입장 (높을수록 좋음) */
-function posVal(G,T,x,y){const M=G.map;const d={S:M.XE-x,P:M.XP+x,K:M.YK-y};if(d[T]<=0)return 100;const others=['S','P','K'].filter(t=>t!==T);if(others.some(t=>d[t]<=0))return -100;
+function posVal(G,T,x,y){const M=G.map,z=zoneOf(M,x,y);if(z)return z===T?100:-100;const d=mdist(M,x,y),others=['S','P','K'].filter(t=>t!==T);
   return -d[T]*PW-others.reduce((a,t)=>a+OW/Math.pow(d[t],EX),0)}
 var PW=1,OW=60,EX=3,NOCONV=0,NCONV=1,WN=1.3,WC=1,MT=3.2,MS=1;
-function cardVal(G,T,c){const s=G.ship;let x=s.x,y=s.y;if(c.col==='B')x++;else if(c.col==='R')x--;else y++;let v=posVal(G,T,x,y);
+function cardVal(G,T,c){const s=G.ship;const [x,y]=mv(G.map,s.x,s.y,c.col);let v=posVal(G,T,x,y);
   const tk=G.map.tok[x+','+y];if(tk==='fk')v+=T==='K'?1:-.5;return v}
 function myTeam(G,p){return TEAM(G.players[p].fac)}
 function rnd(lv){return (Math.random()*2-1)*NOISE[lv]*10}
@@ -507,7 +514,7 @@ function botChoose(G,p,lvOv){const lv=lvOv!=null?lvOv:G.players[p].lv,P=G.player
     return {t:'appoint',lt:l,nav:v}}
   if(ph==='loyal'&&p!==G.cap&&G.loyal[p]==null){const c=G.cap,s=G.ship;let want=0;
     const ct=teamOf(G,p,c),sv=susp(G,p,c);
-    const M=G.map,danger=T==='S'?(s.x<=-M.XP+2||s.y>=M.YK-1):T==='P'?s.x>=M.XE-2:s.x>=M.XE-1||s.x<=-M.XP+1;
+    const md=mdist(G.map,s.x,s.y),danger=T==='S'?(md.P<=2||md.K<=1):T==='P'?md.S<=2:md.S<=1||md.P<=1;
     let bad=T==='S'?sv.P+sv.K*.8:ct?(ct!==T?3:-5):(T==='P'?-sv.P*.5+1:-sv.K+1);
     if(T==='S'){const oth=alive(G).filter(q=>q!==p),sc=oth.map(q=>{const x=susp(G,p,q);return [q,x.P+x.K*.8]}).sort((a,b)=>b[1]-a[1]);
       const comp=COMP[G.n]||[2,2,1,0],bads=Math.max(1,G.n-comp[0]),rk=sc.findIndex(x=>x[0]===c);if(rk>=0&&rk<bads&&sc[rk][1]>MS)bad+=3}
@@ -592,36 +599,43 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 
 /* ---------- 모양 ---------- */
 const FIC={S:'⚓',P:'🏴‍☠️',L:'👁️',C:'🐙'};
-const FDESC={S:'배를 <b>동쪽 항구</b>로 이끄세요. 누가 해적이고 누가 교단인지 찾아내야 합니다.',
-  P:'배를 <b>서쪽 해적 소굴</b>로 이끄세요. 해적끼리는 서로를 압니다.',
-  L:'배를 <b>북쪽 크라켄</b>에게 이끄세요. 당신이 <b>크라켄의 제물</b>이 되어도 교단이 이깁니다. 교단 봉기 때 의식을 이끕니다.',
-  C:'교주를 도와 배를 <b>북쪽 크라켄</b>에게 이끄세요. 교주가 크라켄의 제물이 되어도 교단이 이깁니다.'};
+const FDESC={S:'배를 지도 <b>오른쪽 끝 항구</b>(⚓ 칸)로 이끄세요. 누가 해적이고 누가 교단인지 찾아내야 합니다.',
+  P:'배를 지도 <b>왼쪽 끝 해적 소굴</b>(🏴‍☠️ 칸)로 이끄세요. 해적끼리는 서로를 압니다.',
+  L:'배를 지도 <b>가운데 끝 크라켄</b>(🦑 칸)에게 이끄세요. 당신이 <b>크라켄의 제물</b>이 되어도 교단이 이깁니다. 교단 봉기 때 의식을 이끕니다.',
+  C:'교주를 도와 배를 <b>가운데 끝 크라켄</b>에게 이끄세요. 교주가 크라켄의 제물이 되어도 교단이 이깁니다.'};
 const TCOL={S:'#2f8cff',P:'#ff4d4d',K:'#f2c230'};
 const TNM={S:'선원',P:'해적',K:'교단'};
 const CIC={drunk:'🍺',disarm:'🚫',cult:'👁️',mermaid:'🧜',tele:'🔭',armed:'🔫'};
 const COLC={B:'#2f7cf0',R:'#e23b3b',Y:'#e8b923'};
-const DIRN={B:'동쪽',R:'서쪽',Y:'북쪽'};
+const DIRN={B:'↗ 오른쪽 위',R:'↖ 왼쪽 위',Y:'↑ 위'};
 const RL={cap:'👑',lt:'🎖️',nav:'🧭'};
 const facTag=f=>`<span class="kn hid" style="background:${FAC[f][1]}">${FAC[f][0]}</span>`;
 function cardHTML(c,attrs,cls){if(!c)return `<span class="cd back ${cls||''}">?</span>`;
-  return `<${attrs?'button':'span'} class="cd ${c.col} ${cls||''}" ${attrs||''}><span class="ci">${CIC[c.act]}</span><b>${CNAME[c.act]}</b><small>${DIRN[c.col]} 1칸</small></${attrs?'button':'span'}>`}
+  return `<${attrs?'button':'span'} class="cd ${c.col} ${cls||''}" ${attrs||''}><span class="ci">${CIC[c.act]}</span><b>${CNAME[c.act]}</b><small>${DIRN[c.col]}</small></${attrs?'button':'span'}>`}
 const dot=col=>`<i style="background:${COLC[col]}"></i>`;
 function resDots(V,i){const P=V.players[i];return P.res.map(id=>{const c=V.allCards&&V.allCards[id];return c?dot(c.col):''}).join('')}
-function dists(V,s){const M=V.map;return {E:M.XE-s.x,W:M.XP+s.x,K:M.YK-s.y}}
-/* 지도: 가로 서(-XP)~동(XE), 세로 0~크라켄(YK) */
-function mapSVG(V,ship,path){const M=V.map,S=40,W=M.XP+M.XE+1,H=M.YK+1,X=x=>(x+M.XP)*S,Y=y=>(M.YK-y)*S;
-  let s=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123a52"/><stop offset="1" stop-color="#0b6a7a"/></linearGradient></defs>`;
-  s+=`<rect x="0" y="0" width="${W*S}" height="${H*S}" rx="10" fill="url(#sea)"/>`;
-  s+=`<rect x="${X(-M.XP)}" y="0" width="${S}" height="${H*S}" fill="rgba(226,59,59,.55)"/><rect x="${X(M.XE)}" y="0" width="${S}" height="${H*S}" fill="rgba(47,124,240,.55)"/><rect x="0" y="0" width="${W*S}" height="${S}" fill="rgba(232,185,35,.5)"/>`;
-  for(let y=0;y<H;y++)for(let x=-M.XP;x<=M.XE;x++)s+=`<rect x="${X(x)+1}" y="${Y(y)+1}" width="${S-2}" height="${S-2}" rx="5" fill="none" stroke="rgba(255,255,255,.12)"/>`;
-  for(let y=0;y<M.YK;y++){s+=`<text x="${X(-M.XP)+S/2}" y="${Y(y)+S/2+1}" font-size="15" text-anchor="middle" dominant-baseline="middle">🏴‍☠️</text><text x="${X(M.XE)+S/2}" y="${Y(y)+S/2+1}" font-size="15" text-anchor="middle" dominant-baseline="middle">🏝️</text>`}
-  for(let x=-M.XP+1;x<M.XE;x++)s+=`<text x="${X(x)+S/2}" y="${S/2+2}" font-size="18" text-anchor="middle" dominant-baseline="middle">🦑</text>`;
-  Object.keys(M.tok).forEach(k=>{const [x,y]=k.split(',').map(Number),t=M.tok[k];s+=`<circle cx="${X(x)+S/2}" cy="${Y(y)+S/2}" r="13" fill="rgba(0,0,0,.4)" stroke="rgba(255,255,255,.5)"/><text x="${X(x)+S/2}" y="${Y(y)+S/2+1}" font-size="15" text-anchor="middle" dominant-baseline="middle">${MAPACT[t][1]}</text>`});
-  s+=`<text x="${X(0)+S/2}" y="${Y(0)+S-5}" font-size="8" fill="rgba(255,255,255,.6)" text-anchor="middle" font-weight="800">출발</text>`;
-  if(path&&path.length>1)s+=`<polyline points="${path.map(([x,y])=>`${X(x)+S/2},${Y(y)+S/2}`).join(' ')}" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/>`;
-  s+=`<g id="ship" style="transform:translate(${X(ship.x)}px,${Y(ship.y)}px)"><circle cx="${S/2}" cy="${S/2}" r="17" fill="rgba(255,255,255,.25)"/><text x="${S/2}" y="${S/2+2}" font-size="24" text-anchor="middle" dominant-baseline="middle">⛵</text></g>`;
-  return `<svg viewBox="-2 -2 ${W*S+4} ${H*S+4}" preserveAspectRatio="xMidYMid meet" aria-label="항해 지도">${s}</svg>`}
-function shipXY(V,s){const M=V.map,S=40;return `translate(${(s.x+M.XP)*S}px,${(M.YK-s.y)*S}px)`}
+function dists(V,s){const d=mdist(V.map,s.x,s.y);return {E:d.S,W:d.P,K:d.K}}
+/* 지도: 윗변이 평평한 육각형 칸 */
+const HR=26,HX=x=>x*HR*1.5,HY=(V,y)=>(V.map.END-y)*HR*.866;
+function hexCells(M){const c=[];for(let y=0;y<=M.END;y++)for(let x=-M.W;x<=M.W;x++){if((x+y)%2)continue;if(Math.abs(x)>mw(M,y)||y+Math.abs(x)>M.END)continue;c.push([x,y])}return c}
+function hexPath(cx,cy,r){let d='';for(let k=0;k<6;k++){const a=Math.PI/3*k;d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}return d+'Z'}
+function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);let s='',ar='';
+  const zc={P:'#c8382c',S:'#2f6fd8',K:'#d9a514'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
+  cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y);
+    s+=`<path d="${hexPath(cx,cy,HR-1.5)}" fill="${z?zc[z]:y<7?'#3d8fa8':'#245d86'}" fill-opacity="${z?.85:1}" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>`;
+    if(z)s+=`<text x="${cx}" y="${cy+1}" font-size="17" text-anchor="middle" dominant-baseline="middle">${zi[z]}</text>`;
+    else ['R','Y','B'].forEach(col=>{const [tx,ty]=mv(M,x,y,col),dx=X(tx)-cx,dy=Y(ty)-cy,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,off=col==='Y'?0:(col==='R'?-1:1)*0;
+      const px=cx+ux*HR*.66+(col==='Y'?0:0),py=cy+uy*HR*.66,sh=(['R','Y','B'].indexOf(col)-1);
+      const ox=px+(-uy)*sh*4.5*(col==='Y'||tx!==x?0:1)+(tx===x&&col!=='Y'?sh*5.5:0),oy=py;
+      const a=Math.atan2(uy,ux)*180/Math.PI;ar+=`<path d="M5,0 L-3.2,-4 L-3.2,4Z" fill="${COLC[col==='B'?'B':col==='R'?'R':'Y']}" stroke="rgba(0,0,0,.45)" stroke-width=".5" transform="translate(${ox.toFixed(1)},${oy.toFixed(1)}) rotate(${a.toFixed(0)})"/>`})});
+  Object.keys(M.tok).forEach(k=>{const [x,y]=k.split(',').map(Number),t=M.tok[k];s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.55)"/><text x="${X(x)}" y="${Y(y)+1}" font-size="14" text-anchor="middle" dominant-baseline="middle">${MAPACT[t][1]}</text>`});
+  s+=`<text x="${X(0)}" y="${Y(0)+HR*.62}" font-size="8" fill="rgba(255,255,255,.7)" text-anchor="middle" font-weight="800">출발</text>`;
+  s+=ar;
+  if(path&&path.length>1)s+=`<polyline points="${path.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  s+=`<g id="ship" style="transform:translate(${X(ship.x)}px,${Y(ship.y)}px)"><circle r="15" fill="rgba(255,255,255,.28)"/><text y="2" font-size="22" text-anchor="middle" dominant-baseline="middle">⛵</text></g>`;
+  const w=M.W*HR*1.5+HR+4,h=M.END*HR*.866;
+  return `<svg viewBox="${-w} ${-HR} ${2*w} ${h+2*HR}" preserveAspectRatio="xMidYMid meet" aria-label="항해 지도">${s}</svg>`}
+function shipXY(V,s){return `translate(${HX(s.x)}px,${HY(V,s.y)}px)`}
 
 /* ---------- 메모 (진영 예상) ---------- */
 let MEMO={gid:null,g:{}};const MKEY='feedkraken-memo-v1';
@@ -666,8 +680,8 @@ function _renderSetup(){
   ${CPY}</div>`;
 }
 function rulesHTML(){
-  return `<h4>진영</h4><b>선원</b>은 배를 동쪽 항구로, <b>해적</b>은 서쪽 해적 소굴로, <b>교단</b>(교주·신도)은 북쪽 크라켄에게 데려가면 이깁니다. 해적끼리는 서로를 알고, 다른 사람의 진영은 모릅니다.
-    <h4>항해</h4>매 항해마다 👑 선장이 🎖️ 부선장과 🧭 항해사를 지명합니다. 선장과 부선장은 항해 카드를 2장씩 보고 1장씩 남겨 항해사에게 넘기고, 항해사는 둘 중 1장을 공개합니다. <b>파랑</b>은 동쪽, <b>빨강</b>은 서쪽, <b>노랑</b>은 북쪽으로 배가 1칸 움직입니다. 공개된 카드는 선장의 이력으로 남습니다.
+  return `<h4>진영</h4>배는 남쪽에서 출발해 북쪽 끝으로 나아갑니다. 끝에 닿았을 때 <b>오른쪽 3칸</b>(⚓)이면 <b>선원</b>, <b>왼쪽 3칸</b>(🏴‍☠️)이면 <b>해적</b>, <b>가운데</b>(🦑)면 <b>교단</b>(교주·신도)이 이깁니다. 해적끼리는 서로를 알고, 다른 사람의 진영은 모릅니다.
+    <h4>항해</h4>매 항해마다 👑 선장이 🎖️ 부선장과 🧭 항해사를 지명합니다. 선장과 부선장은 항해 카드를 2장씩 보고 1장씩 남겨 항해사에게 넘기고, 항해사는 둘 중 1장을 공개합니다. 배는 지금 칸에 그려진 같은 색 화살표를 따라 1칸 움직입니다. 대체로 <b>파랑</b>은 오른쪽 위, <b>빨강</b>은 왼쪽 위, <b>노랑</b>은 바로 위입니다. 공개된 카드는 선장의 이력으로 남습니다.
     <h4>반란</h4>지명이 끝나면 선장을 뺀 모두가 총을 0개 이상 동시에 냅니다. 낸 총이 <b>${'5~7명 3개 · 8~9명 4개 · 10~11명 5개'}</b> 이상이면 반란 성공: 가장 많이 낸 사람이 새 선장이 되고(동점이면 선장이 고름) 낸 총은 사라집니다. 실패하면 총은 돌아옵니다.
     <h4>명령 거부</h4>항해사는 카드를 고르는 대신 바다로 뛰어내릴 수 있습니다. 그 사람은 탈락하고, 선장이 새 항해사를 지명해 다시 항해합니다.
     <h4>카드 행동</h4>🍺 <b>취함</b>: 이력 카드가 가장 적은 다음 사람이 선장이 됩니다. 🚫 <b>무장 해제</b>·🔫 <b>무장</b>: 항해사가 총을 1개 잃거나 얻습니다. 🧜 <b>인어</b>: 선장이 고른 사람이 버려진 카드 3장을 봅니다. 🔭 <b>망원경</b>: 선장이 고른 사람이 다음 카드를 보고 그대로 두거나 버립니다. 👁️ <b>교단 봉기</b>: 교단 의식(개종·무기고·교단의 선실 수색)이 하나 일어납니다.
@@ -704,7 +718,7 @@ function render(){
   const hg=V.opts.tl&&G.deadline&&!ANIM?`<span class="hg" id="hg"></span>`:'';
   const {msg,ctl,help}=ANIM?{msg:UI.amsg||'',ctl:'<div class="waitp">…</div>',help:''}:ctlHTML(V,live,mode);
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round}번째 항해 · ${V.opts.long?'긴':'빠른'} 항해</b><small>🏝️ 동쪽 ${d.E}칸 · 🏴‍☠️ 서쪽 ${d.W}칸 · 🦑 북쪽 ${d.K}칸</small></span>${hg}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round}번째 항해 · ${V.opts.long?'긴':'빠른'} 항해</b><small>⚓ 선원 ${d.E}칸 · 🏴‍☠️ 해적 ${d.W}칸 · 🦑 크라켄 ${d.K}칸</small></span>${hg}</div>
    <div class="pls" style="grid-template-columns:repeat(${cols},1fr)">${pls}</div>
    <div class="mapw" id="mid">${mapSVG(V,ship,path)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${roleCard(V)}</div></div>
    <div class="msg">${msg}</div>
@@ -724,7 +738,7 @@ function pickMode(V){const ph=V.phase;
 const NM=i=>`<b>${esc(pname(i))}</b>`;
 function ctlHTML(V,live,mode){const ph=V.phase,M=V.players[ME],cap=V.cap;let msg='',ctl='',help='';
   const wait=t=>`<div class="waitp">${t}</div>`;
-  if(ph==='end'){const t=V.result.team;msg=`<span style="color:${TCOL[t]}">${t==='S'?'🏝️ 선원 승리':t==='P'?'🏴‍☠️ 해적 승리':'🦑 교단 승리'}</span><small>${V.result.why==='fed'?'교주가 크라켄의 제물이 되었습니다':t==='K'?'배가 크라켄에게 닿았습니다':t==='S'?'배가 동쪽 항구에 닿았습니다':'배가 해적 소굴에 닿았습니다'}</small>`;
+  if(ph==='end'){const t=V.result.team;msg=`<span style="color:${TCOL[t]}">${t==='S'?'⚓ 선원 승리':t==='P'?'🏴‍☠️ 해적 승리':'🦑 교단 승리'}</span><small>${V.result.why==='fed'?'교주가 크라켄의 제물이 되었습니다':t==='K'?'배가 크라켄에게 닿았습니다':t==='S'?'배가 선원 항구에 닿았습니다':'배가 해적 소굴에 닿았습니다'}</small>`;
     return {msg,ctl:`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`,help}}
   const crew=`👑 ${NM(cap)}${V.lt>=0?` · 🎖️ ${NM(V.lt)}`:''}${V.nav>=0?` · 🧭 ${NM(V.nav)}`:''}`;
   if(ph==='appoint'){msg=`선장 ${NM(cap)}${cap===ME?'(나)':''}<small>${cap===ME?'부선장과 항해사를 지명하세요':'부선장과 항해사를 고르는 중…'}</small>`;
@@ -817,7 +831,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 항해 기록</h2>${rows||'<p class="sh-sub">아직 기록이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const R=G.result,t=R.team,win=TEAM(G.players[ME].fac)===t;
-    h=`<div class="sheet endbox"><div class="crown">${t==='S'?'🏝️':t==='P'?'🏴‍☠️':'🦑'}</div><h2 style="justify-content:center">${TNM[t]} 승리! ${win?'(승리)':'(패배)'}</h2><p class="sh-sub">${R.why==='fed'?'교주가 크라켄의 제물이 되었습니다':t==='K'?'배가 크라켄에게 닿았습니다':t==='S'?'배가 동쪽 항구에 닿았습니다':'배가 해적 소굴에 닿았습니다'}</p>
+    h=`<div class="sheet endbox"><div class="crown">${t==='S'?'⚓':t==='P'?'🏴‍☠️':'🦑'}</div><h2 style="justify-content:center">${TNM[t]} 승리! ${win?'(승리)':'(패배)'}</h2><p class="sh-sub">${R.why==='fed'?'교주가 크라켄의 제물이 되었습니다':t==='K'?'배가 크라켄에게 닿았습니다':t==='S'?'배가 선원 항구에 닿았습니다':'배가 해적 소굴에 닿았습니다'}</p>
       <div class="rank2">${G.players.map((P,i)=>`<div style="border-left-color:${FAC[P.fac][1]}"><span class="en">${esc(pname(i))}${P.out?' ☠️':''}</span><span>${FIC[P.fac]} ${FAC[P.fac][0]}${P.f0!==P.fac?` <small style="opacity:.7">(처음 ${FAC[P.f0][0]})</small>`:''}</span>${TEAM(P.fac)===t?'<span>🏆</span>':''}</div>`).join('')}</div>
       ${!NET?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':
         NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
@@ -853,7 +867,7 @@ function step(){
   case 'emerg':o.nav=e.nav;rb();flash(e.nav);return go(600);
   case 'reveal':UI.rev=e.c;UI.amsg=`항해사 ${n(e.nav)}의 카드`;rb();sfx('flip');chatter(e.c.col==='R'?'red':e.c.col==='Y'?'yellow':'blue',[...Array(G.n).keys()].filter(i=>i!==e.nav&&!isOut(i)),1,.25);
     if(e.c.col!=='B')chatter('deny',[e.cap,e.lt,e.nav].filter(i=>i>=0),1,.3);setTimeout(()=>{UI.rev=null;step()},1500*F());return;
-  case 'move':{UI.amsg=`배가 ${e.col==='B'?'🏝️ 동쪽':e.col==='R'?'🏴‍☠️ 서쪽':'🦑 북쪽'}으로`;rb();const el=$('#ship');sfx('wave');
+  case 'move':{UI.amsg=`배가 ${e.col==='B'?'🔵 파랑':e.col==='R'?'🔴 빨강':'🟡 노랑'} 화살표로`;rb();const el=$('#ship');sfx('wave');
     requestAnimationFrame(()=>{if(el)el.style.transform=shipXY(G,{x:e.x,y:e.y})});setTimeout(()=>{o.ship={x:e.x,y:e.y};o.path=o.path.concat([[e.x,e.y]]);step()},900*F());return}
   case 'mapact':rb();bubble(`${MAPACT[e.t][1]} ${MAPACT[e.t][0]}<small>${MAPACT[e.t][2]}</small>`,'',1500*F());sfx('bad');return go(1600);
   case 'cs':rb();flash(e.t);bubble(`🔍 ${n(e.t)}의 선실을 수색합니다`,'',1200*F());return go(1300);
@@ -906,7 +920,7 @@ function schedule(){
     const base={appoint:2200,loyal:1400,keep:1300,navc:1800,target:1800,claim:1500,emerg:1500,tie:1200}[ph]||1200;
     botT.push(setTimeout(()=>{if(G&&dkey()===k&&whoMust().includes(i)){const a=botChoose(G,i);if(a)doAct(i,a)}},(base+Math.random()*1500)*fast))})}
 const SAY={appointed:['맡겨줘','⚓','믿어줘서 고마워','👍'],mutinyT:['반란이다!','🔫','이 선장은 못 믿겠어'],mutinyF:['휴…','😅','계속 가자'],
-  red:['빨간색?!','누구야','🤨','해적 냄새가 나'],yellow:['노란색…','😨','크라켄이 다가와','교단이다!'],blue:['좋아!','동쪽으로!','👍'],
+  red:['빨간색?!','누구야','🤨','해적 냄새가 나'],yellow:['노란색…','😨','크라켄이 다가와','교단이다!'],blue:['좋아!','항구로!','👍'],
   fed:['🦑','잘 가…','😱'],deny:['난 파란색 넘겼어','나 아니야','😇','억울해']};
 function aiSay(p,cat){
   if(!G||!isHost()||!G.players[p]||!G.players[p].ai||G.players[p].out||G.players[p].tongue||G.phase==='end')return;
