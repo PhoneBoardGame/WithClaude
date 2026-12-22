@@ -829,7 +829,7 @@ function drawSheet(keep){
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='hist'){const rows=V.log.slice().reverse().map(e=>logLine(V,e)).filter(Boolean).map(t=>`<div class="hrow">${t}</div>`).join('');
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 항해 기록</h2>${rows||'<p class="sh-sub">아직 기록이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
+  else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2>${UI.sheet.d.h?`<div class="cds" style="margin:6px 0 10px">${UI.sheet.d.h}</div>`:''}<p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const R=G.result,t=R.team,win=TEAM(G.players[ME].fac)===t;
     h=`<div class="sheet endbox"><div class="crown">${t==='S'?'⚓':t==='P'?'🏴‍☠️':'🦑'}</div><h2 style="justify-content:center">${TNM[t]} 승리! ${win?'(승리)':'(패배)'}</h2><p class="sh-sub">${R.why==='fed'?'교주가 크라켄의 제물이 되었습니다':t==='K'?'배가 크라켄에게 닿았습니다':t==='S'?'배가 선원 항구에 닿았습니다':'배가 해적 소굴에 닿았습니다'}</p>
       <div class="rank2">${G.players.map((P,i)=>`<div style="border-left-color:${FAC[P.fac][1]}"><span class="en">${esc(pname(i))}${P.out?' ☠️':''}</span><span>${FIC[P.fac]} ${FAC[P.fac][0]}${P.f0!==P.fac?` <small style="opacity:.7">(처음 ${FAC[P.f0][0]})</small>`:''}</span>${TEAM(P.fac)===t?'<span>🏆</span>':''}</div>`).join('')}</div>
@@ -979,19 +979,19 @@ document.addEventListener('click',e=>{
     else UI.pick=UI.pick===i?null:i;render();break}
   case 'appoint':if(live&&UI.ap&&UI.ap.lt>=0&&UI.ap.nav>=0)doAct(ME,{t:'appoint',lt:UI.ap.lt,nav:UI.ap.nav});break;
   case 'gun':UI.gun=+b.dataset.v;render();break;
-  case 'loyal':if(live)doAct(ME,{t:'loyal',g:UI.gun||0});break;
-  case 'tie':if(live&&UI.pick!=null)doAct(ME,{t:'tie',p:UI.pick});break;
-  case 'keep':if(live)doAct(ME,{t:'keep',i:+b.dataset.i});break;
-  case 'navc':if(live)doAct(ME,{t:'navc',i:+b.dataset.i});break;
+  case 'loyal':if(live){const g=UI.gun||0;ask(g?`🔫 총 ${g}개로 반란하시겠습니까?`:'🤝 선장을 따르시겠습니까?',g?'반란에 성공하면 낸 총은 사라집니다.':'총을 내지 않습니다.',g?'반란':'따르기',()=>doAct(ME,{t:'loyal',g}))}break;
+  case 'tie':if(live&&UI.pick!=null){const q=UI.pick;ask(`👑 ${esc(pname(q))}에게 선장을 넘기시겠습니까?`,'',`넘기기`,()=>doAct(ME,{t:'tie',p:q}))}break;
+  case 'keep':if(live){const i=+b.dataset.i,H=V.hands[ME]||[],c=H[i],o=H[1-i];ask('이 카드를 남기시겠습니까?',o?`다른 카드(${CNAME[o.act]})는 버립니다.`:'','남기기',()=>doAct(ME,{t:'keep',i}),cardHTML(c))}break;
+  case 'navc':if(live){const i=+b.dataset.i,c=V.navOpts[i];ask('이 카드를 공개하시겠습니까?',`배가 ${DIRN[c.col]}로 움직입니다.`,'공개',()=>doAct(ME,{t:'navc',i}),cardHTML(c))}break;
   case 'jump':if(live)openSheet('confirm',{t:'🌊 명령을 거부할까요?',s:'바다로 뛰어내려 탈락합니다. 선장이 새 항해사를 지명해 다시 항해합니다.',y:'뛰어내리기',f:()=>doAct(ME,{t:'navc',jump:1})});break;
-  case 'emerg':if(live&&UI.pick!=null)doAct(ME,{t:'emerg',nav:UI.pick});break;
-  case 'target':if(live&&UI.pick!=null){const k=V.need.kind;if(k==='fk')openSheet('confirm',{t:'🦑 크라켄의 제물',s:esc(pname(UI.pick))+'을(를) 바다에 던집니다.',y:'던지기',f:()=>doAct(ME,{t:'target',p:UI.pick})});else doAct(ME,{t:'target',p:UI.pick})}break;
-  case 'claim':if(live)doAct(ME,{t:'claim',c:b.dataset.c||''});break;
+  case 'emerg':if(live&&UI.pick!=null){const q=UI.pick;ask(`🧭 ${esc(pname(q))}을(를) 항해사로 지명하시겠습니까?`,'','지명',()=>doAct(ME,{t:'emerg',nav:q}))}break;
+  case 'target':if(live&&UI.pick!=null){const k=V.need.kind,q=UI.pick,nm=MAPACT[k]?MAPACT[k][1]+' '+MAPACT[k][0]:CIC[k]+' '+CNAME[k];ask(`${nm}: ${esc(pname(q))}`,k==='fk'?esc(pname(q))+'을(를) 바다에 던집니다.':'이 사람에게 하시겠습니까?',k==='fk'?'던지기':'확인',()=>doAct(ME,{t:'target',p:q}))}break;
+  case 'claim':if(live){const c=b.dataset.c||'';ask(c?`"${esc(pname(V.need.t))}는 ${TNM[c]}입니다"`:'말하지 않으시겠습니까?',c?'이렇게 발표하시겠습니까?':'',c?'발표':'확인',()=>doAct(ME,{t:'claim',c}))}break;
   case 'mcol':{const i=+b.dataset.i,o=['B','R','Y'];UI.mc[i]=o[(o.indexOf(UI.mc[i])+1)%3];render();break}
-  case 'look':if(live)doAct(ME,b.dataset.c?{t:'look',c:(UI.mc||[]).join('')}:{t:'look'});break;
-  case 'tele':if(live)doAct(ME,{t:'tele',drop:b.dataset.v==='1'?1:0});break;
-  case 'convert':if(live){if(b.dataset.v==='-1')doAct(ME,{t:'convert',p:-1});else if(UI.pick!=null)doAct(ME,{t:'convert',p:UI.pick})}break;
-  case 'stash':if(live)doAct(ME,{t:'stash',to:(UI.stash||[]).slice()});break;
+  case 'look':if(live){const say=!!b.dataset.c,cs=(UI.mc||[]).join('');ask(say?'이렇게 발표하시겠습니까?':'말하지 않으시겠습니까?',say?`<span class="dots">${cs.split('').map(dot).join('')}</span>`:'',say?'발표':'확인',()=>doAct(ME,say?{t:'look',c:cs}:{t:'look'}))}break;
+  case 'tele':if(live){const d=b.dataset.v==='1'?1:0;ask(d?'이 카드를 버리시겠습니까?':'그대로 두시겠습니까?','',d?'버리기':'두기',()=>doAct(ME,{t:'tele',drop:d}),cardHTML(V.need.card))}break;
+  case 'convert':if(live){if(b.dataset.v==='-1')ask('개종하지 않으시겠습니까?','','확인',()=>doAct(ME,{t:'convert',p:-1}));else if(UI.pick!=null){const q=UI.pick;ask(`👁️ ${esc(pname(q))}을(를) 개종하시겠습니까?`,'','개종',()=>doAct(ME,{t:'convert',p:q}))}}break;
+  case 'stash':if(live){const to=(UI.stash||[]).slice(),cnt={};to.forEach(i=>cnt[i]=(cnt[i]||0)+1);ask('이렇게 나눠 주시겠습니까?',Object.keys(cnt).map(i=>`${esc(pname(+i))} 🔫${cnt[i]}`).join(' · ')||'아무에게도 주지 않습니다','나눠 주기',()=>doAct(ME,{t:'stash',to}))}break;
   case 'stashx':UI.stash=[];render();break;
   }
 });
@@ -1000,6 +1000,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='myname'){CFG.name=e.target.value.trim().slice(0,8)||'나';saveCfg()}
   else if(e.target.dataset.ai!=null){CFG.ais[+e.target.dataset.ai]=e.target.value.trim().slice(0,8)||'AI';saveCfg()}
 });
+function ask(t,sub,y,f,h){openSheet('confirm',{t,s:sub,y,f,h})}
 function quit(){closeSheet();botT.forEach(clearTimeout);botKey='';ANIM=null;UI={sheet:null};G=null;saveG();render()}
 function startGame(opts){
   if(NET){netStart(opts);return}
