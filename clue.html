@@ -117,6 +117,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mapw svg{width:100%;height:100%;display:block}
 .mapw .rm{cursor:pointer}
 .dice{transform-box:fill-box;transform-origin:center}
+.dfade{opacity:.4;animation:dfade .6s ease both}
+@keyframes dfade{0%{opacity:1}100%{opacity:.4}}
 .dice.rolling.r0{animation:droll0 .85s cubic-bezier(.2,.7,.3,1) both}.dice.rolling.r1{animation:droll1 .85s cubic-bezier(.2,.7,.3,1) both}
 @keyframes droll0{0%{transform:translate(-70px,60px) rotate(-260deg) scale(.7)}55%{transform:translate(6px,-6px) rotate(25deg) scale(1.1)}80%{transform:translate(-2px,2px) rotate(-8deg)}100%{transform:none}}
 @keyframes droll1{0%{transform:translate(70px,70px) rotate(300deg) scale(.7)}55%{transform:translate(-5px,-8px) rotate(-30deg) scale(1.1)}80%{transform:translate(2px,1px) rotate(6deg)}100%{transform:none}}
@@ -503,8 +505,8 @@ function pawnSVG(x,y,col,turn,out,k){const f=n=>(n*k).toFixed(2),X=d=>(x+d*k).to
 const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
 function pipsSVG(v){return PIPS[v].map(([a,b])=>`<circle cx="${a*5.2}" cy="${b*5.2}" r="1.9" fill="${v===1?'#c0362a':'#2a1c10'}"/>`).join('')}
 /* 반입체 주사위 2개: 판 가운데(사건 봉투 위)에서 굴러 멈춤 */
-function diceSVG(d,rolling){const [x,y,w,h]=CENTER,cx=(x+w/2)*CS,cy=(y+h/2)*CS+4;
-  return [0,1].map(k=>`<g pointer-events="none" transform="translate(${cx+(k?14:-14)},${cy+(k?5:-3)}) scale(1.3)"><g class="dice ${rolling?'rolling r'+k:''}" id="die${k}">
+function diceSVG(d,rolling,faded){const [x,y,w,h]=CENTER,cx=(x+w/2)*CS,cy=(y+h/2)*CS+4;
+  return [0,1].map(k=>`<g pointer-events="none" ${faded?'class="dfade"':''} transform="translate(${cx+(k?14:-14)},${cy+(k?5:-3)}) scale(1.3)"><g class="dice ${rolling?'rolling r'+k:''}" id="die${k}">
     <rect x="-8.5" y="-6.5" width="17" height="17" rx="3.5" fill="#9a8a70"/>
     <rect x="-9.5" y="-9.5" width="17" height="17" rx="3.5" fill="#fbf6ea" stroke="#5a4a30" stroke-width=".6"/>
     <rect x="-9.5" y="-9.5" width="17" height="17" rx="3.5" fill="url(#dsh)"/>
@@ -529,7 +531,7 @@ function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH
     UI.sel.path.forEach((c,k)=>{s+=`<circle cx="${CX(c)*CS+CS/2}" cy="${CY(c)*CS+CS/2}" r="2.6" fill="#ff4f6a" pointer-events="none"/>`});
     const L=pts[pts.length-1];s+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="none" stroke="#ff4f6a" stroke-width="2" pointer-events="none"/>`}
   V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,y+(inR?3:3.5),SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,inR?1.45:1.25)}</g>`});
-  if(UI.dice||(V.phase==='move'&&V.dice&&!ANIM))s+=diceSVG(UI.dice?UI.dice.d:V.dice,UI.dice&&UI.dice.rolling);
+  if(UI.dice||(V.phase==='move'&&V.dice&&!ANIM))s+=diceSVG(UI.dice?UI.dice.d:V.dice,UI.dice&&UI.dice.rolling,!UI.dice);
   return `<svg viewBox="-4 -4 ${GW*CS+8} ${GH*CS+8}" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
 
 /* ---------- 수첩 ---------- */
