@@ -122,6 +122,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dice.rolling.r0{animation:droll0 .85s cubic-bezier(.2,.7,.3,1) both}.dice.rolling.r1{animation:droll1 .85s cubic-bezier(.2,.7,.3,1) both}
 @keyframes droll0{0%{transform:translate(-70px,60px) rotate(-260deg) scale(.7)}55%{transform:translate(6px,-6px) rotate(25deg) scale(1.1)}80%{transform:translate(-2px,2px) rotate(-8deg)}100%{transform:none}}
 @keyframes droll1{0%{transform:translate(70px,70px) rotate(300deg) scale(.7)}55%{transform:translate(-5px,-8px) rotate(-30deg) scale(1.1)}80%{transform:translate(2px,1px) rotate(6deg)}100%{transform:none}}
+.dz{position:absolute;left:0;top:0;transform-style:preserve-3d;pointer-events:none;transition:opacity .45s,filter .3s}
+.dz .cube{position:absolute;inset:0;transform-style:preserve-3d}
+.dz .fc{position:absolute;inset:0;border-radius:19%;backface-visibility:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25),inset 0 -3px 5px rgba(0,0,0,.2)}
+.dz .fc svg{width:100%;height:100%;display:block}
+.dsh{position:absolute;left:0;top:0;border-radius:30%;background:rgba(0,0,0,.5);filter:blur(3px);pointer-events:none;transition:opacity .45s}
+#tray{position:absolute;pointer-events:none;perspective:900px;z-index:12;transition:opacity .6s}
+#tray.faded{opacity:.4}
 .tring{animation:tring 1.2s ease-in-out infinite}
 @keyframes tring{50%{opacity:.25}}
 .mapw rect.rm{animation:blink 1.2s ease-in-out infinite}
@@ -365,7 +372,7 @@ function act(G,p,a){
     addLog(G,{k:'acc',p,s,w,r,ok});if(ok){endGame(G,p,'acc');return true}
     P.out=true;const left=G.players.map((Q,i)=>i).filter(i=>!G.players[i].out);if(left.length===1){endGame(G,left[0],'last');return true}if(!left.length){endGame(G,-1,'none');return true}
     nextTurn(G);return true}
-  if(a.t==='roll'){if(ph!=='roll')return '지금은 굴릴 수 없습니다';const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];G.roll=d[0]+d[1];G.dice=d;G.phase='move';addLog(G,{k:'roll',p,d});return true}
+  if(a.t==='roll'){if(ph!=='roll')return '지금은 굴릴 수 없습니다';const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];G.roll=d[0]+d[1];G.dice=d;G.rollSeed=1+Math.floor(Math.random()*2e9);G.phase='move';addLog(G,{k:'roll',p,d,seed:G.rollSeed});return true}
   if(a.t==='pass'){if(ph!=='roll'||P.loc<0||PASS[P.loc]==null)return '비밀 통로가 없습니다';addLog(G,{k:'passage',p,r:PASS[P.loc]});enterRoom(G,p,PASS[P.loc]);return true}
   if(a.t==='stay'){if(ph!=='roll'||P.loc<0||!P.called)return '이 방에 머물 수 없습니다';P.called=false;addLog(G,{k:'stay',p,r:P.loc});G.phase='suggest';return true}
   if(a.t==='move'){if(ph!=='move')return '지금은 움직일 수 없습니다';const R=reach(G,p);
@@ -465,7 +472,7 @@ const sndBtns=()=>`<div class="sndb"><button class="${CFG.sfx?'':'off'}" data-a=
 function pname(p){return p===ME?meNm():G.players[p].name}
 /* ---------- 소리 ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12);
-function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')return;const t=c.currentTime+.01;
+function sfx(n,arg){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')return;const t=c.currentTime+.01;
   if(n==='tap')noise(t,.03,2600,.22);
   else if(n==='flip')noise(t,.06,1600,.35);
   else if(n==='turn'){tone(mf(76),t,.18,{vol:.1});tone(mf(81),t+.09,.25,{vol:.1})}
@@ -474,6 +481,8 @@ function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')retur
   else if(n==='bad'){tone(140,t,.35,{type:'sawtooth',vol:.06,to:90});noise(t,.2,400,.35)}
   else if(n==='kraken'){noise(t,.8,120,.7);tone(70,t,1.1,{type:'sawtooth',vol:.09,to:35})}
   else if(n==='good'){[72,76,79].forEach((m,k)=>tone(mf(m),t+k*.08,.3,{vol:.08}))}
+  else if(n==='clack')noise(t,.025,1800+Math.random()*1500,Math.min(.5,.12+(arg||0)));
+  else if(n==='shake'){for(let k=0;k<7;k++)noise(t+k*.045,.03,2200+Math.random()*900,.18)}
   else if(n==='dice'){noise(t,.05,3000,.3);noise(t+.08,.05,2600,.3);noise(t+.16,.05,2200,.25)}
   else if(n==='fanfare'){[67,72,76,79,84].forEach((m,k)=>tone(mf(m),t+k*.12,.5,{vol:.09,type:'square'}))}
 }
@@ -502,15 +511,125 @@ function pawnSVG(x,y,col,turn,out,k){const f=n=>(n*k).toFixed(2),X=d=>(x+d*k).to
    <path d="M${X(-2.4)},${Y(-11.4)} L${X(-2.1)},${Y(-14.2)} Q${x},${Y(-15.3)} ${X(2.1)},${Y(-14.2)} L${X(2.4)},${Y(-11.4)}Z" fill="#332b24"/>
    <rect x="${X(-2.35)}" y="${Y(-12.5)}" width="${f(4.7)}" height="${f(1)}" fill="${col}"/>
    <path d="M${X(-2.1)},${Y(-14.1)} Q${X(-1.2)},${Y(-14.8)} ${X(-.4)},${Y(-14.6)}" stroke="rgba(255,255,255,.35)" stroke-width="${f(.4)}" fill="none"/></g>`}
-const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
-function pipsSVG(v){return PIPS[v].map(([a,b])=>`<circle cx="${a*5.2}" cy="${b*5.2}" r="1.9" fill="${v===1?'#c0362a':'#2a1c10'}"/>`).join('')}
-/* 반입체 주사위 2개: 판 가운데(사건 봉투 위)에서 굴러 멈춤 */
-function diceSVG(d,rolling,faded){const [x,y,w,h]=CENTER,cx=(x+w/2)*CS,cy=(y+h/2)*CS+4;
-  return [0,1].map(k=>`<g pointer-events="none" ${faded?'class="dfade"':''} transform="translate(${cx+(k?14:-14)},${cy+(k?5:-3)}) scale(1.3)"><g class="dice ${rolling?'rolling r'+k:''}" id="die${k}">
-    <rect x="-8.5" y="-6.5" width="17" height="17" rx="3.5" fill="#9a8a70"/>
-    <rect x="-9.5" y="-9.5" width="17" height="17" rx="3.5" fill="#fbf6ea" stroke="#5a4a30" stroke-width=".6"/>
-    <rect x="-9.5" y="-9.5" width="17" height="17" rx="3.5" fill="url(#dsh)"/>
-    <g transform="translate(-1,-1)" class="pips">${pipsSVG(d[k])}</g></g></g>`).join('')}
+
+/* ---------- 주사위 그림 ---------- */
+const VPIPS={1:[[50,50]],2:[[27,27],[73,73]],3:[[27,27],[50,50],[73,73]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[27,25],[73,25],[27,50],[73,50],[27,75],[73,75]]};
+const darkPip=c=>{const n=parseInt(c.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return r*.3+g*.59+b*.11>150};
+function dieSVG(v,col,o){o=o||{};col=col||'#fffaf0';const pc=o.pip||(darkPip(col)?'#2a2233':'#fff'),r=v===1&&o.casino?12:9.5;
+  return `<svg viewBox="0 0 100 100" aria-label="${v}">${o.face?'':`<rect x="4" y="4" width="92" height="92" rx="20" fill="${col}" stroke="rgba(0,0,0,.25)" stroke-width="3"/>`}${VPIPS[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${v===1&&o.casino?'#d22':pc}"/>`).join('')}</svg>`}
+
+/* ---------- 주사위 판 (3D로 던져서 굴리기) ---------- */
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const mmul=(A,B)=>{const C=new Array(9);for(let i=0;i<3;i++)for(let j=0;j<3;j++)C[i*3+j]=A[i*3]*B[j]+A[i*3+1]*B[3+j]+A[i*3+2]*B[6+j];return C};
+function rotM(ax,ay,az,th){const c=Math.cos(th),s=Math.sin(th),t=1-c;return [t*ax*ax+c,t*ax*ay-s*az,t*ax*az+s*ay, t*ax*ay+s*az,t*ay*ay+c,t*ay*az-s*ax, t*ax*az-s*ay,t*ay*az+s*ax,t*az*az+c]}
+function randRot(r){let x=r()*2-1,y=r()*2-1,z=r()*2-1;const l=Math.hypot(x,y,z)||1;return rotM(x/l,y/l,z/l,r()*Math.PI*2)}
+/* 내 좌표계: x 오른쪽, y 아래, z 화면 안쪽(오른손) → 위(높이) = -z */
+const UP=[0,0,-1];
+function topLocal(R){return [R[2]*UP[2],R[5]*UP[2],R[8]*UP[2]]} // Rᵀ·up
+/* 면: css 변환과 그 면의 바깥 방향(내 좌표계) */
+const FACES=[['translateZ',[0,0,-1]],['rotateY(180deg) translateZ',[0,0,1]],['rotateY(90deg) translateZ',null],['rotateY(-90deg) translateZ',null],['rotateX(90deg) translateZ',null],['rotateX(-90deg) translateZ',null]];
+let FACEN=null;
+function faceNormals(){
+  if(FACEN)return FACEN;
+  FACEN=FACES.map(([tf])=>{try{const m=new DOMMatrix(tf.replace('translateZ','').trim()||'none');const p=m.transformPoint(new DOMPoint(0,0,1,0));return [Math.round(p.x),Math.round(p.y),-Math.round(p.z)]}catch(e){return null}});
+  if(FACEN.some(n=>!n))FACEN=[[0,0,-1],[0,0,1],[1,0,0],[-1,0,0],[0,-1,0],[0,1,0]];
+  return FACEN;
+}
+var PW_A=.05,PW_B=.8,TOPE=.95;
+function simRoll(n,W,H,s,seed){
+  const R=mulberry(seed),rad=s*.62,g=1500,D=[],frames=[],hits=[];
+  for(let i=0;i<n;i++){
+    const x=W*(.2+.6*R()),y=H-s*(.7+R()*.6),pw=PW_A+R()*PW_B;
+    D.push({x,y,h:s*(2+R()*2.5),vx:(R()-.55)*W*1.4*pw,vy:-H*pw,vh:s*(5+R()*9),R:randRot(R),w:[(R()-.5)*30,(R()-.5)*30,(R()-.5)*30],inb:true,st:0})}
+  const dt=1/60;
+  for(let f=0;f<420;f++){
+    let all=true;
+    D.forEach(d=>{
+      if(d.st===2)return;all=false;
+      d.vh-=g*dt;d.h+=d.vh*dt;
+      if(d.h<=0){d.h=0;if(d.vh<-110){hits.push([f,Math.min(1,-d.vh/700)]);d.vh=-d.vh*.38;d.w=d.w.map(v=>v*.6+(R()-.5)*18);d.vx+=(R()-.5)*40;d.vy+=(R()-.5)*40}else d.vh=0}
+      d.x+=d.vx*dt;d.y+=d.vy*dt;
+      if(d.y<H-rad)d.inb=true;
+      const sp=Math.hypot(d.vx,d.vy);
+      if(d.x<rad){d.x=rad;d.vx=Math.abs(d.vx)*.55;hits.push([f,sp/1600])}
+      if(d.x>W-rad){d.x=W-rad;d.vx=-Math.abs(d.vx)*.55;hits.push([f,sp/1600])}
+      if(d.y<rad){d.y=rad;d.vy=Math.abs(d.vy)*TOPE;hits.push([f,sp/1600])}
+      if(d.inb&&d.y>H-rad){d.y=H-rad;d.vy=-Math.abs(d.vy)*.55;hits.push([f,sp/1600])}
+      if(d.h>.5){const m=Math.hypot(d.w[0],d.w[1],d.w[2]);if(m>1e-4)d.R=mmul(rotM(d.w[0]/m,d.w[1]/m,d.w[2]/m,m*dt),d.R)}
+      else if(d.st===0){
+        const v=Math.hypot(d.vx,d.vy);
+        if(v>1e-3){d.R=mmul(rotM(d.vy/v,-d.vx/v,0,v*dt/(s*.5)),d.R)}
+        const k=Math.exp(-3.4*dt),dec=Math.max(0,v-260*dt)/(v||1);d.vx*=k*dec;d.vy*=k*dec;
+        if(v<70)d.st=1;
+      }
+      if(d.st===1){
+        d.vx*=.8;d.vy*=.8;
+        const L=topLocal(d.R);let bi=0;for(let i=1;i<3;i++)if(Math.abs(L[i])>Math.abs(L[bi]))bi=i;
+        const e=[0,0,0];e[bi]=Math.sign(L[bi]);
+        const wv=[d.R[0]*e[0]+d.R[1]*e[1]+d.R[2]*e[2],d.R[3]*e[0]+d.R[4]*e[1]+d.R[5]*e[2],d.R[6]*e[0]+d.R[7]*e[1]+d.R[8]*e[2]];
+        const ax=[wv[1]*UP[2]-wv[2]*UP[1],wv[2]*UP[0]-wv[0]*UP[2],wv[0]*UP[1]-wv[1]*UP[0]],sn=Math.hypot(...ax),cs=wv[0]*UP[0]+wv[1]*UP[1]+wv[2]*UP[2],ang=Math.atan2(sn,cs);
+        if(ang<.004){if(sn>1e-9)d.R=mmul(rotM(ax[0]/sn,ax[1]/sn,ax[2]/sn,ang),d.R);d.st=2;d.top=e}
+        else d.R=mmul(rotM(ax[0]/sn,ax[1]/sn,ax[2]/sn,Math.min(ang,ang*.22+.03)),d.R);
+      }
+    });
+    for(let it=0;it<2;it++)for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){const a=D[i],b=D[j];if(Math.abs(a.h-b.h)>s)continue;let dx=b.x-a.x,dy=b.y-a.y,dd=Math.hypot(dx,dy);const md=s*1.3;
+      if(dd<md){if(dd<1e-6){dx=1;dy=0;dd=1}const nx=dx/dd,ny=dy/dd,ov=(md-dd)/2;a.x-=nx*ov;a.y-=ny*ov;b.x+=nx*ov;b.y+=ny*ov;
+        const rv=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;if(rv<0){const imp=-rv*.75;a.vx-=imp*nx;a.vy-=imp*ny;b.vx+=imp*nx;b.vy+=imp*ny;if(imp>60)hits.push([f,imp/1400]);
+          if(a.st===1&&imp>40)a.st=0;if(b.st===1&&imp>40)b.st=0}}}
+    frames.push(D.map(d=>[d.x,d.y,d.h,d.R.slice()]));
+    if(all)break;
+  }
+  D.forEach(d=>{if(d.st!==2){const L=topLocal(d.R);let bi=0;for(let i=1;i<3;i++)if(Math.abs(L[i])>Math.abs(L[bi]))bi=i;d.top=[0,0,0];d.top[bi]=Math.sign(L[bi])}});
+  return {frames,tops:D.map(d=>d.top),hits};
+}
+const PAIRS=[[1,6],[2,5],[3,4]];
+function labelFaces(top,v){ // 면 6개의 숫자: 위를 향한 면 = v, 반대면 = 7-v
+  const N=faceNormals(),lab=new Array(6);
+  const ti=N.findIndex(n=>n[0]===top[0]&&n[1]===top[1]&&n[2]===top[2]),oi=N.findIndex(n=>n[0]===-top[0]&&n[1]===-top[1]&&n[2]===-top[2]);
+  lab[ti]=v;lab[oi]=7-v;const rest=PAIRS.filter(p=>p[0]!==v&&p[1]!==v);let used=[ti,oi];
+  rest.forEach(p=>{const a=[0,1,2,3,4,5].find(i=>!used.includes(i));const b=N.findIndex(n=>n[0]===-N[a][0]&&n[1]===-N[a][1]&&n[2]===-N[a][2]);lab[a]=p[0];lab[b]=p[1];used.push(a,b)});
+  return lab;
+}
+const TRAY={el:null,key:null,dice:[],raf:0,busy:false,placed:null};
+function trayEl(){if(!TRAY.el){const t=document.createElement('div');t.id='tray';t.dataset.a='traytap';TRAY.el=t}return TRAY.el}
+function cssMat(R,x,y,h,s){
+  const S=[1,1,-1],M=[];for(let i=0;i<3;i++)for(let j=0;j<3;j++)M[i*3+j]=S[i]*R[i*3+j]*S[j];
+  return `matrix3d(${M[0]},${M[3]},${M[6]},0,${M[1]},${M[4]},${M[7]},0,${M[2]},${M[5]},${M[8]},0,0,0,0,1)`;
+}
+function trayClear(){cancelAnimationFrame(TRAY.raf);TRAY.busy=false;TRAY.key=null;TRAY.dice=[];TRAY.placed=null;const t=trayEl();t.querySelectorAll('.dz,.dsh').forEach(e=>e.remove())}
+function trayThrow(roll,animate){
+  const t=trayEl();trayClear();TRAY.key=roll.seed;
+  const W=t.clientWidth||160,H=t.clientHeight||300,n=roll.vals.length;
+  const s=roll.s||Math.round(Math.max(20,Math.min(32,W/5.2,Math.sqrt(W*H/n)/2.4)));
+  const sim=simRoll(n,W,H,s,roll.seed);
+  TRAY.dice=roll.vals.map((d,i)=>{
+    const lab=labelFaces(sim.tops[i],d.v),col=roll.col;
+    const z=document.createElement('div');z.className='dz';z.style.width=z.style.height=s+'px';z.dataset.v=d.v;
+    z.innerHTML=`<div class="cube">${FACES.map(([tf],k)=>`<div class="fc" style="background:${col};transform:${tf}(${s/2}px)">${dieSVG(lab[k],col,{face:1})}</div>`).join('')}</div>`;
+    const sh=document.createElement('div');sh.className='dsh';sh.style.width=sh.style.height=s+'px';
+    t.appendChild(sh);t.appendChild(z);return {z,sh,v:d.v,cube:z.firstChild};
+  });
+  const place=fr=>{fr.forEach(([x,y,h,R],i)=>{const D=TRAY.dice[i];if(!D)return;
+    D.z.style.transform=`translate3d(${x-s/2}px,${y-s/2}px,${h+s/2}px)`;D.cube.style.transform=cssMat(R);
+    D.sh.style.transform=`translate(${x-s/2+h*.25+2}px,${y-s/2+h*.35+3}px) scale(${Math.max(.5,1-h/(s*8))})`;D.sh.style.opacity=Math.max(.15,.55-h/(s*10))})};
+  const F=sim.frames;
+  if(!animate){place(F[F.length-1]);return}
+  TRAY.busy=true;let i=0,t0=performance.now();const hits=sim.hits.slice().sort((a,b)=>a[0]-b[0]);let hi=0;
+  sfx('shake');
+  const step=now=>{const fi=Math.max(0,Math.min(F.length-1,Math.floor((now-t0)/1000*60)));
+    while(hi<hits.length&&hits[hi][0]<=fi){if(hi%2===0||hits[hi][1]>.3)sfx('clack',hits[hi][1]*.4);hi++}
+    place(F[fi]);
+    if(fi<F.length-1)TRAY.raf=requestAnimationFrame(step);else{TRAY.busy=false;if(TRAY.done){const f=TRAY.done;TRAY.done=null;f()}}};
+  TRAY.raf=requestAnimationFrame(step);
+}
+
+/* 클루: 판(지도) 위에 주사위 판을 겹쳐 둠 */
+function clueTray(){const mid=$('#mid');if(!mid||!G)return;const t=trayEl(),svg=mid.querySelector('svg');if(!svg)return;const r=svg.getBoundingClientRect(),m=mid.getBoundingClientRect();
+  t.style.left=(r.left-m.left)+'px';t.style.top=(r.top-m.top)+'px';t.style.width=r.width+'px';t.style.height=r.height+'px';mid.appendChild(t);
+  if(G.phase==='move'&&G.rollSeed){if(TRAY.key!==G.rollSeed&&!TRAY.hold)trayThrow(rollOf(G),false)}else if(!TRAY.busy&&!TRAY.hold)trayClear();
+  t.classList.toggle('faded',G.phase==='move'&&!TRAY.busy&&!ANIM)}
+function rollOf(V){const svg=$('#mid svg'),sc=svg?svg.getBoundingClientRect().width/(GW*CS+8):1.5,P=V.players[V.turn];return {vals:(V.dice||[1,1]).map(v=>({v})),seed:V.rollSeed,col:SUS[P.sus][1],s:Math.round(Math.max(18,21*sc))}}
+
 function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH*CS+6}" rx="6" fill="#1a140c"/>`;
   const stc={};STARTC.forEach(([x,y],k)=>stc[CI_(x,y)]=k);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(GRID[y][x]!==-1)continue;const c=CI_(x,y),rc=mv&&mv.cells[c]!=null,st=stc[c];
@@ -531,7 +650,7 @@ function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH
     UI.sel.path.forEach((c,k)=>{s+=`<circle cx="${CX(c)*CS+CS/2}" cy="${CY(c)*CS+CS/2}" r="2.6" fill="#ff4f6a" pointer-events="none"/>`});
     const L=pts[pts.length-1];s+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="none" stroke="#ff4f6a" stroke-width="2" pointer-events="none"/>`}
   V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,y+(inR?3:3.5),SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,inR?1.45:1.25)}</g>`});
-  if(UI.dice||(V.phase==='move'&&V.dice&&!ANIM))s+=diceSVG(UI.dice?UI.dice.d:V.dice,UI.dice&&UI.dice.rolling,!UI.dice);
+
   return `<svg viewBox="-4 -4 ${GW*CS+8} ${GH*CS+8}" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
 
 /* ---------- 수첩 ---------- */
@@ -604,6 +723,7 @@ function render(){
    <div class="msg">${msg}</div>
    <div class="mine"><div class="myh"><div class="hand">${M.hand.map(c=>ccHTML(c)).join('')}</div><button class="nbb" data-a="nb">📒 수첩</button></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
+  clueTray();
   if(UI.sheet&&['end','hist','nb'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
 }
@@ -695,8 +815,9 @@ function step(){
   if(!e){ANIM=null;UI.sb=null;UI.amsg='';render();afterAnim();return}
   const n=i=>esc(pname(i)),go=ms=>setTimeout(step,ms*F()),rb=()=>render();
   switch(e.k){
-  case 'roll':{UI.amsg=`🎲 주사위를 굴립니다…`;UI.dice={d:e.d,rolling:true};rb();sfx('dice');let t=0;const iv=setInterval(()=>{t++;[0,1].forEach(k=>{const g=document.querySelector(`#die${k} .pips`);if(g)g.innerHTML=pipsSVG(1+Math.floor(Math.random()*6))})},90);
-    setTimeout(()=>{clearInterval(iv);UI.dice={d:e.d,rolling:false};UI.amsg=`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();sfx('tap');setTimeout(()=>{UI.dice=null;step()},500*F())},850*F());return}
+  case 'roll':{UI.amsg=`🎲 주사위를 굴립니다…`;TRAY.hold=true;rb();const R=Object.assign(rollOf(G),{vals:e.d.map(v=>({v})),seed:e.seed||1,col:SUS[G.players[e.p].sus][1]});
+    if(window.BOT_FAST){trayThrow(R,false);TRAY.hold=false;UI.amsg=`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();return go(300)}
+    TRAY.done=()=>{TRAY.hold=false;UI.amsg=`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();setTimeout(step,600)};trayThrow(R,true);return}
   case 'move':case 'passage':{UI.amsg=e.k==='passage'?`🕳️ ${n(e.p)} → ${ROOMS[e.r][0]}`:e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: 복도로 이동`;
     const roomPt=r=>{const [x,y,w,h]=RRECT[r];return [(x+w/2)*CS,(y+h)*CS-6]},cellPt=c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2];
     const pts=[];if(e.fr>=0)pts.push(roomPt(e.fr));else if(e.fc!=null&&e.fc>=0)pts.push(cellPt(e.fc));
