@@ -116,6 +116,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mapw{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:2px 8px}
 .mapw svg{width:100%;height:100%;display:block}
 .mapw .rm{cursor:pointer}
+.dice{transform-box:fill-box;transform-origin:center}
+.dice.rolling.r0{animation:droll0 .85s cubic-bezier(.2,.7,.3,1) both}.dice.rolling.r1{animation:droll1 .85s cubic-bezier(.2,.7,.3,1) both}
+@keyframes droll0{0%{transform:translate(-70px,60px) rotate(-260deg) scale(.7)}55%{transform:translate(6px,-6px) rotate(25deg) scale(1.1)}80%{transform:translate(-2px,2px) rotate(-8deg)}100%{transform:none}}
+@keyframes droll1{0%{transform:translate(70px,70px) rotate(300deg) scale(.7)}55%{transform:translate(-5px,-8px) rotate(-30deg) scale(1.1)}80%{transform:translate(2px,1px) rotate(6deg)}100%{transform:none}}
 .tring{animation:tring 1.2s ease-in-out infinite}
 @keyframes tring{50%{opacity:.25}}
 .mapw rect.rm{animation:blink 1.2s ease-in-out infinite}
@@ -321,12 +325,19 @@ const RDIST=(()=>ROOMS.map((_,r)=>{const d=new Map(),q=[];DOORS.filter(D=>D[0]==
   return d}))();
 function roomDist(P,r){if(P.loc===r)return 0;if(P.loc>=0){let best=99;DOORS.filter(D=>D[0]===P.loc).forEach(([_r,x,y])=>{const v=RDIST[r].get(CI_(x,y));if(v!=null)best=Math.min(best,v+1)});return best}const v=RDIST[r].get(P.cell);return v==null?99:v}
 /* 이번 주사위로 갈 수 있는 칸·방 */
-function reach(G,p){const P=G.players[p],roll=G.roll,occ=new Set(G.players.filter((Q,i)=>i!==p&&Q.loc<0).map(Q=>Q.cell));
-  const d=new Map(),q=[];const push=(c,v)=>{if(occ.has(c)||d.has(c))return;d.set(c,v);q.push(c)};
-  if(P.loc>=0)DOORS.filter(D=>D[0]===P.loc).forEach(([_r,x,y])=>push(CI_(x,y),1));else{d.set(P.cell,0);q.push(P.cell)}
-  while(q.length){const c=q.shift(),v=d.get(c);if(v>=roll)continue;const x=CX(c),y=CY(c);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(isCor(x+dx,y+dy))push(CI_(x+dx,y+dy),v+1)})}
+function bfsMove(G,p){const P=G.players[p],roll=G.roll,occ=new Set(G.players.filter((Q,i)=>i!==p&&Q.loc<0).map(Q=>Q.cell));
+  const d=new Map(),par=new Map(),q=[];const push=(c,v,pc)=>{if(occ.has(c)||d.has(c))return;d.set(c,v);par.set(c,pc);q.push(c)};
+  if(P.loc>=0)DOORS.filter(D=>D[0]===P.loc).forEach(([_r,x,y])=>push(CI_(x,y),1,-1));else{d.set(P.cell,0);par.set(P.cell,-1);q.push(P.cell)}
+  while(q.length){const c=q.shift(),v=d.get(c);if(v>=roll)continue;const x=CX(c),y=CY(c);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(isCor(x+dx,y+dy))push(CI_(x+dx,y+dy),v+1,c)})}
+  return {d,par}}
+function reach(G,p){const P=G.players[p],roll=G.roll,{d}=bfsMove(G,p);
   const rooms={};DOORS.forEach(([r,x,y])=>{if(r===P.loc)return;const v=d.get(CI_(x,y));if(v!=null&&v+1<=roll&&(rooms[r]==null||rooms[r]>v+1))rooms[r]=v+1});
   const cells={};d.forEach((v,c)=>{if(v>0&&v<=roll&&!(P.loc<0&&c===P.cell))cells[c]=v});return {cells,rooms}}
+/* 이동 경로(복도 칸 목록). 방이면 가장 가까운 문까지 */
+function pathTo(G,p,goal){const P=G.players[p],{d,par}=bfsMove(G,p);let end=-1;
+  if(goal.r!=null){let bv=1e9;DOORS.forEach(([r,x,y])=>{if(r!==goal.r)return;const c=CI_(x,y),v=d.get(c);if(v!=null&&v+1<=G.roll&&v<bv){bv=v;end=c}});if(end<0)return null}
+  else{end=goal.c;if(!d.has(end))return null}
+  const out=[];let c=end;while(c!==-1&&c!=null){if(!(P.loc<0&&c===P.cell))out.unshift(c);c=par.get(c)}return out}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>500)G.log.shift()}
 function newGame(names,ais,opts,lvs){
@@ -356,9 +367,9 @@ function act(G,p,a){
   if(a.t==='pass'){if(ph!=='roll'||P.loc<0||PASS[P.loc]==null)return '비밀 통로가 없습니다';addLog(G,{k:'passage',p,r:PASS[P.loc]});enterRoom(G,p,PASS[P.loc]);return true}
   if(a.t==='stay'){if(ph!=='roll'||P.loc<0||!P.called)return '이 방에 머물 수 없습니다';P.called=false;addLog(G,{k:'stay',p,r:P.loc});G.phase='suggest';return true}
   if(a.t==='move'){if(ph!=='move')return '지금은 움직일 수 없습니다';const R=reach(G,p);
-    if(a.r!=null){const r=a.r|0;if(R.rooms[r]==null)return '그 방에는 갈 수 없습니다';addLog(G,{k:'move',p,r,ok:1});enterRoom(G,p,r);return true}
+    if(a.r!=null){const r=a.r|0;if(R.rooms[r]==null)return '그 방에는 갈 수 없습니다';addLog(G,{k:'move',p,r,ok:1,fr:P.loc,fc:P.cell,path:pathTo(G,p,{r})});enterRoom(G,p,r);return true}
     const c=a.c|0;if(c===-1){if(Object.keys(R.cells).length||Object.keys(R.rooms).length)return '갈 수 있는 곳이 있습니다';addLog(G,{k:'stuck',p});G.phase='after';return true}
-    if(R.cells[c]==null)return '그 칸에는 갈 수 없습니다';P.loc=-1;P.cell=c;addLog(G,{k:'move',p,c,ok:0});G.phase='after';return true}
+    if(R.cells[c]==null)return '그 칸에는 갈 수 없습니다';const path=pathTo(G,p,{c});addLog(G,{k:'move',p,c,ok:0,fr:P.loc,fc:P.cell,path});P.loc=-1;P.cell=c;G.phase='after';return true}
   if(a.t==='sug'){if(ph!=='suggest'||P.loc<0)return '지금은 추리할 수 없습니다';const s=a.s|0,w=a.w|0,r=12+P.loc;if(s<0||s>5||w<6||w>11)return '잘못된 추리';
     /* 용의자·도구를 이 방으로 */
     const sp=G.players.findIndex(Q=>Q.sus===s);if(sp>=0&&sp!==p){const Q=G.players[sp];Q.loc=P.loc;Q.cell=-1;Q.called=true}
@@ -489,6 +500,15 @@ function pawnSVG(x,y,col,turn,out,k){const f=n=>(n*k).toFixed(2),X=d=>(x+d*k).to
    <path d="M${X(-2.4)},${Y(-11.4)} L${X(-2.1)},${Y(-14.2)} Q${x},${Y(-15.3)} ${X(2.1)},${Y(-14.2)} L${X(2.4)},${Y(-11.4)}Z" fill="#332b24"/>
    <rect x="${X(-2.35)}" y="${Y(-12.5)}" width="${f(4.7)}" height="${f(1)}" fill="${col}"/>
    <path d="M${X(-2.1)},${Y(-14.1)} Q${X(-1.2)},${Y(-14.8)} ${X(-.4)},${Y(-14.6)}" stroke="rgba(255,255,255,.35)" stroke-width="${f(.4)}" fill="none"/></g>`}
+const PIPS={1:[[0,0]],2:[[-1,-1],[1,1]],3:[[-1,-1],[0,0],[1,1]],4:[[-1,-1],[1,-1],[-1,1],[1,1]],5:[[-1,-1],[1,-1],[0,0],[-1,1],[1,1]],6:[[-1,-1],[1,-1],[-1,0],[1,0],[-1,1],[1,1]]};
+function pipsSVG(v){return PIPS[v].map(([a,b])=>`<circle cx="${a*5.2}" cy="${b*5.2}" r="1.9" fill="${v===1?'#c0362a':'#2a1c10'}"/>`).join('')}
+/* 반입체 주사위 2개: 판 가운데(사건 봉투 위)에서 굴러 멈춤 */
+function diceSVG(d,rolling){const [x,y,w,h]=CENTER,cx=(x+w/2)*CS,cy=(y+h/2)*CS+4;
+  return [0,1].map(k=>`<g pointer-events="none" transform="translate(${cx+(k?14:-14)},${cy+(k?5:-3)}) scale(1.3)"><g class="dice ${rolling?'rolling r'+k:''}" id="die${k}">
+    <rect x="-8.5" y="-6.5" width="17" height="17" rx="3.5" fill="#9a8a70"/>
+    <rect x="-9.5" y="-9.5" width="17" height="17" rx="3.5" fill="#fbf6ea" stroke="#5a4a30" stroke-width=".6"/>
+    <rect x="-9.5" y="-9.5" width="17" height="17" rx="3.5" fill="url(#dsh)"/>
+    <g transform="translate(-1,-1)" class="pips">${pipsSVG(d[k])}</g></g></g>`).join('')}
 function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH*CS+6}" rx="6" fill="#1a140c"/>`;
   const stc={};STARTC.forEach(([x,y],k)=>stc[CI_(x,y)]=k);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(GRID[y][x]!==-1)continue;const c=CI_(x,y),rc=mv&&mv.cells[c]!=null,st=stc[c];
@@ -503,8 +523,13 @@ function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH
   {const [x,y,w,h]=CENTER;s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#2e2416" stroke="#6a5028"/><text x="${(x+w/2)*CS}" y="${(y+h/2)*CS-4}" font-size="16" text-anchor="middle">✉️</text><text x="${(x+w/2)*CS}" y="${(y+h/2)*CS+12}" font-size="8" fill="#c8b48a" text-anchor="middle" font-weight="800">사건 봉투</text>`}
   (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;s+=`<text x="${(x+w)*CS-8-cnt*11}" y="${y*CS+(mv&&mv.rooms[r]!=null?40:30)}" font-size="9.5" text-anchor="middle">${WEA[k][1]}</text>`});
   s+=`<defs><linearGradient id="shd" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
-    <radialGradient id="skn" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9d2"/><stop offset="1" stop-color="#c99a72"/></radialGradient></defs>`;
-  V.players.map((P,i)=>[i,tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i];s+=pawnSVG(x,y+(P.loc>=0?3:3.5),SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,P.loc>=0?1.45:1.25)});
+    <linearGradient id="dsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="skn" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9d2"/><stop offset="1" stop-color="#c99a72"/></radialGradient></defs>`;
+  if(UI.sel&&UI.sel.path){const pts=UI.sel.path.map(c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2]);const P=V.players[ME];if(P.loc<0)pts.unshift([CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]);if(UI.sel.r!=null){const [x,y,w,h]=RRECT[UI.sel.r];pts.push([(x+w/2)*CS,(y+h/2)*CS])}
+    s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" pointer-events="none" stroke="#ff4f6a" stroke-width="2.4" stroke-dasharray="3 2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    UI.sel.path.forEach((c,k)=>{s+=`<circle cx="${CX(c)*CS+CS/2}" cy="${CY(c)*CS+CS/2}" r="2.6" fill="#ff4f6a" pointer-events="none"/>`});
+    const L=pts[pts.length-1];s+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="none" stroke="#ff4f6a" stroke-width="2" pointer-events="none"/>`}
+  V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,y+(inR?3:3.5),SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,inR?1.45:1.25)}</g>`});
+  if(UI.dice||(V.phase==='move'&&V.dice&&!ANIM))s+=diceSVG(UI.dice?UI.dice.d:V.dice,UI.dice&&UI.dice.rolling);
   return `<svg viewBox="-4 -4 ${GW*CS+8} ${GH*CS+8}" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
 
 /* ---------- 수첩 ---------- */
@@ -594,7 +619,8 @@ function ctlHTML(V,live,my){const ph=V.phase,M=V.players[ME],t=V.turn;let msg=''
       ctl=`<div class="acts2">${btn.join('')}</div><div class="acts2">${accB}</div>`}
     else ctl=wait(`${NM(t)}이(가) 움직이는 중…`)}
   else if(ph==='move'){msg=`🎲 ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'노란 칸이나 노란 테두리 방을 누르세요':NM(t)+'이(가) 움직이는 중…'}</small>`;
-    if(my){const R=reach(V,ME),none=!Object.keys(R.cells).length&&!Object.keys(R.rooms).length;ctl=none?`<div class="acts2"><button class="sec" data-a="stuck">갈 곳이 없습니다 · 차례 넘기기</button></div>`:`<div class="info">지도에서 갈 곳을 누르세요. 방은 문(밝은 표시)으로만 들어갑니다.</div>`}
+    if(my){const R=reach(V,ME),none=!Object.keys(R.cells).length&&!Object.keys(R.rooms).length,S=UI.sel;
+      ctl=none?`<div class="acts2"><button class="sec" data-a="stuck">갈 곳이 없습니다 · 차례 넘기기</button></div>`:S?`<div class="info">${S.r!=null?`<b>${ROOMS[S.r][1]} ${ROOMS[S.r][0]}</b>에 들어가시겠습니까? (${S.path.length+1}칸)`:`이 칸으로 이동하시겠습니까? (${S.path.length}칸 · 방이 아니면 추리할 수 없음)`}</div><div class="acts2"><button class="sec" data-a="selx">취소</button><button class="go" data-a="selgo">${S.r!=null?'들어가기':'이동'}</button></div>`:`<div class="info">지도에서 갈 곳을 누르세요. 방은 문(밝은 표시)으로만 들어갑니다.</div>`}
     else ctl=wait('이동 중…')}
   else if(ph==='suggest'){const r=V.players[t].loc;msg=`${ROOMS[r][1]} ${ROOMS[r][0]}에서 추리<small>${my?'용의자와 도구를 고르세요':NM(t)+'이(가) 추리를 고르는 중…'}</small>`;
     if(my){const s=UI.s,w=UI.w;ctl=`<div class="pick6">${SUS.map((S,k)=>`<button data-a="ps" data-v="${k}" class="${s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}</button>`).join('')}</div>
@@ -667,9 +693,18 @@ function step(){
   if(!e){ANIM=null;UI.sb=null;UI.amsg='';render();afterAnim();return}
   const n=i=>esc(pname(i)),go=ms=>setTimeout(step,ms*F()),rb=()=>render();
   switch(e.k){
-  case 'roll':UI.amsg=`🎲 ${e.d.join(' + ')} = ${e.d[0]+e.d[1]}`;rb();bubble(`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`,'',900*F());sfx('dice');return go(950);
-  case 'move':UI.amsg=e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: 복도로 이동`;rb();sfx('tap');return go(e.ok?600:500);
-  case 'passage':UI.amsg=`🕳️ ${n(e.p)} → ${ROOMS[e.r][0]}`;rb();bubble(`🕳️ 비밀 통로로 ${ROOMS[e.r][0]}`,'',1100*F());return go(1200);
+  case 'roll':{UI.amsg=`🎲 주사위를 굴립니다…`;UI.dice={d:e.d,rolling:true};rb();sfx('dice');let t=0;const iv=setInterval(()=>{t++;[0,1].forEach(k=>{const g=document.querySelector(`#die${k} .pips`);if(g)g.innerHTML=pipsSVG(1+Math.floor(Math.random()*6))})},90);
+    setTimeout(()=>{clearInterval(iv);UI.dice={d:e.d,rolling:false};UI.amsg=`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();sfx('tap');setTimeout(()=>{UI.dice=null;step()},500*F())},850*F());return}
+  case 'move':case 'passage':{UI.amsg=e.k==='passage'?`🕳️ ${n(e.p)} → ${ROOMS[e.r][0]}`:e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: 복도로 이동`;
+    const roomPt=r=>{const [x,y,w,h]=RRECT[r];return [(x+w/2)*CS,(y+h)*CS-6]},cellPt=c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2];
+    const pts=[];if(e.fr>=0)pts.push(roomPt(e.fr));else if(e.fc!=null&&e.fc>=0)pts.push(cellPt(e.fc));
+    (e.path||[]).forEach(c=>pts.push(cellPt(c)));const end=tokPos(G,e.p);pts.push(end);
+    if(pts.length<2){rb();return go(300)}
+    UI.mpos=UI.mpos||{};UI.mpos[e.p]={p0:pts[0],room:e.fr>=0};rb();sfx('tap');
+    let k=0;const el=document.getElementById('pw'+e.p),dur=e.k==='passage'?500:Math.max(70,Math.min(130,1400/pts.length));
+    if(el)el.style.transition=`transform ${dur}ms linear`;
+    const nx=()=>{k++;if(k>=pts.length){delete UI.mpos[e.p];rb();return go(250)}const q=pts[k];if(el)el.style.transform=`translate(${q[0]-pts[0][0]}px,${q[1]-pts[0][1]}px)`;if(k%2)sfx('tap');setTimeout(nx,dur*F())};
+    requestAnimationFrame(()=>nx());return}
   case 'sug':UI.amsg=`🔎 ${n(e.p)}의 추리`;UI.sb={};rb();flash(e.p);bubble(`🔎 ${n(e.p)}<br>${sugTxt(e.s,e.w,e.r)}`,'',2000*F());sfx('turn');return go(2100);
   case 'nocard':UI.sb[e.p]='없음';rb();sfx('tap');return go(600);
   case 'shown':{UI.sb[e.p]='🂠 보여 줌';rb();flash(e.p);const sh=(G.shows||[]).find(s=>s.n===e.n);
@@ -685,7 +720,7 @@ function afterAnim(){
   if(isMyTurn())vib(50);schedule()}
 function checkNote(){}
 function isMyTurn(){if(!G||NET&&NET.watch)return false;return waiting(G).includes(ME)}
-function resetPick(){UI.s=null;UI.w=null}
+function resetPick(){UI.s=null;UI.w=null;UI.sel=null}
 /* ---------- 진행 ---------- */
 let botT=[],botKey='',botDone={},hgT=null;
 setDL=function(){}; // 시간 제한은 화면 쪽에서 관리
@@ -768,8 +803,10 @@ document.addEventListener('click',e=>{
   case 'roll':if(live)doAct(ME,{t:'roll'});break;
   case 'pass':if(live){const r=PASS[V.players[ME].loc];ask(`🕳️ 비밀 통로로 ${ROOMS[r][0]}에 가시겠습니까?`,'주사위를 굴리지 않습니다.','이동',()=>doAct(ME,{t:'pass'}))}break;
   case 'stay':if(live)ask('이 방에 머물며 추리하시겠습니까?','','머물기',()=>doAct(ME,{t:'stay'}));break;
-  case 'room':if(live&&V.phase==='move'){const r=+b.dataset.r;ask(`${ROOMS[r][1]} ${ROOMS[r][0]}에 들어가시겠습니까?`,'들어가면 추리할 수 있습니다.','들어가기',()=>doAct(ME,{t:'move',r}))}break;
-  case 'cell':if(live&&V.phase==='move'){const c=+b.dataset.c;ask('이 칸으로 이동하시겠습니까?','방에 들어가지 않으면 이번 차례에는 추리할 수 없습니다.','이동',()=>doAct(ME,{t:'move',c}))}break;
+  case 'room':if(live&&V.phase==='move'){const r=+b.dataset.r;UI.sel={r,path:pathTo(V,ME,{r})||[]};render()}break;
+  case 'cell':if(live&&V.phase==='move'){const c=+b.dataset.c;UI.sel={c,path:pathTo(V,ME,{c})||[]};render()}break;
+  case 'selx':UI.sel=null;render();break;
+  case 'selgo':if(live&&UI.sel){const a=UI.sel.r!=null?{t:'move',r:UI.sel.r}:{t:'move',c:UI.sel.c};UI.sel=null;doAct(ME,a)}break;
   case 'stuck':if(live)doAct(ME,{t:'move',c:-1});break;
   case 'ps':UI.s=+b.dataset.v;render();break;
   case 'pw':UI.w=+b.dataset.v;render();break;
