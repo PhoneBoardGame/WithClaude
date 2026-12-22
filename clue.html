@@ -116,6 +116,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mapw{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:2px 8px}
 .mapw svg{width:100%;height:100%;display:block}
 .mapw .rm{cursor:pointer}
+.mapw rect.rm{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{fill-opacity:.6}}
 .bub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;padding:12px 18px;border-radius:18px;font-size:15.5px;font-weight:900;color:#fff;background:rgba(20,14,6,.95);box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 2px rgba(220,180,90,.5);line-height:1.45;text-align:center;width:max-content;max-width:88%;animation:bub .25s ease both;pointer-events:none}
 .bub small{display:block;font-size:12.5px;font-weight:700;opacity:.85}
 .bub .ccd{margin:6px auto 0}
@@ -297,29 +299,47 @@ const CAT=c=>c<6?0:c<12?1:2;
 const CN=c=>c<6?SUS[c][0]:c<12?WEA[c-6][0]:ROOMS[c-12][0];
 const CI=c=>c<6?'🕵️':c<12?WEA[c-6][1]:ROOMS[c-12][1];
 const PASS={0:5,5:0,2:7,7:2};// 비밀 통로: 주방↔연구실, 온실↔라운지
-const REDGE=[[0,1,7],[1,2,4],[2,3,7],[3,4,4],[4,5,7],[5,6,4],[6,7,8],[7,8,4],[8,0,6],[1,8,7],[1,3,6],[6,8,8],[6,4,7]];
-const RD=(()=>{const D=[...Array(9)].map((_,i)=>[...Array(9)].map((_,j)=>i===j?0:99));REDGE.forEach(([a,b,d])=>{D[a][b]=D[b][a]=d});
-  for(let k=0;k<9;k++)for(let i=0;i<9;i++)for(let j=0;j<9;j++)if(D[i][k]+D[k][j]<D[i][j])D[i][j]=D[i][k]+D[k][j];return D})();
-const START=[8,7,8,8,8,9,7,8,8];// 시작(가운데 복도)에서 각 방까지
+/* 격자 판 24×25. 방 사각형 [x,y,w,h], 문 [방,x,y](문 앞 복도 칸), 시작 칸 */
+const GW=24,GH=25;
+const RRECT=[[0,1,6,6],[8,1,8,7],[18,1,6,5],[18,8,6,5],[17,14,7,5],[17,21,7,4],[9,18,6,7],[0,19,7,6],[0,9,8,7]];
+const CENTER=[10,10,5,7];
+const DOORS=[[0,4,7],[1,7,5],[1,16,5],[1,9,8],[1,14,8],[2,18,6],[3,17,9],[3,22,13],[4,16,16],[4,20,13],[5,17,20],[6,11,17],[6,12,17],[6,15,20],[7,6,18],[8,8,12],[8,6,16]];
+const STARTC=[[16,24],[0,17],[9,0],[14,0],[23,6],[23,19]];
+const GRID=(()=>{const g=[...Array(GH)].map(()=>Array(GW).fill(-1));// -1 복도, 0~8 방, 9 가운데(못 들어감), 10 벽
+  RRECT.forEach(([x,y,w,h],r)=>{for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=r});
+  {const [x,y,w,h]=CENTER;for(let j=y;j<y+h;j++)for(let i=x;i<x+w;i++)g[j][i]=9}
+  for(let i=0;i<GW;i++)if(i<6||i>17)g[0][i]=10;
+  [[7,24],[8,24],[15,24],[23,0]].forEach(([x,y])=>g[y][x]=10);
+  return g})();
+const CI_=(x,y)=>y*GW+x,CX=c=>c%GW,CY=c=>Math.floor(c/GW);
+const isCor=(x,y)=>x>=0&&y>=0&&x<GW&&y<GH&&GRID[y][x]===-1;
+/* 방까지의 거리(복도 칸 기준, 그 칸에서 방에 들어가기까지 걸음 수) */
+const RDIST=(()=>ROOMS.map((_,r)=>{const d=new Map(),q=[];DOORS.filter(D=>D[0]===r).forEach(([_r,x,y])=>{d.set(CI_(x,y),1);q.push(CI_(x,y))});
+  while(q.length){const c=q.shift(),x=CX(c),y=CY(c);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{const nx=x+dx,ny=y+dy;if(!isCor(nx,ny))return;const nc=CI_(nx,ny);if(!d.has(nc)){d.set(nc,d.get(c)+1);q.push(nc)}})}
+  return d}))();
+function roomDist(P,r){if(P.loc===r)return 0;if(P.loc>=0){let best=99;DOORS.filter(D=>D[0]===P.loc).forEach(([_r,x,y])=>{const v=RDIST[r].get(CI_(x,y));if(v!=null)best=Math.min(best,v+1)});return best}const v=RDIST[r].get(P.cell);return v==null?99:v}
+/* 이번 주사위로 갈 수 있는 칸·방 */
+function reach(G,p){const P=G.players[p],roll=G.roll,occ=new Set(G.players.filter((Q,i)=>i!==p&&Q.loc<0).map(Q=>Q.cell));
+  const d=new Map(),q=[];const push=(c,v)=>{if(occ.has(c)||d.has(c))return;d.set(c,v);q.push(c)};
+  if(P.loc>=0)DOORS.filter(D=>D[0]===P.loc).forEach(([_r,x,y])=>push(CI_(x,y),1));else{d.set(P.cell,0);q.push(P.cell)}
+  while(q.length){const c=q.shift(),v=d.get(c);if(v>=roll)continue;const x=CX(c),y=CY(c);[[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx,dy])=>{if(isCor(x+dx,y+dy))push(CI_(x+dx,y+dy),v+1)})}
+  const rooms={};DOORS.forEach(([r,x,y])=>{if(r===P.loc)return;const v=d.get(CI_(x,y));if(v!=null&&v+1<=roll&&(rooms[r]==null||rooms[r]>v+1))rooms[r]=v+1});
+  const cells={};d.forEach((v,c)=>{if(v>0&&v<=roll&&!(P.loc<0&&c===P.cell))cells[c]=v});return {cells,rooms}}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>500)G.log.shift()}
 function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0},opts||{});
   const sol=[Math.floor(Math.random()*6),6+Math.floor(Math.random()*6),12+Math.floor(Math.random()*9)];
   const rest=shuffle([...Array(21).keys()].filter(c=>!sol.includes(c)));
-  const players=names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,sus:i,hand:[],out:false,loc:-1,from:-1,tgt:-1,prog:0,called:false,lastSug:-1}));
+  const players=names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,sus:i,hand:[],out:false,loc:-1,cell:CI_(...STARTC[i]),called:false,lastSug:-1,left:-1}));
   rest.forEach((c,k)=>players[k%n].hand.push(c));players.forEach(P=>P.hand.sort((a,b)=>a-b));
   const G={n,opts:o,players,sol,seq:0,log:[],startAt:Date.now(),turn:Math.floor(Math.random()*n),phase:'roll',roll:0,sug:null,shows:[],wpos:shuffle([...Array(9).keys()]).slice(0,6),turns:0};
   addLog(G,{k:'start',p:G.turn});return G}
-/* 방까지 비용 */
-function costTo(G,p,r){const P=G.players[p];if(P.loc>=0)return RD[P.loc][r];if(P.tgt<0)return START[r];
-  if(r===P.tgt)return Math.max(1,(P.from<0?START[P.tgt]:RD[P.from][P.tgt])-P.prog);
-  const back=P.from<0?START[r]+P.prog:RD[P.from][r]+P.prog,fwd=Math.max(1,(P.from<0?START[P.tgt]:RD[P.from][P.tgt])-P.prog)+RD[P.tgt][r];return Math.min(back,fwd)}
 function waiting(G){if(G.phase==='end')return [];if(G.phase==='show')return [G.sug.by];return [G.turn]}
 function nextTurn(G){let t=G.turn;for(let k=0;k<G.n;k++){t=(t+1)%G.n;if(!G.players[t].out)break}
   G.turn=t;G.turns++;G.phase='roll';G.roll=0;G.sug=null;addLog(G,{k:'turn',p:t})}
 function endGame(G,w,why){G.phase='end';G.result={w,why,sol:G.sol.slice()};addLog(G,{k:'end',w,why,sol:G.sol.slice()})}
-function enterRoom(G,p,r){const P=G.players[p];P.loc=r;P.from=-1;P.tgt=-1;P.prog=0;P.called=false;addLog(G,{k:'enter',p,r});G.phase='suggest'}
+function enterRoom(G,p,r){const P=G.players[p];P.loc=r;P.cell=-1;P.called=false;addLog(G,{k:'enter',p,r});G.phase='suggest'}
 function act(G,p,a){
   if(G.phase==='end')return '게임이 끝났습니다';const P=G.players[p];if(!P)return '잘못된 사람';const ph=G.phase;
   if(a.t==='show'){if(ph!=='show'||G.sug.by!==p)return '지금은 보여 줄 수 없습니다';const c=a.c|0,S=G.sug;if(!P.hand.includes(c)||!S.cards.includes(c))return '그 카드는 보여 줄 수 없습니다';
@@ -333,16 +353,13 @@ function act(G,p,a){
   if(a.t==='roll'){if(ph!=='roll')return '지금은 굴릴 수 없습니다';const d=[1+Math.floor(Math.random()*6),1+Math.floor(Math.random()*6)];G.roll=d[0]+d[1];G.dice=d;G.phase='move';addLog(G,{k:'roll',p,d});return true}
   if(a.t==='pass'){if(ph!=='roll'||P.loc<0||PASS[P.loc]==null)return '비밀 통로가 없습니다';addLog(G,{k:'passage',p,r:PASS[P.loc]});enterRoom(G,p,PASS[P.loc]);return true}
   if(a.t==='stay'){if(ph!=='roll'||P.loc<0||!P.called)return '이 방에 머물 수 없습니다';P.called=false;addLog(G,{k:'stay',p,r:P.loc});G.phase='suggest';return true}
-  if(a.t==='move'){if(ph!=='move')return '지금은 움직일 수 없습니다';const r=a.r|0;if(r<0||r>8)return '잘못된 방';if(r===P.loc)return '다른 방을 고르세요';
-    const c=costTo(G,p,r);if(c<=G.roll){addLog(G,{k:'move',p,r,ok:1});enterRoom(G,p,r);return true}
-    /* 못 닿으면 그 방 쪽으로 나아감 */
-    if(P.loc>=0){P.from=P.loc;P.loc=-1;P.tgt=r;P.prog=G.roll}
-    else if(P.tgt===r)P.prog+=G.roll;
-    else{P.from=P.tgt<0?-1:P.tgt;P.tgt=r;P.prog=Math.max(0,G.roll-1)}
-    addLog(G,{k:'move',p,r,ok:0,left:costTo(G,p,r)});G.phase='after';return true}
+  if(a.t==='move'){if(ph!=='move')return '지금은 움직일 수 없습니다';const R=reach(G,p);
+    if(a.r!=null){const r=a.r|0;if(R.rooms[r]==null)return '그 방에는 갈 수 없습니다';addLog(G,{k:'move',p,r,ok:1});enterRoom(G,p,r);return true}
+    const c=a.c|0;if(c===-1){if(Object.keys(R.cells).length||Object.keys(R.rooms).length)return '갈 수 있는 곳이 있습니다';addLog(G,{k:'stuck',p});G.phase='after';return true}
+    if(R.cells[c]==null)return '그 칸에는 갈 수 없습니다';P.loc=-1;P.cell=c;addLog(G,{k:'move',p,c,ok:0});G.phase='after';return true}
   if(a.t==='sug'){if(ph!=='suggest'||P.loc<0)return '지금은 추리할 수 없습니다';const s=a.s|0,w=a.w|0,r=12+P.loc;if(s<0||s>5||w<6||w>11)return '잘못된 추리';
     /* 용의자·도구를 이 방으로 */
-    const sp=G.players.findIndex(Q=>Q.sus===s);if(sp>=0&&sp!==p){const Q=G.players[sp];Q.loc=P.loc;Q.from=-1;Q.tgt=-1;Q.prog=0;Q.called=true}
+    const sp=G.players.findIndex(Q=>Q.sus===s);if(sp>=0&&sp!==p){const Q=G.players[sp];Q.loc=P.loc;Q.cell=-1;Q.called=true}
     G.wpos[w-6]=P.loc;P.lastSug=P.loc;
     G.sug={p,cards:[s,w,r],by:-1,passes:[],shown:null};addLog(G,{k:'sug',p,s,w,r});
     nextShower(G,(p+1)%G.n);return true}
@@ -396,7 +413,10 @@ function botChoose(G,p,lvOv){const lv=lvOv!=null?lvOv:G.players[p].lv,P=G.player
   const roomVal=r=>{const c=12+r;return cand[2].includes(c)?(cand[2].length===1?.4:1):0.15};
   if(ph==='roll'){if(P.loc>=0&&P.called&&roomVal(P.loc)>=.4)return {t:'stay'};
     if(P.loc>=0&&PASS[P.loc]!=null&&roomVal(PASS[P.loc])>=1&&P.lastSug!==PASS[P.loc])return {t:'pass'};return {t:'roll'}}
-  if(ph==='move'){let best=null,bv=-1e9;for(let r=0;r<9;r++){if(r===P.loc)continue;const c=costTo(G,p,r);const v=roomVal(r)*10-(c<=G.roll?0:(c-G.roll)*.8)-c*.15+(r===P.lastSug?-3:0)+Math.random()*(lv===0?4:1);if(v>bv){bv=v;best=r}}return {t:'move',r:best}}
+  if(ph==='move'){const R=reach(G,p);let tg=null,bv=-1e9;for(let r=0;r<9;r++){if(r===P.loc)continue;const c=roomDist(P,r);const v=roomVal(r)*10-c*.6+(r===P.lastSug?-3:0)+Math.random()*(lv===0?4:1);if(v>bv){bv=v;tg=r}}
+    if(R.rooms[tg]!=null)return {t:'move',r:tg};const rs=Object.keys(R.rooms).map(Number).filter(r=>roomVal(r)>=1&&r!==P.lastSug);if(rs.length&&Math.random()<.6)return {t:'move',r:rs[0]};
+    let bc=null,bd=1e9;Object.keys(R.cells).map(Number).forEach(c=>{const v=RDIST[tg].get(c);const dd=v==null?99:v;if(dd<bd){bd=dd;bc=c}});
+    if(bc==null){const rr=Object.keys(R.rooms).map(Number);if(rr.length)return {t:'move',r:rr[0]};return {t:'move',c:-1}}return {t:'move',c:bc}}
   if(ph==='suggest'){/* 범인·도구: 아직 후보인 것 중에서, 하나가 풀렸으면 내 카드로 */
     const pick=(k,a)=>{const cs=cand[k];if(cs.length>1)return cs[Math.floor(Math.random()*cs.length)];
       const mine=P.hand.filter(c=>CAT(c)===k);if(mine.length&&Math.random()<.7)return mine[Math.floor(Math.random()*mine.length)];return cs[0]};
@@ -419,7 +439,7 @@ function alvHTML(v,act,ro){v=v==null?1:v;return `<div class="alv"><div class="al
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
 const MINP=3,MAXP=6;
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.wpos)G=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.wpos&&s.players[0].cell!==undefined)G=s}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage.setItem(SKEY,JSON.stringify(G));else localStorage.removeItem(SKEY)}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -449,24 +469,27 @@ const BS=BGMS[typeof BGMID!=='undefined'?BGMID:'_']||BGMS._;BS._sc=BSC[BS.sc]||B
 document.addEventListener('pointerdown',unlock,{passive:true});
 
 /* ---------- 모양 ---------- */
-const RBOX=[[5,5,90,82],[105,5,90,82],[205,5,90,82],[205,95,90,76],[205,179,90,78],[205,265,90,90],[105,265,90,90],[5,265,90,90],[5,95,90,162]];
-const rc=r=>{const b=RBOX[r];return [b[0]+b[2]/2,b[1]+b[3]/2]};
-const CEN=[150,176];
+const CS=10;
 function ccHTML(c,attrs,cls){const k=CAT(c);return `<${attrs?'button':'span'} class="ccd c${k} ${cls||''}" ${attrs||''}>${k===0?`<span class="sw" style="background:${SUS[c][1]}"></span>`:''}<span class="ci">${CI(c)}</span>${CN(c)}</${attrs?'button':'span'}>`}
-function locName(V,i){const P=V.players[i];if(P.loc>=0)return ROOMS[P.loc][1]+' '+ROOMS[P.loc][0];if(P.tgt>=0)return '복도 → '+ROOMS[P.tgt][0];return '복도'}
-function tokPos(V,i){const P=V.players[i];if(P.loc>=0){const b=RBOX[P.loc],inR=V.players.map((Q,j)=>j).filter(j=>V.players[j].loc===P.loc),k=inR.indexOf(i);return [b[0]+12+k*15,b[1]+b[3]-12]}
-  if(P.tgt<0)return [CEN[0]-25+i*10,CEN[1]+30];
-  const a=P.from>=0?rc(P.from):CEN,b=rc(P.tgt),tot=P.from>=0?RD[P.from][P.tgt]:START[P.tgt],f=Math.min(.8,Math.max(.15,P.prog/tot));return [a[0]+(b[0]-a[0])*f+(i%3-1)*6,a[1]+(b[1]-a[1])*f+(i%2)*6]}
-function mapSVG(V,mv){let s=`<rect x="0" y="0" width="300" height="360" rx="12" fill="#2a2116"/>`;
-  s+=`<rect x="105" y="95" width="90" height="162" rx="8" fill="#3a2e1e" stroke="rgba(255,255,255,.12)"/><text x="150" y="160" font-size="11" fill="rgba(255,255,255,.5)" text-anchor="middle" font-weight="800">복도</text><text x="150" y="176" font-size="22" text-anchor="middle" dominant-baseline="middle">🔎</text>`;
-  ROOMS.forEach((R,r)=>{const [x,y,w,h]=RBOX[r],cost=mv?mv.cost[r]:null,ok=mv&&cost<=mv.roll&&r!==mv.at;
-    s+=`<g class="rm" ${mv&&r!==mv.at?`data-a="room" data-r="${r}"`:''}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="9" fill="${ok?'#6a5320':'#4a3b26'}" stroke="${ok?'#ffd23f':'rgba(255,255,255,.2)'}" stroke-width="${ok?2.5:1}"/>
-      <text x="${x+w/2}" y="${y+18}" font-size="12" fill="#f4e6c4" text-anchor="middle" font-weight="900">${R[1]} ${R[0]}</text>
-      ${mv&&r!==mv.at?`<text x="${x+w/2}" y="${y+35}" font-size="10.5" fill="${ok?'#ffd23f':'rgba(255,255,255,.55)'}" text-anchor="middle" font-weight="800">${ok?'갈 수 있음':cost+'칸'}</text>`:''}
-      ${PASS[r]!=null?`<text x="${x+w-8}" y="${y+h-24}" font-size="9" fill="rgba(255,255,255,.5)" text-anchor="end">🕳️ ${ROOMS[PASS[r]][0]}</text>`:''}</g>`});
-  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RBOX[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;s+=`<text x="${x+w-10-cnt*14}" y="${y+34+(mv?12:0)}" font-size="13" text-anchor="middle">${WEA[k][1]}</text>`});
-  V.players.forEach((P,i)=>{const [x,y]=tokPos(V,i);s+=`<circle cx="${x}" cy="${y}" r="7" fill="${SUS[P.sus][1]}" stroke="${i===V.turn?'#fff':'rgba(0,0,0,.6)'}" stroke-width="${i===V.turn?2.2:1.2}" opacity="${P.out?.4:1}"/>`});
-  return `<svg viewBox="0 0 300 360" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
+function locName(V,i){const P=V.players[i];if(P.loc>=0)return ROOMS[P.loc][1]+' '+ROOMS[P.loc][0];return '복도'}
+function tokPos(V,i){const P=V.players[i];if(P.loc>=0){const [x,y,w,h]=RRECT[P.loc],inR=V.players.map((Q,j)=>j).filter(j=>V.players[j].loc===P.loc),k=inR.indexOf(i),per=Math.max(1,Math.floor((w*CS-8)/13));
+    return [x*CS+9+(k%per)*13,(y+h)*CS-8-Math.floor(k/per)*13]}
+  return [CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]}
+function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH*CS+6}" rx="6" fill="#1a140c"/>`;
+  const stc={};STARTC.forEach(([x,y],k)=>stc[CI_(x,y)]=k);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(GRID[y][x]!==-1)continue;const c=CI_(x,y),rc=mv&&mv.cells[c]!=null,st=stc[c];
+    s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${rc?'#ffd23f':st!=null&&st<V.n?SUS[st][1]:'#d8c39a'}" fill-opacity="${rc?.95:st!=null&&st<V.n?.55:1}" stroke="rgba(80,60,30,.5)" stroke-width=".4" ${rc?`data-a="cell" data-c="${c}" class="rm"`:''}/>`}
+  RRECT.forEach(([x,y,w,h],r)=>{const ok=mv&&mv.rooms[r]!=null;
+    s+=`<g ${ok?`data-a="room" data-r="${r}" class="rm"`:''}><rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="${ok?'#7a5e1e':'#5a4428'}" stroke="${ok?'#ffd23f':'#2a1e10'}" stroke-width="${ok?2:1.2}"/>
+      <text x="${(x+w/2)*CS}" y="${y*CS+15}" font-size="10" fill="#f4e6c4" text-anchor="middle" font-weight="900">${ROOMS[r][1]} ${ROOMS[r][0]}</text>
+      ${ok?`<text x="${(x+w/2)*CS}" y="${y*CS+28}" font-size="8.5" fill="#ffd23f" text-anchor="middle" font-weight="900">들어가기</text>`:''}
+      ${PASS[r]!=null?`<text x="${r===0||r===7?x*CS+5:(x+w)*CS-5}" y="${r<3?(y+h)*CS-4:y*CS+26}" font-size="7" fill="rgba(255,255,255,.55)" text-anchor="${r===0||r===7?'start':'end'}">🕳️→${ROOMS[PASS[r]][0]}</text>`:''}</g>`});
+  DOORS.forEach(([r,x,y])=>{const [rx,ry,rw,rh]=RRECT[r];let dx=0,dy=0;if(x<rx)dx=1;else if(x>=rx+rw)dx=-1;else if(y<ry)dy=1;else dy=-1;
+    const cx=x*CS+CS/2+dx*CS/2,cy=y*CS+CS/2+dy*CS/2;s+=`<rect x="${cx-(dy?3.5:1.5)}" y="${cy-(dx?3.5:1.5)}" width="${dy?7:3}" height="${dx?7:3}" fill="#ffefb0" rx="1"/>`});
+  {const [x,y,w,h]=CENTER;s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#2e2416" stroke="#6a5028"/><text x="${(x+w/2)*CS}" y="${(y+h/2)*CS-4}" font-size="16" text-anchor="middle">✉️</text><text x="${(x+w/2)*CS}" y="${(y+h/2)*CS+12}" font-size="8" fill="#c8b48a" text-anchor="middle" font-weight="800">사건 봉투</text>`}
+  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;s+=`<text x="${(x+w)*CS-8-cnt*12}" y="${y*CS+(mv&&mv.rooms[r]!=null?40:30)}" font-size="10" text-anchor="middle">${WEA[k][1]}</text>`});
+  V.players.forEach((P,i)=>{const [x,y]=tokPos(V,i);s+=`<circle cx="${x}" cy="${y}" r="${P.loc>=0?5.5:4.3}" fill="${SUS[P.sus][1]}" stroke="${i===V.turn?'#fff':'#000'}" stroke-width="${i===V.turn?1.8:.8}" opacity="${P.out?.4:1}"/>`});
+  return `<svg viewBox="-4 -4 ${GW*CS+8} ${GH*CS+8}" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
 
 /* ---------- 수첩 ---------- */
 let NB={gid:null,m:{},auto:true};const NBKEY='clue-nb-v1';
@@ -514,7 +537,7 @@ function _renderSetup(){
 }
 function rulesHTML(){
   return `<h4>목표</h4>저택에서 사건이 일어났습니다. 봉투 속 <b>범인(용의자 6명 중)·도구(6개 중)·장소(방 9개 중)</b> 세 장을 맞히면 이깁니다. 나머지 카드는 모두에게 나눠지고, 내 카드는 답이 아닙니다.
-    <h4>이동</h4>내 차례에 주사위 2개를 굴려 나온 칸 수 안에 있는 방으로 들어갑니다. 모자라면 그 방 쪽으로 나아가고 다음 차례에 이어 갑니다. 구석 방은 🕳️ 비밀 통로로 주사위 없이 맞은편 구석 방에 갈 수 있습니다.
+    <h4>이동</h4>내 차례에 주사위 2개를 굴려 나온 수까지 복도 칸을 상하좌우로 움직입니다(다른 사람이 있는 칸은 지나갈 수 없음). 방은 <b>문</b>으로만 들어갈 수 있고, 들어가면 이동이 끝납니다. 방에서 나올 때는 문 앞 칸이 1칸째입니다. 구석 방은 🕳️ 비밀 통로로 주사위 없이 맞은편 구석 방에 갈 수 있습니다.
     <h4>추리</h4>방에 들어가면 "○○가 이 방에서 ○○로?"처럼 용의자 1명과 도구 1개를 말합니다(장소는 지금 방). 그 용의자 말과 도구는 이 방으로 옮겨집니다. 왼쪽 사람부터 셋 중 가진 카드가 있으면 <b>1장을 나에게만</b> 보여 줍니다. 아무도 없으면 다음 사람에게 넘어갑니다. 다른 사람에게 불려 온 방에서는 주사위 없이 머물며 추리할 수 있습니다.
     <h4>최종 지목</h4>내 차례에 언제든 할 수 있습니다. 맞으면 승리, 틀리면 탈락합니다(탈락해도 카드는 계속 보여 줍니다).
     <h4>수첩</h4>📒 수첩에 아는 것을 적으세요. 자동 기록을 켜면 내 카드·나에게 보여 준 카드·"없음"이라고 한 사람이 자동으로 표시됩니다. 칸을 누르면 ✗ ✓ ? 를 직접 적을 수 있습니다.`;
@@ -528,7 +551,7 @@ function render(){
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     return `<div class="pl ${i===V.turn&&ph!=='end'?'turn':''} ${P.out?'out':''}" data-pl="${i}" data-a="pl" data-i="${i}">${i===V.turn&&ph!=='end'?'<span class="rl">👉</span>':''}<span class="hc">🂠${P.hand.length}</span><div class="r1"><span class="dt" style="background:${SUS[P.sus][1]}"></span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${P.out?'☠️ 탈락':SUS[P.sus][0]+' · '+locName(V,i)}</div>${UI.sb&&UI.sb[i]?`<span class="sb">${UI.sb[i]}</span>`:''}</div>`}).join('');
-  const mv=my&&ph==='move'?{roll:V.roll,at:M.loc,cost:[...Array(9).keys()].map(r=>costTo(V,ME,r))}:null;
+  const mv=my&&ph==='move'?reach(V,ME):null;
   const hg=V.opts.tl&&G.deadline&&!ANIM?`<span class="hg" id="hg"></span>`:'';
   const {msg,ctl,help}=ANIM?{msg:UI.amsg||'',ctl:'<div class="waitp">…</div>',help:''}:ctlHTML(V,live,my);
   $('#app').innerHTML=`<div class="game">
@@ -554,8 +577,9 @@ function ctlHTML(V,live,my){const ph=V.phase,M=V.players[ME],t=V.turn;let msg=''
       if(M.loc>=0&&M.called)btn.push(`<button class="sec" data-a="stay">🏠 머물며 추리</button>`);
       ctl=`<div class="acts2">${btn.join('')}</div><div class="acts2">${accB}</div>`}
     else ctl=wait(`${NM(t)}이(가) 움직이는 중…`)}
-  else if(ph==='move'){msg=`🎲 ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'갈 방을 누르세요. 멀면 그쪽으로 나아갑니다':NM(t)+'이(가) 방을 고르는 중…'}</small>`;
-    ctl=my?`<div class="info">지도에서 방을 누르세요</div>`:wait('이동 중…')}
+  else if(ph==='move'){msg=`🎲 ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'노란 칸이나 노란 테두리 방을 누르세요':NM(t)+'이(가) 움직이는 중…'}</small>`;
+    if(my){const R=reach(V,ME),none=!Object.keys(R.cells).length&&!Object.keys(R.rooms).length;ctl=none?`<div class="acts2"><button class="sec" data-a="stuck">갈 곳이 없습니다 · 차례 넘기기</button></div>`:`<div class="info">지도에서 갈 곳을 누르세요. 방은 문(밝은 표시)으로만 들어갑니다.</div>`}
+    else ctl=wait('이동 중…')}
   else if(ph==='suggest'){const r=V.players[t].loc;msg=`${ROOMS[r][1]} ${ROOMS[r][0]}에서 추리<small>${my?'용의자와 도구를 고르세요':NM(t)+'이(가) 추리를 고르는 중…'}</small>`;
     if(my){const s=UI.s,w=UI.w;ctl=`<div class="pick6">${SUS.map((S,k)=>`<button data-a="ps" data-v="${k}" class="${s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}</button>`).join('')}</div>
       <div class="pick6">${WEA.map((W,k)=>`<button data-a="pw" data-v="${k+6}" class="${w===k+6?'on':''}"><span class="ci">${W[1]}</span>${W[0]}</button>`).join('')}</div>
@@ -628,7 +652,7 @@ function step(){
   const n=i=>esc(pname(i)),go=ms=>setTimeout(step,ms*F()),rb=()=>render();
   switch(e.k){
   case 'roll':UI.amsg=`🎲 ${e.d.join(' + ')} = ${e.d[0]+e.d[1]}`;rb();bubble(`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`,'',900*F());sfx('dice');return go(950);
-  case 'move':UI.amsg=e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: ${ROOMS[e.r][0]} 쪽으로 (남은 ${e.left}칸)`;rb();sfx('tap');return go(e.ok?500:900);
+  case 'move':UI.amsg=e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: 복도로 이동`;rb();sfx('tap');return go(e.ok?600:500);
   case 'passage':UI.amsg=`🕳️ ${n(e.p)} → ${ROOMS[e.r][0]}`;rb();bubble(`🕳️ 비밀 통로로 ${ROOMS[e.r][0]}`,'',1100*F());return go(1200);
   case 'sug':UI.amsg=`🔎 ${n(e.p)}의 추리`;UI.sb={};rb();flash(e.p);bubble(`🔎 ${n(e.p)}<br>${sugTxt(e.s,e.w,e.r)}`,'',2000*F());sfx('turn');return go(2100);
   case 'nocard':UI.sb[e.p]='없음';rb();sfx('tap');return go(600);
@@ -728,7 +752,9 @@ document.addEventListener('click',e=>{
   case 'roll':if(live)doAct(ME,{t:'roll'});break;
   case 'pass':if(live){const r=PASS[V.players[ME].loc];ask(`🕳️ 비밀 통로로 ${ROOMS[r][0]}에 가시겠습니까?`,'주사위를 굴리지 않습니다.','이동',()=>doAct(ME,{t:'pass'}))}break;
   case 'stay':if(live)ask('이 방에 머물며 추리하시겠습니까?','','머물기',()=>doAct(ME,{t:'stay'}));break;
-  case 'room':if(live&&V.phase==='move'){const r=+b.dataset.r,c=costTo(V,ME,r),ok=c<=V.roll;ask(ok?`${ROOMS[r][1]} ${ROOMS[r][0]}에 들어가시겠습니까?`:`${ROOMS[r][0]} 쪽으로 가시겠습니까?`,ok?'':`${c}칸이라 이번에는 닿지 못합니다. 그쪽으로 ${V.roll}칸 나아갑니다.`,ok?'들어가기':'나아가기',()=>doAct(ME,{t:'move',r}))}break;
+  case 'room':if(live&&V.phase==='move'){const r=+b.dataset.r;ask(`${ROOMS[r][1]} ${ROOMS[r][0]}에 들어가시겠습니까?`,'들어가면 추리할 수 있습니다.','들어가기',()=>doAct(ME,{t:'move',r}))}break;
+  case 'cell':if(live&&V.phase==='move'){const c=+b.dataset.c;ask('이 칸으로 이동하시겠습니까?','방에 들어가지 않으면 이번 차례에는 추리할 수 없습니다.','이동',()=>doAct(ME,{t:'move',c}))}break;
+  case 'stuck':if(live)doAct(ME,{t:'move',c:-1});break;
   case 'ps':UI.s=+b.dataset.v;render();break;
   case 'pw':UI.w=+b.dataset.v;render();break;
   case 'sug':if(live&&UI.s!=null&&UI.w!=null){const s=UI.s,w=UI.w,r=12+V.players[ME].loc;ask('이렇게 추리하시겠습니까?',sugTxt(s,w,r),'추리',()=>doAct(ME,{t:'sug',s,w}),[s,w,r].map(c=>ccHTML(c)).join(''))}break;
