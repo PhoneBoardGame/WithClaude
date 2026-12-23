@@ -232,6 +232,23 @@ button.cd:active{transform:scale(.96)}
 .ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
+
+/* 판 크기 고정: 판은 처음 크기 그대로, 아래 조작 영역이 줄어듦 */
+.game>.mine{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
+.game>.msg{height:42px;min-height:42px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.mine.tight{gap:4px;padding-top:5px}
+.mine.tight .acts2 button{height:40px;font-size:14px;border-radius:12px}
+.mine.tight .acts2.wrap button{height:36px}
+.mine.tight .cd,.mine.tight .pc{width:54px;height:72px;font-size:10px}.mine.tight .cd .ci,.mine.tight .pc .ci{font-size:20px}
+.mine.tight .ccd{width:50px;height:66px}
+.mine.tight .hand .ccd{width:40px;height:54px}
+.mine.tight .pick6 button,.mine.tight .pick9 button{padding:3px 1px;font-size:10px}.mine.tight .pick6 .ci,.mine.tight .pick9 .ci{font-size:14px}
+.mine.tight .rolechip{padding:5px 10px}.mine.tight .myh .histb,.mine.tight .nbb{min-height:38px}
+.mine.tight .gsel button{height:38px}
+.mine.tight .waitp{min-height:38px;padding:7px}
+.mine.tight .help{min-height:0}
+.mine.tight2 .acts2 button{height:34px;font-size:13px}.mine.tight2 .cd,.mine.tight2 .pc{width:44px;height:58px}.mine.tight2 .ccd{width:42px;height:56px}
+.mine.tight2 .help{display:none}.mine.tight2 .rolechip{padding:3px 8px;font-size:12px}.mine.tight2 .rolechip small{display:none}.mine.tight2 .myh .histb,.mine.tight2 .nbb{min-height:30px}.mine.tight2 .hand .ccd{width:34px;height:44px;font-size:8px}.mine.tight2 .hand .ccd .ci{font-size:13px}.mine.tight2 .pick6 button{font-size:9.5px;padding:2px 1px}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -710,6 +727,14 @@ function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rule
 /* ---------- 게임 화면 ---------- */
 const O=k=>UI.ov&&UI.ov[k]!==undefined?UI.ov[k]:G[k];
 function isOut(i){return UI.ov&&UI.ov.out?UI.ov.out[i]:G.players[i].out}
+
+/* 판 크기 고정: 게임마다(또는 화면 크기가 바뀔 때만) 한 번 재고 그 뒤로는 그대로 */
+function fixBoard(){const gm=document.querySelector('.game'),bd=document.getElementById('mid'),mn=gm&&gm.querySelector('.mine');if(!gm||!bd||!mn)return;
+  const key=innerWidth+'x'+innerHeight+':'+(G&&G.n)+':'+(G&&G.startAt);
+  if(UI.bkey!==key){const other=[...gm.children].filter(e=>e!==bd&&e!==mn).reduce((a,e)=>a+e.offsetHeight,0);
+    UI.mapH=Math.max(160,gm.clientHeight-other-178);UI.bkey=key}
+  bd.style.flex='0 0 auto';bd.style.height=UI.mapH+'px';
+  mn.classList.remove('tight','tight2');if(mn.scrollHeight>mn.clientHeight+1){mn.classList.add('tight');if(mn.scrollHeight>mn.clientHeight+1)mn.classList.add('tight2')}}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,live=!ANIM&&!watch&&!M.out;
@@ -743,6 +768,7 @@ function render(){
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   if(UI.sheet&&['end','hist'].includes(UI.sheet.k))drawSheet(true);
   const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},offf=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,offf));rb.addEventListener('contextmenu',e=>e.preventDefault())}
+  fixBoard();
   hgTick();
 }
 /* 사람을 눌러 고르는 단계 */
