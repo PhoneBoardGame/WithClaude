@@ -619,10 +619,28 @@ function dists(V,s){const d=mdist(V.map,s.x,s.y);return {E:d.S,W:d.P,K:d.K}}
 const HR=26,HX=x=>x*HR*1.5,HY=(V,y)=>(V.map.END-y)*HR*.866;
 function hexCells(M){const c=[];for(let y=0;y<=M.END;y++)for(let x=-M.W;x<=M.W;x++){if((x+y)%2)continue;if(Math.abs(x)>mw(M,y)||y+Math.abs(x)>M.END)continue;c.push([x,y])}return c}
 function hexPath(cx,cy,r){let d='';for(let k=0;k<6;k++){const a=Math.PI/3*k;d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}return d+'Z'}
+const lerpC=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=k=>Math.round((A>>k&255)+((B>>k&255)-(A>>k&255))*t);return `rgb(${f(16)},${f(8)},${f(0)})`};
 function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);let s='',ar='';
-  const zc={P:'#c8382c',S:'#2f6fd8',K:'#d9a514'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
-  cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y);
-    s+=`<path d="${hexPath(cx,cy,HR-1.5)}" fill="${z?zc[z]:y<7?'#3d8fa8':'#245d86'}" fill-opacity="${z?.85:1}" stroke="rgba(255,255,255,.28)" stroke-width="1.2"/>`;
+  const w=M.W*HR*1.5+HR+4,h=M.END*HR*.866,L=-w,T=-HR,W=2*w,H=h+2*HR;
+  s+=`<defs><linearGradient id="fsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a33"/><stop offset=".55" stop-color="#14507a"/><stop offset="1" stop-color="#2aa6b0"/></linearGradient>
+    <radialGradient id="fhl" cx=".42" cy=".35" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".6" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+    <radialGradient id="fkz" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#1a0626"/><stop offset=".6" stop-color="#4a1a66"/><stop offset="1" stop-color="#8a4ab0"/></radialGradient>
+    <linearGradient id="fpz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5a120c"/><stop offset="1" stop-color="#c8442c"/></linearGradient>
+    <linearGradient id="fsz" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1a4f9a"/><stop offset="1" stop-color="#4fb4e6"/></linearGradient>
+    <radialGradient id="fsand" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5f8f3a"/><stop offset=".55" stop-color="#8aa84a"/><stop offset=".78" stop-color="#e8d49a"/><stop offset="1" stop-color="#d8bf7a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="frock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a2a"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="ftown" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b48a"/><stop offset=".6" stop-color="#9ab86a"/><stop offset="1" stop-color="#9ab86a" stop-opacity="0"/></radialGradient>
+    <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient></defs>`;
+  s+=`<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="14" fill="url(#fsea)"/>`;
+  /* 지형: 남쪽 양쪽 해안(출발 항구 근처), 왼쪽 위 암초(해적), 오른쪽 위 항구 마을(선원), 가운데 위 심해(크라켄) */
+  s+=`<ellipse cx="${L+10}" cy="${T+H-6}" rx="${w*.78}" ry="${h*.42}" fill="url(#fsand)"/><ellipse cx="${L+W-10}" cy="${T+H-6}" rx="${w*.78}" ry="${h*.42}" fill="url(#fsand)"/>
+    <ellipse cx="${L+6}" cy="${T+h*.18}" rx="${w*.55}" ry="${h*.26}" fill="url(#frock)"/><ellipse cx="${L+W-6}" cy="${T+h*.18}" rx="${w*.55}" ry="${h*.26}" fill="url(#ftown)"/>
+    <circle cx="0" cy="${Y(M.END)}" r="${HR*3.2}" fill="url(#fabyss)"/>
+    <text x="${L+W-24}" y="${T+H-22}" font-size="13" text-anchor="middle">🌴</text><text x="${L+22}" y="${T+H-24}" font-size="13" text-anchor="middle">🌴</text><text x="${L+W-14}" y="${T+20}" font-size="12" text-anchor="middle">🏘️</text><text x="${L+14}" y="${T+22}" font-size="12" text-anchor="middle">🪨</text>`;
+  const zf={P:'url(#fpz)',S:'url(#fsz)',K:'url(#fkz)'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
+  cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y),d=hexPath(cx,cy,HR-1.5);
+    s+=`<path d="${d}" fill="${z?zf[z]:lerpC('#3fbac4','#123766',Math.min(1,y/M.END))}" stroke="rgba(255,255,255,${z?.5:.32})" stroke-width="1.2"/><path d="${d}" fill="url(#fhl)" pointer-events="none"/>`;
+    if(!z&&(x*7+y*13+21)%3===0)s+=`<path d="M${cx-7},${cy+6} q3.5,-3 7,0 t7,0" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="1.1" stroke-linecap="round"/>`;
     if(z)s+=`<text x="${cx}" y="${cy+1}" font-size="17" text-anchor="middle" dominant-baseline="middle">${zi[z]}</text>`;
     else ['R','Y','B'].forEach(col=>{const [tx,ty]=mv(M,x,y,col),dx=X(tx)-cx,dy=Y(ty)-cy,l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,off=col==='Y'?0:(col==='R'?-1:1)*0;
       const px=cx+ux*HR*.66+(col==='Y'?0:0),py=cy+uy*HR*.66,sh=(['R','Y','B'].indexOf(col)-1);
@@ -633,8 +651,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
   s+=ar;
   if(path&&path.length>1)s+=`<polyline points="${path.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/>`;
   s+=`<g id="ship" style="transform:translate(${X(ship.x)}px,${Y(ship.y)}px)"><circle r="15" fill="rgba(255,255,255,.28)"/><text y="2" font-size="22" text-anchor="middle" dominant-baseline="middle">⛵</text></g>`;
-  const w=M.W*HR*1.5+HR+4,h=M.END*HR*.866;
-  return `<svg viewBox="${-w} ${-HR} ${2*w} ${h+2*HR}" preserveAspectRatio="xMidYMid meet" aria-label="항해 지도">${s}</svg>`}
+  return `<svg viewBox="${L} ${T} ${W} ${H}" preserveAspectRatio="xMidYMid meet" aria-label="항해 지도">${s}</svg>`}
 function shipXY(V,s){return `translate(${HX(s.x)}px,${HY(V,s.y)}px)`}
 
 /* ---------- 메모 (진영 예상) ---------- */
