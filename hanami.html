@@ -369,7 +369,11 @@ button.cd:active{transform:scale(.96)}
 .tst2{display:flex;flex-direction:column;line-height:1.25}.tst2 small{font-size:10.5px;font-weight:700;display:flex;align-items:center;gap:2px}
 i.tie{display:inline-flex;width:15px;height:15px;border-radius:4px;border:1.5px dashed rgba(255,255,255,.4);font-style:normal;font-size:9px;align-items:center;justify-content:center}
 i.tie.on{border-style:solid;border-color:#ffb3d1;background:rgba(255,179,209,.2)}
-.mapw{padding:0;margin:0 6px;border-radius:14px;overflow:hidden;touch-action:none;background:#3a86b4}
+.mapw{padding:0;margin:0 6px;border-radius:14px;overflow:hidden;touch-action:none;background:#2c2880}
+#bsvg .spw{transform-box:fill-box;transform-origin:center;animation:spw .65s cubic-bezier(.2,.9,.3,1.5) both}
+@keyframes spw{0%{transform:scale(0);opacity:0}55%{transform:scale(1.4);opacity:1}100%{transform:scale(1)}}
+#bsvg .spr{fill:none;stroke:#fff;stroke-width:1.6;transform-box:fill-box;transform-origin:center;animation:spr .8s ease-out both}
+@keyframes spr{0%{transform:scale(.2);opacity:0}25%{opacity:1}100%{transform:scale(2.4);opacity:0}}
 .zbw{position:absolute;right:6px;bottom:6px;display:flex;gap:4px;z-index:5}
 .zb{width:40px;height:36px;border-radius:11px;border:1px solid rgba(255,255,255,.4);background:rgba(10,20,40,.55);font-size:17px;padding:0}
 .zb.on{background:rgba(255,198,220,.9);border-color:#fff}
@@ -419,15 +423,57 @@ const BUILD='web';
    내 차례: 일반 타일 1개(신칸센 타일로 대신해도 됨) + 신칸센 타일은 원하는 만큼 → 차례 끝에 둘레 육지가 다 찬 공원 정산 → 손패 5개로 채움.
    정산: 공원에 붙은 타일 중 그 종류(+만능) 숫자 합이 가장 큰 사람이 토큰을 가져감. 동점(또는 아무도 없음)이면 무승부 칸으로.
    끝: 한 종류 토큰이 판에서 모두 사라지거나 무승부 칸이 4개 차면(그 차례까지). 종류마다 가장 많이 모은 사람이 큰 승점 1개. */
-const MAPROWS=["...................R2RRR..","................R2RRRRRR..","................RRRRRRRR2.","................1RR2...R..",".....................1M...","....................MMM...","....................MMM...","..................1MMM....",".................MMMM2....","...............1MMMM......","..............MMMM2.......","...........M2MM3MM........","........MM2MMM2MM.........","...1MMMMMMMMMM............","...MMMMMMM2...............","...MMMM2..................","..L......LLL2.............",".L2L....1LLLL.............","..LLLL...LLLL.............",".LLLL2....................","..2LLL...................."];
-const MW=MAPROWS[0].length,MH=MAPROWS.length;
+/* 지도는 판마다 새로 만듦. 규칙: 공원(나무)끼리는 붙지 않고, 모든 육지 칸과 해안 칸은 공원 하나 이상에 닿아 있음 */
+const MW=18,MH=30;
 const K=(c,r)=>c+','+r,KC=k=>k.split(',').map(Number);
 const NBD=[[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]],[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]]]; // 방향 0=동,1=북동,2=북서,3=서,4=남서,5=남동
 function nbAt(k,d){const [c,r]=KC(k),o=NBD[r&1][d],nc=c+o[0],nr=r+o[1];return nc<0||nr<0||nc>=MW||nr>=MH?null:K(nc,nr)}
-const NB={},LANDI={},PARKC={},PARKI={};
-for(let r=0;r<MH;r++)for(let c=0;c<MW;c++){const k=K(c,r),ch=MAPROWS[r][c];NB[k]=[0,1,2,3,4,5].map(d=>nbAt(k,d));
-  if('LMR'.includes(ch))LANDI[k]=ch;else if('123'.includes(ch))PARKC[k]=+ch}
-Object.keys(PARKC).forEach(k=>{const cnt={};NB[k].forEach(n=>{if(n&&LANDI[n])cnt[LANDI[n]]=(cnt[LANDI[n]]||0)+1});PARKI[k]=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a])[0]});
+const NB={};for(let r=0;r<MH;r++)for(let c=0;c<MW;c++){const k=K(c,r);NB[k]=[0,1,2,3,4,5].map(d=>nbAt(k,d))}
+const SPACES={};let LANDI={},PARKC={},PARKI={},MAPID=null;
+function setMap(m){if(!m||MAPID===m.id)return;LANDI=m.land;PARKC=m.park;PARKI=m.pi;MAPID=m.id;Object.keys(SPACES).forEach(k=>delete SPACES[k])}
+/* 일본 모양 뼈대(열,줄)와 굵기. 판마다 조금씩 흔들어 새 모양을 만듦 */
+const SKEL={M:[[[13,7],[12,9],[11,12],[9,15],[7,17],[5,19],[3,20]],[1.75,2.0,2.1,2.1,2.0,1.8]],
+  R:[[[12,1],[14,1],[15,3],[13,3],[11,3]],[1.7,1.7,1.7,1.7]],
+  K:[[[2,24],[2,26],[3,27]],[1.8,1.8]],S:[[[7,23],[10,23]],[1.45]]};
+const HPX=(c,r)=>[Math.sqrt(3)*(c+.5*(r&1)),1.5*r];
+function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
+function blob(pts,rad){const J=pts.map(([c,r])=>{const p=HPX(c,r);return [p[0]+(Math.random()-.5)*1.6,p[1]+(Math.random()-.5)*1.4]}),R=rad.map(x=>x*(.88+Math.random()*.24));
+  const bump=[...Array(3)].map(()=>{const i=Math.floor(Math.random()*J.length);return [J[i][0]+(Math.random()-.5)*4,J[i][1]+(Math.random()-.5)*3,.8+Math.random()*.9]});
+  const S=new Set();Object.keys(NB).forEach(k=>{const p=HPX(...KC(k));let ok=false;for(let i=0;i<J.length-1;i++)if(segD(p,J[i],J[i+1])<=R[i]){ok=true;break}
+    if(!ok)ok=bump.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<=b[2]);if(ok)S.add(k)});return S}
+function comps(S){const seen=new Set(),out=[];S.forEach(k=>{if(seen.has(k))return;const q=[k],c=[];seen.add(k);while(q.length){const x=q.pop();c.push(x);NB[x].forEach(n=>{if(n&&S.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}})}out.push(c)});return out.sort((a,b)=>b.length-a.length)}
+/* 공원 고르기: 공원끼리 안 붙고, 모든 육지 칸이 공원에 닿게(무작위 탐욕) */
+function placeParks(land){for(let tr=0;tr<60;tr++){const L=new Set(land),P=new Set(),cov=new Set();
+    const nl=k=>NB[k].filter(n=>n&&L.has(n)&&!P.has(n));
+    let fail=false;
+    while(true){const un=[...L].filter(k=>!P.has(k)&&!cov.has(k));if(!un.length)break;
+      let best=null;const u=un[Math.floor(Math.random()*un.length)];
+      const opts=[u,...nl(u)].filter(c=>!P.has(c)&&!NB[c].some(n=>n&&P.has(n)));
+      if(!opts.length){fail=true;break}
+      opts.forEach(c=>{const g=[c,...nl(c)].filter(x=>!cov.has(x)).length+Math.random()*.9+(nl(c).length>=3?1:0);if(!best||g>best.g)best={c,g}});
+      P.add(best.c);NB[best.c].forEach(n=>{if(n)cov.add(n)})}
+    if(fail)continue;
+    if([...P].some(p=>nl(p).length<2))continue;
+    return [...P]}
+  return null}
+function genMap(){
+  for(let at=0;at<200;at++){
+    let M=new Set(comps(blob(...SKEL.M))[0]||[]);
+    const adj=(k,S)=>NB[k].some(n=>n&&S.has(n));
+    let R=new Set((comps(new Set([...blob(...SKEL.R)].filter(k=>!M.has(k)&&!adj(k,M))))[0])||[]);
+    let L=new Set([...blob(...SKEL.K),...blob(...SKEL.S)].filter(k=>!M.has(k)&&!adj(k,M)&&!R.has(k)&&!adj(k,R)));
+    L=new Set(comps(L).filter(c=>c.length>=6).flat());
+    const isl={M:[...M],L:[...L],R:[...R]},want={M:[10,13],L:[5,7],R:[5,7]},T={M:21,L:9,R:9};
+    const land={},park={},pi={};let ok=true;
+    for(const I of ['M','L','R']){const ps=placeParks(isl[I]);if(!ps||ps.length<want[I][0]||ps.length>want[I][1]){ok=false;break}
+      const set=new Set(isl[I]);ps.forEach(p=>set.delete(p));set.forEach(k=>land[k]=I);
+      const deg=p=>NB[p].filter(n=>n&&set.has(n)).length;
+      const ord=ps.slice().sort((a,b)=>deg(b)-deg(a)+(Math.random()-.5)*.8);
+      let caps;if(I==='M'){const x=T.M-2-ps.length;caps=[3,...Array(x).fill(2),...Array(ps.length-1-x).fill(1)]}else{const x=T[I]-ps.length;caps=[...Array(x).fill(2),...Array(ps.length-x).fill(1)]}
+      ord.forEach((p,j)=>{park[p]=caps[j];pi[p]=I})}
+    if(!ok)continue;
+    return {id:Math.random().toString(36).slice(2,9),land,park,pi}}
+  return null}
 const ISL=n=>n<=2?['M']:n===3?['M','L']:['M','L','R'];
 const TT={S:['벚꽃','🌸','#ff8fb8'],C:['제등','🏮','#ff6a3d'],O:['주먹밥','🍙','#e9e2c9']};
 const TYPES=['S','C','O'];
@@ -445,8 +491,8 @@ function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>500)G.log.splice(0,G.log.length-500)}
 const PCOL=['#3b82f6','#ef4444','#eab308','#22c55e'],PCN=['파랑','빨강','노랑','초록'];
 function newGame(names,ais,opts,lvs){
-  const n=names.length,isl=ISL(n),per={2:7,3:10,4:13}[n];
-  const G={n,seq:0,log:[],opts:Object.assign({tl:0,sp:true,count:true},opts||{}),isl,startAt:Date.now(),
+  const n=names.length,isl=ISL(n),per={2:7,3:10,4:13}[n],map=genMap();setMap(map);
+  const G={n,map,seq:0,log:[],opts:Object.assign({tl:0,sp:true,count:true},opts||{}),isl,startAt:Date.now(),
     board:{},parks:{},ties:[],turn:0,tt:{placed:0,main:false},phase:'play',deadline:null,
     players:names.map((name,i)=>({name,ai:!!ais[i],lv:lvs?lvs[i]:1,col:i,bag:[],hand:[],tok:{S:0,C:0,O:0},torii:true}))};
   /* 토큰 놓기: 3칸 공원=종류마다 1개, 2칸 공원=서로 다른 2개, 나머지=1개 */
@@ -460,10 +506,10 @@ function newGame(names,ais,opts,lvs){
   let id=0;G.players.forEach(P=>{P.bag=shuffle(tileSet(G.opts.sp).map(t=>Object.assign(t,{id:id++})));P.hand=P.bag.splice(0,5)});
   G.turn=Math.floor(Math.random()*n);addLog(G,{k:'start',p:G.turn});
   return G}
-const isOpenLand=(G,k)=>!!LANDI[k]&&G.isl.includes(LANDI[k]);
-const isOpenPark=(G,k)=>PARKC[k]!=null&&G.isl.includes(PARKI[k]);
-function isWater(G,k){if(LANDI[k]||PARKC[k]!=null)return false;return NB[k].some(n=>n&&(isOpenLand(G,n)||isOpenPark(G,n)))}
-const SPACES={};function spaces(G){const key=G.isl.join('');if(SPACES[key])return SPACES[key];const L=[],W=[],P=[];
+const isOpenLand=(G,k)=>{setMap(G.map);return !!LANDI[k]&&G.isl.includes(LANDI[k])};
+const isOpenPark=(G,k)=>{setMap(G.map);return PARKC[k]!=null&&G.isl.includes(PARKI[k])};
+function isWater(G,k){if(LANDI[k]||PARKC[k]!=null)return false;return NB[k].some(n=>n&&isOpenPark(G,n))}
+function spaces(G){setMap(G.map);const key=G.isl.join('')+MAPID;if(SPACES[key])return SPACES[key];const L=[],W=[],P=[];
   Object.keys(NB).forEach(k=>{if(isOpenLand(G,k))L.push(k);else if(isOpenPark(G,k))P.push(k);else if(isWater(G,k))W.push(k)});return SPACES[key]={L,W,P}}
 /* 칸 k에 놓인 타일이 종류 t에 주는 힘 */
 function valAt(G,k,t,seen){const b=G.board[k];if(!b)return 0;const T=b.t;
@@ -592,7 +638,7 @@ function alvHTML(v,act,ro){v=v==null?1:v;return `<div class="alv"><div class="al
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
 const MINP=2,MAXP=4;
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.board)G=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.board&&s.map)G=s}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage.setItem(SKEY,JSON.stringify(G));else localStorage.removeItem(SKEY)}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -611,6 +657,7 @@ function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')retur
   else if(n==='gun'){noise(t,.12,900,.6);tone(90,t,.25,{type:'sawtooth',vol:.08,to:40})}
   else if(n==='bad'){tone(140,t,.35,{type:'sawtooth',vol:.06,to:90});noise(t,.2,400,.35)}
   else if(n==='kraken'){noise(t,.8,120,.7);tone(70,t,1.1,{type:'sawtooth',vol:.09,to:35})}
+  else if(n==='pop'){tone(mf(84+Math.floor(Math.random()*7)),t,.09,{vol:.05});}
   else if(n==='good'){[72,76,79].forEach((m,k)=>tone(mf(m),t+k*.08,.3,{vol:.08}))}
   else if(n==='fanfare'){[67,72,76,79,84].forEach((m,k)=>tone(mf(m),t+k*.12,.5,{vol:.09,type:'square'}))}
 }
@@ -633,24 +680,26 @@ function tileSVG(x,y,b,cls){const T=b.t,c=PCOL[b.p],ic=KI[T.k];let s=`<g class="
   if(T.k==='V'){const a=(b.d||0)*-60;s+=`<path d="M0,0 L${HR-6},0" stroke="#fff" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a})" opacity=".95"/><path d="M${HR-4},0 l-5,-3.5 l0,7z" fill="#fff" transform="rotate(${a})"/>`}
   if(T.v)s+=pipsSVG(0,9.5,T.v,'#fff');
   return s+'</g>'}
-function parkSVG(x,y,k,R,cap,live){let s=`<polygon points="${hexPts(x,y,HR-.6)}" fill="${live?'#2f7a3c':'#3d5a40'}" stroke="#1d4a26" stroke-width="1"/>`;
+function parkSVG(x,y,k,R,cap,live,sp){let s=`<polygon points="${hexPts(x,y,HR-.6)}" fill="${live?'#f7a8c4':'#d9a3b6'}" stroke="#fff" stroke-width="1.4"/>`;
   s+=`<text x="${x}" y="${y-8}" font-size="8" text-anchor="middle" dominant-baseline="middle" opacity=".85">${'🌳'.repeat(cap)}</text>`;
   if(R.done){s+=`<text x="${x}" y="${y+4}" font-size="9" text-anchor="middle" dominant-baseline="middle" fill="#cfe8c8" font-weight="900">${R.res.map(z=>z.p>=0?'●':'○').join('')}</text>`;
     R.res.forEach((z,j)=>{if(z.p>=0)s+=`<circle cx="${x+(j-(R.res.length-1)/2)*6}" cy="${y+4}" r="2.6" fill="${PCOL[z.p]}"/>`})}
-  else{const n=R.tok.length;R.tok.forEach((t,j)=>{const tx=x+(j-(n-1)/2)*11.5,ty=y+4;s+=`<circle cx="${tx}" cy="${ty}" r="5.6" fill="#fff8ee" stroke="${TT[t][2]}" stroke-width="1.4"/><text x="${tx}" y="${ty+.6}" font-size="7" text-anchor="middle" dominant-baseline="middle">${TT[t][1]}</text>`})}
+  else{const n=R.tok.length;R.tok.forEach((t,j)=>{const tx=x+(j-(n-1)/2)*11.5,ty=y+4,dl=sp?sp(j):null;
+    s+=`<g ${dl!=null?`class="spw" style="animation-delay:${dl}ms"`:''}>${dl!=null?`<circle class="spr" cx="${tx}" cy="${ty}" r="6" style="animation-delay:${dl}ms"/>`:''}<circle cx="${tx}" cy="${ty}" r="5.6" fill="#fff8ee" stroke="${TT[t][2]}" stroke-width="1.4"/><text x="${tx}" y="${ty+.6}" font-size="7" text-anchor="middle" dominant-baseline="middle">${TT[t][1]}</text></g>`})}
   return s}
 function boardSVG(V){const S=spaces(V),bb=bbox(V),B=O('board'),PK=O('parks');let s='';
   const cand=new Set(UI.cands||[]),pend=UI.pend||{},hl=UI.hl||{};
-  s+=`<defs><radialGradient id="hsea" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#7cc0e0"/><stop offset="1" stop-color="#3a86b4"/></radialGradient>
-    <linearGradient id="hland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3e7c4"/><stop offset="1" stop-color="#e2d3a4"/></linearGradient></defs>`;
+  s+=`<defs><radialGradient id="hsea" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#4a47c0"/><stop offset="1" stop-color="#25216e"/></radialGradient>
+    <linearGradient id="hland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd3e0"/><stop offset="1" stop-color="#f3b9cc"/></linearGradient></defs>`;
   s+=`<rect x="${bb.x-400}" y="${bb.y-400}" width="${bb.w+800}" height="${bb.h+800}" fill="url(#hsea)"/>`;
   /* 꽃잎 */
   for(let i=0;i<26;i++){const px=bb.x+((i*97)%101)/101*bb.w,py=bb.y+((i*53)%89)/89*bb.h;s+=`<text x="${px.toFixed(0)}" y="${py.toFixed(0)}" font-size="7" opacity=".35" transform="rotate(${i*37} ${px.toFixed(0)} ${py.toFixed(0)})">🌸</text>`}
   Object.keys(NB).forEach(k=>{const [x,y]=HXY(k);
-    if(LANDI[k]&&!V.isl.includes(LANDI[k])||PARKC[k]!=null&&!V.isl.includes(PARKI[k]))s+=`<polygon points="${hexPts(x,y,HR-.6)}" fill="#a7b39a" opacity=".45"/>`});
+    if(LANDI[k]&&!V.isl.includes(LANDI[k])||PARKC[k]!=null&&!V.isl.includes(PARKI[k]))s+=`<polygon points="${hexPts(x,y,HR-.6)}" fill="#f3b9cc" opacity=".28"/>`});
   S.W.forEach(k=>{const [x,y]=HXY(k);s+=`<polygon points="${hexPts(x,y,HR-1.2)}" fill="rgba(255,255,255,.13)" stroke="rgba(255,255,255,.35)" stroke-width=".8" data-k="${k}"/>`});
-  S.L.forEach(k=>{const [x,y]=HXY(k);s+=`<polygon points="${hexPts(x,y,HR-.6)}" fill="url(#hland)" stroke="#bda86c" stroke-width=".9" data-k="${k}"/>`});
-  S.P.forEach(k=>{const [x,y]=HXY(k);s+=`<g data-k="${k}">${parkSVG(x,y,k,PK[k],PARKC[k],!PK[k].done)}</g>`});
+  S.L.forEach(k=>{const [x,y]=HXY(k);s+=`<polygon points="${hexPts(x,y,HR-.6)}" fill="url(#hland)" stroke="#e59ab4" stroke-width=".9" data-k="${k}"/>`});
+  const el=Date.now()-(UI.introAt||0),intro=el<INTRO_MS,po=intro?S.P.slice().sort((a,b)=>HXY(a)[0]-HXY(b)[0]):null;let ti=0;
+  (po||S.P).forEach(k=>{const [x,y]=HXY(k);s+=`<g data-k="${k}">${parkSVG(x,y,k,PK[k],PARKC[k],!PK[k].done,intro?(()=>{const d=(ti++)*55-el;return d}):null)}</g>`});
   Object.keys(B).forEach(k=>{const [x,y]=HXY(k);s+=`<g data-k="${k}">${tileSVG(x,y,B[k],hl[k]?'nw':'')}</g>`});
   /* 고를 수 있는 칸 */
   cand.forEach(k=>{const [x,y]=HXY(k);s+=`<polygon class="cnd" points="${hexPts(x,y,HR-2.5)}" data-k="${k}"/>`});
@@ -724,7 +773,7 @@ function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rule
 
 /* ---------- 게임 화면 ---------- */
 const O=k=>UI.ov&&UI.ov[k]!==undefined?UI.ov[k]:G[k];
-const MINE_H=168;
+const MINE_H=168,INTRO_MS=3200;
 function fixBoard(){const gm=document.querySelector('.game'),bd=document.getElementById('mid'),mn=gm&&gm.querySelector('.mine');if(!gm||!bd||!mn)return;
   const key=innerWidth+'x'+innerHeight+':'+(G&&G.n)+':'+(G&&G.startAt);
   if(UI.bkey!==key){const other=[...gm.children].filter(e=>e!==bd&&e!==mn).reduce((a,e)=>a+e.offsetHeight,0);UI.mapH=Math.max(200,gm.clientHeight-other-MINE_H);UI.bkey=key}
@@ -734,6 +783,8 @@ function tokLeft(V){const l={S:0,C:0,O:0};Object.values(O('parks')).forEach(R=>R
 function tokChips(tk){return TYPES.map(t=>`<span class="tc">${TT[t][1]}${tk[t]}</span>`).join('')}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
+  setMap(G.map);
+  if(UI.introG!==G.startAt){UI.introG=G.startAt;UI.introAt=G.log.filter(e=>e.k==='turn').length||G.board&&Object.keys(G.board).length?0:Date.now();if(UI.introAt)introSfx()}
   const V=G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,my=!ANIM&&!watch&&ph==='play'&&V.turn===ME;
   if(!my){UI.sel=null;UI.pend=null;UI.cands=null;UI.mode=null}
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
@@ -756,6 +807,7 @@ function render(){
   if(UI.hl){const t=UI.hl;setTimeout(()=>{if(UI.hl===t)UI.hl=null},900)}
   hgTick();
 }
+function introSfx(){const n=Object.values(G.parks).reduce((a,R)=>a+R.tok.length,0);for(let j=0;j<n;j+=2)setTimeout(()=>sfx('pop'),j*55+250)}
 function handRow(V,my){const M=V.players[ME];if(!M.hand)return '';
   if(!M.hand.length)return '<div class="waitp" style="flex:1">손패가 없습니다</div>';
   return M.hand.map((T,i)=>{let st='';if(my){if(UI.sel===i)st='on';else if(!playable(V,ME,T))st='no'}else st='idle';return handTile(T,i,st)}).join('')+`<span class="bagn">🎒${M.bag.length!=null?M.bag.length:M.bag}</span>`}
@@ -907,7 +959,7 @@ function schedule(){
   if(ANIM||G.phase==='end')return;
   const fast=window.BOT_FAST?.03:1;
   whoMust().forEach(i=>{if(!G.players[i].ai||botDone[i])return;botDone[i]=1;const k=key;
-    const base=G.tt.placed?750:1300;
+    const base=(G.tt.placed?750:1300)+Math.max(0,(UI.introAt||0)+INTRO_MS-Date.now());
     botT.push(setTimeout(()=>{if(G&&dkey()===k&&whoMust().includes(i)){const a=botChoose(G,i);if(a){if(a.t==='end'&&G.tt.placed)aiTalk(i);doAct(i,a)}}},(base+Math.random()*700)*fast))})}
 const SAY={good:['좋아!','🌸','명당이다','😊'],bad:['아쉽다','😢','다음엔…'],tie:['무승부?!','😮','비겼네']};
 let SAY_SEEN=0;
