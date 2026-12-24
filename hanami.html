@@ -396,7 +396,9 @@ i.tie.on{border-style:solid;border-color:#ffb3d1;background:rgba(255,179,209,.2)
 #bsvg .pk1{fill:none;stroke:#fff;stroke-width:2.6;pointer-events:none}
 #bsvg .pk1.to,#bsvg .pk1.b{stroke:#ff9ec4}
 #bsvg .ghost{pointer-events:none}
-#bsvg .tl.nw{animation:tdrop .5s cubic-bezier(.2,.9,.3,1.3) both;transform-box:fill-box;transform-origin:center}
+#bsvg .tl.hid{opacity:0}
+.fly{position:fixed;left:0;top:0;z-index:30;pointer-events:none;transition:transform .5s cubic-bezier(.35,.6,.35,1);will-change:transform}
+.fly svg{display:block;width:100%;height:100%}
 @keyframes tdrop{0%{opacity:0;transform:translate(var(--x,0),var(--y,0)) scale(1.6)}}
 #bsvg g.pfl{animation:pfl2 .6s ease 2}
 @keyframes pfl2{50%{filter:brightness(1.8) drop-shadow(0 0 4px #fff)}}
@@ -704,7 +706,7 @@ function placeScreens(){const m=$('#mid'),box=$('#scrs');if(!m||!box||!G)return;
   const others=[];for(let k=1;k<V.n;k++)others.push((ME+k)%V.n);
   box.innerHTML=`<div class="srow top">${others.map(i=>one(i,'t')).join('')}</div><div class="srow bot">${one(ME,'b')}</div>`}
 function boardSVG(V){const S=spaces(V),bb=bbox(V),B=O('board'),PK=O('parks');let s='';
-  const cand=new Set(UI.cands||[]),pend=UI.pend||{},hl=UI.hl||{};
+  const cand=new Set(UI.cands||[]),pend=UI.pend||{},hid=UI.hide||{};
   s+=`<defs><radialGradient id="hsea" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="#4a47c0"/><stop offset="1" stop-color="#25216e"/></radialGradient>
     <linearGradient id="hland" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbd3e0"/><stop offset="1" stop-color="#f3b9cc"/></linearGradient></defs>`;
   s+=`<rect x="${bb.x-400}" y="${bb.y-400}" width="${bb.w+800}" height="${bb.h+800}" fill="url(#hsea)"/>`;s+=seaDeco();
@@ -716,7 +718,7 @@ function boardSVG(V){const S=spaces(V),bb=bbox(V),B=O('board'),PK=O('parks');let
   S.L.forEach(k=>{const [x,y]=HXY(k);s+=`<polygon points="${hexPts(x,y,HR-.6)}" fill="url(#hland)" stroke="#e59ab4" stroke-width=".9" data-k="${k}"/>`});
   const el=Date.now()-(UI.introAt||0),intro=el<INTRO_MS,po=intro?S.P.slice().sort((a,b)=>HXY(a)[0]-HXY(b)[0]):null;let ti=0;
   (po||S.P).forEach(k=>{const [x,y]=HXY(k);s+=`<g data-k="${k}">${parkSVG(x,y,k,PK[k],PARKC[k],!PK[k].done,intro?(()=>{const d=(ti++)*55-el;return d}):null)}</g>`});
-  Object.keys(B).forEach(k=>{const [x,y]=HXY(k);s+=`<g data-k="${k}">${tileSVG(x,y,B[k],hl[k]?'nw':'')}</g>`});
+  Object.keys(B).forEach(k=>{const [x,y]=HXY(k);s+=`<g data-k="${k}">${tileSVG(x,y,B[k],hid[k]?'hid':'')}</g>`});
   /* 고를 수 있는 칸 */
   cand.forEach(k=>{const [x,y]=HXY(k);s+=`<polygon class="cnd" points="${hexPts(x,y,HR-2.5)}" data-k="${k}"/>`});
   if(pend.s&&UI.selT){const [x,y]=HXY(pend.s);const T=UI.selT;s+=`<g opacity=".88" class="ghost">${tileSVG(x,y,{p:ME,t:T,d:pend.d})}</g><polygon class="pk1" points="${hexPts(x,y,HR-1)}"/>`}
@@ -820,7 +822,6 @@ function render(){
    <div class="mine"><div class="hand">${handRow(V,my)}</div><div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   if(UI.sheet&&['end','hist'].includes(UI.sheet.k))drawSheet(true);
   fixBoard();applyCam();placeScreens();
-  if(UI.hl){const t=UI.hl;setTimeout(()=>{if(UI.hl===t)UI.hl=null},900)}
   hgTick();
 }
 function introSfx(){const n=Object.values(G.parks).reduce((a,R)=>a+R.tok.length,0);for(let j=0;j<n;j+=2)setTimeout(()=>sfx('pop'),j*55+250)}
@@ -919,6 +920,17 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
   if(keep&&st){const ns=s.querySelector('.sheet');if(ns)ns.scrollTop=st}
 }
+
+/* 타일 놓기: 놓은 사람 칸(나는 손패)에서 판의 그 칸으로 쭉 날아감. 한 번 내려앉으면 그대로 */
+function flyTile(p,k){const done=()=>{if(UI.hide)delete UI.hide[k];const g=$(`#bsvg g[data-k="${k}"] .tl`);if(g)g.classList.remove('hid')};
+  const sv=$('#bsvg'),b=G&&G.board[k];if(!sv||!b){done();return}
+  const src=p===ME?$('.hand'):$(`.pl[data-pl="${p}"]`);const [x,y]=HXY(k),ctm=sv.getScreenCTM();if(!src||!ctm){done();return}
+  const pt=sv.createSVGPoint();pt.x=x;pt.y=y;const t=pt.matrixTransform(ctm),sz=HR*2*ctm.a,r=src.getBoundingClientRect(),s0=36;
+  const el=document.createElement('div');el.className='fly';el.style.width=el.style.height=s0+'px';
+  el.innerHTML=`<svg viewBox="${-HR} ${-HR} ${HR*2} ${HR*2}">${tileSVG(0,0,b)}</svg>`;
+  el.style.transform=`translate(${r.left+r.width/2-s0/2}px,${r.top+r.height/2-s0/2}px)`;document.body.appendChild(el);
+  void el.offsetWidth;el.style.transform=`translate(${t.x-s0/2}px,${t.y-s0/2}px) scale(${sz/s0})`;
+  setTimeout(()=>{done();el.remove();sfx('tap')},520)}
 /* ---------- 연출 ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
 let ANIM=null;
@@ -928,8 +940,8 @@ function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');
 function fxFrom(prev){
   if(!prev)return;const evs=G.log.filter(e=>e.n>prev.seq);if(!evs.length)return;
   const te=evs.find(e=>e.k==='torii');if(te){UI.tgone={p:te.p,t:Date.now()+1200};setTimeout(()=>{if(G&&!ANIM)placeScreens()},1250)}
-  const hl={};evs.forEach(e=>{if(e.k==='place')hl[e.s]=1;if(e.k==='plane'){hl[e.from]=1;hl[e.to]=1}if(e.k==='torii'){hl[e.a]=1;hl[e.b]=1}});
-  if(Object.keys(hl).length){UI.hl=hl;if(G.turn!==ME||evs.some(e=>e.k==='turn'))camTo(Object.keys(hl)[0])}
+  const fl=[];evs.forEach(e=>{if(e.k==='place')fl.push([e.p,e.s]);if(e.k==='plane')fl.push([e.p,e.from])});
+  if(fl.length){if(G.turn!==ME||evs.some(e=>e.k==='turn'))camTo(fl[0][1]);UI.hide=UI.hide||{};fl.forEach(([p,k])=>{UI.hide[k]=1});requestAnimationFrame(()=>fl.forEach(([p,k],j)=>setTimeout(()=>flyTile(p,k),j*120)))}
   evs.forEach(e=>{if(e.k==='place'&&e.p!==ME)sfx('tap2')});
   if(ANIM){ANIM.q.push(...evs.filter(e=>e.k==='award'||e.k==='end'));return}
   const aw=evs.filter(e=>e.k==='award');
