@@ -128,7 +128,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl .ck{position:absolute;right:2px;bottom:1px;font-size:10px}
 /* 지도 */
 .mapw{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:2px 8px}
-.mapw svg{width:100%;height:100%;display:block}
+.mapw>svg{width:100%;height:100%;display:block}
+.bub .ccr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;font-size:13.5px}.bub .ccr .ri{width:20px;height:20px}.bub .ccr .dots{gap:4px}.bub .ccr .dots i{width:20px;height:28px;border-radius:4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 3px rgba(0,0,0,.35)}.ctlw .info .dots i,.cc2 .ccgo .dots i{width:15px;height:21px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.cc2 .ccgo .dots i.emp{box-shadow:inset 0 0 0 1.5px rgba(58,34,4,.5)}
+.bub .ccr .nc{font-size:12px;opacity:.7}
 #ship{transition:transform .75s cubic-bezier(.4,.1,.3,1)}
 .revc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;pointer-events:none;animation:revin .35s cubic-bezier(.2,.9,.3,1.3) both}
 .revc .cd{width:96px;height:132px;font-size:14px;box-shadow:0 10px 30px rgba(0,0,0,.6)}
@@ -1079,7 +1081,7 @@ function step(){
   case 'mclaim':rb();flash(e.p);bubble(`📢 ${n(e.p)}: 버려진 카드는<br><span class="dots">${e.cs.split('').map(dot).join('')}</span>`,'',2000*F());return go(2100);
   case 'tele':rb();bubble(`🔭 ${n(e.p)}: 다음 카드를 ${e.drop?'버렸습니다':'그대로 두었습니다'}`,'',1300*F());return go(1400);
   case 'ritual':rb();bubble(`👁️ 교단 봉기!<small>의식: ${RITN[e.r][0]} · ${RITN[e.r][1]}</small>`,'yel',2000*F());sfx('kraken');return go(2100);
-  case 'cclaims':rb();bubble('📢 카드 주장<small>'+e.L.map(x=>`${x.r==='cap'?'<svg class="ri"><use href="#r-cap"/></svg>':x.r==='lt'?'<svg class="ri"><use href="#r-lt"/></svg>':'<svg class="ri"><use href="#r-nav"/></svg>'} ${n(x.p)} ${x.c?'<span class="dots">'+x.c.split('').map(dot).join('')+'</span>':'말 안 함'}`).join('<br>')+'</small>','',2400*F());sfx('turn');return go(2500);
+  case 'cclaims':rb();bubble('📢 카드 주장'+e.L.map(x=>`<div class="ccr">${x.r==='cap'?'<svg class="ri"><use href="#r-cap"/></svg>':x.r==='lt'?'<svg class="ri"><use href="#r-lt"/></svg>':'<svg class="ri"><use href="#r-nav"/></svg>'} ${n(x.p)} ${x.c?'<span class="dots">'+x.c.split('').map(dot).join('')+'</span>':'<span class="nc">말 안 함</span>'}</div>`).join(''),'',2400*F());sfx('turn');return go(2500);
   case 'reshuf':rb();bubble('🔄 항해 카드를 다시 섞습니다','',900*F());sfx('flip');return go(1000);
   case 'few':rb();bubble('🌫️ 남은 사람이 적어 배가 표류합니다','',1500*F());return go(1600);
   case 'round':o.offd=e.offd;o.lt=-1;o.nav=-1;rb();return go(300);
