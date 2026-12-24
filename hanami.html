@@ -425,8 +425,8 @@ i.tie.on{border-style:solid;border-color:#ffb3d1;background:rgba(255,179,209,.2)
 <script src="js/px.js?v=a3f2a4f3"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=f05017c0"></script>
-<script src="js/pbga.js?v=502e448c"></script>
+<script src="js/pbgs.js?v=e5e1646a"></script>
+<script src="js/pbga.js?v=169b8662"></script>
 <!--PBGS-END-->
 <script src="js/pbg-net.js?v=23732d40"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
@@ -560,7 +560,7 @@ function scoreOf(G){const n=G.n,vp=G.players.map(()=>[]);
   const ord=rows.slice().sort((a,b)=>{const A=key(a),B=key(b);for(let j=0;j<3;j++)if(A[j]!==B[j])return B[j]-A[j];return 0});
   ord.forEach((r,j)=>{const A=key(r);r.rank=j&&key(ord[j-1]).join()===A.join()?ord[j-1].rank:j+1});
   return {rows,ord,anyVP}}
-function finish(G,why,t){G.phase='end';G.deadline=null;const S=scoreOf(G);G.result={why,t,sc:S,win:S.ord.filter(r=>r.rank===1).map(r=>r.i)};addLog(G,{k:'end',why,t})}
+function finish(G,why,t){G.phase='end';G.deadline=null;const S=scoreOf(G);G.result={why,t,sc:S,win:S.ord.filter(r=>r.rank===1).map(r=>r.i),rank:S.rows.map(r=>r.rank)};addLog(G,{k:'end',why,t})}
 
 /* ---------- AI ----------
    판 정보만 보고 판단(다른 사람 손패는 모름). 후보 수마다 '내 기대 토큰 − 상대 기대 토큰'을 계산해 가장 좋은 수를 고름.
