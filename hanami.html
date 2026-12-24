@@ -390,8 +390,8 @@ i.tie.on{border-style:solid;border-color:#ffb3d1;background:rgba(255,179,209,.2)
 #bsvg g.pfl{animation:pfl2 .6s ease 2}
 @keyframes pfl2{50%{filter:brightness(1.8) drop-shadow(0 0 4px #fff)}}
 .hand{display:flex;gap:5px;align-items:center;justify-content:center;min-height:58px}
-.ht{position:relative;width:52px;height:58px;border:0;background:none;padding:0;transition:transform .15s}
-.ht .hx{position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
+.ht{position:relative;width:60px;height:52px;border:0;background:none;padding:0;transition:transform .15s}
+.ht .hx{position:absolute;inset:0;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);background:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;box-shadow:inset 0 0 0 3px rgba(255,255,255,.25)}
 .ht .ic{font-size:21px;line-height:1}.ht .pp{font-size:8px;letter-spacing:1px;color:#fff;line-height:1}
 .ht .bf{position:absolute;left:-3px;top:-1px;font-size:12px}.ht .bd{position:absolute;right:-2px;top:-2px;font-size:11px;font-weight:900;background:#fff;color:#c0306a;border-radius:50%;width:15px;height:15px;line-height:15px}
 .ht.on{transform:translateY(-6px) scale(1.08);filter:drop-shadow(0 0 5px #fff)}
@@ -401,8 +401,8 @@ i.tie.on{border-style:solid;border-color:#ffb3d1;background:rgba(255,179,209,.2)
 .stt{width:100%;border-collapse:collapse;margin:6px 0;font-size:13px}
 .stt th,.stt td{padding:5px 4px;text-align:center;border-bottom:1px solid rgba(255,255,255,.1)}.stt td:first-child{text-align:left;font-weight:800}
 .stt td.w{background:rgba(255,198,220,.28);font-weight:900}
-.mine.tight .ht{width:46px;height:51px}.mine.tight .ht .ic{font-size:18px}.mine.tight .hand{min-height:50px}
-.mine.tight2 .ht{width:42px;height:46px}
+.mine.tight .ht{width:54px;height:47px}.mine.tight .ht .ic{font-size:18px}.mine.tight .hand{min-height:50px}
+.mine.tight2 .ht{width:48px;height:42px}
 </style>
 <script src="js/pbg-core.js?v=66657d65"></script>
 <script src="js/pbg-sound.js?v=6c47454a"></script>
@@ -426,69 +426,19 @@ const BUILD='web';
    내 차례: 일반 타일 1개(신칸센 타일로 대신해도 됨) + 신칸센 타일은 원하는 만큼 → 차례 끝에 둘레 육지가 다 찬 공원 정산 → 손패 5개로 채움.
    정산: 공원에 붙은 타일 중 그 종류(+만능) 숫자 합이 가장 큰 사람이 토큰을 가져감. 동점(또는 아무도 없음)이면 무승부 칸으로.
    끝: 한 종류 토큰이 판에서 모두 사라지거나 무승부 칸이 4개 차면(그 차례까지). 종류마다 가장 많이 모은 사람이 큰 승점 1개. */
-/* 지도는 판마다 새로 만듦. 규칙: 공원(나무)끼리는 붙지 않고, 모든 육지 칸과 해안 칸은 공원 하나 이상에 닿아 있음 */
-const MW=18,MH=30;
+/* 지도: 실물 '니혼(일본)' 판을 따라 고정. 윗변이 평평한 육각 칸, 홀수 열이 반 칸 아래.
+   공원(나무)끼리는 붙지 않고, 모든 육지 칸은 같은 섬의 공원에 닿아 있음.
+   섬: 가운데 M(혼슈, 토큰 21) · 왼쪽 L(두 섬, 토큰 9) · 오른쪽 R(홋카이도, 토큰 9). 공원의 숫자 = 나무 수 = 놓이는 토큰 수 */
+const MW=30,MH=12;
 const K=(c,r)=>c+','+r,KC=k=>k.split(',').map(Number);
-const NBD=[[[1,0],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]],[[1,0],[1,-1],[0,-1],[-1,0],[0,1],[1,1]]]; // 방향 0=동,1=북동,2=북서,3=서,4=남서,5=남동
-function nbAt(k,d){const [c,r]=KC(k),o=NBD[r&1][d],nc=c+o[0],nr=r+o[1];return nc<0||nr<0||nc>=MW||nr>=MH?null:K(nc,nr)}
+/* 방향: 0=오른쪽 아래, 1=아래, 2=왼쪽 아래, 3=왼쪽 위, 4=위, 5=오른쪽 위 */
+const NBD=[[[1,0],[0,1],[-1,0],[-1,-1],[0,-1],[1,-1]],[[1,1],[0,1],[-1,1],[-1,0],[0,-1],[1,0]]];
+function nbAt(k,d){const [c,r]=KC(k),o=NBD[c&1][d],nc=c+o[0],nr=r+o[1];return nc<0||nr<0||nc>=MW||nr>=MH?null:K(nc,nr)}
 const NB={};for(let r=0;r<MH;r++)for(let c=0;c<MW;c++){const k=K(c,r);NB[k]=[0,1,2,3,4,5].map(d=>nbAt(k,d))}
 const SPACES={};let LANDI={},PARKC={},PARKI={},MAPID=null;
 function setMap(m){if(!m||MAPID===m.id)return;LANDI=m.land;PARKC=m.park;PARKI=m.pi;MAPID=m.id;Object.keys(SPACES).forEach(k=>delete SPACES[k])}
-/* 일본 모양 뼈대(열,줄)와 굵기. 판마다 조금씩 흔들어 새 모양을 만듦 */
-const SKEL={M:[[[13,7],[12,9],[11,12],[9,15],[7,17],[5,19],[3,20]],[1.7,2.0,2.2,2.0,1.95,1.75]],
-  R:[[[11,2],[13,1],[15,2],[14,4],[12,3]],[1.8,1.7,1.6,1.7]],
-  K:[[[2,23],[2,26],[3,27]],[1.9,1.8]],S:[[[7,23],[10,23]],[1.55]]};
-/* 인구가 많은 곳(나무가 많은 공원이 생기기 쉬움): 열, 줄, 가중치 — 도쿄·오사카·나고야·후쿠오카·삿포로·히로시마·센다이·다카마쓰 */
-const HOT=[[11,12,3],[7,17,2.2],[9,15,1.6],[2,24,1.6],[11,3,1.6],[5,19,1.1],[12,9,1],[8,23,.9]];
-const HPX=(c,r)=>[Math.sqrt(3)*(c+.5*(r&1)),1.5*r];
-function segD(p,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy)}
-function blob(pts,rad){const J=pts.map(([c,r])=>{const p=HPX(c,r);return [p[0]+(Math.random()-.5)*1.6,p[1]+(Math.random()-.5)*1.4]}),R=rad.map(x=>x*(.88+Math.random()*.24));
-  const bump=[...Array(3)].map(()=>{const i=Math.floor(Math.random()*J.length);return [J[i][0]+(Math.random()-.5)*4,J[i][1]+(Math.random()-.5)*3,.8+Math.random()*.9]});
-  const S=new Set();Object.keys(NB).forEach(k=>{const p=HPX(...KC(k));let ok=false;for(let i=0;i<J.length-1;i++)if(segD(p,J[i],J[i+1])<=R[i]){ok=true;break}
-    if(!ok)ok=bump.some(b=>Math.hypot(p[0]-b[0],p[1]-b[1])<=b[2]);if(ok)S.add(k)});return S}
-function comps(S){const seen=new Set(),out=[];S.forEach(k=>{if(seen.has(k))return;const q=[k],c=[];seen.add(k);while(q.length){const x=q.pop();c.push(x);NB[x].forEach(n=>{if(n&&S.has(n)&&!seen.has(n)){seen.add(n);q.push(n)}})}out.push(c)});return out.sort((a,b)=>b.length-a.length)}
-/* 공원 고르기: 공원끼리 안 붙고, 모든 육지 칸이 공원에 닿게(무작위 탐욕) */
-let SEAMIN=2;
-function placeParks(land){const IS=new Set(land);
-  /* 해안 바다 칸: 이 섬에 닿은 바다 칸. 이것도 모두 공원(나무)에 닿아야 함 */
-  const sea=new Set();land.forEach(k=>NB[k].forEach(n=>{if(n&&!IS.has(n)&&NB[n].filter(m=>m&&IS.has(m)).length>=SEAMIN)sea.add(n)}));
-  for(let tr=0;tr<25;tr++){const P=new Set(),cov=new Set();
-    const nl=k=>NB[k].filter(n=>n&&IS.has(n)&&!P.has(n));
-    const free=c=>IS.has(c)&&!P.has(c)&&!NB[c].some(n=>n&&P.has(n));
-    let fail=false;
-    while(true){const un=[...IS].filter(k=>!P.has(k)&&!cov.has(k)).concat([...sea].filter(k=>!cov.has(k)));if(!un.length)break;
-      /* 고를 곳이 가장 적은 칸부터 */
-      let u=null,uo=null;for(const x of un){const o=(IS.has(x)?[x,...nl(x)]:NB[x].filter(n=>n&&IS.has(n))).filter(free);if(!u||o.length<uo.length||o.length===uo.length&&Math.random()<.3){u=x;uo=o}if(!o.length)break}
-      if(!uo.length){fail=true;break}
-      let best=null;uo.forEach(c=>{const g=[c,...NB[c]].filter(x=>x&&(IS.has(x)||sea.has(x))&&!cov.has(x)).length+Math.random()*1.2;if(!best||g>best.g)best={c,g}});
-      P.add(best.c);cov.add(best.c);NB[best.c].forEach(n=>{if(n)cov.add(n)})}
-    if(fail)continue;
-    if([...P].some(p=>nl(p).length<2))continue;
-    return [...P]}
-  return null}
-/* 섬 다듬기: 바다로 혼자 튀어나온 칸은 빼고, 육지에 거의 둘러싸인 바다 칸은 메움 */
-function smooth(S){for(let r=0;r<2;r++){[...S].forEach(k=>{if(NB[k].filter(n=>n&&S.has(n)).length<=1)S.delete(k)});
-  Object.keys(NB).forEach(k=>{if(!S.has(k)&&NB[k].filter(n=>n&&S.has(n)).length>=4)S.add(k)})}return S}
-function genMap(){
-  for(let at=0;at<700;at++){SEAMIN=at<550?2:3;
-    let M=new Set(comps(smooth(blob(...SKEL.M)))[0]||[]);
-    const adj=(k,S)=>NB[k].some(n=>n&&S.has(n));
-    let R=new Set((comps(new Set([...smooth(blob(...SKEL.R))].filter(k=>!M.has(k)&&!adj(k,M))))[0])||[]);
-    let L=new Set([...smooth(blob(...SKEL.K)),...smooth(blob(...SKEL.S))].filter(k=>!M.has(k)&&!adj(k,M)&&!R.has(k)&&!adj(k,R)));
-    L=new Set(comps(L).filter(c=>c.length>=6).flat());
-    const isl={M:[...M],L:[...L],R:[...R]},want={M:[10,19],L:[5,9],R:[5,9]},T={M:21,L:9,R:9};
-    const land={},park={},pi={};let ok=true;
-    for(const I of ['M','L','R']){const ps=placeParks(isl[I]);if(!ps||ps.length<want[I][0]||ps.length>want[I][1]){ok=false;break}
-      const set=new Set(isl[I]);ps.forEach(p=>set.delete(p));set.forEach(k=>land[k]=I);
-      const deg=p=>NB[p].filter(n=>n&&set.has(n)).length;
-      const pop=p=>{const q=HPX(...KC(p));return HOT.reduce((a,h)=>{const c=HPX(h[0],h[1]),d=Math.hypot(q[0]-c[0],q[1]-c[1]);return a+h[2]*Math.exp(-d*d/(2*2.4*2.4))},0)};
-      const sc={};ps.forEach(p=>sc[p]=deg(p)*.35+pop(p)*1.6+Math.random()*.6);
-      const ord=ps.slice().sort((a,b)=>sc[b]-sc[a]);
-      let caps;if(I==='M'){const x=T.M-2-ps.length;caps=[3,...Array(x).fill(2),...Array(ps.length-1-x).fill(1)]}else{const x=T[I]-ps.length;caps=[...Array(x).fill(2),...Array(ps.length-x).fill(1)]}
-      ord.forEach((p,j)=>{park[p]=caps[j];pi[p]=I})}
-    if(!ok)continue;
-    SEAMIN=2;return {id:Math.random().toString(36).slice(2,9),land,park,pi}}
-  SEAMIN=2;return null}
+const NIHON=Object.assign({id:'nihon1'},{"land":{"8,3":"M","8,4":"M","9,4":"M","10,4":"M","11,4":"M","11,5":"M","11,6":"M","12,6":"M","13,6":"M","11,7":"M","13,7":"M","14,7":"M","15,5":"M","17,5":"M","21,5":"M","15,6":"M","17,6":"M","19,6":"M","21,6":"M","22,6":"M","15,7":"M","16,7":"M","17,7":"M","19,7":"M","20,7":"M","21,7":"M","15,8":"M","17,8":"M","18,8":"M","16,9":"M","17,9":"M","2,2":"L","2,3":"L","1,3":"L","3,3":"L","4,3":"L","3,4":"L","1,4":"L","2,5":"L","4,5":"L","7,5":"L","6,6":"L","7,6":"L","6,7":"L","8,7":"L","26,2":"R","27,2":"R","24,3":"R","25,3":"R","26,3":"R","28,3":"R","24,4":"R","26,4":"R","27,4":"R","28,4":"R","24,5":"R","25,5":"R","26,5":"R","28,5":"R","26,6":"R"},"park":{"7,3":1,"9,3":1,"10,5":1,"12,5":1,"14,6":1,"10,7":1,"12,7":2,"14,8":1,"22,5":1,"16,6":1,"20,6":2,"18,7":1,"22,7":1,"16,8":3,"20,8":1,"18,9":1,"16,10":1,"1,2":1,"3,2":1,"2,4":1,"4,4":1,"8,6":1,"7,7":2,"6,5":2,"25,2":1,"28,2":1,"23,3":1,"27,3":1,"25,4":2,"27,5":2,"24,6":1},"pi":{"7,3":"M","9,3":"M","10,5":"M","12,5":"M","14,6":"M","10,7":"M","12,7":"M","14,8":"M","22,5":"M","16,6":"M","20,6":"M","18,7":"M","22,7":"M","16,8":"M","20,8":"M","18,9":"M","16,10":"M","1,2":"L","3,2":"L","2,4":"L","4,4":"L","8,6":"L","7,7":"L","6,5":"L","25,2":"R","28,2":"R","23,3":"R","27,3":"R","25,4":"R","27,5":"R","24,6":"R"}});
+function genMap(){return NIHON}
 const ISL=n=>n<=2?['M']:n===3?['M','L']:['M','L','R'];
 const TT={S:['벚꽃','🌸','#ff8fb8'],C:['제등','🏮','#ff6a3d'],O:['주먹밥','🍙','#e9e2c9']};
 const TYPES=['S','C','O'];
@@ -653,7 +603,7 @@ function alvHTML(v,act,ro){v=v==null?1:v;return `<div class="alv"><div class="al
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
 const MINP=2,MAXP=4;
-try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.board&&s.map)G=s}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end'&&s.board&&s.map&&s.map.id==='nihon1')G=s}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage.setItem(SKEY,JSON.stringify(G));else localStorage.removeItem(SKEY)}catch(e){}};
 const $=s=>document.querySelector(s);
@@ -685,14 +635,14 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 
 /* ---------- 모양 ---------- */
 const HR=20,SQ=Math.sqrt(3);
-const HXY=k=>{const [c,r]=KC(k);return [SQ*HR*(c+.5*(r&1)),1.5*HR*r]};
-function hexPts(x,y,r){let s='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i-30);s+=(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)+' '}return s}
+const HXY=k=>{const [c,r]=KC(k);return [1.5*HR*c,SQ*HR*(r+.5*(c&1))]};
+function hexPts(x,y,r){let s='';for(let i=0;i<6;i++){const a=Math.PI/180*(60*i);s+=(x+r*Math.cos(a)).toFixed(1)+','+(y+r*Math.sin(a)).toFixed(1)+' '}return s}
 function bbox(G){const ks=Object.keys(NB).filter(k=>isOpenLand(G,k)||isOpenPark(G,k)||isWater(G,k));let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
   ks.forEach(k=>{const [x,y]=HXY(k);x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)});const m=HR*1.15;return {x:x0-m,y:y0-m,w:x1-x0+2*m,h:y1-y0+2*m}}
 function pipsSVG(x,y,v,col){let s='';for(let i=0;i<v;i++)s+=`<circle cx="${(x+(i-(v-1)/2)*5.2).toFixed(1)}" cy="${y}" r="1.9" fill="${col}"/>`;return s}
 function tileSVG(x,y,b,cls){const T=b.t,c=PCOL[b.p],ic=KI[T.k];let s=`<g class="tl ${cls||''}" transform="translate(${x.toFixed(1)},${y.toFixed(1)})"><polygon points="${hexPts(0,0,HR-2.2)}" fill="${c}" stroke="rgba(0,0,0,.45)" stroke-width="1.2"/>
    <polygon points="${hexPts(0,-1,HR-5)}" fill="rgba(255,255,255,.16)"/><text y="-1" font-size="${T.k==='P'||T.k==='V'?12:11.5}" text-anchor="middle" dominant-baseline="middle">${ic}</text>`;
-  if(T.k==='V'){const a=(b.d||0)*-60;s+=`<path d="M0,0 L${HR-6},0" stroke="#fff" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a})" opacity=".95"/><path d="M${HR-4},0 l-5,-3.5 l0,7z" fill="#fff" transform="rotate(${a})"/>`}
+  if(T.k==='V'){const a=30+(b.d||0)*60;s+=`<path d="M0,0 L${HR-6},0" stroke="#fff" stroke-width="2.2" stroke-linecap="round" transform="rotate(${a})" opacity=".95"/><path d="M${HR-4},0 l-5,-3.5 l0,7z" fill="#fff" transform="rotate(${a})"/>`}
   if(T.v)s+=pipsSVG(0,9.5,T.v,'#fff');
   return s+'</g>'}
 const SLOT={1:[[0,0]],2:[[-6.3,0],[6.3,0]],3:[[-6.3,-4.6],[6.3,-4.6],[0,6.2]]};
