@@ -268,6 +268,7 @@ button.cd:active{transform:scale(.96)}
 .hcds{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0 8px;perspective:800px;flex-wrap:wrap}
 .hcds.deal>*{animation:deal .55s cubic-bezier(.2,.8,.3,1.1) both}.hcds.deal>*:nth-child(2){animation-delay:.12s}.hcds.deal>*:nth-child(3){animation-delay:.24s}.hcds.deal>*:nth-child(4){animation-delay:.36s}
 @keyframes deal{0%{transform:translateY(-140px) rotateY(180deg) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
+.eff{display:block;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;margin:2px 0 4px;line-height:1.55;font-size:13px;color:#e8f0f4;text-align:left}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -1059,8 +1060,8 @@ document.addEventListener('click',e=>{
   case 'gun':UI.gun=+b.dataset.v;render();break;
   case 'loyal':if(live){const g=UI.gun||0;ask(g?`🔫 총 ${g}개로 반란하시겠습니까?`:'🤝 선장을 따르시겠습니까?',g?'반란에 성공하면 낸 총은 사라집니다.':'총을 내지 않습니다.',g?'반란':'따르기',()=>doAct(ME,{t:'loyal',g}))}break;
   case 'tie':if(live&&UI.pick!=null){const q=UI.pick;ask(`👑 ${esc(pname(q))}에게 선장을 넘기시겠습니까?`,'',`넘기기`,()=>doAct(ME,{t:'tie',p:q}))}break;
-  case 'keep':if(live){const i=+b.dataset.i,H=V.hands[ME]||[],c=H[i],o=H[1-i];ask('이 카드를 남기시겠습니까?',o?`다른 카드(${CNAME[o.act]})는 버립니다.`:'','남기기',()=>doAct(ME,{t:'keep',i}),cardHTML(c),'handopen')}break;
-  case 'navc':if(live){const i=+b.dataset.i,c=V.navOpts[i];ask('이 카드를 공개하시겠습니까?',`배가 ${DIRN[c.col]}로 움직입니다.`,'공개',()=>doAct(ME,{t:'navc',i}),cardHTML(c),'handopen')}break;
+  case 'keep':if(live){const i=+b.dataset.i,H=V.hands[ME]||[],c=H[i],o=H[1-i];ask('이 카드를 남기시겠습니까?',`${effTxt(c)}${o?`<br><span style="opacity:.75">다른 카드(${CNAME[o.act]})는 버립니다.</span>`:''}`,'남기기',()=>doAct(ME,{t:'keep',i}),cardHTML(c),'handopen')}break;
+  case 'navc':if(live){const i=+b.dataset.i,c=V.navOpts[i];ask('이 카드를 공개하시겠습니까?',effTxt(c),'공개',()=>doAct(ME,{t:'navc',i}),cardHTML(c),'handopen')}break;
   case 'jump':if(live)openSheet('confirm',{back:'handopen',t:'🌊 명령을 거부할까요?',s:'바다로 뛰어내려 탈락합니다. 선장이 새 항해사를 지명해 다시 항해합니다.',y:'뛰어내리기',f:()=>doAct(ME,{t:'navc',jump:1})});break;
   case 'emerg':if(live&&UI.pick!=null){const q=UI.pick;ask(`🧭 ${esc(pname(q))}을(를) 항해사로 지명하시겠습니까?`,'','지명',()=>doAct(ME,{t:'emerg',nav:q}))}break;
   case 'target':if(live&&UI.pick!=null){const k=V.need.kind,q=UI.pick,nm=MAPACT[k]?MAPACT[k][1]+' '+MAPACT[k][0]:CIC[k]+' '+CNAME[k];ask(`${nm}: ${esc(pname(q))}`,k==='fk'?esc(pname(q))+'을(를) 바다에 던집니다.':'이 사람에게 하시겠습니까?',k==='fk'?'던지기':'확인',()=>doAct(ME,{t:'target',p:q}))}break;
@@ -1078,6 +1079,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='myname'){CFG.name=e.target.value.trim().slice(0,8)||'나';saveCfg()}
   else if(e.target.dataset.ai!=null){CFG.ais[+e.target.dataset.ai]=e.target.value.trim().slice(0,8)||'AI';saveCfg()}
 });
+const effTxt=c=>`<span class="eff"><b>${CIC[c.act]} ${CNAME[c.act]}</b> — ${CDESC[c.act]}<br>배는 <b style="color:${COLC[c.col]}">${DIRN[c.col]}</b> 화살표로 1칸 움직입니다.</span>`;
 function ask(t,sub,y,f,h,back){openSheet('confirm',{t,s:sub,y,f,h,back})}
 function quit(){closeSheet();botT.forEach(clearTimeout);botKey='';ANIM=null;UI={sheet:null};G=null;saveG();render()}
 function startGame(opts){
