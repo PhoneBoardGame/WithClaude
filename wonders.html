@@ -282,6 +282,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .alv-seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.alv-seg button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;font:inherit;cursor:pointer;opacity:.7}
 .alv-seg button b{font-size:14.5px;font-weight:900}.alv-seg button small{font-size:10.5px;font-weight:700;opacity:.8}.alv-seg button.on{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}.alv-seg button:disabled{cursor:default}.alv-seg button:disabled:not(.on){opacity:.4}
 
+.wic,.di svg.wic,.nl svg.wic,.nl .nr svg.wic,.truth small svg.wic{width:1.2em;height:1.2em;vertical-align:-.24em;display:inline-block;flex:0 0 auto;border-radius:0}
 </style>
 <!--PX-BEGIN-->
 <style>
@@ -1582,6 +1583,27 @@ if(!/^(index)?$/.test(gid()))setInterval(gameBtns,500);
 <!--PBGS-END-->
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="wi-w" viewBox="0 0 32 32"><rect x="3" y="10" width="24" height="12" rx="6" fill="#9a5a2a" stroke="#4a2810" stroke-width="1.2"/><ellipse cx="26" cy="16" rx="4" ry="6" fill="#e0a868" stroke="#4a2810" stroke-width="1.2"/><ellipse cx="26" cy="16" rx="2" ry="3.2" fill="none" stroke="#a8703a" stroke-width=".9"/><path d="M7 13.5h12M5 18.5h14" stroke="#6a3a16" stroke-width="1" stroke-linecap="round"/></symbol>
+<symbol id="wi-s" viewBox="0 0 32 32"><path d="M4 24l3-11 8-6 9 3 5 9-3 7H7z" fill="#a8acb4" stroke="#4a4e56" stroke-width="1.2" stroke-linejoin="round"/><path d="M15 7l1 8 8-5M16 15l-9 9M16 15l10 11" fill="none" stroke="#6a6e76" stroke-width=".9"/><path d="M9 14l5-4" stroke="#d8dce2" stroke-width="1.2" stroke-linecap="round"/></symbol>
+<symbol id="wi-c" viewBox="0 0 32 32"><g stroke="#6a2a14" stroke-width="1"><rect x="3" y="18" width="12" height="7" rx="1" fill="#c8583a"/><rect x="16" y="18" width="12" height="7" rx="1" fill="#b84a2e"/><rect x="9" y="10.5" width="12" height="7" rx="1" fill="#d4663f"/></g><path d="M5 20h8M18 20h8M11 12.5h8" stroke="#f2a07a" stroke-width=".9" opacity=".8"/></symbol>
+<symbol id="wi-o" viewBox="0 0 32 32"><path d="M5 9q11-7 22 0" fill="none" stroke="#6a7480" stroke-width="3.6" stroke-linecap="round"/><path d="M5 9q11-7 22 0" fill="none" stroke="#a8b2bc" stroke-width="1.4" stroke-linecap="round"/><path d="M16 6l-1 24" stroke="#7a4a24" stroke-width="3" stroke-linecap="round"/><g fill="#3a3e48" stroke="#14161a" stroke-width=".7"><path d="M20 22l4-2 4 3-1 4h-6z"/></g><path d="M23 22.5l2 .5" stroke="#c8d0d8" stroke-width=".9"/></symbol>
+<symbol id="wi-l" viewBox="0 0 32 32"><path d="M5 8h18v17H5z" fill="#8a4ab8" stroke="#3e1a58" stroke-width="1.1"/><path d="M5 12h18M5 17h18M5 22h18" stroke="#b07ad8" stroke-width="1.1"/><ellipse cx="25" cy="16.5" rx="3.4" ry="8.5" fill="#9a5ac8" stroke="#3e1a58" stroke-width="1.1"/><path d="M5 25q-1 3 2 4" fill="none" stroke="#3e1a58" stroke-width="1"/></symbol>
+<symbol id="wi-p" viewBox="0 0 32 32"><path d="M8 6h16a3 3 0 0 1 0 6v14H8a3 3 0 0 1 0-6z" fill="#f2e2b0" stroke="#8a6a30" stroke-width="1.1"/><ellipse cx="8" cy="23" rx="3" ry="3" fill="#e0cc90" stroke="#8a6a30" stroke-width="1"/><ellipse cx="24" cy="9" rx="3" ry="3" fill="#e0cc90" stroke="#8a6a30" stroke-width="1"/><path d="M12 14h9M12 17.5h8M12 21h6" stroke="#a88a50" stroke-width="1" stroke-linecap="round"/></symbol>
+<symbol id="wi-g" viewBox="0 0 32 32"><path d="M13 3h6v6l5 6v12a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V15l5-6z" fill="#7ad0f0" fill-opacity=".75" stroke="#2a6a8a" stroke-width="1.2" stroke-linejoin="round"/><rect x="12.5" y="2" width="7" height="2.4" rx="1" fill="#2a6a8a"/><path d="M11 16v9" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".7"/></symbol>
+<symbol id="wi-sc0" viewBox="0 0 32 32"><circle cx="16" cy="6" r="2.4" fill="#5a7a3a"/><path d="M16 7L7 28M16 7l9 21" stroke="#3a5a2a" stroke-width="2.4" stroke-linecap="round"/><path d="M10 21q6 3 12 0" fill="none" stroke="#3a5a2a" stroke-width="1.6"/></symbol>
+<symbol id="wi-sc1" viewBox="0 0 32 32"><g fill="#4a8a3a" stroke="#234a1a" stroke-width="1"><path d="M14 3h4l.8 3.4 3-1.6 2.8 2.8-1.6 3 3.4.8v4l-3.4.8 1.6 3-2.8 2.8-3-1.6L18 29h-4l-.8-3.4-3 1.6-2.8-2.8 1.6-3L5.6 20v-4l3.4-.8-1.6-3 2.8-2.8 3 1.6z" transform="translate(0 0)"/></g><circle cx="16" cy="16" r="4" fill="#cfe8b0" stroke="#234a1a" stroke-width="1"/></symbol>
+<symbol id="wi-sc2" viewBox="0 0 32 32"><rect x="7" y="3" width="18" height="26" rx="3" fill="#8ab86a" stroke="#2a4a1a" stroke-width="1.2"/><path d="M11 9h10M11 13l3 3 3-3 3 3M11 20h4l2 3 3-4" stroke="#2a4a1a" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="wi-coin" viewBox="0 0 32 32"><circle cx="16" cy="16" r="12.5" fill="#f2c230" stroke="#8a6a08" stroke-width="1.4"/><circle cx="16" cy="16" r="9" fill="none" stroke="#c89a18" stroke-width="1.1"/><path d="M12 12.5q4-3 8 0M12 19.5q4 3 8 0" stroke="#c89a18" stroke-width="1.2" fill="none"/></symbol>
+<symbol id="wi-sh" viewBox="0 0 32 32"><path d="M16 3l11 4v8c0 7-5 12-11 14C10 27 5 22 5 15V7z" fill="#d23a3a" stroke="#5a1010" stroke-width="1.3"/><path d="M16 7v18M9 13h14" stroke="#f2c94a" stroke-width="2.2"/></symbol>
+<symbol id="wi-war" viewBox="0 0 32 32"><g stroke-linecap="round"><path d="M6 6l18 18M26 6L8 24" stroke="#d8dee6" stroke-width="3"/><path d="M6 6l18 18M26 6L8 24" stroke="#6a7480" stroke-width=".8"/><path d="M20 26l6-6M6 20l6 6" stroke="#8a5a2a" stroke-width="3"/></g></symbol>
+<symbol id="wi-vp" viewBox="0 0 32 32"><g fill="#4a9a3a" stroke="#1e4a14" stroke-width=".7"><path d="M10 26C4 22 3 14 6 7c2 6 4 9 6 11z"/><path d="M22 26c6-4 7-12 4-19-2 6-4 9-6 11z"/><ellipse cx="6.5" cy="12" rx="2" ry="3.4" transform="rotate(-25 6.5 12)"/><ellipse cx="25.5" cy="12" rx="2" ry="3.4" transform="rotate(25 25.5 12)"/><ellipse cx="7" cy="19" rx="2" ry="3.4" transform="rotate(-50 7 19)"/><ellipse cx="25" cy="19" rx="2" ry="3.4" transform="rotate(50 25 19)"/></g><path d="M12 27q4 2 8 0" stroke="#c89a18" stroke-width="1.8" fill="none"/></symbol>
+<symbol id="wi-wd" viewBox="0 0 32 32"><path d="M3 11L16 4l13 7z" fill="#f2e6c8" stroke="#7a6440" stroke-width="1.1" stroke-linejoin="round"/><rect x="4" y="11" width="24" height="2.6" fill="#e2d2a8" stroke="#7a6440" stroke-width=".9"/><g fill="#f2e6c8" stroke="#7a6440" stroke-width=".9"><rect x="6" y="14" width="3" height="11"/><rect x="11.5" y="14" width="3" height="11"/><rect x="17.5" y="14" width="3" height="11"/><rect x="23" y="14" width="3" height="11"/></g><rect x="3" y="25" width="26" height="3.4" rx="1" fill="#e2d2a8" stroke="#7a6440" stroke-width=".9"/></symbol>
+<symbol id="wi-bd" viewBox="0 0 32 32"><g transform="rotate(-40 16 16)"><rect x="14.2" y="12" width="3.6" height="18" rx="1.4" fill="#a8703a" stroke="#4a2810" stroke-width="1"/><path d="M8 5h14l2 3v4H6V8z" fill="#8a9098" stroke="#3a3e44" stroke-width="1.1"/></g></symbol>
+<symbol id="wi-dc" viewBox="0 0 32 32"><path d="M8 10h16l-1.6 18H9.6z" fill="#8a9098" stroke="#3a3e44" stroke-width="1.1"/><rect x="6" y="6.5" width="20" height="3.5" rx="1" fill="#a8b0b8" stroke="#3a3e44" stroke-width="1"/><path d="M13 4h6v2.5h-6z" fill="#a8b0b8" stroke="#3a3e44" stroke-width=".9"/><path d="M12.5 13v12M16 13v12M19.5 13v12" stroke="#5a6068" stroke-width="1.1"/></symbol>
+<symbol id="wi-free" viewBox="0 0 32 32"><path d="M18 2L6 18h8l-2 12 12-17h-8z" fill="#ffd23a" stroke="#a86a08" stroke-width="1.2" stroke-linejoin="round"/></symbol>
+<symbol id="wi-crown" viewBox="0 0 32 32"><path d="M4 24L3 9l7 6 6-9 6 9 7-6-1 15z" fill="#9a4ac8" stroke="#3e1a58" stroke-width="1.2" stroke-linejoin="round"/><rect x="4" y="24" width="24" height="4" rx="1" fill="#e2b84a" stroke="#8a6a10" stroke-width=".9"/><circle cx="16" cy="18" r="2" fill="#f2d070"/></symbol>
+</defs></svg>
 <div id="app"></div>
 <script>
 const BUILD='web';
@@ -1898,13 +1920,13 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 /* ---------- 그리기 ---------- */
 const NN=p=>p===ME?'나':esc(G.players[p].name);
 const ig=w=>{const c=w.charCodeAt(w.length-1)-0xac00;return c>=0&&c<11172&&c%28?'이':'가'};
-const RI={w:'🪵',s:'🪨',c:'🧱',o:'⛏️',l:'🧵',p:'📜',g:'🔮'},SCI=['🧭','⚙️','🪧'],AGE=['Ⅰ','Ⅱ','Ⅲ'];
-const costTxt=c=>{const m=c.match(/\d/);return (m?`🪙${m[0]}`:'')+c.replace(/\d/g,'').split('').map(x=>RI[x]).join('')};
+const RI={w:'<svg class="wic"><use href="#wi-w"/></svg>',s:'<svg class="wic"><use href="#wi-s"/></svg>',c:'<svg class="wic"><use href="#wi-c"/></svg>',o:'<svg class="wic"><use href="#wi-o"/></svg>',l:'<svg class="wic"><use href="#wi-l"/></svg>',p:'<svg class="wic"><use href="#wi-p"/></svg>',g:'<svg class="wic"><use href="#wi-g"/></svg>'},SCI=['<svg class="wic"><use href="#wi-sc0"/></svg>','<svg class="wic"><use href="#wi-sc1"/></svg>','<svg class="wic"><use href="#wi-sc2"/></svg>'],AGE=['Ⅰ','Ⅱ','Ⅲ'];
+const costTxt=c=>{const m=c.match(/\d/);return (m?`<svg class="wic"><use href="#wi-coin"/></svg>${m[0]}`:'')+c.replace(/\d/g,'').split('').map(x=>RI[x]).join('')};
 function effTxt(e){if(e.r)return e.r.includes('/')?e.r.split('/').map(x=>RI[x]).join('/'):e.r.split('').map(x=>RI[x]).join('');
-  if(e.vp)return `⭐${e.vp}`;if(e.sh)return '🛡️'.repeat(e.sh);if(e.sci!=null)return SCI[e.sci];if(e.coin)return `🪙${e.coin}`;
+  if(e.vp)return `<svg class="wic"><use href="#wi-vp"/></svg>${e.vp}`;if(e.sh)return '<svg class="wic"><use href="#wi-sh"/></svg>'.repeat(e.sh);if(e.sci!=null)return SCI[e.sci];if(e.coin)return `<svg class="wic"><use href="#wi-coin"/></svg>${e.coin}`;
   if(e.tr)return e.tr==='M'?'◀▶ 가공품 1원':e.tr==='E'?'▶ 원자재 1원':'◀ 원자재 1원';
   if(e.any)return (e.any.length===3?'가공품':'원자재')+' 하나';
-  if(e.yc){const k={B:'원자재',G:'가공품',Y:'상업',W:'단계'}[e.yc[0]];return `${e.yc[3]?'◀●▶ ':''}${k}당 ${e.yc[1]?'🪙'+e.yc[1]:''}${e.yc[2]?' ⭐'+e.yc[2]:''}`}
+  if(e.yc){const k={B:'원자재',G:'가공품',Y:'상업',W:'단계'}[e.yc[0]];return `${e.yc[3]?'◀●▶ ':''}${k}당 ${e.yc[1]?'<svg class="wic"><use href="#wi-coin"/></svg>'+e.yc[1]:''}${e.yc[2]?' <svg class="wic"><use href="#wi-vp"/></svg>'+e.yc[2]:''}`}
   if(e.g)return GDEF.find(d=>d[2].g===e.g)[3];
   if(e.free)return '시대마다 1장 무료';if(e.hali)return '버린 카드 1장 무료';if(e.sciAny)return '과학 기호 하나';return ''}
 function chips(G0,p){const P=G0.players[p],by={};P.cards.forEach(id=>{const t=CD(id).t;by[t]=(by[t]||0)+1});return 'BGUYRSP'.split('').filter(t=>by[t]).map(t=>`<i class="dt t${t}">${by[t]}</i>`).join('')}
@@ -1932,26 +1954,26 @@ function _renderSetup(){
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>${alvHTML(CFG.alv,'alv')}</div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
-  <div class="logo"><div class="em">🏛️</div><h1>세븐 원더스</h1><p>세 시대 동안 문명을 키워 가장 큰 점수를</p></div>
+  <div class="logo"><div class="em"><svg class="wic"><use href="#wi-wd"/></svg></div><h1>세븐 원더스</h1><p>세 시대 동안 문명을 키워 가장 큰 점수를</p></div>
   <div class="card"><h3>게임 방식</h3><div class="ss-modes">
     <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
     <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
   ${rulesRow()}<div style="height:12px"></div>${people}${opts}
-  <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🏛️ 게임 시작'}</button>${CPY}</div>`;
+  <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'<svg class="wic"><use href="#wi-wd"/></svg> 게임 시작'}</button>${CPY}</div>`;
 }
 function rulesHTML(){
   return `<h4>진행</h4>시대 Ⅰ·Ⅱ·Ⅲ마다 카드 7장을 받아 <b>6번</b> 고릅니다. 모두 동시에 1장을 골라 한꺼번에 공개하고, 남은 카드는 옆 사람에게 넘깁니다(Ⅰ·Ⅲ 왼쪽, Ⅱ 오른쪽). 마지막 1장은 버립니다.
-    <h4>고른 카드로 할 수 있는 것</h4><ul><li><b>짓기</b>: 비용(자원 ${RI.w}${RI.s}${RI.c}${RI.o}${RI.l}${RI.p}${RI.g}, 돈 🪙)을 내고 내 도시에 둡니다. 같은 이름 건물은 두 번 못 짓습니다. 앞 건물이 있으면 <b>이어 짓기</b>로 무료.</li>
-    <li><b>불가사의 단계</b>: 카드를 뒤집어 써서 내 불가사의의 다음 단계를 짓습니다.</li><li><b>버리기</b>: 🪙3을 받습니다.</li></ul>
-    <h4>교역</h4>모자란 자원은 <b>양옆 이웃</b>의 갈색·회색 카드와 불가사의 기본 자원에서 1개당 🪙2에 삽니다(교역소·시장이 있으면 🪙1). 자원은 매 차례 다시 쓸 수 있고, 이웃의 자원은 줄지 않습니다. 가장 싼 방법은 자동으로 계산됩니다.
-    <h4>전쟁</h4>시대가 끝날 때 양옆 이웃과 🛡️ 수를 비교해 많으면 <b>1·3·5점</b>(시대Ⅰ·Ⅱ·Ⅲ), 적으면 <b>-1점</b>.
-    <h4>점수</h4>전쟁 + 🪙3개당 1점 + 불가사의 + 파랑(시민) + 노랑(상업) + 보라(길드) + 과학. 과학은 같은 기호 ${SCI.join('')} 개수의 <b>제곱</b>을 더하고, 세 기호 한 벌마다 <b>7점</b>을 더 받습니다. 같으면 돈이 많은 사람이 이깁니다.`;
+    <h4>고른 카드로 할 수 있는 것</h4><ul><li><b>짓기</b>: 비용(자원 ${RI.w}${RI.s}${RI.c}${RI.o}${RI.l}${RI.p}${RI.g}, 돈 <svg class="wic"><use href="#wi-coin"/></svg>)을 내고 내 도시에 둡니다. 같은 이름 건물은 두 번 못 짓습니다. 앞 건물이 있으면 <b>이어 짓기</b>로 무료.</li>
+    <li><b>불가사의 단계</b>: 카드를 뒤집어 써서 내 불가사의의 다음 단계를 짓습니다.</li><li><b>버리기</b>: <svg class="wic"><use href="#wi-coin"/></svg>3을 받습니다.</li></ul>
+    <h4>교역</h4>모자란 자원은 <b>양옆 이웃</b>의 갈색·회색 카드와 불가사의 기본 자원에서 1개당 <svg class="wic"><use href="#wi-coin"/></svg>2에 삽니다(교역소·시장이 있으면 <svg class="wic"><use href="#wi-coin"/></svg>1). 자원은 매 차례 다시 쓸 수 있고, 이웃의 자원은 줄지 않습니다. 가장 싼 방법은 자동으로 계산됩니다.
+    <h4>전쟁</h4>시대가 끝날 때 양옆 이웃과 <svg class="wic"><use href="#wi-sh"/></svg> 수를 비교해 많으면 <b>1·3·5점</b>(시대Ⅰ·Ⅱ·Ⅲ), 적으면 <b>-1점</b>.
+    <h4>점수</h4>전쟁 + <svg class="wic"><use href="#wi-coin"/></svg>3개당 1점 + 불가사의 + 파랑(시민) + 노랑(상업) + 보라(길드) + 과학. 과학은 같은 기호 ${SCI.join('')} 개수의 <b>제곱</b>을 더하고, 세 기호 한 벌마다 <b>7점</b>을 더 받습니다. 같으면 돈이 많은 사람이 이깁니다.`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
-function actTxt(a,short){return a.how==='w'?`🏛 단계 ${a.st}`:a.how==='d'?'🗑 버림 +🪙3':`${a.how==='f'?'⚡':'🏗'} ${CD(a.id).n}`}
+function actTxt(a,short){return a.how==='w'?`<svg class="wic"><use href="#wi-wd"/></svg> 단계 ${a.st}`:a.how==='d'?'<svg class="wic"><use href="#wi-dc"/></svg> 버림 +<svg class="wic"><use href="#wi-coin"/></svg>3':`${a.how==='f'?'<svg class="wic"><use href="#wi-free"/></svg>':'<svg class="wic"><use href="#wi-bd"/></svg>'} ${CD(a.id).n}`}
 function logText(e){switch(e.k){
   case 'turn':return `시대 ${AGE[e.age-1]} · ${e.turn}번째: ${e.acts.filter(a=>a.p!==ME).map(a=>`<b>${NN(a.p)}</b> ${actTxt(a)}`).join(' · ')}`;
-  case 'war':return `⚔️ 시대 ${AGE[e.age-1]} 전쟁`;
+  case 'war':return `<svg class="wic"><use href="#wi-war"/></svg> 시대 ${AGE[e.age-1]} 전쟁`;
   case 'hali':return `<b>${NN(e.p)}</b> 버린 카드에서 ${e.id>=0?CD(e.id).n:'고르지 않음'}`;
   }return ''}
 function timeLeft(){return G&&G.deadline?Math.max(0,Math.ceil((G.deadline-Date.now())/1000)):0}
@@ -1959,15 +1981,15 @@ function cardTile(G0,id,i,sel,st){const c=CD(id);return `<div class="cd t${c.t} 
 function buildSt(G0,p,id){const b=canBuild(G0,p,id),c=CD(id);
   if(!b.ok)return {cls:'no',txt:`<span class="bad">${hasName(G0.players[p],c.n)?'이미 있음':costTxt(c.cost)}</span>`,b};
   if(b.chain)return {cls:'ok',txt:'🔗 이어 짓기',b};const t=b.pay.l+b.pay.r;
-  if(!c.cost)return {cls:'ok',txt:'무료',b};return {cls:t?'tr':'ok',txt:costTxt(c.cost)+(t?` <em>+🪙${t}</em>`:''),b}}
+  if(!c.cost)return {cls:'ok',txt:'무료',b};return {cls:t?'tr':'ok',txt:costTxt(c.cost)+(t?` <em>+<svg class="wic"><use href="#wi-coin"/></svg>${t}</em>`:''),b}}
 /* 지은 카드 한 장을 표 칸에 넣을 작은 칩 */
 function chipG(id){const c=CD(id),e=c.e;let g='';
-  if(c.t==='B'||c.t==='G')g=effTxt(e);else if(c.t==='U')g='⭐'+(e.vp||'');else if(c.t==='R')g='🛡️'+(e.sh>1?e.sh:'');else if(c.t==='S')g=e.sci!=null?SCI[e.sci]:'❔';
-  else if(c.t==='Y')g=e.coin?'🪙'+e.coin:e.tr?(e.tr==='M'?'◀🧵▶':e.tr==='E'?'▶':'◀'):e.any?'❔':e.yc?'🪙':'🟡';else g='👑';
+  if(c.t==='B'||c.t==='G')g=effTxt(e);else if(c.t==='U')g='<svg class="wic"><use href="#wi-vp"/></svg>'+(e.vp||'');else if(c.t==='R')g='<svg class="wic"><use href="#wi-sh"/></svg>'+(e.sh>1?e.sh:'');else if(c.t==='S')g=e.sci!=null?SCI[e.sci]:'❔';
+  else if(c.t==='Y')g=e.coin?'<svg class="wic"><use href="#wi-coin"/></svg>'+e.coin:e.tr?(e.tr==='M'?'◀🧵▶':e.tr==='E'?'▶':'◀'):e.any?'❔':e.yc?'<svg class="wic"><use href="#wi-coin"/></svg>':'🟡';else g='👑';
   return `<i class="sch t${c.t}" data-a="cview" data-id="${id}">${g}</i>`}
 function swCard(V,id,i,sel,st,dis){const c=CD(id);return `<div class="swc t${c.t} ${sel?'on':''} ${st.cls||''}" data-id="${id}" ${i!=null&&!dis?`data-a="sc" data-i="${i}"`:''}><span class="bd"></span><span class="ck2">${st.txt}</span><span class="ic">${chipIc(c)}</span><b>${c.n}</b><small>${effTxt(c.e)}</small></div>`}
-function chipIc(c){const e=c.e;if(c.t==='B'||c.t==='G')return (e.r||'').replace('/','').split('').slice(0,2).map(x=>RI[x]||'').join('')||'❔';return {U:'🏛️',Y:'🪙',R:'⚔️',S:e.sci!=null?SCI[e.sci]:'❔',P:'👑'}[c.t]||'🃏'}
-const TIC={B:'🪵',G:'🧵',U:'🏛️',Y:'🪙',R:'⚔️',S:'⚙️',P:'👑'};
+function chipIc(c){const e=c.e;if(c.t==='B'||c.t==='G')return (e.r||'').replace('/','').split('').slice(0,2).map(x=>RI[x]||'').join('')||'❔';return {U:'<svg class="wic"><use href="#wi-wd"/></svg>',Y:'<svg class="wic"><use href="#wi-coin"/></svg>',R:'<svg class="wic"><use href="#wi-war"/></svg>',S:e.sci!=null?SCI[e.sci]:'❔',P:'👑'}[c.t]||'🃏'}
+const TIC={B:RI.w,G:RI.l,U:'<svg class="wic"><use href="#wi-wd"/></svg>',Y:'<svg class="wic"><use href="#wi-coin"/></svg>',R:'<svg class="wic"><use href="#wi-war"/></svg>',S:SCI[1],P:'<svg class="wic"><use href="#wi-crown"/></svg>'};
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,watch=NET&&NET.watch,ph=V.phase,M=V.players[ME],myT=!watch&&!ANIM&&waiting(V,ME);
@@ -1980,29 +2002,29 @@ function render(){
   const gc=`grid-template-columns:repeat(${V.n},1fr)`;
   const pls=cols.map((j,k)=>{const P=V.players[j],W=WDEF[P.w],done=ph==='pick'&&!waiting(V,j);
     return `<div class="swp ${j===ME?'me':''}" data-pl="${j}" data-a="pview" data-i="${j}">${done?'<span class="ok">✅</span>':''}${k<V.n-1?`<span class="arw">${arrow}</span>`:''}
-      <b>${j===ME?'나':esc(P.name)}</b><small>${W.n}</small><span class="rs2">🪙${P.coins} 🛡️${shields(V,j)}</span><span class="sg">${[0,1,2].map(x=>`<i class="${x<P.stages?'on':''}"></i>`).join('')}<b class="vp">${scoreOf(V,j).total}점</b></span></div>`}).join('');
+      <b>${j===ME?'나':esc(P.name)}</b><small>${W.n}</small><span class="rs2"><svg class="wic"><use href="#wi-coin"/></svg>${P.coins} <svg class="wic"><use href="#wi-sh"/></svg>${shields(V,j)}</span><span class="sg">${[0,1,2].map(x=>`<i class="${x<P.stages?'on':''}"></i>`).join('')}<b class="vp">${scoreOf(V,j).total}점</b></span></div>`}).join('');
   const W=WDEF[M.w],tp=tradeP(V,ME);
   const stg=W.st.map((x,k)=>`<div class="stb ${k<M.stages?'on':k===M.stages?'nx':''}"><small>${k+1}단계</small><span>${k<M.stages?'✅':costTxt(x[0])}</span><b>${effTxt(x[1])}</b></div>`).join('');
   const myRows='BGUYRSP'.split('').map(t=>{const cs=M.cards.filter(id=>CD(id).t===t);return cs.length?`<div class="myr t${t}"><span class="lab">${TIC[t]} ${TN[t]}</span><div class="mcs">${cs.map(id=>{const c=CD(id);return `<span class="mcd" data-a="cview" data-id="${id}"><i>${chipIc(c)}</i>${c.n}<small>${effTxt(c.e)}</small></span>`}).join('')}</div></div>`:''}).join('')||'<div class="empty">아직 지은 건물이 없습니다</div>';
   const ms=M.mil.reduce((x,y)=>x+y,0);
-  const city=`<div class="myw" data-a="pview" data-i="${ME}"><div class="wh"><b>${W.n}</b><span>🪙${M.coins} · 🛡️${shields(V,ME)} · ⚔️${ms>0?'+'+ms:ms} · 예상 ${scoreOf(V,ME).total}점</span></div><div class="prod">${prodLine(V,ME)}</div><div class="stgs2">${stg}</div></div>${myRows}`;
-  const nb=`<div class="swn"><div class="side" data-a="pview" data-i="${Lp}"><b>◀ ${NN(Lp)} · 🛡️${shields(V,Lp)}</b><div class="prod">${prodLine(V,Lp)}</div><small class="buy">원자재 🪙${tp.W?1:2} · 가공품 🪙${tp.M?1:2}</small></div>
-    <div class="side r" data-a="pview" data-i="${Rp}"><b>🛡️${shields(V,Rp)} · ${NN(Rp)} ▶</b><div class="prod">${prodLine(V,Rp)}</div><small class="buy">원자재 🪙${tp.E?1:2} · 가공품 🪙${tp.M?1:2}</small></div></div>`;
+  const city=`<div class="myw" data-a="pview" data-i="${ME}"><div class="wh"><b>${W.n}</b><span><svg class="wic"><use href="#wi-coin"/></svg>${M.coins} · <svg class="wic"><use href="#wi-sh"/></svg>${shields(V,ME)} · <svg class="wic"><use href="#wi-war"/></svg>${ms>0?'+'+ms:ms} · 예상 ${scoreOf(V,ME).total}점</span></div><div class="prod">${prodLine(V,ME)}</div><div class="stgs2">${stg}</div></div>${myRows}`;
+  const nb=`<div class="swn"><div class="side" data-a="pview" data-i="${Lp}"><b>◀ ${NN(Lp)} · <svg class="wic"><use href="#wi-sh"/></svg>${shields(V,Lp)}</b><div class="prod">${prodLine(V,Lp)}</div><small class="buy">원자재 <svg class="wic"><use href="#wi-coin"/></svg>${tp.W?1:2} · 가공품 <svg class="wic"><use href="#wi-coin"/></svg>${tp.M?1:2}</small></div>
+    <div class="side r" data-a="pview" data-i="${Rp}"><b><svg class="wic"><use href="#wi-sh"/></svg>${shields(V,Rp)} · ${NN(Rp)} ▶</b><div class="prod">${prodLine(V,Rp)}</div><small class="buy">원자재 <svg class="wic"><use href="#wi-coin"/></svg>${tp.E?1:2} · 가공품 <svg class="wic"><use href="#wi-coin"/></svg>${tp.M?1:2}</small></div></div>`;
   let hand='',ctl='',help='';
   if(ph==='hali'&&V.hq[0]===ME&&!watch){
     hand=V.disc.map((id,i)=>{const no=hasName(M,CD(id).n);return swCard(V,id,i,UI.hs===i,{cls:no?'no':'ok',txt:no?'<span class="bad">이미 있음</span>':'무료'},no)}).join('');
-    ctl=`<div class="acts2"><button data-a="hskip">건너뛰기</button><button class="go" data-a="hgo" ${UI.hs!=null?'':'disabled'}>⚡ 무료로 짓기</button></div>`}
+    ctl=`<div class="acts2"><button data-a="hskip">건너뛰기</button><button class="go" data-a="hgo" ${UI.hs!=null?'':'disabled'}><svg class="wic"><use href="#wi-free"/></svg> 무료로 짓기</button></div>`}
   else{
     hand=M.hand.map((id,i)=>{const st=buildSt(V,ME,id);return swCard(V,id,ph==='pick'&&!M.ch&&!watch?i:null,UI.sel===i||(M.ch&&M.ch.i===i),st)}).join('');
     if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏁 결과 보기</button></div>`;
     else if(watch)ctl=`<div class="waitp">관전 중</div>`;
     else if(M.ch){ctl=`<div class="acts2"><div class="waitp" style="flex:1">${actTxt({how:M.ch.how,id:M.ch.id,st:M.stages+1})} · 다른 사람을 기다립니다</div><button data-a="unpick">취소</button></div>`}
     else if(ph==='pick'){
-      if(UI.sel==null){help=CFG.help?'카드를 눌러 고르세요 · 꾹 누르면 자세히':'';ctl=`<div class="acts2"><button disabled>🏗 짓기</button><button disabled>🏛 단계</button><button disabled>🗑 +🪙3</button></div>`}
+      if(UI.sel==null){help=CFG.help?'카드를 눌러 고르세요 · 꾹 누르면 자세히':'';ctl=`<div class="acts2"><button disabled><svg class="wic"><use href="#wi-bd"/></svg> 짓기</button><button disabled><svg class="wic"><use href="#wi-wd"/></svg> 단계</button><button disabled><svg class="wic"><use href="#wi-dc"/></svg> +<svg class="wic"><use href="#wi-coin"/></svg>3</button></div>`}
       else{const id=M.hand[UI.sel],b=buildSt(V,ME,id).b,s2=canStage(V,ME),fr=canFree(V,ME,id);const bt=b.ok?b.pay.l+b.pay.r+b.pay.coin:0,stc=s2.ok?s2.pay.l+s2.pay.r:0;
-        help=b.ok&&(b.pay.l||b.pay.r)?`이웃에게 ${b.pay.l?`◀ 🪙${b.pay.l}`:''}${b.pay.l&&b.pay.r?' · ':''}${b.pay.r?`🪙${b.pay.r} ▶`:''}`:!b.ok?`<span class="bad">${b.why}</span>`:'';
-        ctl=`<div class="acts2 w3">${fr?`<button class="go" data-a="pk" data-h="f">⚡ 무료</button>`:''}<button class="go" data-a="pk" data-h="b" ${b.ok?'':'disabled'}>🏗 짓기${bt?` <small>🪙${bt}</small>`:''}</button>
-          <button data-a="pk" data-h="w" ${s2.ok?'':'disabled'}>🏛 단계${stc?` <small>🪙${stc}</small>`:''}</button><button data-a="pk" data-h="d">🗑 +🪙3</button></div>`}}
+        help=b.ok&&(b.pay.l||b.pay.r)?`이웃에게 ${b.pay.l?`◀ <svg class="wic"><use href="#wi-coin"/></svg>${b.pay.l}`:''}${b.pay.l&&b.pay.r?' · ':''}${b.pay.r?`<svg class="wic"><use href="#wi-coin"/></svg>${b.pay.r} ▶`:''}`:!b.ok?`<span class="bad">${b.why}</span>`:'';
+        ctl=`<div class="acts2 w3">${fr?`<button class="go" data-a="pk" data-h="f"><svg class="wic"><use href="#wi-free"/></svg> 무료</button>`:''}<button class="go" data-a="pk" data-h="b" ${b.ok?'':'disabled'}><svg class="wic"><use href="#wi-bd"/></svg> 짓기${bt?` <small><svg class="wic"><use href="#wi-coin"/></svg>${bt}</small>`:''}</button>
+          <button data-a="pk" data-h="w" ${s2.ok?'':'disabled'}><svg class="wic"><use href="#wi-wd"/></svg> 단계${stc?` <small><svg class="wic"><use href="#wi-coin"/></svg>${stc}</small>`:''}</button><button data-a="pk" data-h="d"><svg class="wic"><use href="#wi-dc"/></svg> +<svg class="wic"><use href="#wi-coin"/></svg>3</button></div>`}}
     else ctl=`<div class="waitp">${NN(V.hq[0])}${ig(NN(V.hq[0]))} 버린 카드를 고르는 중</div>`}
   const old=$('#swh'),sx=old?old.scrollLeft:0;
   $('#app').innerHTML=`<div class="game">
@@ -2018,14 +2040,14 @@ function render(){
 }
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
-const SCN=[['mil','⚔️'],['coin','🪙'],['won','🏛'],['blue','🔵'],['yel','🟡'],['guild','🟣'],['sci','🟢']];
+const SCN=[['mil','<svg class="wic"><use href="#wi-war"/></svg>'],['coin','<svg class="wic"><use href="#wi-coin"/></svg>'],['won','<svg class="wic"><use href="#wi-wd"/></svg>'],['blue','🔵'],['yel','🟡'],['guild','🟣'],['sci','🟢']];
 function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 세븐 원더스 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='pview'){const j=UI.sheet.d,P=V.players[j],W=WDEF[P.w],S=scoreOf(V,j);
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===ME?'나':esc(P.name)} <small style="margin-left:6px;color:var(--mute)">${W.n}</small></h2>
-      <p class="sh-sub">🪙${P.coins} · 🛡️${shields(V,j)} · 전쟁 ${P.mil.map(x=>x>0?'+'+x:x).join(' ')||'없음'} · 지금 점수 약 <b style="color:var(--gold)">${S.total}</b></p>
+      <p class="sh-sub"><svg class="wic"><use href="#wi-coin"/></svg>${P.coins} · <svg class="wic"><use href="#wi-sh"/></svg>${shields(V,j)} · 전쟁 ${P.mil.map(x=>x>0?'+'+x:x).join(' ')||'없음'} · 지금 점수 약 <b style="color:var(--gold)">${S.total}</b></p>
       <div class="stgs">${W.st.map((x,k2)=>`<div class="stg ${k2<P.stages?'sd':''}"><small>${k2+1}</small><span class="sc2">${costTxt(x[0])}</span><span class="se">${effTxt(x[1])}</span></div>`).join('')}</div>
       <div class="prod">${prodLine(V,j)}</div>
       <div class="cty">${'BGUYRSP'.split('').map(t=>{const cs=P.cards.filter(id=>CD(id).t===t);return cs.length?`<div class="cg"><span class="cgt t${t}">${TN[t]}</span>${cs.map(id=>`<span class="cc2 t${t}">${CD(id).n} <small>${effTxt(CD(id).e)}</small></span>`).join('')}</div>`:''}).join('')||'<p class="sh-sub">아직 지은 건물이 없습니다</p>'}</div>
@@ -2033,10 +2055,10 @@ function drawSheet(keep){
   else if(k==='cview'){center=true;const id=UI.sheet.d,c=CD(id),mine=V.players[ME].hand.includes(id),st=mine?buildSt(V,ME,id):null;
     const chainTo=CARDS.filter(x=>x.ch.includes(c.n)).map(x=>x.n).filter((x,i,a)=>a.indexOf(x)===i);
     h=`<div class="sheet" style="text-align:center"><div class="swc big t${c.t}" style="margin:0 auto 10px"><span class="bd"></span><span class="ic">${chipIc(c)}</span><b>${c.n}</b><small>${effTxt(c.e)}</small></div>
-      <p class="sh-sub" style="text-align:left;line-height:1.7"><b>종류</b> ${TN[c.t]} · <b>시대</b> ${AGE[c.a-1]}<br><b>비용</b> ${c.cost?costTxt(c.cost):'무료'}${c.ch.length?`<br><b>이어 짓기</b> ${c.ch.join(', ')}이(가) 있으면 무료`:''}${chainTo.length?`<br><b>이 카드로 무료</b> ${chainTo.join(', ')}`:''}<br><b>효과</b> ${effTxt(c.e)}${st?`<br><b>지금</b> ${st.b.ok?(st.b.chain?'이어 짓기로 무료':(st.b.pay.l||st.b.pay.r?`이웃에게 🪙${st.b.pay.l+st.b.pay.r} 내고 지을 수 있음`:'바로 지을 수 있음')):`<span class="bad">${st.b.why}</span>`}`:''}</p>
+      <p class="sh-sub" style="text-align:left;line-height:1.7"><b>종류</b> ${TN[c.t]} · <b>시대</b> ${AGE[c.a-1]}<br><b>비용</b> ${c.cost?costTxt(c.cost):'무료'}${c.ch.length?`<br><b>이어 짓기</b> ${c.ch.join(', ')}이(가) 있으면 무료`:''}${chainTo.length?`<br><b>이 카드로 무료</b> ${chainTo.join(', ')}`:''}<br><b>효과</b> ${effTxt(c.e)}${st?`<br><b>지금</b> ${st.b.ok?(st.b.chain?'이어 짓기로 무료':(st.b.pay.l||st.b.pay.r?`이웃에게 <svg class="wic"><use href="#wi-coin"/></svg>${st.b.pay.l+st.b.pay.r} 내고 지을 수 있음`:'바로 지을 수 있음')):`<span class="bad">${st.b.why}</span>`}`:''}</p>
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,D=.25,fin=(V.n*D+.3).toFixed(2);
-    h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'🏛️'}</div>
+    h=`<div class="sheet endbox rvl"><div class="crown rv" style="animation-delay:${fin}s">${R.rank[ME]===1?'🏆':'<svg class="wic"><use href="#wi-wd"/></svg>'}</div>
       <h2 class="rv" style="justify-content:center;animation-delay:${fin}s">${NN(R.ord[0])} 승리!</h2>
       <div class="sctab rv"><table><tr><th></th>${SCN.map(x=>`<th>${x[1]}</th>`).join('')}<th>합</th></tr>
       ${R.ord.map(p=>`<tr class="${R.rank[p]===1?'w':''}"><td>${R.rank[p]}. ${NN(p)}</td>${SCN.map(x=>`<td>${R.sc[p][x[0]]}</td>`).join('')}<td><b>${R.sc[p].total}</b></td></tr>`).join('')}</table></div>
@@ -2063,12 +2085,12 @@ function bubble(html,cls,ms){const c=$('#mid');if(!c)return;c.querySelectorAll('
 function flash(p){const e=$(`[data-pl="${p}"]`);if(e){e.classList.remove('plf');void e.offsetWidth;e.classList.add('plf')}}
 function evText(e){
   switch(e.k){
-    case 'round':return [`🏛️ <b>시대 ${AGE[e.age-1]}</b><br><small>남은 카드는 ${e.age===2?'오른쪽 ▶':'◀ 왼쪽'}으로 넘깁니다</small>`,'gold',1400,'round'];
+    case 'round':return [`<svg class="wic"><use href="#wi-wd"/></svg> <b>시대 ${AGE[e.age-1]}</b><br><small>남은 카드는 ${e.age===2?'오른쪽 ▶':'◀ 왼쪽'}으로 넘깁니다</small>`,'gold',1400,'round'];
     case 'turn':{const me=e.acts.find(a=>a.p===ME);const ls=e.acts.filter(a=>a.p!==ME).map(a=>`<div class="tl"><b>${NN(a.p)}</b> ${actTxt(a)}</div>`).join('');
-      return [`<div class="tlist">${ls}</div>${me&&(me.l||me.r)?`<small>이웃에게 🪙${me.l+me.r}을 냈습니다</small>`:''}`,'',Math.min(2200,900+e.acts.length*180),'flip']}
+      return [`<div class="tlist">${ls}</div>${me&&(me.l||me.r)?`<small>이웃에게 <svg class="wic"><use href="#wi-coin"/></svg>${me.l+me.r}을 냈습니다</small>`:''}`,'',Math.min(2200,900+e.acts.length*180),'flip']}
     case 'war':{const r=G.players[ME].mil.slice(e.age===1?0:undefined);const mine=[];G.log.filter(x=>x.k==='war');
-      return [`⚔️ <b>시대 ${AGE[e.age-1]} 전쟁</b><br><small>내 방패 ${e.sh[ME]} · ◀ ${e.sh[L_(G,ME)]} · ${e.sh[R_(G,ME)]} ▶</small>`,'gold',1500,'dis']}
-    case 'hali':return [`⚡ <b>${NN(e.p)}</b> 버린 카드에서<br>${e.id>=0?CD(e.id).n:'고르지 않음'}`,'',1100,'gem'];
+      return [`<svg class="wic"><use href="#wi-war"/></svg> <b>시대 ${AGE[e.age-1]} 전쟁</b><br><small>내 방패 ${e.sh[ME]} · ◀ ${e.sh[L_(G,ME)]} · ${e.sh[R_(G,ME)]} ▶</small>`,'gold',1500,'dis']}
+    case 'hali':return [`<svg class="wic"><use href="#wi-free"/></svg> <b>${NN(e.p)}</b> 버린 카드에서<br>${e.id>=0?CD(e.id).n:'고르지 않음'}`,'',1100,'gem'];
     case 'end':return [`🏁 게임 끝!`,'gold',1000,'fanfare'];
   }return null}
 function fxFrom(prevV){if(!prevV)return;const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length){render();return}if(ANIM){ANIM.q.push(...evs);return}ANIM={q:evs.slice()};render();step()}
