@@ -377,8 +377,8 @@ button.cd:active{transform:scale(.96)}
 <script src="js/px.js?v=a3f2a4f3"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=e5e1646a"></script>
-<script src="js/pbga.js?v=c3d99832"></script>
+<script src="js/pbgs.js?v=b798c7a7"></script>
+<script src="js/pbga.js?v=42b29350"></script>
 <!--PBGS-END-->
 <script src="js/pbg-net.js?v=23732d40"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
@@ -799,7 +799,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
     <radialGradient id="frock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a2a"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></radialGradient>
     <radialGradient id="ftown" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b48a"/><stop offset=".6" stop-color="#9ab86a"/><stop offset="1" stop-color="#9ab86a" stop-opacity="0"/></radialGradient>
     <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient>
-    <filter id="fblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
+    <filter id="fblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation=".84"/></filter></defs>`;
   s+=`<g id="fbg" filter="url(#fblur)" opacity=".8">${fkBG(L,T,W,H)}${FKFLAG}</g>`;
   const zf={P:'url(#fpz)',S:'url(#fsz)',K:'url(#fkz)'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
   cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y),d=hexPath(cx,cy,HR-1.5);

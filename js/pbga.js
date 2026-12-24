@@ -98,6 +98,11 @@ var L=[
 ['thecrew','cr_silent',2,'무선 침묵','말하지 않아도 통했습니다.','아무도 교신하지 않고 임무 3개 이상인 미션 성공','',1],
 ['thecrew','cr_rocket',1,'로켓 점화','로켓 4로 임무를 따냈습니다.','로켓 4로 가져간 트릭에서 내 임무 완료'],
 ['thecrew','cr_five',2,'다섯 명의 대원','다섯이 한 팀이었습니다.','사람 5명으로 임무 5개 이상인 미션 성공','5명',1],
+['feedkraken','fk_feast',2,'크라켄의 만찬','기꺼이 바다로 뛰어들었습니다.','교주로서 크라켄의 제물이 되어 교단 승리'],
+['feedkraken','fk_mutiny',2,'반란의 주동자','이 배의 주인은 이제 저입니다.','반란으로 선장이 되고 우리 팀 승리'],
+['feedkraken','fk_blue',3,'정직한 항해사','언제나 파란 하늘이었습니다.','선원으로 항해사를 3번 이상 하며 모두 파랑 카드를 공개하고 승리'],
+['feedkraken','fk_convert',1,'새로운 신앙','크라켄의 목소리를 들었습니다.','개종되어 교단으로 승리'],
+['feedkraken','fk_jump',1,'명령 거부','차라리 바다가 낫습니다.','항해사로 바다에 뛰어내리고 우리 팀 승리'],
 ['secrethitler','sh_fuhrer',3,'그림자 총통','수상 자리는 제 것이었습니다.','히틀러로 수상에 당선되어 파시스트 승리'],
 ['secrethitler','sh_shot',2,'정의의 총성','그 자리에 히틀러가 있었습니다.','자유당 대통령으로 히틀러를 처형한다'],
 ['secrethitler','sh_veto',2,'거부권 행사','둘 다 싫었습니다.','내가 들어간 정부에서 거부권이 통과되고 우리 팀 승리'],
@@ -231,7 +236,7 @@ var L=[
 ['scout','so_fate',1,'뒤집힌 운명','뒤집었더니 줄이 맞았습니다.','손패를 뒤집은 뒤 같은 숫자 3장이 나란히 있다','l'],
 ['scout','so_five',2,'다섯 갈래 길','모든 라운드에서 웃었습니다.','5명 게임에서 모든 라운드 점수를 플러스로 마치고 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','feedkraken','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -289,6 +294,11 @@ var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hu
  cr_silent:function(c){var G=c.G;return c.end&&G.result&&G.result.win&&G.tasks.length>=3&&G.players.every(function(P){return !P.cused})},
  cr_rocket:function(c){var G=c.G,P=G.players[c.me];return (P.pl||[]).some(function(x){return x.c===39&&x.w&&G.tasks.some(function(t){return t.owner===c.me&&t.done===x.tn})})},
  cr_five:function(c){var G=c.G;return c.end&&c.n===5&&c.hum===5&&G.result&&G.result.win&&G.tasks.length>=5},
+ fk_feast:function(c){var G=c.G;return c.end&&c.win&&G.result.why==='fed'&&c.P.fac==='L'},
+ fk_mutiny:function(c){return c.end&&c.win&&(c.G.log||[]).some(function(e){return e.k==='cap'&&e.why==='mutiny'&&e.p===c.me})},
+ fk_blue:function(c){if(!(c.end&&c.win&&c.P.f0==='S'&&c.P.fac==='S'))return false;var r=(c.G.log||[]).filter(function(e){return e.k==='reveal'&&e.nav===c.me});return r.length>=3&&r.every(function(e){return e.c.col==='B'})},
+ fk_convert:function(c){return c.end&&c.win&&c.P.f0!=='C'&&c.P.fac==='C'},
+ fk_jump:function(c){return c.end&&c.win&&(c.G.log||[]).some(function(e){return e.k==='jump'&&e.p===c.me})},
  sh_fuhrer:function(c){return c.end&&c.P.role==='H'&&c.G.result&&c.G.result.why==='hitler'},
  sh_shot:function(c){return c.P.role==='L'&&(c.G.log||[]).some(function(e){return e.k==='kill'&&e.p===c.me&&c.G.players[e.t]&&c.G.players[e.t].role==='H'})},
  sh_veto:function(c){return c.end&&c.win&&(c.G.govs||[]).some(function(g){return g.en==='V'&&(g.pres===c.me||g.chan===c.me)})},
