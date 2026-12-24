@@ -269,6 +269,24 @@ button.cd:active{transform:scale(.96)}
 .hcds.deal>*{animation:deal .55s cubic-bezier(.2,.8,.3,1.1) both}.hcds.deal>*:nth-child(2){animation-delay:.12s}.hcds.deal>*:nth-child(3){animation-delay:.24s}.hcds.deal>*:nth-child(4){animation-delay:.36s}
 @keyframes deal{0%{transform:translateY(-140px) rotateY(180deg) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
 .eff{display:block;background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;margin:2px 0 4px;line-height:1.55;font-size:13px;color:#e8f0f4;text-align:left}
+.chests{position:absolute;left:6px;right:6px;bottom:6px;display:flex;justify-content:space-between;align-items:flex-end;gap:6px;z-index:8;pointer-events:none}
+.chest{flex:1;max-width:118px;display:flex;flex-direction:column;align-items:center;position:relative;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
+.chest.ghost{visibility:hidden}.chest.mine{pointer-events:auto;cursor:pointer}.chest.mine .box{box-shadow:0 0 0 2px #ffd23f,inset 0 -6px 0 rgba(0,0,0,.25)}
+.chest .cn{font-size:10.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.55);padding:1px 7px;border-radius:8px;margin-bottom:2px;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.chest .lid{width:92%;height:12px;border-radius:14px 14px 3px 3px;background:linear-gradient(180deg,#9a5e2a,#6a3a16);border:2px solid #d8a840;border-bottom:0;transform:perspective(60px) rotateX(28deg);transform-origin:bottom}
+.chest .box{width:100%;height:58px;border-radius:4px 4px 8px 8px;background:repeating-linear-gradient(90deg,#7a4a1e 0 14px,#6a3e18 14px 16px);border:2px solid #d8a840;position:relative;display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 -6px 0 rgba(0,0,0,.25)}
+.chest .box::before,.chest .box::after{content:'';position:absolute;top:0;bottom:0;width:5px;background:#d8a840}.chest .box::before{left:10%}.chest .box::after{right:10%}
+.chest .lock{position:absolute;left:50%;bottom:4px;width:10px;height:12px;margin-left:-5px;border-radius:2px;background:#f0c850;border:1px solid #8a6a20;z-index:1}
+.chest .ccs{display:flex;gap:4px;position:absolute;left:0;right:0;bottom:16px;justify-content:center;z-index:2}
+.cc{width:28px;height:40px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.35);transition:transform .3s,opacity .3s}
+.cc i{font-style:normal;font-size:15px}.cc.B{background:linear-gradient(160deg,#4a9aff,#1747a8)}.cc.R{background:linear-gradient(160deg,#ff6a5a,#8a1610)}.cc.Y{background:linear-gradient(160deg,#ffd75a,#b07a06)}
+.cc.back{background:repeating-linear-gradient(45deg,#1d4a5a 0 4px,#163a48 4px 8px)}
+.cc.slot{background:rgba(0,0,0,.25);box-shadow:inset 0 0 0 1.5px dashed rgba(255,255,255,.3);border:1.5px dashed rgba(255,255,255,.35)}
+.cc.pick{transform:translateY(-12px) scale(1.08);box-shadow:0 0 0 2px #ffd23f,0 0 12px #ffd23f}.cc.dim{opacity:.3;transform:translateY(4px) rotate(-8deg)}.cc.gone{opacity:0}
+.cc.wob{animation:wob 1.4s ease-in-out infinite}.cc.wob2{animation:wob 1.4s ease-in-out .7s infinite}@keyframes wob{50%{transform:translateY(-6px)}}
+.cc.flyL{animation:flyL .7s cubic-bezier(.3,.8,.3,1) both}.cc.flyR{animation:flyR .7s cubic-bezier(.3,.8,.3,1) both}
+@keyframes flyL{0%{transform:translate(-110px,-10px) rotate(-20deg)}100%{transform:none}}@keyframes flyR{0%{transform:translate(110px,-10px) rotate(20deg)}100%{transform:none}}
+.chest .st{margin-top:3px;font-size:10.5px;font-weight:900;color:#ffe9a8;background:rgba(0,0,0,.6);padding:1px 8px;border-radius:8px;white-space:nowrap}.chest .st.ok{color:#8affa8}.chest .st.mute{color:#aaa}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -656,7 +674,62 @@ function dists(V,s){const d=mdist(V.map,s.x,s.y);return {E:d.S,W:d.P,K:d.K}}
 const HR=26,HX=x=>x*HR*1.5,HY=(V,y)=>(V.map.END-y)*HR*.866;
 function hexCells(M){const c=[];for(let y=0;y<=M.END;y++)for(let x=-M.W;x<=M.W;x++){if((x+y)%2)continue;if(Math.abs(x)>mw(M,y)||y+Math.abs(x)>M.END)continue;c.push([x,y])}return c}
 function hexPath(cx,cy,r){let d='';for(let k=0;k<6;k++){const a=Math.PI/3*k;d+=(k?'L':'M')+(cx+r*Math.cos(a)).toFixed(1)+','+(cy+r*Math.sin(a)).toFixed(1)}return d+'Z'}
+
+/* ---------- 판 배경: 열대 군도 + 해적 깃발 섬 + 중세 해안 도시 + 카리브디스 ---------- */
+const fkIsl=(cx,cy,rx,ry,rot,palm)=>`<g transform="translate(${cx},${cy}) rotate(${rot})"><ellipse rx="${rx+7}" ry="${ry+6}" fill="#5fd0c8" opacity=".4"/><path d="M${-rx},0 C${-rx},${-ry*1.2} ${rx*.6},${-ry*1.3} ${rx},${-ry*.2} C${rx*1.1},${ry*.8} ${-rx*.4},${ry*1.2} ${-rx},0Z" fill="#e9d6a0"/><path d="M${-rx*.7},0 C${-rx*.7},${-ry*.85} ${rx*.4},${-ry*.95} ${rx*.7},${-ry*.15} C${rx*.75},${ry*.5} ${-rx*.3},${ry*.8} ${-rx*.7},0Z" fill="#5d9a45"/>${palm?fkPalm(rx*.1,-ry*.3,1):''}</g>`;
+const fkPalm=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M0,0 q2,-10 0,-18" stroke="#7a5a32" stroke-width="2.2" fill="none"/><path d="M0,-18 q-9,-4 -13,3 M0,-18 q9,-4 13,3 M0,-18 q-4,-9 -11,-9 M0,-18 q4,-9 11,-9" stroke="#2f7a38" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
+function fkSwirl(cx,cy,R,c1,c2,n){let s='';for(let k=0;k<n;k++){const r=R*(1-k/n);s+=`<path d="M${cx+r},${cy} A${r},${r*.62} 0 1,1 ${cx-r*.85},${cy+r*.3}" fill="none" stroke="${k%2?c1:c2}" stroke-width="${2.4-k*.15}" stroke-linecap="round" opacity="${.85-k*.06}" transform="rotate(${k*38} ${cx} ${cy})"/>`}return s}
+function fkFlag(x,y,s){const w=44,h=28,d1=`M0,0 C${w*.3},-6 ${w*.6},6 ${w},-2 L${w-4},${h*.3} L${w+2},${h*.5} L${w-5},${h*.72} L${w},${h-2} C${w*.6},${h+6} ${w*.3},${h-6} 0,${h}Z`,d2=`M0,0 C${w*.3},6 ${w*.6},-6 ${w},2 L${w-3},${h*.32} L${w+3},${h*.52} L${w-4},${h*.74} L${w},${h+2} C${w*.6},${h-6} ${w*.3},${h+6} 0,${h}Z`;
+  return `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,${h*2.4} V-4" stroke="#4a3220" stroke-width="2.6" stroke-linecap="round"/><circle cx="0" cy="-5" r="2.4" fill="#c8a040"/>
+   <path d="${d1}" fill="#141414" stroke="#000" stroke-width=".6"><animate attributeName="d" values="${d1};${d2};${d1}" dur="1.6s" repeatCount="indefinite"/></path>
+   <g transform="translate(${w*.48},${h*.46})" fill="#f2efe6"><path d="M-12,-9 L12,9 M-12,9 L12,-9" stroke="#f2efe6" stroke-width="3" stroke-linecap="round"/><circle cx="-12" cy="-9" r="2"/><circle cx="12" cy="9" r="2"/><circle cx="-12" cy="9" r="2"/><circle cx="12" cy="-9" r="2"/>
+    <circle cx="0" cy="-3" r="7"/><rect x="-4" y="2" width="8" height="5" rx="1.5"/><circle cx="-2.6" cy="-3.6" r="1.9" fill="#141414"/><circle cx="2.6" cy="-3.6" r="1.9" fill="#141414"/></g></g>`}
+/* 중세 해안 도시(비스듬히 본 모습): 성벽·교회·목조 집·길·항구 */
+function fkTown(L,T,W){const R=L+W;let s=`<path d="M${R},${T} L${R-114},${T} C${R-98},${T+24} ${R-74},${T+38} ${R-62},${T+72} C${R-50},${T+106} ${R-30},${T+128} ${R-16},${T+172} L${R},${T+184}Z" fill="#ecd9a2"/>
+  <path d="M${R},${T} L${R-100},${T} C${R-84},${T+24} ${R-60},${T+40} ${R-50},${T+74} C${R-40},${T+108} ${R-20},${T+130} ${R-6},${T+168} L${R},${T+170}Z" fill="#6a9a4c"/>`;
+  /* 성벽 */
+  s+=`<path d="M${R-92},${T+10} Q${R-60},${T+2} ${R-8},${T+8}" fill="none" stroke="#a89a84" stroke-width="5"/>`;for(let k=0;k<9;k++)s+=`<rect x="${R-90+k*9.5}" y="${T+3+Math.abs(k-4)*.5}" width="4" height="4" fill="#a89a84"/>`;
+  s+=`<g transform="translate(${R-90},${T+14})"><rect x="-5" y="-16" width="10" height="16" fill="#9a8c78"/><polygon points="-6,-16 6,-16 0,-24" fill="#5a4a40"/></g><g transform="translate(${R-10},${T+14})"><rect x="-5" y="-16" width="10" height="16" fill="#9a8c78"/><polygon points="-6,-16 6,-16 0,-24" fill="#5a4a40"/></g>`;
+  /* 길 */
+  s+=`<path d="M${R-66},${T+112} C${R-56},${T+90} ${R-30},${T+86} ${R-36},${T+64} S${R-50},${T+36} ${R-44},${T+16}" fill="none" stroke="#d9c496" stroke-width="4.5" stroke-linecap="round"/>`;
+  /* 목조 집: 정면(벽·기둥·창)과 지붕 */
+  const house=(x,y,w,h,roof,i)=>`<g transform="translate(${x},${y})"><rect x="${-w/2}" y="${-h}" width="${w}" height="${h}" fill="${['#f4ead6','#efe0c4','#f6efe0','#e8d8bc'][i%4]}" stroke="#5a3a20" stroke-width=".6"/>
+    <path d="M${-w/2},${-h*.5} h${w} M${-w/4},${-h} v${h} M${w/4},${-h} v${h} M${-w/2},${-h} l${w/4},${h*.5} M${w/2},${-h} l${-w/4},${h*.5}" stroke="#7a5030" stroke-width=".55"/>
+    <rect x="${-w/2+1.4}" y="${-h+1.6}" width="2.2" height="2.2" fill="#5a7a98"/><rect x="${w/2-3.6}" y="${-h+1.6}" width="2.2" height="2.2" fill="#5a7a98"/><rect x="-1.4" y="${-h*.45}" width="2.8" height="${h*.45}" fill="#5a3a20"/>
+    <polygon points="${-w/2-1.5},${-h} ${w/2+1.5},${-h} ${w*.15},${-h-w*.75} ${-w*.15},${-h-w*.75}" fill="${roof}" stroke="rgba(0,0,0,.3)" stroke-width=".5"/></g>`;
+  const roofs=['#a8402a','#5a6a7a','#8a3a22','#b85a2a','#4a5868'];
+  const hs=[[-80,30,10,8],[-68,32,11,9],[-24,30,10,8],[-14,32,9,8],[-74,48,10,9],[-64,50,9,8],[-20,48,10,9],[-30,62,11,9],[-18,64,9,8],[-56,70,10,8],[-44,82,10,9],[-30,84,9,8],[-20,98,10,8]];
+  hs.forEach(([dx,dy,w,h],i)=>s+=house(R+dx,T+dy,w,h,roofs[i%roofs.length],i));
+  /* 교회(가운데): 본당 + 종탑 + 첨탑 + 장미창 */
+  s+=`<g transform="translate(${R-44},${T+48})"><rect x="-12" y="-14" width="22" height="14" fill="#d8d0c0" stroke="#5a4a40" stroke-width=".7"/><polygon points="-13,-14 11,-14 7,-24 -9,-24" fill="#5a4a48"/>
+    <rect x="10" y="-30" width="9" height="30" fill="#cfc6b4" stroke="#5a4a40" stroke-width=".7"/><polygon points="9,-30 20,-30 14.5,-48" fill="#4a5868"/><path d="M14.5,-48 v-5 M12.5,-51 h4" stroke="#c8a040" stroke-width="1.1"/>
+    <circle cx="-1" cy="-8" r="3.2" fill="#c8a040" opacity=".9"/><circle cx="-1" cy="-8" r="1.6" fill="#6a2a8a"/><rect x="12.5" y="-24" width="4" height="5" rx="2" fill="#3a2a20"/><path d="M-3,0 v-4 a2,2 0 0,1 4,0 v4" fill="#3a2a20"/></g>`;
+  /* 항구: 돌 부두, 기중기, 배 두 척, 등대 */
+  s+=`<path d="M${R-60},${T+118} h-26 v6 h26Z" fill="#9a8c78" stroke="#6a5e4e" stroke-width=".6"/><path d="M${R-40},${T+132} h-20 v5 h20Z" fill="#9a8c78" stroke="#6a5e4e" stroke-width=".6"/>
+   <g transform="translate(${R-80},${T+118})"><path d="M0,0 V-16 L12,-16" stroke="#6a4a28" stroke-width="1.4" fill="none"/><path d="M12,-16 v6" stroke="#333" stroke-width=".6"/></g>`;
+  const ship=(x,y,k,flip)=>`<g transform="translate(${x},${y}) scale(${flip?-k:k},${k})"><path d="M-14,0 h28 l-5,7 h-18Z" fill="#6a4a28"/><path d="M-2,0 V-24 M8,0 V-16" stroke="#4a3220" stroke-width="1.2"/><path d="M-2,-22 c8,3 8,12 0,16Z M8,-15 c6,2 6,8 0,10Z" fill="#f4efe2" stroke="#b8b0a0" stroke-width=".4"/><path d="M-2,-24 l6,2 l-6,2Z" fill="#2f6fd8"/></g>`;
+  s+=ship(R-92,T+136,.85,0)+ship(R-54,T+150,.75,1);
+  s+=`<g transform="translate(${R-18},${T+132})"><rect x="-4.5" y="-24" width="9" height="24" fill="#f8f4ea"/><rect x="-4.5" y="-18" width="9" height="4" fill="#c0362a"/><rect x="-4.5" y="-9" width="9" height="4" fill="#c0362a"/><polygon points="-6.5,-24 6.5,-24 0,-31" fill="#333"/><circle cx="0" cy="-27" r="2.6" fill="#ffe27a"/><path d="M0,-27 l-28,-9 l0,18Z" fill="#ffe27a" opacity=".18"/></g>`;
+  return s}
+function fkBG(L,T,W,H){
+  const pir=`<g transform="translate(${L+26},${T+50})"><ellipse rx="54" ry="40" fill="#5fd0c8" opacity=".35"/><path d="M-52,-30 C-24,-48 30,-38 40,-6 C48,20 14,38 -18,34 C-50,30 -64,-6 -52,-30Z" fill="#e2cc90"/><path d="M-42,-26 C-20,-40 22,-30 30,-6 C36,14 8,26 -16,24 C-40,22 -52,-4 -42,-26Z" fill="#4e7a3a"/>${fkPalm(-26,-4,.85)}${fkFlag(2,-30,.78)}</g>`;
+  return `<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="14" fill="#0f4262"/><circle cx="0" cy="${T+28}" r="58" fill="#061c30"/>`+fkSwirl(0,T+30,54,'#3a7a9a','#a8e0f0',8)+`<circle cx="0" cy="${T+30}" r="7" fill="#020a14"/>`+pir+fkTown(L,T,W)+fkIsl(L+20,T+H-30,40,22,-8,1)+fkIsl(L+W-16,T+H-36,42,24,10,1)+fkIsl(L+8,T+H*.55,20,13,20,1)}
 const lerpC=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=k=>Math.round((A>>k&255)+((B>>k&255)-(A>>k&255))*t);return `rgb(${f(16)},${f(8)},${f(0)})`};
+
+/* ---------- 보물 상자: 카드 고르는 모습(모두에게 보임) ---------- */
+function chestCard(c,cls){return c?`<span class="cc ${c.col} ${cls||''}"><i>${CIC[c.act]}</i></span>`:`<span class="cc back ${cls||''}"></span>`}
+function chest(role,i,cards,stat,mine,extra){return `<div class="chest ${mine?'mine':''}" ${mine?'data-a="handopen"':''}><div class="cn">${role} ${esc(pname(i))}</div>
+  <div class="lid"></div><div class="box"><div class="ccs">${cards}</div><span class="lock"></span></div><div class="st ${stat[1]||''}">${stat[0]}</div>${extra||''}</div>`}
+function chestsHTML(V){const ph=V.phase;if(ANIM||(ph!=='keep'&&ph!=='navc'))return '';let out='';
+  const side=(i,role)=>{if(i<0)return '<div class="chest ghost"></div>';const H=V.hands&&V.hands[i]||[null,null],k=V.keep[i],done=k!=null;
+    if(ph==='navc')return chest(role,i,`${chestCard(null,'gone')}${chestCard(null,'gone')}`,['넘김 ✔','ok'],false);
+    let cs;if(i===ME&&H[0]){cs=H.map(c=>chestCard(c,done?(k===c||(k&&c&&k.id===c.id)?'pick':'dim'):'')).join('')}
+    else cs=done?`${chestCard(null,'pick')}${chestCard(null,'dim')}`:`${chestCard(null,'wob')}${chestCard(null,'wob2')}`;
+    return chest(role,i,cs,done?['선택 완료 ✔','ok']:['카드 선택 중…',''],i===ME&&!done&&ph==='keep')};
+  let mid;if(ph==='navc'){const fly=UI.flyK!==dkey();UI.flyK=dkey();const O=V.navOpts||[null,null];
+    mid=chest('🧭',V.nav,O.map((c,j)=>chestCard(V.nav===ME?c:null,fly?(j?'flyR':'flyL'):'')).join(''),['카드 선택 중…',''],V.nav===ME)}
+  else mid=V.nav>=0?chest('🧭',V.nav,`<span class="cc slot"></span><span class="cc slot"></span>`,['기다리는 중','mute'],false):'';
+  return `<div class="chests">${side(V.cap,'👑')}${mid}${side(V.lt,'🎖️')}</div>`}
 function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);let s='',ar='';
   const w=M.W*HR*1.5+HR+4,h=M.END*HR*.866,L=-w,T=-HR,W=2*w,H=h+2*HR;
   s+=`<defs><linearGradient id="fsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a33"/><stop offset=".55" stop-color="#14507a"/><stop offset="1" stop-color="#2aa6b0"/></linearGradient>
@@ -668,7 +741,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
     <radialGradient id="frock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a2a"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></radialGradient>
     <radialGradient id="ftown" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b48a"/><stop offset=".6" stop-color="#9ab86a"/><stop offset="1" stop-color="#9ab86a" stop-opacity="0"/></radialGradient>
     <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient></defs>`;
-  s+=`<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="14" fill="#0d2536"/><g id="fbg"></g>`;
+  s+=`<g id="fbg">${fkBG(L,T,W,H)}</g>`;
   const zf={P:'url(#fpz)',S:'url(#fsz)',K:'url(#fkz)'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
   cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y),d=hexPath(cx,cy,HR-1.5);
     s+=`<path d="${d}" fill="${z?zf[z]:lerpC('#3fbac4','#123766',Math.min(1,y/M.END))}" stroke="rgba(255,255,255,${z?.5:.32})" stroke-width="1.2"/><path d="${d}" fill="url(#fhl)" pointer-events="none"/>`;
@@ -792,7 +865,7 @@ function render(){
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round}번째 항해 · ${V.opts.long?'긴':'빠른'} 항해</b><small>⚓ 선원 ${d.E}칸 · 🏴‍☠️ 해적 ${d.W}칸 · 🦑 크라켄 ${d.K}칸</small></span>${hg}</div>
    <div class="pls" style="grid-template-columns:repeat(${cols},1fr)">${pls}</div>
-   <div class="mapw" id="mid">${mapSVG(V,ship,path)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${idCard(V)}</div></div>
+   <div class="mapw" id="mid">${mapSVG(V,ship,path)}${chestsHTML(V)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${idCard(V)}</div></div>
    <div class="msg">${msg}</div>
    <div class="mine"><div class="myh"><button class="rolechip" id="roleBtn">🎭 꾹 눌러 진영 보기<small>누르는 동안에만 보입니다</small></button>${M.guns!=null&&!M.out?`<span class="gun">🔫 ${M.guns}</span>`:''}<button class="histb" data-a="hist">📜 항해 기록</button></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
