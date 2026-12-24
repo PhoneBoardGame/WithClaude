@@ -108,6 +108,11 @@ var L=[
 ['clue','cl_bluff',2,'연막 작전','내 카드로 남들을 헷갈리게 했습니다.','내 손에 있는 카드가 든 추리를 하고 승리'],
 ['clue','cl_pass',2,'비밀 통로','벽 너머로 사라졌습니다.','비밀 통로를 2번 이상 쓰고 승리'],
 ['clue','cl_last',3,'최후의 탐정','모두 틀릴 때 저만 맞혔습니다.','다른 사람이 2명 이상 지목에 실패한 뒤 승리'],
+['wonders','wd_sci',3,'과학의 시대','석판과 톱니바퀴가 문명을 이끌었습니다.','과학 점수 30점 이상'],
+['wonders','wd_gold',2,'황금기','찬란한 문명을 일궜습니다.','총점 60점 이상'],
+['wonders','wd_mil',2,'정복자','이웃 모두를 굴복시켰습니다.','군사 점수 15점 이상'],
+['wonders','wd_blue',2,'문명의 정점','신전과 궁전이 도시를 채웠습니다.','파란 건물 점수 25점 이상'],
+['wonders','wd_wonder',1,'불가사의 완성','세상에 남을 건축물을 세웠습니다.','불가사의 3단계를 모두 짓고 1등'],
 ['secrethitler','sh_fuhrer',3,'그림자 총통','수상 자리는 제 것이었습니다.','히틀러로 수상에 당선되어 파시스트 승리'],
 ['secrethitler','sh_shot',2,'정의의 총성','그 자리에 히틀러가 있었습니다.','자유당 대통령으로 히틀러를 처형한다'],
 ['secrethitler','sh_veto',2,'거부권 행사','둘 다 싫었습니다.','내가 들어간 정부에서 거부권이 통과되고 우리 팀 승리'],
@@ -241,7 +246,7 @@ var L=[
 ['scout','so_fate',1,'뒤집힌 운명','뒤집었더니 줄이 맞았습니다.','손패를 뒤집은 뒤 같은 숫자 3장이 나란히 있다','l'],
 ['scout','so_five',2,'다섯 갈래 길','모든 라운드에서 웃었습니다.','5명 게임에서 모든 라운드 점수를 플러스로 마치고 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','feedkraken','clue','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','feedkraken','clue','wonders','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -309,6 +314,11 @@ var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hu
  cl_bluff:function(c){var h=c.G.players[c.me].hand||[];return c.end&&c.win&&(c.G.log||[]).some(function(e){return e.k==='sug'&&e.p===c.me&&(h.indexOf(e.s)>=0||h.indexOf(e.w)>=0||h.indexOf(e.r)>=0)})},
  cl_pass:function(c){return c.end&&c.win&&(c.G.log||[]).filter(function(e){return e.k==='passage'&&e.p===c.me}).length>=2},
  cl_last:function(c){return c.end&&c.win&&c.G.players.filter(function(P){return P.out}).length>=2},
+ wd_sci:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].sci>=30},
+ wd_gold:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].total>=60},
+ wd_mil:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].mil>=15},
+ wd_blue:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].blue>=25},
+ wd_wonder:function(c){var R=c.G.result;return c.end&&R&&R.rank[c.me]===1&&c.G.players[c.me].stages>=3},
  sh_fuhrer:function(c){return c.end&&c.P.role==='H'&&c.G.result&&c.G.result.why==='hitler'},
  sh_shot:function(c){return c.P.role==='L'&&(c.G.log||[]).some(function(e){return e.k==='kill'&&e.p===c.me&&c.G.players[e.t]&&c.G.players[e.t].role==='H'})},
  sh_veto:function(c){return c.end&&c.win&&(c.G.govs||[]).some(function(g){return g.en==='V'&&(g.pres===c.me||g.chan===c.me)})},
