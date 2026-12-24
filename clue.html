@@ -557,10 +557,11 @@ function tokPos(V,i){const P=V.players[i];if(P.loc>=0){const [x,y,w,h]=RRECT[P.l
 /* 반입체 수사관 말: 그림자·코트·얼굴·중절모 */
 /* 내가 가진 카드 + 남이 나에게 보여 준 카드 */
 /* 추리·지목 선택지 표시: 빨강 = 확실히 답이 아님(내 카드·본 카드·자동 추리), 파랑 = 내가 수첩에 누군가 가졌다고(✓) 적은 카드 */
-function pxm(V,c){const K=knownSet(V);let r=K.has(c);if(!r&&CFG.nbAuto!==false){const key=(V.gid||V.startAt)+':'+V.seq;if(pxm.k!==key){pxm.k=key;try{pxm.p=deduce(V,ME,0)}catch(e){pxm.p=null}}const p=pxm.p;if(p&&p[c]&&!p[c].has(V.n))r=true}
-  if(r)return '<i class="pxm r"></i>';nb();if(V.players.some((P,q)=>NB.m[c+','+q]===2))return '<i class="pxm b"></i>';return ''}
+function pxm(V,c){const t=xKind(V,c);return t?`<i class="pxm ${t}"></i>`:''}
+function xKind(V,c){const K=knownSet(V);let r=K.has(c);if(!r&&CFG.nbAuto!==false){const key=(V.gid||V.startAt)+':'+V.seq;if(pxm.k!==key){pxm.k=key;try{pxm.p=deduce(V,ME,0)}catch(e){pxm.p=null}}const p=pxm.p;if(p&&p[c]&&!p[c].has(V.n))r=true}
+  if(r)return 'r';nb();if(V.players.some((P,q)=>NB.m[c+','+q]===2))return 'b';return ''}
 function knownSet(V){const M=V.players[ME],k=new Set(M&&M.hand||[]);(V.shows||[]).forEach(s=>{if(s.to===ME&&s.c!=null)k.add(s.c)});(V.open||[]).forEach(c=>k.add(c));return k}
-function xMark(x,y){const d=2.6;return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.6" fill="rgba(0,0,0,.45)"/><path d="M${x-d},${y-d}L${x+d},${y+d}M${x+d},${y-d}L${x-d},${y+d}" stroke="#ff3b3b" stroke-width="1.7" stroke-linecap="round"/></g>`}
+function xMark(x,y,col){const d=2.6;return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.6" fill="rgba(0,0,0,.45)"/><path d="M${x-d},${y-d}L${x+d},${y+d}M${x+d},${y-d}L${x-d},${y+d}" stroke="${col||'#ff3b3b'}" stroke-width="1.7" stroke-linecap="round"/></g>`}
 function envSVG(cx,cy,sz){const cw=Math.min(sz*.3,26),ch=cw*1.42;let o='';
   [-1,0,1].forEach(k=>{o+=`<g transform="translate(${(cx+k*cw*.78).toFixed(1)},${(cy-4).toFixed(1)}) rotate(${k*9})"><rect x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="2.5" fill="#6b1f24" stroke="#e7cf98" stroke-width="1.2"/><rect x="${-cw/2+2.5}" y="${-ch/2+2.5}" width="${cw-5}" height="${ch-5}" rx="1.5" fill="none" stroke="#c9a35a" stroke-width=".7"/><text x="0" y="${(cw*.18).toFixed(1)}" font-size="${(cw*.5).toFixed(1)}" text-anchor="middle" fill="#e7cf98" font-weight="900">?</text></g>`});
   return o+`<text x="${cx}" y="${(cy+ch/2+9).toFixed(1)}" font-size="7.5" fill="#c8b48a" text-anchor="middle" font-weight="800">사건 봉투</text>`}
@@ -702,7 +703,7 @@ function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH
     if(rc)s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${mv.col}" fill-opacity="${mv.act?.6:.42}" stroke="${mv.col}" stroke-width=".8" ${mv.act?`data-a="cell" data-c="${c}" class="rm"`:''}/>`}
   RRECT.forEach(([x,y,w,h],r)=>{const ok=mv&&mv.rooms[r]!=null;
     s+=`<g ${ok&&mv.act?`data-a="room" data-r="${r}" class="rm"`:''}><rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#5a4428" stroke="${ok?mv.col:'#2a1e10'}" stroke-width="${ok?2:1.2}"/>${ok?`<rect x="${x*CS+1.5}" y="${y*CS+1.5}" width="${w*CS-3}" height="${h*CS-3}" rx="2.5" fill="${mv.col}" fill-opacity=".3" pointer-events="none"/>`:''}
-      ${(()=>{const nm=ROOMS[r][0],tw=nm.length*10,cx=(x+w/2)*CS+6,lx=cx-tw/2;return `<use href="#cl-r${r}" x="${lx-14}" y="${y*CS+4}" width="12.5" height="12.5"/><text x="${cx}" y="${y*CS+15}" font-size="10" fill="#f4e6c4" text-anchor="middle" font-weight="900">${nm}</text>${KN.has(12+r)?xMark(cx+tw/2+2.5,y*CS+5):''}`})()}
+      ${(()=>{const nm=ROOMS[r][0],tw=nm.length*10,cx=(x+w/2)*CS+6,lx=cx-tw/2;return `<use href="#cl-r${r}" x="${lx-14}" y="${y*CS+4}" width="12.5" height="12.5"/><text x="${cx}" y="${y*CS+15}" font-size="10" fill="#f4e6c4" text-anchor="middle" font-weight="900">${nm}</text>${(xk=>xk?xMark(cx+tw/2+2.5,y*CS+5,xk==='b'?'#3b8bff':'#ff3b3b'):'')(xKind(V,12+r))}`})()}
       ${ok&&mv.act?`<text x="${(x+w/2)*CS}" y="${y*CS+26}" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="900">들어가기</text>`:''}
       ${PASS[r]!=null?`<use href="#cl-hole" x="${x*CS+4}" y="${y*CS+22}" width="9" height="8" opacity=".75"/><text x="${x*CS+14}" y="${y*CS+28}" font-size="7" fill="rgba(255,255,255,.55)">→${ROOMS[PASS[r]][0]}</text>`:''}</g>`});
   DOORS.forEach(([r,x,y])=>{const [rx,ry,rw,rh]=RRECT[r];let dx=0,dy=0;if(x<rx)dx=1;else if(x>=rx+rw)dx=-1;else if(y<ry)dy=1;else dy=-1;
@@ -1012,7 +1013,7 @@ document.addEventListener('click',e=>{
   case 'nb':openSheet('nb');break;
   case 'slog':openSheet('slog');break;
   case 'nbauto':nb();NB.auto=!NB.auto;nbSave();drawSheet(true);break;
-  case 'nbc':{nb();const key=b.dataset.c+','+b.dataset.q,v=((NB.m[key]||0)+1)%4;if(v)NB.m[key]=v;else delete NB.m[key];nbSave();drawSheet(true);break}
+  case 'nbc':{nb();const key=b.dataset.c+','+b.dataset.q,v=((NB.m[key]||0)+1)%4;if(v)NB.m[key]=v;else delete NB.m[key];nbSave();drawSheet(true);render();break}
   case 'roll':if(live)doAct(ME,{t:'roll'});break;
   case 'pass':if(live){const r=PASS[V.players[ME].loc];ask(`<svg class="cli"><use href="#cl-hole"/></svg> 비밀 통로로 ${ROOMS[r][0]}에 가시겠습니까?`,'주사위를 굴리지 않습니다.','이동',()=>doAct(ME,{t:'pass'}))}break;
   case 'stay':if(live)ask('이 방에 머물며 추리하시겠습니까?','','머물기',()=>doAct(ME,{t:'stay'}));break;
