@@ -287,6 +287,8 @@ button.cd:active{transform:scale(.96)}
 .cc.flyL{animation:flyL .7s cubic-bezier(.3,.8,.3,1) both}.cc.flyR{animation:flyR .7s cubic-bezier(.3,.8,.3,1) both}
 @keyframes flyL{0%{transform:translate(-110px,-10px) rotate(-20deg)}100%{transform:none}}@keyframes flyR{0%{transform:translate(110px,-10px) rotate(20deg)}100%{transform:none}}
 .chest .st{margin-top:3px;font-size:10.5px;font-weight:900;color:#ffe9a8;background:rgba(0,0,0,.6);padding:1px 8px;border-radius:8px;white-space:nowrap}.chest .st.ok{color:#8affa8}.chest .st.mute{color:#aaa}
+.game.tightT .top{padding:4px 10px 2px}.game.tightT .pls{gap:3px;padding-bottom:2px}.game.tightT .pl{min-height:42px;padding:2px 3px 2px}
+.mapw{padding:2px 4px}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -679,6 +681,7 @@ function hexPath(cx,cy,r){let d='';for(let k=0;k<6;k++){const a=Math.PI/3*k;d+=(
 const fkIsl=(cx,cy,rx,ry,rot,palm)=>`<g transform="translate(${cx},${cy}) rotate(${rot})"><ellipse rx="${rx+7}" ry="${ry+6}" fill="#5fd0c8" opacity=".4"/><path d="M${-rx},0 C${-rx},${-ry*1.2} ${rx*.6},${-ry*1.3} ${rx},${-ry*.2} C${rx*1.1},${ry*.8} ${-rx*.4},${ry*1.2} ${-rx},0Z" fill="#e9d6a0"/><path d="M${-rx*.7},0 C${-rx*.7},${-ry*.85} ${rx*.4},${-ry*.95} ${rx*.7},${-ry*.15} C${rx*.75},${ry*.5} ${-rx*.3},${ry*.8} ${-rx*.7},0Z" fill="#5d9a45"/>${palm?fkPalm(rx*.1,-ry*.3,1):''}</g>`;
 const fkPalm=(x,y,k)=>`<g transform="translate(${x},${y}) scale(${k})"><path d="M0,0 q2,-10 0,-18" stroke="#7a5a32" stroke-width="2.2" fill="none"/><path d="M0,-18 q-9,-4 -13,3 M0,-18 q9,-4 13,3 M0,-18 q-4,-9 -11,-9 M0,-18 q4,-9 11,-9" stroke="#2f7a38" stroke-width="3" fill="none" stroke-linecap="round"/></g>`;
 function fkSwirl(cx,cy,R,c1,c2,n){let s='';for(let k=0;k<n;k++){const r=R*(1-k/n);s+=`<path d="M${cx+r},${cy} A${r},${r*.62} 0 1,1 ${cx-r*.85},${cy+r*.3}" fill="none" stroke="${k%2?c1:c2}" stroke-width="${2.4-k*.15}" stroke-linecap="round" opacity="${.85-k*.06}" transform="rotate(${k*38} ${cx} ${cy})"/>`}return s}
+let FKFLAG='';
 function fkFlag(x,y,s){const w=44,h=28,d1=`M0,0 C${w*.3},-6 ${w*.6},6 ${w},-2 L${w-4},${h*.3} L${w+2},${h*.5} L${w-5},${h*.72} L${w},${h-2} C${w*.6},${h+6} ${w*.3},${h-6} 0,${h}Z`,d2=`M0,0 C${w*.3},6 ${w*.6},-6 ${w},2 L${w-3},${h*.32} L${w+3},${h*.52} L${w-4},${h*.74} L${w},${h+2} C${w*.6},${h-6} ${w*.3},${h+6} 0,${h}Z`;
   return `<g transform="translate(${x},${y}) scale(${s})"><path d="M0,${h*2.4} V-4" stroke="#4a3220" stroke-width="2.6" stroke-linecap="round"/><circle cx="0" cy="-5" r="2.4" fill="#c8a040"/>
    <path d="${d1}" fill="#141414" stroke="#000" stroke-width=".6"><animate attributeName="d" values="${d1};${d2};${d1}" dur="1.6s" repeatCount="indefinite"/></path>
@@ -712,7 +715,8 @@ function fkTown(L,T,W){const R=L+W;let s=`<path d="M${R},${T} L${R-114},${T} C${
   s+=`<g transform="translate(${R-18},${T+132})"><rect x="-4.5" y="-24" width="9" height="24" fill="#f8f4ea"/><rect x="-4.5" y="-18" width="9" height="4" fill="#c0362a"/><rect x="-4.5" y="-9" width="9" height="4" fill="#c0362a"/><polygon points="-6.5,-24 6.5,-24 0,-31" fill="#333"/><circle cx="0" cy="-27" r="2.6" fill="#ffe27a"/><path d="M0,-27 l-28,-9 l0,18Z" fill="#ffe27a" opacity=".18"/></g>`;
   return s}
 function fkBG(L,T,W,H){
-  const pir=`<g transform="translate(${L+26},${T+50})"><ellipse rx="54" ry="40" fill="#5fd0c8" opacity=".35"/><path d="M-52,-30 C-24,-48 30,-38 40,-6 C48,20 14,38 -18,34 C-50,30 -64,-6 -52,-30Z" fill="#e2cc90"/><path d="M-42,-26 C-20,-40 22,-30 30,-6 C36,14 8,26 -16,24 C-40,22 -52,-4 -42,-26Z" fill="#4e7a3a"/>${fkPalm(-26,-4,.85)}${fkFlag(2,-30,.78)}</g>`;
+  FKFLAG=`<g transform="translate(${L+26},${T+50})">${fkFlag(2,-30,.78)}</g>`;
+  const pir=`<g transform="translate(${L+26},${T+50})"><ellipse rx="54" ry="40" fill="#5fd0c8" opacity=".35"/><path d="M-52,-30 C-24,-48 30,-38 40,-6 C48,20 14,38 -18,34 C-50,30 -64,-6 -52,-30Z" fill="#e2cc90"/><path d="M-42,-26 C-20,-40 22,-30 30,-6 C36,14 8,26 -16,24 C-40,22 -52,-4 -42,-26Z" fill="#4e7a3a"/>${fkPalm(-26,-4,.85)}</g>`;
   return `<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="14" fill="#0f4262"/><circle cx="0" cy="${T+28}" r="58" fill="#061c30"/>`+fkSwirl(0,T+30,54,'#3a7a9a','#a8e0f0',8)+`<circle cx="0" cy="${T+30}" r="7" fill="#020a14"/>`+pir+fkTown(L,T,W)+fkIsl(L+20,T+H-30,40,22,-8,1)+fkIsl(L+W-16,T+H-36,42,24,10,1)+fkIsl(L+8,T+H*.55,20,13,20,1)}
 const lerpC=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),f=k=>Math.round((A>>k&255)+((B>>k&255)-(A>>k&255))*t);return `rgb(${f(16)},${f(8)},${f(0)})`};
 
@@ -740,8 +744,9 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
     <radialGradient id="fsand" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5f8f3a"/><stop offset=".55" stop-color="#8aa84a"/><stop offset=".78" stop-color="#e8d49a"/><stop offset="1" stop-color="#d8bf7a" stop-opacity="0"/></radialGradient>
     <radialGradient id="frock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a2a"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></radialGradient>
     <radialGradient id="ftown" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b48a"/><stop offset=".6" stop-color="#9ab86a"/><stop offset="1" stop-color="#9ab86a" stop-opacity="0"/></radialGradient>
-    <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient></defs>`;
-  s+=`<g id="fbg">${fkBG(L,T,W,H)}</g>`;
+    <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient>
+    <filter id="fblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>`;
+  s+=`<g id="fbg" filter="url(#fblur)" opacity=".8">${fkBG(L,T,W,H)}${FKFLAG}</g>`;
   const zf={P:'url(#fpz)',S:'url(#fsz)',K:'url(#fkz)'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
   cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y),d=hexPath(cx,cy,HR-1.5);
     s+=`<path d="${d}" fill="${z?zf[z]:lerpC('#3fbac4','#123766',Math.min(1,y/M.END))}" stroke="rgba(255,255,255,${z?.5:.32})" stroke-width="1.2"/><path d="${d}" fill="url(#fhl)" pointer-events="none"/>`;
@@ -751,7 +756,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
       const px=cx+ux*HR*.66+(col==='Y'?0:0),py=cy+uy*HR*.66,sh=(['R','Y','B'].indexOf(col)-1);
       const ox=px+(-uy)*sh*4.5*(col==='Y'||tx!==x?0:1)+(tx===x&&col!=='Y'?sh*5.5:0),oy=py;
       const a=Math.atan2(uy,ux)*180/Math.PI;ar+=`<path d="M5,0 L-3.2,-4 L-3.2,4Z" fill="${COLC[col==='B'?'B':col==='R'?'R':'Y']}" stroke="rgba(0,0,0,.45)" stroke-width=".5" transform="translate(${ox.toFixed(1)},${oy.toFixed(1)}) rotate(${a.toFixed(0)})"/>`})});
-  Object.keys(M.tok).forEach(k=>{const [x,y]=k.split(',').map(Number),t=M.tok[k];s+=`<circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.55)"/><text x="${X(x)}" y="${Y(y)+1}" font-size="14" text-anchor="middle" dominant-baseline="middle">${MAPACT[t][1]}</text>`});
+  Object.keys(M.tok).forEach(k=>{const [x,y]=k.split(',').map(Number),t=M.tok[k];s+=`<g data-a="tile" data-k="${t}" style="cursor:pointer"><path d="${hexPath(X(x),Y(y),HR-1.5)}" fill="transparent"/><circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.55)"/><text x="${X(x)}" y="${Y(y)+1}" font-size="14" text-anchor="middle" dominant-baseline="middle">${MAPACT[t][1]}</text></g>`});
   s+=`<text x="${X(0)}" y="${Y(0)+HR*.62}" font-size="8" fill="rgba(255,255,255,.7)" text-anchor="middle" font-weight="800">출발</text>`;
   s+=ar;
   if(path&&path.length>1)s+=`<polyline points="${path.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -822,10 +827,14 @@ const O=k=>UI.ov&&UI.ov[k]!==undefined?UI.ov[k]:G[k];
 function isOut(i){return UI.ov&&UI.ov.out?UI.ov.out[i]:G.players[i].out}
 
 /* 판 크기 고정: 게임마다(또는 화면 크기가 바뀔 때만) 한 번 재고 그 뒤로는 그대로 */
+const MINE_H=178;
 function fixBoard(){const gm=document.querySelector('.game'),bd=document.getElementById('mid'),mn=gm&&gm.querySelector('.mine');if(!gm||!bd||!mn)return;
   const key=innerWidth+'x'+innerHeight+':'+(G&&G.n)+':'+(G&&G.startAt);
   if(UI.bkey!==key){const other=[...gm.children].filter(e=>e!==bd&&e!==mn).reduce((a,e)=>a+e.offsetHeight,0);
-    UI.mapH=Math.max(160,gm.clientHeight-other-178);UI.bkey=key}
+    const sv=bd.querySelector('svg'),vb=sv&&sv.viewBox.baseVal,full=vb&&vb.width?Math.ceil((bd.clientWidth-8)*vb.height/vb.width)+4:9999;
+    gm.classList.remove('tightT');let room=gm.clientHeight-other-MINE_H;
+    if(full>room){gm.classList.add('tightT');const o2=[...gm.children].filter(e=>e!==bd&&e!==mn).reduce((a,e)=>a+e.offsetHeight,0);room=gm.clientHeight-o2-MINE_H}
+    UI.mapH=Math.max(160,Math.min(full,room));UI.bkey=key}
   bd.style.flex='0 0 auto';bd.style.height=UI.mapH+'px';
   mn.classList.remove('tight','tight2');if(mn.scrollHeight>mn.clientHeight+1){mn.classList.add('tight');if(mn.scrollHeight>mn.clientHeight+1)mn.classList.add('tight2')}}
 
@@ -962,6 +971,8 @@ function drawSheet(keep){
     if(ph==='keep'){t='🃏 남길 카드 1장을 고르세요';sub='남긴 카드는 항해사에게 갑니다. 다른 1장은 버립니다.';cs=(V.hands[ME]||[]).map((c,i)=>cardHTML(c,`data-a="keep" data-i="${i}"`,'big')).join('')}
     else if(ph==='navc'){t='🧭 공개할 카드를 고르세요';sub='선장·부선장이 넘긴 카드입니다. 누가 어떤 카드를 넘겼는지는 모릅니다.';cs=(V.navOpts||[]).map((c,i)=>cardHTML(c,`data-a="navc" data-i="${i}"`,'big')).join('')+`<button class="cd back big" data-a="jump" style="background:#0a2a36"><span class="ci">🌊</span><b>명령 거부</b><small>뛰어내리기</small></button>`}
     h=`<div class="sheet handpop"><h2>${t}</h2><div class="hcds ${deal&&!keep?'deal':''}">${cs}</div><p class="sh-sub">${sub}</p><button class="sub" data-a="sheetx">👁 판 보기</button></div>`}
+  else if(k==='tile'){center=true;const A=MAPACT[UI.sheet.d];
+    h=`<div class="sheet" style="text-align:center"><div style="font-size:44px;line-height:1.1">${A[1]}</div><h3 class="sh-t" style="margin:6px 0">${A[0]}</h3><p class="sh-sub" style="line-height:1.6">배가 이 칸에 도착하면 선장이 이 효과를 씁니다.<br>${A[2]}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='role'){center=true;h=`<div class="sheet">${roleCard(V)}<button class="sub" data-a="sheetx">확인</button></div>`}
   else if(k==='note'){center=true;const N=UI.sheet.d;let t='',b='';
     if(N.k==='conv'){t='👁️ 개종되었습니다';b=`이제 당신은 <b style="color:${FAC.C[1]}">교단 신도</b>입니다. 교주는 <b>${esc(pname(N.by))}</b>입니다. 배를 크라켄에게 이끄세요.`}
@@ -1117,6 +1128,7 @@ document.addEventListener('click',e=>{
   case 'rules':openSheet('rules');break;
   case 'hist':openSheet('hist');break;
   case 'showend':openSheet('end');break;
+  case 'tile':openSheet('tile',b.dataset.k);break;
   case 'sheetx':closeSheet();if(G)render();checkNote();break;
   case 'menu':pxMenu();break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
