@@ -136,6 +136,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .vcd{width:20px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
 .vcd.B{background:#2f7cf0}.vcd.R{background:#e23b3b}.vcd.Y{background:#e8b923}
 .vsep{text-align:center;font-size:12px;color:var(--mute);padding:8px 0 2px}
+.fdeck{position:absolute;left:10px;bottom:30%;width:30px;height:42px;z-index:4;pointer-events:none}.fdeck i{position:absolute;inset:0;border-radius:5px;background:repeating-linear-gradient(45deg,#1d4a5a 0 4px,#163a48 4px 8px);box-shadow:0 2px 4px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,255,255,.4)}.fdeck i:nth-child(1){transform:translate(-3px,3px)}.fdeck i:nth-child(2){transform:translate(-1.5px,1.5px)}
+.fdeck b{position:absolute;right:-8px;top:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#0b1a26;border:1px solid rgba(255,255,255,.4);font-size:10.5px;font-weight:900;color:#fff;display:flex;align-items:center;justify-content:center}
+.fdfly{}@keyframes fdin{0%,65%{opacity:0}100%{opacity:1}}
+.fdfly{position:fixed;z-index:60;pointer-events:none;width:28px;height:40px}
 .bub .ccr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;font-size:13.5px}.bub .ccr .ri{width:20px;height:20px}.bub .ccr .dots{gap:4px}.bub .ccr .dots i{width:20px;height:28px;border-radius:4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 3px rgba(0,0,0,.35)}.ctlw .info .dots i,.cc2 .ccgo .dots i{width:15px;height:21px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.cc2 .ccgo .dots i.emp{box-shadow:inset 0 0 0 1.5px rgba(58,34,4,.5)}
 .bub .ccr .nc{font-size:12px;opacity:.7}
 #ship{transition:transform .75s cubic-bezier(.4,.1,.3,1)}
@@ -759,9 +763,21 @@ const lerpC=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),
 
 /* ---------- 보물 상자: 카드 고르는 모습(모두에게 보임) ---------- */
 function chestCard(c,cls){return c?`<span class="cc ${c.col} ${cls||''}"><i>${CIC[c.act]}</i></span>`:`<span class="cc back ${cls||''}"></span>`}
-function chest(role,i,cards,stat,mine,extra){return `<div class="chest ${mine?'mine':''}" ${mine?'data-a="handopen"':''}><div class="cn">${role} ${esc(pname(i))}</div>
-  <div class="lid"></div><div class="box"><div class="ccs">${cards}</div><span class="lock"></span></div><div class="st ${stat[1]||''}">${stat[0]}</div>${extra||''}</div>`}
+function chest(role,i,cards,stat,mine,extra){return `<div class="chest ${mine?'mine':''}" data-ci="${i}" ${mine?'data-a="handopen"':''}><div class="cn">${role} ${esc(pname(i))}</div>
+  <div class="lid"></div><div class="box"><div class="ccs" ${G&&G.phase==='keep'&&(i===G.cap||i===G.lt)?dealSty():''}>${cards}</div><span class="lock"></span></div><div class="st ${stat[1]||''}">${stat[0]}</div>${extra||''}</div>`}
 const chK=V=>[V.phase,V.round,V.navCount,V.cap,V.lt,V.nav].join(':');
+function dealSty(){const e=Date.now()-(UI.dealT||0);return e<900?`style="animation:fdin .9s linear both;animation-delay:-${e}ms"`:''}
+function deckN(V){return typeof V.deck==='number'?V.deck:(V.deck||[]).length}
+function deckHTML(V){const n=deckN(V);return `<div class="fdeck" id="fdeck"><i></i><i></i><i></i><b>${n}</b></div>`}
+/* 항해 카드 뽑기 연출: 덱 → 선장·부선장 상자(없으면 플레이어 칸). 같은 뽑기는 한 번만 */
+function dealFly(V){if(ANIM||V.phase!=='keep')return;const key=[V.startAt||V.gid,V.round,V.navCount,V.cap,V.lt,V.nav].join(':');if(UI.dealt===key)return;UI.dealt=key;UI.dealT=Date.now();document.querySelectorAll('.chest .ccs').forEach(e=>{const c=e.closest('.chest');if(c&&[V.cap,V.lt].includes(+c.dataset.ci))e.setAttribute('style','animation:fdin .9s linear both')});
+  const dk=document.getElementById('fdeck');if(!dk)return;const r0=dk.getBoundingClientRect();let k=0;
+  [V.cap,V.lt].forEach(p=>{if(p<0)return;const t=document.querySelector(`.chest[data-ci="${p}"] .box`)||document.querySelector(`.chest[data-ci="${p}"]`)||document.querySelector(`.pl[data-pl="${p}"]`);if(!t)return;const r1=t.getBoundingClientRect();
+    for(let j=0;j<2;j++){const d=document.createElement('div');d.className='cc back fdfly';d.style.left=r0.left+'px';d.style.top=r0.top+'px';document.body.appendChild(d);
+      const dx=r1.left+r1.width/2-14+(j?8:-8)-r0.left,dy=r1.top+r1.height/2-20-r0.top,dl=k++*140;
+      const an=d.animate([{transform:'translate(0,0) rotate(0deg)',opacity:1},{transform:`translate(${dx*.55}px,${dy*.55-30}px) rotate(${j?160:-160}deg)`,opacity:1,offset:.6},{transform:`translate(${dx}px,${dy}px) rotate(${j?350:-370}deg) scale(.9)`,opacity:.2}],{duration:520,delay:dl,easing:'cubic-bezier(.3,.7,.4,1)',fill:'both'});
+      an.onfinish=()=>d.remove();setTimeout(()=>d.remove(),dl+900)}});
+  if(k)sfx('flip')}
 function chestsHTML(V){const ph=V.phase;if(ANIM||(ph!=='keep'&&ph!=='navc')||UI.noChest===chK(V))return '';let out='';
   const side=(i,role)=>{if(i<0)return '<div class="chest ghost"></div>';const H=V.hands&&V.hands[i]||[null,null],k=V.keep[i],done=k!=null;
     if(ph==='navc')return chest(role,i,`${chestCard(null,'gone')}${chestCard(null,'gone')}`,['넘김 ✔','ok'],false);
@@ -783,7 +799,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
     <radialGradient id="frock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a2a"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></radialGradient>
     <radialGradient id="ftown" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b48a"/><stop offset=".6" stop-color="#9ab86a"/><stop offset="1" stop-color="#9ab86a" stop-opacity="0"/></radialGradient>
     <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient>
-    <filter id="fblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="2.4"/></filter></defs>`;
+    <filter id="fblur" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="1.2"/></filter></defs>`;
   s+=`<g id="fbg" filter="url(#fblur)" opacity=".8">${fkBG(L,T,W,H)}${FKFLAG}</g>`;
   const zf={P:'url(#fpz)',S:'url(#fsz)',K:'url(#fkz)'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
   cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y),d=hexPath(cx,cy,HR-1.5);
@@ -912,7 +928,7 @@ function render(){
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round}번째 항해 · ${V.opts.long?'긴':'빠른'} 항해</b><small>⚓ ${d.E}칸 · 🏴‍☠️ ${d.W}칸 · 🦑 ${d.K}칸 남음</small></span>${hg}<button class="ib" data-a="hist" aria-label="항해 기록">📜</button></div>
    <div class="pls" style="grid-template-columns:repeat(${cols},1fr)">${pls}</div>
-   <div class="mapw" id="mid">${mapSVG(V,ship,path)}${chestsHTML(V)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${idCard(V)}</div></div>
+   <div class="mapw" id="mid">${mapSVG(V,ship,path)}${deckHTML(V)}${chestsHTML(V)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${idCard(V)}</div></div>
    <div class="msg">${msg}</div>
    <div class="mine"><div class="myh"><button class="rolechip" id="roleBtn">🎭 꾹 눌러 진영 보기</button>${M.guns!=null&&!M.out?`<span class="gun">🔫 ${M.guns}</span>`:''}</div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
@@ -921,6 +937,7 @@ function render(){
   const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},offf=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,offf));rb.addEventListener('contextmenu',e=>e.preventDefault())}
   fixBoard();
   hgTick();
+  dealFly(V);
 }
 /* 사람을 눌러 고르는 단계 */
 function pickMode(V){const ph=V.phase;
