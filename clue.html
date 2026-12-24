@@ -114,7 +114,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl .sb{position:absolute;right:-3px;bottom:-4px;font-size:10px;font-weight:900;padding:1px 5px;border-radius:7px;z-index:2;background:#000;color:#ffcf6b;animation:pop .3s both}
 @keyframes pop{0%{transform:scale(0)}100%{transform:none}}
 .mapw{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:2px 8px}
-.mapw svg{width:100%;height:100%;display:block}
+.mapw>svg{width:100%;height:100%;display:block}
+.cli{width:1.25em;height:1.25em;vertical-align:-.27em;display:inline-block;flex:0 0 auto;overflow:visible}
 .mapw .rm{cursor:pointer}
 .dice{transform-box:fill-box;transform-origin:center}
 .dfade{opacity:.4;animation:dfade .6s ease both}
@@ -322,6 +323,31 @@ button.ccd:active{transform:scale(.96)}
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="cl-r0" viewBox="0 0 32 32"><circle cx="13" cy="17" r="10" fill="#3a3a42" stroke="#15151a" stroke-width="1.4"/><circle cx="13" cy="17" r="7.2" fill="#55555f"/><path d="M21.5 13.5L30 8" stroke="#6a4224" stroke-width="3.4" stroke-linecap="round"/><ellipse cx="12" cy="17.5" rx="4.2" ry="3.6" fill="#fff"/><circle cx="12.6" cy="17.2" r="1.9" fill="#ffc21a"/></symbol>
+<symbol id="cl-r1" viewBox="0 0 32 32"><path d="M16 2v7" stroke="#c9a14a" stroke-width="1.4"/><path d="M5 14q11 7 22 0" fill="none" stroke="#e2b84a" stroke-width="2.2"/><path d="M9 11q7 4 14 0" fill="none" stroke="#e2b84a" stroke-width="1.8"/><circle cx="16" cy="10" r="2.4" fill="#e2b84a"/><g fill="#fff3c4"><path d="M5 14l-1-5 2 0z"/><path d="M27 14l-1-5 2 0z"/><path d="M11 17l-1-5 2 0z"/><path d="M21 17l-1-5 2 0z"/></g><g fill="#bfe6ff" stroke="#7ab8e0" stroke-width=".5"><path d="M5 17l-1.6 3 1.6 3 1.6-3z"/><path d="M27 17l-1.6 3 1.6 3 1.6-3z"/><path d="M11 20l-1.6 3 1.6 3 1.6-3z"/><path d="M21 20l-1.6 3 1.6 3 1.6-3z"/><path d="M16 21l-1.8 3.4 1.8 3.4 1.8-3.4z"/></g></symbol>
+<symbol id="cl-r2" viewBox="0 0 32 32"><path d="M9 20h14l-2 10H11z" fill="#c8643a" stroke="#7a3a1e" stroke-width="1"/><rect x="8" y="18.5" width="16" height="3.2" rx="1" fill="#d8784a" stroke="#7a3a1e" stroke-width=".8"/><path d="M16 19V8" stroke="#2e7a3a" stroke-width="1.6"/><path d="M16 12C10 12 7 8 7 4c5 0 9 3 9 8z" fill="#4cb85a" stroke="#2a6a32" stroke-width=".8"/><path d="M16 15c6 0 9-4 9-8-5 0-9 3-9 8z" fill="#3aa24a" stroke="#2a6a32" stroke-width=".8"/><path d="M16 9c-1-4 1-6 3-7 1 3 0 6-3 7z" fill="#6ad06a" stroke="#2a6a32" stroke-width=".6"/></symbol>
+<symbol id="cl-r3" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="#141418" stroke="#000" stroke-width="1"/><ellipse cx="11.5" cy="10.5" rx="4" ry="2.6" fill="#fff" opacity=".25" transform="rotate(-30 11.5 10.5)"/><circle cx="16" cy="16" r="6" fill="#fafafa"/><text x="16" y="19.6" font-size="10" font-weight="900" text-anchor="middle" fill="#111" font-family="sans-serif">8</text></symbol>
+<symbol id="cl-r4" viewBox="0 0 32 32"><rect x="4" y="23" width="24" height="5.5" rx="1" fill="#8a2c2c" stroke="#4a1414" stroke-width=".8"/><rect x="6" y="17" width="21" height="5.5" rx="1" fill="#2c5a8a" stroke="#14304a" stroke-width=".8"/><rect x="5" y="11" width="20" height="5.5" rx="1" fill="#3a7a3a" stroke="#1a4a1a" stroke-width=".8"/><g transform="rotate(-8 18 7)"><rect x="8" y="4.5" width="20" height="5.5" rx="1" fill="#c88a2a" stroke="#6a4410" stroke-width=".8"/></g><path d="M6 24.5h20M8 18.5h17M7 12.5h16" stroke="#f2e2b8" stroke-width=".7" opacity=".7"/></symbol>
+<symbol id="cl-r5" viewBox="0 0 32 32"><path d="M12 3h8M13.5 3v9L6 26a2.5 2.5 0 0 0 2.2 3.6h15.6A2.5 2.5 0 0 0 26 26L18.5 12V3" fill="#e8f4ff" stroke="#4a6a8a" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 21h14l3 5a2.5 2.5 0 0 1-2.2 3.6H8.2A2.5 2.5 0 0 1 6 26z" fill="#5ad07a"/><circle cx="13" cy="25" r="1.4" fill="#c8ffd8"/><circle cx="18" cy="23.5" r="1" fill="#c8ffd8"/><circle cx="16" cy="17" r="1" fill="#9ae0b0"/></symbol>
+<symbol id="cl-r6" viewBox="0 0 32 32"><rect x="7" y="3" width="18" height="27" rx="1.5" fill="#7a4a24" stroke="#3a220e" stroke-width="1.2"/><rect x="9.5" y="6" width="13" height="9" rx="1" fill="#8e5a2e" stroke="#5a3418" stroke-width=".8"/><rect x="9.5" y="17.5" width="13" height="9" rx="1" fill="#8e5a2e" stroke="#5a3418" stroke-width=".8"/><circle cx="21.5" cy="16.5" r="1.6" fill="#f2c94a" stroke="#8a6a10" stroke-width=".5"/><rect x="4" y="29" width="24" height="2" fill="#3a2a18"/></symbol>
+<symbol id="cl-r7" viewBox="0 0 32 32"><rect x="5" y="9" width="22" height="10" rx="4" fill="#a83a5a" stroke="#5a1a2c" stroke-width="1"/><rect x="2" y="14" width="6" height="11" rx="2.5" fill="#c04a6c" stroke="#5a1a2c" stroke-width="1"/><rect x="24" y="14" width="6" height="11" rx="2.5" fill="#c04a6c" stroke="#5a1a2c" stroke-width="1"/><rect x="7" y="17" width="18" height="6" rx="2" fill="#d05a7c" stroke="#5a1a2c" stroke-width=".8"/><path d="M16 17v6" stroke="#5a1a2c" stroke-width=".7"/><path d="M4 25v3M28 25v3" stroke="#3a1a10" stroke-width="2" stroke-linecap="round"/></symbol>
+<symbol id="cl-r8" viewBox="0 0 32 32"><circle cx="16" cy="16" r="9.5" fill="#fafafa" stroke="#9aa0a8" stroke-width="1"/><circle cx="16" cy="16" r="6.5" fill="none" stroke="#d0d4da" stroke-width=".8"/><path d="M3.5 5v6a2 2 0 0 0 4 0V5M5.5 5v24" stroke="#b8bcc4" stroke-width="1.3" stroke-linecap="round" fill="none"/><path d="M27 4c-2.5 2-3 7-1.5 10l.5 15" stroke="#b8bcc4" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+<symbol id="cl-w0" viewBox="0 0 32 32"><path d="M16 2c-2.5 3-2.5 5.5 0 7 2.5-1.5 2.5-4 0-7z" fill="#ffb02e"/><path d="M16 4.5c-1 1.5-1 3 0 3.8 1-.8 1-2.3 0-3.8z" fill="#fff2a8"/><rect x="13.5" y="9" width="5" height="10" rx="1" fill="#fff6e0" stroke="#c8b48a" stroke-width=".7"/><path d="M10 19h12l-2 2.5h-8z" fill="#e2b84a" stroke="#8a6a10" stroke-width=".7"/><path d="M14.5 21.5h3v4.5h-3z" fill="#d4a83a"/><path d="M9 29q7-4 14 0z" fill="#e2b84a" stroke="#8a6a10" stroke-width=".7"/></symbol>
+<symbol id="cl-w1" viewBox="0 0 32 32"><g transform="rotate(45 16 16)"><path d="M16 1l3 4v14h-6V5z" fill="#d8dee6" stroke="#6a7480" stroke-width=".8"/><path d="M16 3v15" stroke="#9aa4b0" stroke-width=".6"/><rect x="9" y="19" width="14" height="3" rx="1.2" fill="#c8a040" stroke="#6a4c10" stroke-width=".7"/><rect x="14.3" y="22" width="3.4" height="7" rx="1" fill="#5a2e1a"/><circle cx="16" cy="30" r="1.8" fill="#c8a040"/></g></symbol>
+<symbol id="cl-w2" viewBox="0 0 32 32"><g transform="rotate(-40 16 16)"><rect x="12.5" y="3" width="7" height="26" rx="2" fill="#7a8088" stroke="#3a3e44" stroke-width="1"/><rect x="11" y="3" width="10" height="4.5" rx="1.2" fill="#8a9098" stroke="#3a3e44" stroke-width=".9"/><rect x="11" y="24.5" width="10" height="4.5" rx="1.2" fill="#8a9098" stroke="#3a3e44" stroke-width=".9"/><path d="M14.5 8v16" stroke="#b8bec6" stroke-width="1.2" opacity=".8"/></g></symbol>
+<symbol id="cl-w3" viewBox="0 0 32 32"><path d="M3 9h20v5H3z" fill="#3a3e48" stroke="#14161a" stroke-width="1"/><rect x="20" y="8" width="8" height="8" rx="1.5" fill="#4a4e58" stroke="#14161a" stroke-width="1"/><circle cx="24" cy="12" r="2.2" fill="#2a2c32"/><path d="M19 16l-1 2.5h-3" fill="none" stroke="#14161a" stroke-width="1.1"/><path d="M21 16l3 13h5l-2.5-13z" fill="#6a3c1e" stroke="#2a160a" stroke-width="1"/><rect x="2" y="9.5" width="2" height="2" fill="#14161a"/></symbol>
+<symbol id="cl-w4" viewBox="0 0 32 32"><g fill="none" stroke="#c8a060" stroke-width="3.2" stroke-linecap="round"><ellipse cx="15" cy="15" rx="11" ry="8.5"/><ellipse cx="15" cy="15" rx="6.5" ry="4.8"/><path d="M24 21q4 4 2 9"/></g><g fill="none" stroke="#8a6430" stroke-width=".8" stroke-dasharray="1.4 1.6"><ellipse cx="15" cy="15" rx="11" ry="8.5"/><ellipse cx="15" cy="15" rx="6.5" ry="4.8"/></g></symbol>
+<symbol id="cl-w5" viewBox="0 0 32 32"><g transform="rotate(-45 16 16)"><rect x="13.5" y="9" width="5" height="21" rx="2.2" fill="#a8b0ba" stroke="#4a525c" stroke-width="1"/><path d="M9 2.5a7 7 0 0 0 14 0h-4v4.5h-6V2.5z" fill="#a8b0ba" stroke="#4a525c" stroke-width="1" stroke-linejoin="round"/><path d="M15 13v14" stroke="#d6dce2" stroke-width="1"/></g></symbol>
+<symbol id="cl-sus" viewBox="0 0 32 32"><path d="M6 30q0-11 10-11t10 11z" fill="currentColor" stroke="rgba(0,0,0,.6)" stroke-width="1"/><path d="M16 19l-3 5 3 6 3-6z" fill="rgba(0,0,0,.25)"/><circle cx="16" cy="13" r="5" fill="#f2cfa8" stroke="rgba(0,0,0,.5)" stroke-width=".8"/><path d="M8 10.5h16" stroke="#2a2a30" stroke-width="2.2" stroke-linecap="round"/><path d="M11 10.5q0-7 5-7t5 7z" fill="#2a2a30"/><path d="M11 9h10" stroke="currentColor" stroke-width="1.4"/></symbol>
+<symbol id="cl-mag" viewBox="0 0 32 32"><circle cx="13" cy="13" r="9" fill="#bfe6ff" fill-opacity=".55" stroke="#c8a040" stroke-width="3"/><path d="M8.5 10a5 5 0 0 1 4-4" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M20 20l8.5 8.5" stroke="#5a2e1a" stroke-width="4.4" stroke-linecap="round"/></symbol>
+<symbol id="cl-scale" viewBox="0 0 32 32"><path d="M16 4v24M9 29h14" stroke="#c8a040" stroke-width="2.2" stroke-linecap="round"/><path d="M5 8h22" stroke="#c8a040" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="4" r="2" fill="#e2b84a"/><path d="M5 8l-4 9h8zM27 8l-4 9h8z" fill="none" stroke="#a8862a" stroke-width="1"/><path d="M1 17a4 2.4 0 0 0 8 0zM23 17a4 2.4 0 0 0 8 0z" fill="#e2b84a" stroke="#8a6a10" stroke-width=".8"/></symbol>
+<symbol id="cl-dice" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="5" fill="#fafafa" stroke="#8a8a94" stroke-width="1.2"/><g fill="#c0262a"><circle cx="10" cy="10" r="2.3"/><circle cx="16" cy="16" r="2.3"/><circle cx="22" cy="22" r="2.3"/></g></symbol>
+<symbol id="cl-book" viewBox="0 0 32 32"><rect x="6" y="3" width="21" height="26" rx="2" fill="#e2a83a" stroke="#7a5410" stroke-width="1.1"/><rect x="6" y="3" width="4" height="26" rx="1.5" fill="#b87e1e"/><rect x="13" y="8" width="11" height="6" rx="1" fill="#fff4d0"/><path d="M14.5 10h8M14.5 12h6" stroke="#b89a5a" stroke-width=".8"/><path d="M22 29v-5l2 1.5 2-1.5v5" fill="#c0262a"/></symbol>
+<symbol id="cl-hole" viewBox="0 0 32 32"><ellipse cx="16" cy="19" rx="13" ry="7" fill="#5a4a3a"/><ellipse cx="16" cy="19" rx="10.5" ry="5" fill="#0c0806"/><path d="M8 17q8-5 16 0" stroke="#2a1e14" stroke-width="1.4" fill="none"/></symbol>
+<symbol id="cl-env" viewBox="0 0 32 32"><rect x="3" y="8" width="26" height="17" rx="2" fill="#f4e6c4" stroke="#8a6a30" stroke-width="1.1"/><path d="M3.5 9L16 18 28.5 9" fill="none" stroke="#8a6a30" stroke-width="1.1"/><circle cx="16" cy="18" r="2.6" fill="#b8282a"/></symbol>
+<symbol id="cl-house" viewBox="0 0 32 32"><path d="M4 15L16 4l12 11" fill="none" stroke="#c84a3a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M7 14v14h18V14L16 6z" fill="#f2e2c0" stroke="#7a5a30" stroke-width="1"/><rect x="13" y="19" width="6" height="9" fill="#7a4a24"/><rect x="9" y="16" width="3.5" height="3.5" fill="#8ac8ff"/><rect x="19.5" y="16" width="3.5" height="3.5" fill="#8ac8ff"/></symbol>
+</defs></svg>
 <div id="app"></div>
 <script>
 const BUILD='web';
@@ -335,7 +361,9 @@ const ROOMS=[['주방','🍳'],['무도회장','💃'],['온실','🌿'],['당�
 /* 카드 번호: 0~5 용의자, 6~11 도구, 12~20 장소 */
 const CAT=c=>c<6?0:c<12?1:2;
 const CN=c=>c<6?SUS[c][0]:c<12?WEA[c-6][0]:ROOMS[c-12][0];
-const CI=c=>c<6?'🕵️':c<12?WEA[c-6][1]:ROOMS[c-12][1];
+const ICO=(k,st)=>`<svg class="cli"${st?` style="${st}"`:''}><use href="#cl-${k}"/></svg>`;
+const CI=c=>c<6?ICO('sus','color:'+SUS[c][1]):c<12?ICO('w'+(c-6)):ICO('r'+(c-12));
+const RI=r=>ICO('r'+r);
 const PASS={0:5,5:0,2:7,7:2};// 비밀 통로: 주방↔연구실, 온실↔라운지
 /* 격자 판 24×25. 방 사각형 [x,y,w,h], 문 [방,x,y](문 앞 복도 칸), 시작 칸 */
 const GW=24,GH=25;
@@ -518,11 +546,14 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 /* ---------- 모양 ---------- */
 const CS=10;
 function ccHTML(c,attrs,cls){const k=CAT(c);return `<${attrs?'button':'span'} class="ccd c${k} ${cls||''}" ${attrs||''}>${k===0?`<span class="sw" style="background:${SUS[c][1]}"></span>`:''}<span class="ci">${CI(c)}</span>${CN(c)}</${attrs?'button':'span'}>`}
-function locName(V,i){const P=V.players[i];if(P.loc>=0)return ROOMS[P.loc][1]+' '+ROOMS[P.loc][0];return '복도'}
+function locName(V,i){const P=V.players[i];if(P.loc>=0)return RI(P.loc)+' '+ROOMS[P.loc][0];return '복도'}
 function tokPos(V,i){const P=V.players[i];if(P.loc>=0){const [x,y,w,h]=RRECT[P.loc],inR=V.players.map((Q,j)=>j).filter(j=>V.players[j].loc===P.loc),k=inR.indexOf(i),per=Math.max(1,Math.floor((w*CS-10)/14));
     return [x*CS+10+(k%per)*14,(y+h)*CS-6-Math.floor(k/per)*20]}
   return [CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]}
 /* 반입체 수사관 말: 그림자·코트·얼굴·중절모 */
+/* 내가 가진 카드 + 남이 나에게 보여 준 카드 */
+function knownSet(V){const M=V.players[ME],k=new Set(M&&M.hand||[]);(V.shows||[]).forEach(s=>{if(s.to===ME&&s.c!=null)k.add(s.c)});(V.open||[]).forEach(c=>k.add(c));return k}
+function xMark(x,y){const d=2.6;return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.6" fill="rgba(0,0,0,.45)"/><path d="M${x-d},${y-d}L${x+d},${y+d}M${x+d},${y-d}L${x-d},${y+d}" stroke="#ff3b3b" stroke-width="1.7" stroke-linecap="round"/></g>`}
 function envSVG(cx,cy,sz){const cw=Math.min(sz*.3,26),ch=cw*1.42;let o='';
   [-1,0,1].forEach(k=>{o+=`<g transform="translate(${(cx+k*cw*.78).toFixed(1)},${(cy-4).toFixed(1)}) rotate(${k*9})"><rect x="${-cw/2}" y="${-ch/2}" width="${cw}" height="${ch}" rx="2.5" fill="#6b1f24" stroke="#e7cf98" stroke-width="1.2"/><rect x="${-cw/2+2.5}" y="${-ch/2+2.5}" width="${cw-5}" height="${ch-5}" rx="1.5" fill="none" stroke="#c9a35a" stroke-width=".7"/><text x="0" y="${(cw*.18).toFixed(1)}" font-size="${(cw*.5).toFixed(1)}" text-anchor="middle" fill="#e7cf98" font-weight="900">?</text></g>`});
   return o+`<text x="${cx}" y="${(cy+ch/2+9).toFixed(1)}" font-size="7.5" fill="#c8b48a" text-anchor="middle" font-weight="800">사건 봉투</text>`}
@@ -657,26 +688,27 @@ function clueTray(){const mid=$('#mid');if(!mid||!G)return;const t=trayEl(),svg=
 function rollOf(V){const svg=$('#mid svg'),sc=svg?svg.getBoundingClientRect().width/(GW*CS+8):1.5,P=V.players[V.turn];return {vals:(V.dice||[1,1]).map(v=>({v})),seed:V.rollSeed,col:SUS[P.sus][1],s:Math.round(Math.max(18,21*sc))}}
 
 function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH*CS+6}" rx="6" fill="#1a140c"/>`;
+  const KN=knownSet(V);
   const stc={};STARTC.forEach(([x,y],k)=>stc[CI_(x,y)]=k);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(GRID[y][x]!==-1)continue;const c=CI_(x,y),rc=mv&&mv.cells[c]!=null,st=stc[c];
     s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${st!=null&&st<V.n?SUS[st][1]:'#d8c39a'}" fill-opacity="${st!=null&&st<V.n?.55:1}" stroke="rgba(80,60,30,.5)" stroke-width=".4"/>`;
     if(rc)s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${mv.col}" fill-opacity="${mv.act?.6:.42}" stroke="${mv.col}" stroke-width=".8" ${mv.act?`data-a="cell" data-c="${c}" class="rm"`:''}/>`}
   RRECT.forEach(([x,y,w,h],r)=>{const ok=mv&&mv.rooms[r]!=null;
     s+=`<g ${ok&&mv.act?`data-a="room" data-r="${r}" class="rm"`:''}><rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#5a4428" stroke="${ok?mv.col:'#2a1e10'}" stroke-width="${ok?2:1.2}"/>${ok?`<rect x="${x*CS+1.5}" y="${y*CS+1.5}" width="${w*CS-3}" height="${h*CS-3}" rx="2.5" fill="${mv.col}" fill-opacity=".3" pointer-events="none"/>`:''}
-      <text x="${(x+w/2)*CS}" y="${y*CS+15}" font-size="10" fill="#f4e6c4" text-anchor="middle" font-weight="900">${ROOMS[r][1]} ${ROOMS[r][0]}</text>
+      ${(()=>{const nm=ROOMS[r][0],tw=nm.length*10,cx=(x+w/2)*CS+6,lx=cx-tw/2;return `<use href="#cl-r${r}" x="${lx-14}" y="${y*CS+4}" width="12.5" height="12.5"/><text x="${cx}" y="${y*CS+15}" font-size="10" fill="#f4e6c4" text-anchor="middle" font-weight="900">${nm}</text>${KN.has(12+r)?xMark(cx+tw/2+2.5,y*CS+5):''}`})()}
       ${ok&&mv.act?`<text x="${(x+w/2)*CS}" y="${y*CS+26}" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="900">들어가기</text>`:''}
-      ${PASS[r]!=null?`<text x="${x*CS+5}" y="${y*CS+28}" font-size="7" fill="rgba(255,255,255,.55)">🕳️→${ROOMS[PASS[r]][0]}</text>`:''}</g>`});
+      ${PASS[r]!=null?`<use href="#cl-hole" x="${x*CS+4}" y="${y*CS+22}" width="9" height="8" opacity=".75"/><text x="${x*CS+14}" y="${y*CS+28}" font-size="7" fill="rgba(255,255,255,.55)">→${ROOMS[PASS[r]][0]}</text>`:''}</g>`});
   DOORS.forEach(([r,x,y])=>{const [rx,ry,rw,rh]=RRECT[r];let dx=0,dy=0;if(x<rx)dx=1;else if(x>=rx+rw)dx=-1;else if(y<ry)dy=1;else dy=-1;
     const cx=x*CS+CS/2+dx*CS/2,cy=y*CS+CS/2+dy*CS/2;s+=`<rect x="${cx-(dy?3.5:1.5)}" y="${cy-(dx?3.5:1.5)}" width="${dy?7:3}" height="${dx?7:3}" fill="#ffefb0" rx="1"/>`});
   {const [x,y,w,h]=CENTER;s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#2e2416" stroke="#6a5028"/>${envSVG((x+w/2)*CS,(y+h/2)*CS,Math.min(w*CS,h*CS))}`}
-  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;{const cx=(x+w)*CS-9-cnt*15,cy=y*CS+(mv&&mv.rooms[r]!=null?36:26);s+=`<g transform="translate(${cx},${cy}) rotate(${(k%3-1)*6})"><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="rgba(0,0,0,.35)" transform="translate(1,1.2)"/><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="#fbf1d6" stroke="#8a6a30" stroke-width=".7"/><rect x="-5" y="-7" width="10" height="15" rx="1.2" fill="none" stroke="#c8a860" stroke-width=".4"/><text x="0" y="1.5" font-size="8.5" text-anchor="middle" dominant-baseline="middle">${WEA[k][1]}</text></g>`}});
+  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;{const cx=(x+w)*CS-9-cnt*15,cy=y*CS+(mv&&mv.rooms[r]!=null?36:26);s+=`<g transform="translate(${cx},${cy}) rotate(${(k%3-1)*6})"><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="rgba(0,0,0,.35)" transform="translate(1,1.2)"/><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="#fbf1d6" stroke="#8a6a30" stroke-width=".7"/><rect x="-5" y="-7" width="10" height="15" rx="1.2" fill="none" stroke="#c8a860" stroke-width=".4"/><use href="#cl-w${k}" x="-5.5" y="-5.5" width="11" height="11"/>${KN.has(6+k)?xMark(5.2,-7.2):''}</g>`}});
   s+=`<defs><linearGradient id="shd" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
     <linearGradient id="dsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="skn" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9d2"/><stop offset="1" stop-color="#c99a72"/></radialGradient></defs>`;
   if(UI.sel&&UI.sel.path){const pts=UI.sel.path.map(c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2]);const P=V.players[ME];if(P.loc<0)pts.unshift([CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]);if(UI.sel.r!=null){const [x,y,w,h]=RRECT[UI.sel.r];pts.push([(x+w/2)*CS,(y+h/2)*CS])}
     s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" pointer-events="none" stroke="#ff4f6a" stroke-width="2.4" stroke-dasharray="3 2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
     UI.sel.path.forEach((c,k)=>{s+=`<circle cx="${CX(c)*CS+CS/2}" cy="${CY(c)*CS+CS/2}" r="2.6" fill="#ff4f6a" pointer-events="none"/>`});
     const L=pts[pts.length-1];s+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="none" stroke="#ff4f6a" stroke-width="2" pointer-events="none"/>`}
-  V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,y+(inR?3:3.5),SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,inR?1.45:1.25)}</g>`});
+  V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;const kk=inR?1.45:1.25,yy=y+(inR?3:3.5);s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,yy,SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,kk)}${KN.has(P.sus)?xMark(x+4.6*kk,yy-12.4*kk):''}</g>`});
 
   return `<svg viewBox="-4 -4 ${GW*CS+8} ${GH*CS+8}" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
 
@@ -688,9 +720,9 @@ function nbSave(){try{localStorage.setItem(NBKEY,JSON.stringify(NB))}catch(e){}}
 const NBC=['','✗','✓','?'];
 function nbHTML(V){nb();const n=V.n,poss=CFG.nbAuto!==false?deduce(V,ME,0):null;
   const head=`<tr><th></th>${V.players.map((P,i)=>`<th><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SUS[P.sus][1]}"></span><br>${esc(pname(i)).slice(0,3)}</th>`).join('')}</tr>`;
-  let rows='';[[0,6,'🕵️ 용의자'],[6,12,'🔪 도구'],[12,21,'🏠 장소']].forEach(([a,b,t])=>{rows+=`<tr class="cat"><td colspan="${n+1}">${t}</td></tr>`;
+  let rows='';[[0,6,ICO('sus','color:#c8b48a')+' 용의자'],[6,12,ICO('w1')+' 도구'],[12,21,ICO('house')+' 장소']].forEach(([a,b,t])=>{rows+=`<tr class="cat"><td colspan="${n+1}">${t}</td></tr>`;
     for(let c=a;c<b;c++){const p=poss&&poss[c],gone=p&&!p.has(n),sol=p&&p.size===1&&p.has(n);
-      rows+=`<tr><td class="cn ${gone?'gone':''} ${sol?'sol':''}">${CI(c)} ${CN(c)}${sol?' ✉️':''}</td>${V.players.map((P,q)=>{const m=NB.m[c+','+q];let t='',cl='';
+      rows+=`<tr><td class="cn ${gone?'gone':''} ${sol?'sol':''}">${CI(c)} ${CN(c)}${sol?' <svg class="cli"><use href="#cl-env"/></svg>':''}</td>${V.players.map((P,q)=>{const m=NB.m[c+','+q];let t='',cl='';
         if(m){t=NBC[m];cl='m'}else if(p){if(p.size===1&&p.has(q)){t='✓';cl='a'}else if(!p.has(q)){t='✗';cl='a'}}
         return `<td class="c ${cl}" data-a="nbc" data-c="${c}" data-q="${q}">${t}</td>`}).join('')}</tr>`}});
   return `<table class="nb">${head}${rows}</table>`}
@@ -714,22 +746,22 @@ function _renderSetup(){
     <p style="color:var(--mute);font-size:12px;margin:8px 0 0">${compTxt(n)}</p>${alvHTML(CFG.alv,'alv')}</div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
-  <div class="logo"><div class="em">🔎</div><h1>클루</h1><p>누가, 무엇으로, 어디서?</p></div>
+  <div class="logo"><div class="em"><svg class="cli"><use href="#cl-mag"/></svg></div><h1>클루</h1><p>누가, 무엇으로, 어디서?</p></div>
   <div class="card"><h3>게임 방식</h3><div class="ss-modes">
     <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
     <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
   ${rulesRow()}
   <div style="height:12px"></div>
   ${people}${opts}
-  <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'🔎 수사 시작'}</button>
+  <button class="big" data-a="${qr?'mkroom':'start'}">${qr?'🔳 방 만들기 (QR 생성)':'<svg class="cli"><use href="#cl-mag"/></svg> 수사 시작'}</button>
   ${CPY}</div>`;
 }
 function rulesHTML(){
   return `<h4>목표</h4>저택에서 사건이 일어났습니다. 봉투 속 <b>범인(용의자 6명 중)·도구(6개 중)·장소(방 9개 중)</b> 세 장을 맞히면 이깁니다. 나머지 카드는 모두에게 나눠지고, 내 카드는 답이 아닙니다.
-    <h4>이동</h4>내 차례에 주사위 2개를 굴려 나온 수까지 복도 칸을 상하좌우로 움직입니다(다른 사람이 있는 칸은 지나갈 수 없음). 방은 <b>문</b>으로만 들어갈 수 있고, 들어가면 이동이 끝납니다. 방에서 나올 때는 문 앞 칸이 1칸째입니다. 구석 방은 🕳️ 비밀 통로로 주사위 없이 맞은편 구석 방에 갈 수 있습니다.
+    <h4>이동</h4>내 차례에 주사위 2개를 굴려 나온 수까지 복도 칸을 상하좌우로 움직입니다(다른 사람이 있는 칸은 지나갈 수 없음). 방은 <b>문</b>으로만 들어갈 수 있고, 들어가면 이동이 끝납니다. 방에서 나올 때는 문 앞 칸이 1칸째입니다. 구석 방은 <svg class="cli"><use href="#cl-hole"/></svg> 비밀 통로로 주사위 없이 맞은편 구석 방에 갈 수 있습니다.
     <h4>추리</h4>방에 들어가면 "○○가 이 방에서 ○○로?"처럼 용의자 1명과 도구 1개를 말합니다(장소는 지금 방). 그 용의자 말과 도구는 이 방으로 옮겨집니다. 왼쪽 사람부터 셋 중 가진 카드가 있으면 <b>1장을 나에게만</b> 보여 줍니다. 아무도 없으면 다음 사람에게 넘어갑니다. 다른 사람에게 불려 온 방에서는 주사위 없이 머물며 추리할 수 있습니다.
     <h4>최종 지목</h4>내 차례에 언제든 할 수 있습니다. 맞으면 승리, 틀리면 탈락합니다(탈락해도 카드는 계속 보여 줍니다).
-    <h4>수첩</h4>📒 수첩에 아는 것을 적으세요. 자동 기록을 켜면 내 카드·나에게 보여 준 카드·"없음"이라고 한 사람이 자동으로 표시됩니다. 칸을 누르면 ✗ ✓ ? 를 직접 적을 수 있습니다.`;
+    <h4>수첩</h4><svg class="cli"><use href="#cl-book"/></svg> 수첩에 아는 것을 적으세요. 자동 기록을 켜면 내 카드·나에게 보여 준 카드·"없음"이라고 한 사람이 자동으로 표시됩니다. 칸을 누르면 ✗ ✓ ? 를 직접 적을 수 있습니다.`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 
@@ -752,11 +784,11 @@ function render(){
   const hg=V.opts.tl&&G.deadline&&!ANIM?`<span class="hg" id="hg"></span>`:'';
   const {msg,ctl,help}=ANIM?{msg:UI.amsg||'',ctl:'<div class="waitp">…</div>',help:''}:ctlHTML(V,live,my);
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${ph==='end'?'수사 종료':esc(pname(V.turn))+'의 차례'}</b><small>나: <span style="color:${SUS[M.sus][1]}">●</span> ${SUS[M.sus][0]}</small></span>${hg}<button class="ib" data-a="slog" style="padding:0 7px;font-size:13px;width:auto">🔎 추리 기록</button></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${ph==='end'?'수사 종료':esc(pname(V.turn))+'의 차례'}</b><small>나: <span style="color:${SUS[M.sus][1]}">●</span> ${SUS[M.sus][0]}</small></span>${hg}<button class="ib" data-a="slog" style="padding:0 7px;font-size:13px;width:auto"><svg class="cli"><use href="#cl-mag"/></svg> 추리 기록</button></div>
    <div class="pls" style="grid-template-columns:repeat(${V.n},1fr)">${pls}</div>
    <div class="mapw" id="mid">${mapSVG(V,mv)}</div>
    <div class="msg">${msg}</div>
-   <div class="mine"><div class="myh"><div class="hand">${M.hand.map(c=>ccHTML(c)).join('')}</div><button class="nbb" data-a="nb">📒 수첩</button></div>
+   <div class="mine"><div class="myh"><div class="hand">${M.hand.map(c=>ccHTML(c)).join('')}</div><button class="nbb" data-a="nb"><svg class="cli"><use href="#cl-book"/></svg> 수첩</button></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
   if(UI.sheet&&['end','hist','nb','slog'].includes(UI.sheet.k))drawSheet(true);
   fixBoard();clueTray();
@@ -768,21 +800,21 @@ function ctlHTML(V,live,my){const ph=V.phase,M=V.players[ME],t=V.turn;let msg=''
   const wait=x=>`<div class="waitp">${x}</div>`;
   if(ph==='end'){const R=V.result;msg=R.w>=0?`🏆 ${NM(R.w)} 승리!<small>${sugTxt(R.sol[0],R.sol[1],R.sol[2])}</small>`:'아무도 맞히지 못했습니다';
     return {msg,ctl:`<div class="acts" style="margin:0"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`,help}}
-  const accB=`<button class="no" data-a="accopen">⚖️ 최종 지목</button>`;
+  const accB=`<button class="no" data-a="accopen"><svg class="cli"><use href="#cl-scale"/></svg> 최종 지목</button>`;
   if(ph==='roll'){msg=`${NM(t)}의 차례<small>${locName(V,t)}</small>`;
-    if(my){const btn=[`<button class="go" data-a="roll">🎲 주사위 굴리기</button>`];
-      if(M.loc>=0&&PASS[M.loc]!=null)btn.push(`<button class="sec" data-a="pass">🕳️ ${ROOMS[PASS[M.loc]][0]}로</button>`);
+    if(my){const btn=[`<button class="go" data-a="roll"><svg class="cli"><use href="#cl-dice"/></svg> 주사위 굴리기</button>`];
+      if(M.loc>=0&&PASS[M.loc]!=null)btn.push(`<button class="sec" data-a="pass"><svg class="cli"><use href="#cl-hole"/></svg> ${ROOMS[PASS[M.loc]][0]}로</button>`);
       if(M.loc>=0&&M.called)btn.push(`<button class="sec" data-a="stay">🏠 머물며 추리</button>`);
       ctl=`<div class="acts2">${btn.join('')}</div><div class="acts2">${accB}</div>`}
     else ctl=wait(`${NM(t)}이(가) 움직이는 중…`)}
-  else if(ph==='move'){msg=`🎲 ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'색칠된 칸이나 테두리가 빛나는 방을 누르세요':NM(t)+'이(가) 움직이는 중…'}</small>`;
+  else if(ph==='move'){msg=`<svg class="cli"><use href="#cl-dice"/></svg> ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'색칠된 칸이나 테두리가 빛나는 방을 누르세요':NM(t)+'이(가) 움직이는 중…'}</small>`;
     if(my){const R=reach(V,ME),none=!Object.keys(R.cells).length&&!Object.keys(R.rooms).length,S=UI.sel&&UI.sel.path?UI.sel:null;
       ctl=none?`<div class="acts2"><button class="sec" data-a="stuck">갈 곳이 없습니다 · 차례 넘기기</button></div>`:S?`<div class="info">${S.r!=null?`<b>${ROOMS[S.r][1]} ${ROOMS[S.r][0]}</b>에 들어가시겠습니까? (${S.path.length+1}칸)`:`이 칸으로 이동하시겠습니까? (${S.path.length}칸 · 방이 아니면 추리할 수 없음)`}</div><div class="acts2"><button class="sec" data-a="selx">취소</button><button class="go" data-a="selgo">${S.r!=null?'들어가기':'이동'}</button></div>`:`<div class="info">지도에서 갈 곳을 누르세요. 방은 문(밝은 표시)으로만 들어갑니다.</div>`}
     else ctl=wait('이동 중…')}
-  else if(ph==='suggest'){const r=V.players[t].loc;msg=`${ROOMS[r][1]} ${ROOMS[r][0]}에서 추리<small>${my?'용의자와 도구를 고르세요':NM(t)+'이(가) 추리를 고르는 중…'}</small>`;
+  else if(ph==='suggest'){const r=V.players[t].loc;msg=`${RI(r)} ${ROOMS[r][0]}에서 추리<small>${my?'용의자와 도구를 고르세요':NM(t)+'이(가) 추리를 고르는 중…'}</small>`;
     if(my){const s=UI.s,w=UI.w;ctl=`<div class="pick6">${SUS.map((S,k)=>`<button data-a="ps" data-v="${k}" class="${s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}</button>`).join('')}</div>
       <div class="pick6">${WEA.map((W,k)=>`<button data-a="pw" data-v="${k+6}" class="${w===k+6?'on':''}"><span class="ci">${W[1]}</span>${W[0]}</button>`).join('')}</div>
-      <div class="acts2"><button class="go" data-a="sug" ${s!=null&&w!=null?'':'disabled'}>🔎 추리하기</button><button class="sec" data-a="nosug" style="flex:.5">안 함</button></div>`}
+      <div class="acts2"><button class="go" data-a="sug" ${s!=null&&w!=null?'':'disabled'}><svg class="cli"><use href="#cl-mag"/></svg> 추리하기</button><button class="sec" data-a="nosug" style="flex:.5">안 함</button></div>`}
     else ctl=wait('추리를 고르는 중…')}
   else if(ph==='show'){const S=V.sug;msg=`${sugTxt(...S.cards)}<small>${NM(S.by)}이(가) 보여 줄 카드를 고르는 중…</small>`;
     if(live&&S.by===ME){const has=M.hand.filter(c=>S.cards.includes(c));ctl=`<div class="info">${NM(S.p)}에게 보여 줄 카드 1장을 누르세요</div><div class="hand" style="justify-content:center">${has.map(c=>ccHTML(c,`data-a="show" data-c="${c}"`)).join('')}</div>`}
@@ -797,20 +829,20 @@ function ctlHTML(V,live,my){const ph=V.phase,M=V.players[ME],t=V.turn;let msg=''
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function logLine(V,e){const n=i=>esc(pname(i));switch(e.k){
-  case 'sug':return `🔎 ${n(e.p)}: ${sugTxt(e.s,e.w,e.r)}`;
+  case 'sug':return `<svg class="cli"><use href="#cl-mag"/></svg> ${n(e.p)}: ${sugTxt(e.s,e.w,e.r)}`;
   case 'nocard':return `<span style="color:var(--mute)">　${n(e.p)}: 없음</span>`;
   case 'shown':{const sh=(V.shows||[]).find(s=>s.n===e.n);return `　🂠 ${n(e.p)} → ${n(e.to)} 카드 보여 줌${sh&&sh.c!=null?` (<b>${CN(sh.c)}</b>)`:''}`}
   case 'nobody':return `　❗ 아무도 보여 주지 못함`;
-  case 'acc':return `⚖️ ${n(e.p)} 최종 지목: ${sugTxt(e.s,e.w,e.r)} → ${e.ok?'<b style="color:#7fe08a">정답</b>':'<b style="color:#ff8a7a">틀림</b>'}`;
+  case 'acc':return `<svg class="cli"><use href="#cl-scale"/></svg> ${n(e.p)} 최종 지목: ${sugTxt(e.s,e.w,e.r)} → ${e.ok?'<b style="color:#7fe08a">정답</b>':'<b style="color:#ff8a7a">틀림</b>'}`;
   }return ''}
 function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 클루 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
-  else if(k==='nb'){nb();h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📒 수사 수첩</h2>
+  else if(k==='nb'){nb();h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><svg class="cli"><use href="#cl-book"/></svg> 수사 수첩</h2>
       <p class="sh-sub" style="margin:0 0 6px">칸을 누르면 ✗ ✓ ? 를 적을 수 있습니다.${CFG.nbAuto!==false?' 자동 기록이 켜져 있습니다(메뉴 ☰에서 끄기).':' 자동 기록은 메뉴 ☰에서 켤 수 있습니다.'}</p>
       ${nbHTML(V)}<button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='slog'){h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🔎 추리 기록</h2><p class="sh-sub">최근 것이 위에 있습니다.</p>
+  else if(k==='slog'){h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><svg class="cli"><use href="#cl-mag"/></svg> 추리 기록</h2><p class="sh-sub">최근 것이 위에 있습니다.</p>
       ${V.log.filter(e=>['sug','nocard','shown','nobody','acc'].includes(e.k)).map(e=>`<div class="hrow">${logLine(V,e)}</div>`).reverse().join('')||'<div class="hrow">아직 없음</div>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pl'){const i=UI.sheet.d,P=V.players[i];
@@ -818,7 +850,7 @@ function drawSheet(keep){
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><span style="color:${SUS[P.sus][1]}">●</span> ${esc(pname(i))}${i===ME?' (나)':''}</h2><p class="sh-sub">${SUS[P.sus][0]} · 카드 ${P.hand.length}장 · ${locName(V,i)}</p>
       <div class="hsec">이 사람의 추리·카드</div>${rows||'<div class="hrow">아직 없음</div>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='acc'){const a=UI.acc||(UI.acc={});
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>⚖️ 최종 지목</h2><p class="sh-sub">맞으면 승리, 틀리면 탈락합니다.</p>
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><svg class="cli"><use href="#cl-scale"/></svg> 최종 지목</h2><p class="sh-sub">맞으면 승리, 틀리면 탈락합니다.</p>
       <div class="hsec">범인</div><div class="pick6">${SUS.map((S,k)=>`<button data-a="as" data-v="${k}" class="${a.s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}</button>`).join('')}</div>
       <div class="hsec">도구</div><div class="pick6">${WEA.map((W,k)=>`<button data-a="aw" data-v="${k+6}" class="${a.w===k+6?'on':''}"><span class="ci">${W[1]}</span>${W[0]}</button>`).join('')}</div>
       <div class="hsec">장소</div><div class="pick9">${ROOMS.map((R,k)=>`<button data-a="ar" data-v="${k+12}" class="${a.r===k+12?'on':''}"><span class="ci">${R[1]}</span>${R[0]}</button>`).join('')}</div>
@@ -852,10 +884,10 @@ function step(){
   if(!e){ANIM=null;UI.sb=null;UI.amsg='';render();afterAnim();return}
   const n=i=>esc(pname(i)),go=ms=>setTimeout(step,ms*F()),rb=()=>render();
   switch(e.k){
-  case 'roll':{UI.amsg=`🎲 주사위를 굴립니다…`;TRAY.hold=true;rb();const R=Object.assign(rollOf(G),{vals:e.d.map(v=>({v})),seed:e.seed||1,col:SUS[G.players[e.p].sus][1]});
-    if(window.BOT_FAST){trayThrow(R,false);TRAY.hold=false;UI.amsg=`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();return go(300)}
-    TRAY.done=()=>{TRAY.hold=false;UI.amsg=`🎲 ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();setTimeout(step,600)};trayThrow(R,true);return}
-  case 'move':case 'passage':{UI.amsg=e.k==='passage'?`🕳️ ${n(e.p)} → ${ROOMS[e.r][0]}`:e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: 복도로 이동`;
+  case 'roll':{UI.amsg=`<svg class="cli"><use href="#cl-dice"/></svg> 주사위를 굴립니다…`;TRAY.hold=true;rb();const R=Object.assign(rollOf(G),{vals:e.d.map(v=>({v})),seed:e.seed||1,col:SUS[G.players[e.p].sus][1]});
+    if(window.BOT_FAST){trayThrow(R,false);TRAY.hold=false;UI.amsg=`<svg class="cli"><use href="#cl-dice"/></svg> ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();return go(300)}
+    TRAY.done=()=>{TRAY.hold=false;UI.amsg=`<svg class="cli"><use href="#cl-dice"/></svg> ${e.d[0]} + ${e.d[1]} = ${e.d[0]+e.d[1]}`;rb();setTimeout(step,600)};trayThrow(R,true);return}
+  case 'move':case 'passage':{UI.amsg=e.k==='passage'?`<svg class="cli"><use href="#cl-hole"/></svg> ${n(e.p)} → ${ROOMS[e.r][0]}`:e.ok?`${n(e.p)} → ${ROOMS[e.r][0]}`:`${n(e.p)}: 복도로 이동`;
     const roomPt=r=>{const [x,y,w,h]=RRECT[r];return [(x+w/2)*CS,(y+h)*CS-6]},cellPt=c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2];
     const pts=[];if(e.fr>=0)pts.push(roomPt(e.fr));else if(e.fc!=null&&e.fc>=0)pts.push(cellPt(e.fc));
     (e.path||[]).forEach(c=>pts.push(cellPt(c)));const end=tokPos(G,e.p);pts.push(end);
@@ -865,13 +897,13 @@ function step(){
     if(el)el.style.transition=`transform ${dur}ms linear`;
     const nx=()=>{k++;if(k>=pts.length){delete UI.mpos[e.p];rb();return go(250)}const q=pts[k];if(el)el.style.transform=`translate(${q[0]-pts[0][0]}px,${q[1]-pts[0][1]}px)`;if(k%2)sfx('tap');setTimeout(nx,dur*F())};
     requestAnimationFrame(()=>nx());return}
-  case 'sug':UI.amsg=`🔎 ${n(e.p)}의 추리`;UI.sb={};rb();flash(e.p);bubble(`🔎 ${n(e.p)}의 추리<div class="bcds">${[e.s,e.w,e.r].map(c=>ccHTML(c)).join('')}</div><small>${sugTxt(e.s,e.w,e.r)}</small>`,'',2300*F());sfx('turn');return go(2400);
+  case 'sug':UI.amsg=`<svg class="cli"><use href="#cl-mag"/></svg> ${n(e.p)}의 추리`;UI.sb={};rb();flash(e.p);bubble(`<svg class="cli"><use href="#cl-mag"/></svg> ${n(e.p)}의 추리<div class="bcds">${[e.s,e.w,e.r].map(c=>ccHTML(c)).join('')}</div><small>${sugTxt(e.s,e.w,e.r)}</small>`,'',2300*F());sfx('turn');return go(2400);
   case 'nocard':UI.sb[e.p]='없음';rb();sfx('tap');return go(600);
   case 'shown':{UI.sb[e.p]='🂠 보여 줌';rb();flash(e.p);const sh=(G.shows||[]).find(s=>s.n===e.n);
-    if(e.to===ME&&sh&&sh.c!=null){bubble(`${n(e.p)}이(가) 보여 준 카드<div class="fl3 cfl open0" style="width:96px;height:128px;margin:8px auto 0"><div class="in"><div class="b" style="background:repeating-linear-gradient(135deg,#6a5028 0 7px,#5a4220 7px 14px);font-size:30px">🔎</div><div class="f">${ccHTML(sh.c,'','big')}</div></div></div>`,'',3000*F());setTimeout(()=>{const c=document.querySelector('.bub .cfl');if(c)c.classList.add('open');sfx('flip')},500*F());vib(60);sfx('good');return go(3100)}
+    if(e.to===ME&&sh&&sh.c!=null){bubble(`${n(e.p)}이(가) 보여 준 카드<div class="fl3 cfl open0" style="width:96px;height:128px;margin:8px auto 0"><div class="in"><div class="b" style="background:repeating-linear-gradient(135deg,#6a5028 0 7px,#5a4220 7px 14px);font-size:30px"><svg class="cli"><use href="#cl-mag"/></svg></div><div class="f">${ccHTML(sh.c,'','big')}</div></div></div>`,'',3000*F());setTimeout(()=>{const c=document.querySelector('.bub .cfl');if(c)c.classList.add('open');sfx('flip')},500*F());vib(60);sfx('good');return go(3100)}
     bubble(e.p===ME?`${n(e.to)}에게 카드를 보여 줬습니다`:`${n(e.p)}이(가) ${n(e.to)}에게 카드를 보여 줌`,'',1300*F());return go(1400)}
   case 'nobody':rb();bubble('❗ 아무도 보여 주지 못했습니다','',1600*F());sfx('bad');return go(1700);
-  case 'acc':rb();flash(e.p);bubble(`⚖️ ${n(e.p)}의 최종 지목<div class="bcds">${[e.s,e.w,e.r].map(c=>ccHTML(c)).join('')}</div>${sugTxt(e.s,e.w,e.r)}<small>${e.ok?'정답!':'틀렸습니다 — 탈락'}</small>`,'',2400*F());sfx(e.ok?'fanfare':'bad');return go(2500);
+  case 'acc':rb();flash(e.p);bubble(`<svg class="cli"><use href="#cl-scale"/></svg> ${n(e.p)}의 최종 지목<div class="bcds">${[e.s,e.w,e.r].map(c=>ccHTML(c)).join('')}</div>${sugTxt(e.s,e.w,e.r)}<small>${e.ok?'정답!':'틀렸습니다 — 탈락'}</small>`,'',2400*F());sfx(e.ok?'fanfare':'bad');return go(2500);
   case 'end':rb();return go(200);
   }
   return go(0)}
@@ -962,7 +994,7 @@ document.addEventListener('click',e=>{
   case 'nbauto':nb();NB.auto=!NB.auto;nbSave();drawSheet(true);break;
   case 'nbc':{nb();const key=b.dataset.c+','+b.dataset.q,v=((NB.m[key]||0)+1)%4;if(v)NB.m[key]=v;else delete NB.m[key];nbSave();drawSheet(true);break}
   case 'roll':if(live)doAct(ME,{t:'roll'});break;
-  case 'pass':if(live){const r=PASS[V.players[ME].loc];ask(`🕳️ 비밀 통로로 ${ROOMS[r][0]}에 가시겠습니까?`,'주사위를 굴리지 않습니다.','이동',()=>doAct(ME,{t:'pass'}))}break;
+  case 'pass':if(live){const r=PASS[V.players[ME].loc];ask(`<svg class="cli"><use href="#cl-hole"/></svg> 비밀 통로로 ${ROOMS[r][0]}에 가시겠습니까?`,'주사위를 굴리지 않습니다.','이동',()=>doAct(ME,{t:'pass'}))}break;
   case 'stay':if(live)ask('이 방에 머물며 추리하시겠습니까?','','머물기',()=>doAct(ME,{t:'stay'}));break;
   case 'room':if(live&&V.phase==='move'){const r=+b.dataset.r;UI.sel={r,path:pathTo(V,ME,{r})||[]};render()}break;
   case 'cell':if(live&&V.phase==='move'){const c=+b.dataset.c;UI.sel={c,path:pathTo(V,ME,{c})||[]};render()}break;
@@ -979,7 +1011,7 @@ document.addEventListener('click',e=>{
   case 'as':UI.acc.s=+b.dataset.v;drawSheet(true);break;
   case 'aw':UI.acc.w=+b.dataset.v;drawSheet(true);break;
   case 'ar':UI.acc.r=+b.dataset.v;drawSheet(true);break;
-  case 'acc':{const a=UI.acc;if(a&&a.s!=null&&a.w!=null&&a.r!=null)openSheet('confirm',{t:'⚖️ 정말 지목하시겠습니까?',s:sugTxt(a.s,a.w,a.r)+'<br>틀리면 탈락합니다.',y:'지목',back:'accback',h:[a.s,a.w,a.r].map(c=>ccHTML(c)).join(''),f:()=>doAct(ME,{t:'acc',s:a.s,w:a.w,r:a.r})})}break;
+  case 'acc':{const a=UI.acc;if(a&&a.s!=null&&a.w!=null&&a.r!=null)openSheet('confirm',{t:'<svg class="cli"><use href="#cl-scale"/></svg> 정말 지목하시겠습니까?',s:sugTxt(a.s,a.w,a.r)+'<br>틀리면 탈락합니다.',y:'지목',back:'accback',h:[a.s,a.w,a.r].map(c=>ccHTML(c)).join(''),f:()=>doAct(ME,{t:'acc',s:a.s,w:a.w,r:a.r})})}break;
   case 'accback':openSheet('acc');break;
   }
 });
