@@ -157,6 +157,7 @@ button.ccd:active{transform:scale(.96)}
 .acts2 .no{background:linear-gradient(180deg,#ff7a6e,#c0362a);color:#fff;box-shadow:0 3px 0 #6a1410}
 .acts2 .sec{background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff}
 .acts2 button:disabled{opacity:.35;box-shadow:none}
+.pick6 button,.pick9 button{position:relative}.pxm{position:absolute;top:2px;right:2px;width:11px;height:11px;pointer-events:none}.pxm::before,.pxm::after{content:'';position:absolute;left:4.5px;top:-.5px;width:2px;height:12px;border-radius:1px;transform:rotate(45deg)}.pxm::after{transform:rotate(-45deg)}.pxm.r::before,.pxm.r::after{background:#ff3b3b}.pxm.b::before,.pxm.b::after{background:#3b8bff}
 .pick6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .pick6 button,.pick9 button{border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:800;font-size:10.5px;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-width:0}
 .pick6 button .ci,.pick9 button .ci{font-size:17px}
@@ -552,6 +553,9 @@ function tokPos(V,i){const P=V.players[i];if(P.loc>=0){const [x,y,w,h]=RRECT[P.l
   return [CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]}
 /* 반입체 수사관 말: 그림자·코트·얼굴·중절모 */
 /* 내가 가진 카드 + 남이 나에게 보여 준 카드 */
+/* 추리·지목 선택지 표시: 빨강 = 확실히 답이 아님(내 카드·본 카드·자동 추리), 파랑 = 내가 수첩에 누군가 가졌다고(✓) 적은 카드 */
+function pxm(V,c){const K=knownSet(V);let r=K.has(c);if(!r&&CFG.nbAuto!==false){const key=(V.gid||V.startAt)+':'+V.seq;if(pxm.k!==key){pxm.k=key;try{pxm.p=deduce(V,ME,0)}catch(e){pxm.p=null}}const p=pxm.p;if(p&&p[c]&&!p[c].has(V.n))r=true}
+  if(r)return '<i class="pxm r"></i>';nb();if(V.players.some((P,q)=>NB.m[c+','+q]===2))return '<i class="pxm b"></i>';return ''}
 function knownSet(V){const M=V.players[ME],k=new Set(M&&M.hand||[]);(V.shows||[]).forEach(s=>{if(s.to===ME&&s.c!=null)k.add(s.c)});(V.open||[]).forEach(c=>k.add(c));return k}
 function xMark(x,y){const d=2.6;return `<g pointer-events="none"><circle cx="${x}" cy="${y}" r="3.6" fill="rgba(0,0,0,.45)"/><path d="M${x-d},${y-d}L${x+d},${y+d}M${x+d},${y-d}L${x-d},${y+d}" stroke="#ff3b3b" stroke-width="1.7" stroke-linecap="round"/></g>`}
 function envSVG(cx,cy,sz){const cw=Math.min(sz*.3,26),ch=cw*1.42;let o='';
@@ -701,14 +705,14 @@ function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH
   DOORS.forEach(([r,x,y])=>{const [rx,ry,rw,rh]=RRECT[r];let dx=0,dy=0;if(x<rx)dx=1;else if(x>=rx+rw)dx=-1;else if(y<ry)dy=1;else dy=-1;
     const cx=x*CS+CS/2+dx*CS/2,cy=y*CS+CS/2+dy*CS/2;s+=`<rect x="${cx-(dy?3.5:1.5)}" y="${cy-(dx?3.5:1.5)}" width="${dy?7:3}" height="${dx?7:3}" fill="#ffefb0" rx="1"/>`});
   {const [x,y,w,h]=CENTER;s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#2e2416" stroke="#6a5028"/>${envSVG((x+w/2)*CS,(y+h/2)*CS,Math.min(w*CS,h*CS))}`}
-  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;{const cx=(x+w)*CS-9-cnt*15,cy=y*CS+(mv&&mv.rooms[r]!=null?36:26);s+=`<g transform="translate(${cx},${cy}) rotate(${(k%3-1)*6})"><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="rgba(0,0,0,.35)" transform="translate(1,1.2)"/><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="#fbf1d6" stroke="#8a6a30" stroke-width=".7"/><rect x="-5" y="-7" width="10" height="15" rx="1.2" fill="none" stroke="#c8a860" stroke-width=".4"/><use href="#cl-w${k}" x="-5.5" y="-5.5" width="11" height="11"/>${KN.has(6+k)?xMark(5.2,-7.2):''}</g>`}});
+  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;{const cx=(x+w)*CS-9-cnt*15,cy=y*CS+(mv&&mv.rooms[r]!=null?36:26);s+=`<g transform="translate(${cx},${cy}) rotate(${(k%3-1)*6})"><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="rgba(0,0,0,.35)" transform="translate(1,1.2)"/><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="#fbf1d6" stroke="#8a6a30" stroke-width=".7"/><rect x="-5" y="-7" width="10" height="15" rx="1.2" fill="none" stroke="#c8a860" stroke-width=".4"/><use href="#cl-w${k}" x="-5.5" y="-5.5" width="11" height="11"/></g>`}});
   s+=`<defs><linearGradient id="shd" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
     <linearGradient id="dsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="skn" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9d2"/><stop offset="1" stop-color="#c99a72"/></radialGradient></defs>`;
   if(UI.sel&&UI.sel.path){const pts=UI.sel.path.map(c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2]);const P=V.players[ME];if(P.loc<0)pts.unshift([CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]);if(UI.sel.r!=null){const [x,y,w,h]=RRECT[UI.sel.r];pts.push([(x+w/2)*CS,(y+h/2)*CS])}
     s+=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" pointer-events="none" stroke="#ff4f6a" stroke-width="2.4" stroke-dasharray="3 2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
     UI.sel.path.forEach((c,k)=>{s+=`<circle cx="${CX(c)*CS+CS/2}" cy="${CY(c)*CS+CS/2}" r="2.6" fill="#ff4f6a" pointer-events="none"/>`});
     const L=pts[pts.length-1];s+=`<circle cx="${L[0]}" cy="${L[1]}" r="5" fill="none" stroke="#ff4f6a" stroke-width="2" pointer-events="none"/>`}
-  V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;const kk=inR?1.45:1.25,yy=y+(inR?3:3.5);s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,yy,SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,kk)}${KN.has(P.sus)?xMark(x+4.6*kk,yy-12.4*kk):''}</g>`});
+  V.players.map((P,i)=>[i,UI.mpos&&UI.mpos[i]?UI.mpos[i].p0:tokPos(V,i)]).sort((a,b)=>a[1][1]-b[1][1]).forEach(([i,[x,y]])=>{const P=V.players[i],inR=UI.mpos&&UI.mpos[i]?UI.mpos[i].room:P.loc>=0;const kk=inR?1.45:1.25,yy=y+(inR?3:3.5);s+=`<g id="pw${i}" pointer-events="none">${pawnSVG(x,yy,SUS[P.sus][1],i===V.turn&&V.phase!=='end',P.out,kk)}</g>`});
 
   return `<svg viewBox="-4 -4 ${GW*CS+8} ${GH*CS+8}" preserveAspectRatio="xMidYMid meet" aria-label="저택 지도">${s}</svg>`}
 
@@ -812,8 +816,8 @@ function ctlHTML(V,live,my){const ph=V.phase,M=V.players[ME],t=V.turn;let msg=''
       ctl=none?`<div class="acts2"><button class="sec" data-a="stuck">갈 곳이 없습니다 · 차례 넘기기</button></div>`:S?`<div class="info">${S.r!=null?`<b>${ROOMS[S.r][1]} ${ROOMS[S.r][0]}</b>에 들어가시겠습니까? (${S.path.length+1}칸)`:`이 칸으로 이동하시겠습니까? (${S.path.length}칸 · 방이 아니면 추리할 수 없음)`}</div><div class="acts2"><button class="sec" data-a="selx">취소</button><button class="go" data-a="selgo">${S.r!=null?'들어가기':'이동'}</button></div>`:`<div class="info">지도에서 갈 곳을 누르세요. 방은 문(밝은 표시)으로만 들어갑니다.</div>`}
     else ctl=wait('이동 중…')}
   else if(ph==='suggest'){const r=V.players[t].loc;msg=`${RI(r)} ${ROOMS[r][0]}에서 추리<small>${my?'용의자와 도구를 고르세요':NM(t)+'이(가) 추리를 고르는 중…'}</small>`;
-    if(my){const s=UI.s,w=UI.w;ctl=`<div class="pick6">${SUS.map((S,k)=>`<button data-a="ps" data-v="${k}" class="${s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}</button>`).join('')}</div>
-      <div class="pick6">${WEA.map((W,k)=>`<button data-a="pw" data-v="${k+6}" class="${w===k+6?'on':''}"><span class="ci">${W[1]}</span>${W[0]}</button>`).join('')}</div>
+    if(my){const s=UI.s,w=UI.w;ctl=`<div class="pick6">${SUS.map((S,k)=>`<button data-a="ps" data-v="${k}" class="${s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}${pxm(V,k)}</button>`).join('')}</div>
+      <div class="pick6">${WEA.map((W,k)=>`<button data-a="pw" data-v="${k+6}" class="${w===k+6?'on':''}"><span class="ci">${ICO('w'+k)}</span>${W[0]}${pxm(V,k+6)}</button>`).join('')}</div>
       <div class="acts2"><button class="go" data-a="sug" ${s!=null&&w!=null?'':'disabled'}><svg class="cli"><use href="#cl-mag"/></svg> 추리하기</button><button class="sec" data-a="nosug" style="flex:.5">안 함</button></div>`}
     else ctl=wait('추리를 고르는 중…')}
   else if(ph==='show'){const S=V.sug;msg=`${sugTxt(...S.cards)}<small>${NM(S.by)}이(가) 보여 줄 카드를 고르는 중…</small>`;
@@ -851,9 +855,9 @@ function drawSheet(keep){
       <div class="hsec">이 사람의 추리·카드</div>${rows||'<div class="hrow">아직 없음</div>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='acc'){const a=UI.acc||(UI.acc={});
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><svg class="cli"><use href="#cl-scale"/></svg> 최종 지목</h2><p class="sh-sub">맞으면 승리, 틀리면 탈락합니다.</p>
-      <div class="hsec">범인</div><div class="pick6">${SUS.map((S,k)=>`<button data-a="as" data-v="${k}" class="${a.s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}</button>`).join('')}</div>
-      <div class="hsec">도구</div><div class="pick6">${WEA.map((W,k)=>`<button data-a="aw" data-v="${k+6}" class="${a.w===k+6?'on':''}"><span class="ci">${W[1]}</span>${W[0]}</button>`).join('')}</div>
-      <div class="hsec">장소</div><div class="pick9">${ROOMS.map((R,k)=>`<button data-a="ar" data-v="${k+12}" class="${a.r===k+12?'on':''}"><span class="ci">${R[1]}</span>${R[0]}</button>`).join('')}</div>
+      <div class="hsec">범인</div><div class="pick6">${SUS.map((S,k)=>`<button data-a="as" data-v="${k}" class="${a.s===k?'on':''}"><span class="dt" style="background:${S[1]}"></span>${S[0]}${pxm(V,k)}</button>`).join('')}</div>
+      <div class="hsec">도구</div><div class="pick6">${WEA.map((W,k)=>`<button data-a="aw" data-v="${k+6}" class="${a.w===k+6?'on':''}"><span class="ci">${ICO('w'+k)}</span>${W[0]}${pxm(V,k+6)}</button>`).join('')}</div>
+      <div class="hsec">장소</div><div class="pick9">${ROOMS.map((R,k)=>`<button data-a="ar" data-v="${k+12}" class="${a.r===k+12?'on':''}"><span class="ci">${RI(k)}</span>${R[0]}${pxm(V,k+12)}</button>`).join('')}</div>
       <div class="acts" style="margin-top:12px"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="acc" ${a.s!=null&&a.w!=null&&a.r!=null?'':'disabled'}>지목하기</button></div></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2>${UI.sheet.d.h?`<div class="cds" style="display:flex;justify-content:center;gap:8px;margin:6px 0 10px">${UI.sheet.d.h}</div>`:''}<p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="${UI.sheet.d.back||'sheetx'}">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const R=G.result;const win=R.w===ME;
