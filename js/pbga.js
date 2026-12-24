@@ -88,6 +88,11 @@ var L=[
 ['citadels','ct_phoenix',3,'불사조','두 번 죽어도 왕입니다.','2번 이상 암살당하고 승리'],
 ['citadels','ct_city',2,'완벽한 도시','다섯 빛깔로 가장 먼저.','가장 먼저 8개를 지으면서 다섯 색 보너스까지 얻는다'],
 ['citadels','ct_seven',2,'일곱 도시의 왕','가장 빛나는 도시를 세웠습니다.','7명 게임에서 1등','7명'],
+['secrethitler','sh_fuhrer',3,'그림자 총통','수상 자리는 제 것이었습니다.','히틀러로 수상에 당선되어 파시스트 승리'],
+['secrethitler','sh_shot',2,'정의의 총성','그 자리에 히틀러가 있었습니다.','자유당 대통령으로 히틀러를 처형한다'],
+['secrethitler','sh_veto',2,'거부권 행사','둘 다 싫었습니다.','내가 들어간 정부에서 거부권이 통과되고 우리 팀 승리'],
+['secrethitler','sh_wolf',2,'양의 탈','자유당 정책을 제 손으로 냈습니다.','파시스트(히틀러 제외)로 수상이 되어 자유당 정책을 2번 이상 제정하고 파시스트 승리'],
+['secrethitler','sh_clean',3,'깨끗한 의회','파시스트 정책은 한 장뿐이었습니다.','파시스트 정책 1장 이하로 자유당 정책 5장을 채워 자유당 승리'],
 ['avalon','av_merlin',3,'멀린의 침묵','끝까지 들키지 않았습니다.','멀린으로 선 승리, 암살 실패'],
 ['avalon','av_eye',2,'암살자의 눈','멀린은 너였어.','암살자로 멀린 지목 성공'],
 ['avalon','av_two',3,'두 얼굴','실패표는 제가 넣었습니다.','악으로 원정 실패를 2번 만들고도 그 원정대에 다시 뽑힌다'],
@@ -216,7 +221,7 @@ var L=[
 ['scout','so_fate',1,'뒤집힌 운명','뒤집었더니 줄이 맞았습니다.','손패를 뒤집은 뒤 같은 숫자 3장이 나란히 있다','l'],
 ['scout','so_five',2,'다섯 갈래 길','모든 라운드에서 웃었습니다.','5명 게임에서 모든 라운드 점수를 플러스로 마치고 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -264,6 +269,11 @@ var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hu
  sk_prophet:function(c){var rs=c.P.rs||[];return c.end&&rs.length>=8&&rs.every(function(r){return r.bid===r.won})},
  sk_zero:function(c){var rs=c.P.rs||[],r=rs[rs.length-1];return c.end&&rs.length>=10&&r&&r.bid===0&&r.won===0},
  su_omakase:function(c){return c.end&&c.n===2&&(c.P.rs||[]).some(function(x){return V(x)>=30||(x&&x.total>=30)})},
+ sh_fuhrer:function(c){return c.end&&c.P.role==='H'&&c.G.result&&c.G.result.why==='hitler'},
+ sh_shot:function(c){return c.P.role==='L'&&(c.G.log||[]).some(function(e){return e.k==='kill'&&e.p===c.me&&c.G.players[e.t]&&c.G.players[e.t].role==='H'})},
+ sh_veto:function(c){return c.end&&c.win&&(c.G.govs||[]).some(function(g){return g.en==='V'&&(g.pres===c.me||g.chan===c.me)})},
+ sh_wolf:function(c){return c.end&&c.win&&c.P.role==='F'&&(c.G.govs||[]).filter(function(g){return g.chan===c.me&&g.en==='L'}).length>=2},
+ sh_clean:function(c){return c.end&&c.win&&c.P.role==='L'&&c.G.result&&c.G.result.why==='lib5'&&c.G.fas<=1},
  av_merlin:function(c){return c.end&&RN[c.P.role]==='멀린'&&c.G.why==='암살자가 멀린을 찾지 못했습니다'},
  av_eye:function(c){return c.end&&RN[c.P.role]==='암살자'&&c.G.why==='암살자가 멀린을 찾아냈습니다'},
  av_round:function(c){return c.end&&c.n===10&&c.G.winner==='good'&&c.G.results.length===3&&c.G.results.every(function(x){return x==='S'})},
