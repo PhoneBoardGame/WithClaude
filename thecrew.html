@@ -201,6 +201,7 @@ svg.pic{width:1.3em;height:1.3em;vertical-align:-.3em;border-radius:.25em;displa
 .tk.sm{width:26px;height:35px}.tk.big{width:54px;height:74px;border-radius:9px}.tk.big b{font-size:28px}.tk.big em{min-width:22px;height:22px;font-size:12px;border-radius:11px}
 .tk.pk{cursor:pointer;box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(255,210,63,.5);animation:pk 1.2s ease-in-out infinite}@keyframes pk{50%{transform:translateY(-3px)}}
 .pls{flex:0 0 auto;display:grid;gap:4px;padding:0 8px;grid-template-columns:repeat(2,1fr)}.pls.n3{grid-template-columns:repeat(3,1fr)}.pls.n4{grid-template-columns:repeat(4,1fr)}
+.pvh{font-weight:900;font-size:13.5px;margin:12px 0 6px}.pvh small{font-weight:700;color:var(--mute,#9aa3b8);font-size:11px}.pve{font-size:13px;color:var(--mute,#9aa3b8)}.pvr{display:flex;align-items:center;gap:10px;margin:4px 0}.pvr span{display:flex;flex-direction:column;font-size:13.5px}.pvr small{font-size:11px;color:var(--mute,#9aa3b8)}.pvg{display:flex;flex-wrap:wrap;gap:6px}.pvc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;border-radius:8px}.pvc.w{background:rgba(255,210,63,.14)}.pvc small{font-size:10.5px;font-weight:800;color:var(--mute,#9aa3b8)}
 .pl{min-width:0;display:flex;flex-direction:column;gap:2px;padding:4px 6px;border-radius:10px;border:1.5px solid rgba(200,210,255,.14);background:rgba(255,255,255,.07)}
 .pl .nm{font-weight:900;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pl .st{font-size:10.5px;color:var(--mute);font-weight:700}
 .pl .ptk{display:flex;flex-wrap:wrap;gap:5px;min-height:30px;align-items:center;padding-top:3px}
@@ -1577,7 +1578,7 @@ const NMIS=MIS.length;
 const isAbs=t=>/^[1-5]$/.test(t),relR=t=>/^>+$/.test(t)?t.length:0;
 function newGame(names,ais,opts,lvs){
   const o=Object.assign({tl:0,mis:1},opts||{});o.mis=Math.max(1,Math.min(NMIS,o.mis|0||1));const n=names.length;
-  const players=names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:1,hand:[],comm:null,cinfo:null,cused:false,won:0}));
+  const players=names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:1,hand:[],comm:null,cinfo:null,cused:false,won:0,pl:[],ch:[]}));
   const d=shuffle([...Array(40).keys()]);let aside=-1;if(40%n){const k=d.findIndex(c=>c<36);aside=d.splice(k,1)[0]}// 3명: 색 카드 1장을 뒤집어 빼 둠
   d.forEach((c,i)=>players[i%n].hand.push(c));
   players.forEach(P=>P.hand.sort((a,b)=>a-b));
@@ -1613,7 +1614,7 @@ function act(G,p,a){const P=G.players[p],now=Date.now();if(!P)return '잘못된 
     if(a.t==='hold'){if(G.hold!==-1&&G.hold!==p)return '다른 사람이 교신을 고르고 있습니다';G.hold=p;G.holdUntil=now+25000}else if(G.hold===p)G.hold=-1;return true}
   if(a.t==='comm'){if(G.phase!=='play')return '지금은 교신할 수 없습니다';if(G.trick.length)return '트릭이 시작되기 전에만 교신할 수 있습니다';if(P.cused)return '이번 미션에서 이미 교신했습니다';
     const c=a.c|0,t=commType(P.hand,c);if(!t)return col(c)===4?'로켓은 교신할 수 없습니다':'그 색에서 가장 높거나 낮거나 하나뿐인 카드만 교신할 수 있습니다';
-    P.comm={c,t};P.cinfo={c,t};P.cused=true;if(G.hold===p)G.hold=-1;addLog(G,{k:'comm',p,c,ct:t});return true}
+    P.comm={c,t};P.cinfo={c,t};P.cused=true;(P.ch=P.ch||[]).push({c,t,tn:G.tnum+1});if(G.hold===p)G.hold=-1;addLog(G,{k:'comm',p,c,ct:t});return true}
   if(actor(G)!==p)return '지금은 내 차례가 아닙니다';
   if(G.phase==='draft'){if(a.t!=='pick')return '임무를 고르세요';const T=G.tasks[a.i|0];if(!T||T.owner>=0)return '이미 가져간 임무입니다';
     T.owner=p;addLog(G,{k:'pick',p,c:T.c});
@@ -1626,7 +1627,7 @@ function act(G,p,a){const P=G.players[p],now=Date.now();if(!P)return '잘못된 
   P.hand=P.hand.filter(x=>x!==c);if(P.comm&&P.comm.c===c)P.comm=null;G.trick.push({p,c});G.played.push(c);addLog(G,{k:'play',p,c});
   if(G.trick.length<G.n){G.cur=(p+1)%G.n;setDL(G,now);return true}
   const cards=G.trick.map(x=>x.c),w=G.trick[winIdx(G.trick)].p,r=resolveTrick(G.tasks,cards,w,G.tnum);
-  G.tnum++;G.players[w].won++;G.last={cards:G.trick.slice(),w};addLog(G,{k:'trick',w,cards:G.trick.slice(),tn:G.tnum,done:G.tasks.filter(t=>t.done===G.tnum).map(t=>t.c)});G.trick=[];
+  G.tnum++;G.players[w].won++;G.trick.forEach(x=>{const Q=G.players[x.p];(Q.pl=Q.pl||[]).push({c:x.c,tn:G.tnum,w:x.p===w,ld:x===G.trick[0]})});G.last={cards:G.trick.slice(),w};addLog(G,{k:'trick',w,cards:G.trick.slice(),tn:G.tnum,done:G.tasks.filter(t=>t.done===G.tnum).map(t=>t.c)});G.trick=[];
   if(r==='win')finish(G,{win:true});
   else if(r!=='ok')finish(G,{win:false,reason:r.fail,c:r.c,w});
   else if(G.players.every(P=>!P.hand.length))finish(G,{win:false,reason:'left'});
@@ -1915,7 +1916,7 @@ function render(){
   const V=G,watch=NET&&NET.watch,ph=V.phase,cur=actor(V),myT=!watch&&cur===ME&&!ANIM,M=V.players[ME];
   const ord=[];for(let k=1;k<V.n;k++)ord.push((ME+k)%V.n);
   const tasksOf=j=>V.tasks.filter(t=>t.owner===j);
-  const pls=ord.map(j=>{const P=V.players[j];return `<div class="pl ${cur===j?'cur':''}" data-pl="${j}"><span class="nm">${j===V.cmd?'👨‍🚀':''}${esc(P.name)}</span>
+  const pls=ord.map(j=>{const P=V.players[j];return `<div class="pl ${cur===j?'cur':''}" data-pl="${j}" data-a="pview" data-i="${j}" style="cursor:pointer"><span class="nm">${j===V.cmd?'👨‍🚀':''}${esc(P.name)}</span>
     <span class="st">🃏${P.hand.length} · 🏆${P.won}</span>
     <div class="ptk">${P.comm?`<span class="cm">${cardHTML(P.comm.c,'xs')}<u>${CTI[P.comm.t]}</u></span>`:P.cused?'<span class="cmu">📡</span>':''}${tasksOf(j).map(t=>taskHTML(t,'xs')).join('')}</div></div>`}).join('');
   // 가운데
@@ -1966,6 +1967,14 @@ function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 더 크루 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  else if(k==='pview'){const j=UI.sheet.d,P=V.players[j];if(!P){closeSheet();return}
+    const ch=(P.ch||[]).map(x=>`<div class="pvr">${cardHTML(x.c,'xs')}<span><b>${CTN[x.t]}</b><small>${x.tn}번째 트릭 전 · ${COLN[col(x.c)]} 중 ${CTN[x.t]}</small></span></div>`).join('');
+    const pl=(P.pl||[]).map(x=>`<div class="pvc ${x.w?'w':''}">${cardHTML(x.c,'xs')}<small>${x.tn}${x.ld?' 선':''}${x.w?' 🏆':''}</small></div>`).join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${j===V.cmd?'👨‍🚀 ':''}${P.ai?'🤖':''}${esc(P.name)}</h2>
+      <p class="sh-sub">🃏 남은 카드 ${P.hand.length}장 · 🏆 가져간 트릭 ${P.won}개</p>
+      <div class="pvh">📡 교신</div>${ch||'<div class="pve">아직 교신하지 않았습니다</div>'}
+      <div class="pvh">🃏 낸 카드 <small>(숫자 = 트릭 번호)</small></div>${pl?`<div class="pvg">${pl}</div>`:'<div class="pve">아직 낸 카드가 없습니다</div>'}
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const R=V.result,mis=V.opts.mis;
     const btn=!NET?`<div class="acts"><button class="sec" data-a="restart">다시 도전</button>${R.win&&mis<NMIS?'<button class="pri" data-a="nextmis">다음 미션 ▶</button>':'<button class="pri" data-a="quit">방 설정</button>'}</div>`:
         NET.role==='host'?`<div class="acts"><button class="sec" data-a="restart">다시 도전</button>${R.win&&mis<NMIS?'<button class="pri" data-a="nextmis">다음 미션 ▶</button>':'<button class="pri" data-a="toroom">대기실로</button>'}</div>`:'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>';
