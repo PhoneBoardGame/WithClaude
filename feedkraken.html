@@ -104,7 +104,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl{position:relative;border-radius:11px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:4px 3px 3px;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:800;min-width:0;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .pl .r1{display:flex;align-items:center;gap:2px;max-width:100%;min-width:0}
 .pl .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pl .rl{position:absolute;left:2px;top:0;font-size:12px;line-height:1}
+.pl .rl{position:absolute;left:2px;top:0;font-size:12px;line-height:1;display:flex;flex-direction:column;align-items:center;z-index:2;pointer-events:none}.pl .rl small{font-size:8.5px;font-weight:900;color:#fff;background:rgba(0,0,0,.6);border-radius:4px;padding:1px 3px;margin-top:-2px;white-space:nowrap}
 .ri{width:1.2em;height:1.2em;vertical-align:-.22em;display:inline-block;flex:0 0 auto}.pl .rl .ri{width:22px;height:22px}
 .pl .gs{position:absolute;right:2px;top:0;font-size:11px;line-height:1.2}
 .pl .r2{display:flex;align-items:center;justify-content:center;gap:2px;min-height:14px;max-width:100%;min-width:0;flex-wrap:wrap}
@@ -761,9 +761,9 @@ function chestsHTML(V){const ph=V.phase;if(ANIM||(ph!=='keep'&&ph!=='navc'))retu
     else cs=done?`${chestCard(null,'pick')}${chestCard(null,'dim')}`:`${chestCard(null,'wob')}${chestCard(null,'wob2')}`;
     return chest(role,i,cs,done?['선택 완료 ✔','ok']:['카드 선택 중…',''],i===ME&&!done&&ph==='keep')};
   let mid;if(ph==='navc'){const fly=UI.flyK!==dkey();UI.flyK=dkey();const O=V.navOpts||[null,null];
-    mid=chest('<svg class="ri"><use href="#r-nav"/></svg>',V.nav,O.map((c,j)=>chestCard(V.nav===ME?c:null,fly?(j?'flyR':'flyL'):'')).join(''),['카드 선택 중…',''],V.nav===ME)}
-  else mid=V.nav>=0?chest('<svg class="ri"><use href="#r-nav"/></svg>',V.nav,`<span class="cc slot"></span><span class="cc slot"></span>`,['기다리는 중','mute'],false):'';
-  return `<div class="chests">${side(V.cap,'<svg class="ri"><use href="#r-cap"/></svg>')}${mid}${side(V.lt,'<svg class="ri"><use href="#r-lt"/></svg>')}</div>`}
+    mid=chest('<svg class="ri"><use href="#r-nav"/></svg> 항해사',V.nav,O.map((c,j)=>chestCard(V.nav===ME?c:null,fly?(j?'flyR':'flyL'):'')).join(''),['카드 선택 중…',''],V.nav===ME)}
+  else mid=V.nav>=0?chest('<svg class="ri"><use href="#r-nav"/></svg> 항해사',V.nav,`<span class="cc slot"></span><span class="cc slot"></span>`,['기다리는 중','mute'],false):'';
+  return `<div class="chests">${side(V.cap,'<svg class="ri"><use href="#r-cap"/></svg> 선장')}${mid}${side(V.lt,'<svg class="ri"><use href="#r-lt"/></svg> 부선장')}</div>`}
 function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);let s='',ar='';
   const w=M.W*HR*1.5+HR+4,h=M.END*HR*.866,L=-w,T=-HR,W=2*w,H=h+2*HR;
   s+=`<defs><linearGradient id="fsea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a33"/><stop offset=".55" stop-color="#14507a"/><stop offset="1" stop-color="#2aa6b0"/></linearGradient>
@@ -885,7 +885,7 @@ function render(){
   const cols=V.n<=6?V.n:Math.ceil(V.n/2);
   const mode=live?pickMode(V):null,can=mode?mode.opts:[];
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
-    const out=isOut(i);let rl=i===cap?RL.cap:i===lt?RL.lt:i===nav?RL.nav:'';
+    const out=isOut(i);let rl=i===cap?RL.cap+'<small>선장</small>':i===lt?RL.lt+'<small>부선장</small>':i===nav?RL.nav+'<small>항해사</small>':'';
     let tag='';if(ph==='end')tag=`<span class="kn" style="background:${FAC[P.fac][1]}">${FAC[P.fac][0]}</span>`;else if(i===ME)tag='<span class="kn me">나</span>';else if(M.know&&M.know[i])tag=facTag(M.know[i]);
     const st=[out?'☠️':'',P.tongue&&!out?'🤐':'',!out&&offd.includes(i)&&ph!=='end'?'💤':''].join('');
     const fl=P.flog&&!out?`<span class="fl">${TNM[P.flog]}✕</span>`:'';
