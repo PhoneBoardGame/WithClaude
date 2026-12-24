@@ -157,6 +157,9 @@ button.ccd:active{transform:scale(.96)}
 .acts2 .no{background:linear-gradient(180deg,#ff7a6e,#c0362a);color:#fff;box-shadow:0 3px 0 #6a1410}
 .acts2 .sec{background:rgba(255,255,255,.1);border:1px solid var(--line);color:#fff}
 .acts2 button:disabled{opacity:.35;box-shadow:none}
+.sgb{border-left:3px solid #c8a040;background:rgba(255,255,255,.05);border-radius:0 10px 10px 0;padding:7px 10px;margin:0 0 8px;display:flex;flex-direction:column;gap:3px}.sgb.acc{border-left-color:#ff8a7a}
+.sgl{font-size:13px;font-weight:700;line-height:1.35}.sgl.q{font-size:14px;font-weight:900;padding-left:2px}.sgl.ps{color:var(--mute,#9a8c74);font-size:12px}.sgl.ok{font-size:12.5px}
+.sgl+.sgl::before{content:'↓ ';color:var(--mute,#9a8c74);font-size:10px}.sgc{display:inline-block;background:rgba(255,230,160,.14);border-radius:6px;padding:0 5px;margin-left:2px}
 .pick6 button,.pick9 button{position:relative}.pxm{position:absolute;top:2px;right:2px;width:11px;height:11px;pointer-events:none}.pxm::before,.pxm::after{content:'';position:absolute;left:4.5px;top:-.5px;width:2px;height:12px;border-radius:1px;transform:rotate(45deg)}.pxm::after{transform:rotate(-45deg)}.pxm.r::before,.pxm.r::after{background:#ff3b3b}.pxm.b::before,.pxm.b::after{background:#3b8bff}
 .pick6{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
 .pick6 button,.pick9 button{border:1.5px solid rgba(255,255,255,.15);border-radius:10px;background:rgba(255,255,255,.07);color:#fff;font:inherit;font-weight:800;font-size:10.5px;padding:5px 1px;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.15;min-width:0}
@@ -835,10 +838,23 @@ function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function logLine(V,e){const n=i=>esc(pname(i));switch(e.k){
   case 'sug':return `<svg class="cli"><use href="#cl-mag"/></svg> ${n(e.p)}: ${sugTxt(e.s,e.w,e.r)}`;
   case 'nocard':return `<span style="color:var(--mute)">　${n(e.p)}: 없음</span>`;
-  case 'shown':{const sh=(V.shows||[]).find(s=>s.n===e.n);return `　🂠 ${n(e.p)} → ${n(e.to)} 카드 보여 줌${sh&&sh.c!=null?` (<b>${CN(sh.c)}</b>)`:''}`}
+  case 'shown':{const sh=(V.shows||[]).find(s=>s.n===e.n);return `　🂠 ${n(e.p)} → ${n(e.to)} 카드 보여 줌${sh&&sh.c!=null&&(sh.to===ME||sh.from===ME||V.phase==='end')?` (<b>${CN(sh.c)}</b>)`:''}`}
   case 'nobody':return `　❗ 아무도 보여 주지 못함`;
   case 'acc':return `<svg class="cli"><use href="#cl-scale"/></svg> ${n(e.p)} 최종 지목: ${sugTxt(e.s,e.w,e.r)} → ${e.ok?'<b style="color:#7fe08a">정답</b>':'<b style="color:#ff8a7a">틀림</b>'}`;
   }return ''}
+/* 추리 기록: 한 번의 추리를 세로로 (누구의 추리 → 무엇을 물었나 → 패스 → 보여 줌) */
+function sugBlocks(V,who){const n=i=>`<b style="color:${SUS[V.players[i].sus][1]}">${esc(pname(i))}</b>`,B=[];let cur=null;
+  V.log.forEach(e=>{if(e.k==='sug'){cur={p:e.p,e,pass:[],sh:null,none:false};B.push(cur)}
+    else if(e.k==='nocard'&&cur)cur.pass.push(e.p);
+    else if(e.k==='shown'&&cur){cur.sh=e;cur=null}
+    else if(e.k==='nobody'&&cur){cur.none=true;cur=null}
+    else if(e.k==='acc'){B.push({acc:e});cur=null}});
+  return B.filter(b=>who==null||(b.acc?b.acc.p===who:(b.p===who||b.pass.includes(who)||(b.sh&&b.sh.p===who)))).reverse().map(b=>{
+    if(b.acc){const e=b.acc;return `<div class="sgb acc"><div class="sgl">${ICO('scale')} ${n(e.p)}의 최종 지목</div><div class="sgl q">${sugTxt(e.s,e.w,e.r)}</div><div class="sgl">${e.ok?'<b style="color:#7fe08a">정답!</b>':'<b style="color:#ff8a7a">틀림 · 탈락</b>'}</div></div>`}
+    const e=b.e,sh=b.sh&&(V.shows||[]).find(s=>s.n===b.sh.n),done=b.sh||b.none;
+    return `<div class="sgb"><div class="sgl">${ICO('mag')} ${n(b.p)}의 추리</div><div class="sgl q">${sugTxt(e.s,e.w,e.r)}</div>
+      ${b.pass.length?`<div class="sgl ps">${b.pass.map(n).join(', ')} 패스</div>`:''}
+      ${b.sh?`<div class="sgl ok">${n(b.sh.p)} 카드 보여 줌${sh&&sh.c!=null&&(sh.to===ME||sh.from===ME||V.phase==='end')?` <span class="sgc">${CI(sh.c)} ${CN(sh.c)}</span>`:''}</div>`:b.none?'<div class="sgl ps">아무도 보여 주지 못함</div>':'<div class="sgl ps">…</div>'}</div>`}).join('')}
 function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
@@ -847,10 +863,10 @@ function drawSheet(keep){
       <p class="sh-sub" style="margin:0 0 6px">칸을 누르면 ✗ ✓ ? 를 적을 수 있습니다.${CFG.nbAuto!==false?' 자동 기록이 켜져 있습니다(메뉴 ☰에서 끄기).':' 자동 기록은 메뉴 ☰에서 켤 수 있습니다.'}</p>
       ${nbHTML(V)}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='slog'){h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><svg class="cli"><use href="#cl-mag"/></svg> 추리 기록</h2><p class="sh-sub">최근 것이 위에 있습니다.</p>
-      ${V.log.filter(e=>['sug','nocard','shown','nobody','acc'].includes(e.k)).map(e=>`<div class="hrow">${logLine(V,e)}</div>`).reverse().join('')||'<div class="hrow">아직 없음</div>'}
+      ${sugBlocks(V)||'<div class="hrow">아직 없음</div>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pl'){const i=UI.sheet.d,P=V.players[i];
-    const rows=V.log.filter(e=>(e.k==='sug'&&e.p===i)||((e.k==='nocard'||e.k==='shown')&&e.p===i)||(e.k==='acc'&&e.p===i)).map(e=>`<div class="hrow">${logLine(V,e)}</div>`).reverse().join('');
+    const rows=sugBlocks(V,i);
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2><span style="color:${SUS[P.sus][1]}">●</span> ${esc(pname(i))}${i===ME?' (나)':''}</h2><p class="sh-sub">${SUS[P.sus][0]} · 카드 ${P.hand.length}장 · ${locName(V,i)}</p>
       <div class="hsec">이 사람의 추리·카드</div>${rows||'<div class="hrow">아직 없음</div>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='acc'){const a=UI.acc||(UI.acc={});
