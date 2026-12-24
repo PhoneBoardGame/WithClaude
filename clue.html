@@ -656,11 +656,12 @@ function rollOf(V){const svg=$('#mid svg'),sc=svg?svg.getBoundingClientRect().wi
 function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH*CS+6}" rx="6" fill="#1a140c"/>`;
   const stc={};STARTC.forEach(([x,y],k)=>stc[CI_(x,y)]=k);
   for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){if(GRID[y][x]!==-1)continue;const c=CI_(x,y),rc=mv&&mv.cells[c]!=null,st=stc[c];
-    s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${rc?'#ffd23f':st!=null&&st<V.n?SUS[st][1]:'#d8c39a'}" fill-opacity="${rc?.95:st!=null&&st<V.n?.55:1}" stroke="rgba(80,60,30,.5)" stroke-width=".4" ${rc?`data-a="cell" data-c="${c}" class="rm"`:''}/>`}
+    s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${st!=null&&st<V.n?SUS[st][1]:'#d8c39a'}" fill-opacity="${st!=null&&st<V.n?.55:1}" stroke="rgba(80,60,30,.5)" stroke-width=".4"/>`;
+    if(rc)s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${CS-1}" height="${CS-1}" rx="1.5" fill="${mv.col}" fill-opacity="${mv.act?.6:.42}" stroke="${mv.col}" stroke-width=".8" ${mv.act?`data-a="cell" data-c="${c}" class="rm"`:''}/>`}
   RRECT.forEach(([x,y,w,h],r)=>{const ok=mv&&mv.rooms[r]!=null;
-    s+=`<g ${ok?`data-a="room" data-r="${r}" class="rm"`:''}><rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="${ok?'#7a5e1e':'#5a4428'}" stroke="${ok?'#ffd23f':'#2a1e10'}" stroke-width="${ok?2:1.2}"/>
+    s+=`<g ${ok&&mv.act?`data-a="room" data-r="${r}" class="rm"`:''}><rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#5a4428" stroke="${ok?mv.col:'#2a1e10'}" stroke-width="${ok?2:1.2}"/>${ok?`<rect x="${x*CS+1.5}" y="${y*CS+1.5}" width="${w*CS-3}" height="${h*CS-3}" rx="2.5" fill="${mv.col}" fill-opacity=".3" pointer-events="none"/>`:''}
       <text x="${(x+w/2)*CS}" y="${y*CS+15}" font-size="10" fill="#f4e6c4" text-anchor="middle" font-weight="900">${ROOMS[r][1]} ${ROOMS[r][0]}</text>
-      ${ok?`<text x="${(x+w/2)*CS}" y="${y*CS+26}" font-size="8.5" fill="#ffd23f" text-anchor="middle" font-weight="900">들어가기</text>`:''}
+      ${ok&&mv.act?`<text x="${(x+w/2)*CS}" y="${y*CS+26}" font-size="8.5" fill="#fff" text-anchor="middle" font-weight="900">들어가기</text>`:''}
       ${PASS[r]!=null?`<text x="${x*CS+5}" y="${y*CS+28}" font-size="7" fill="rgba(255,255,255,.55)">🕳️→${ROOMS[PASS[r]][0]}</text>`:''}</g>`});
   DOORS.forEach(([r,x,y])=>{const [rx,ry,rw,rh]=RRECT[r];let dx=0,dy=0;if(x<rx)dx=1;else if(x>=rx+rw)dx=-1;else if(y<ry)dy=1;else dy=-1;
     const cx=x*CS+CS/2+dx*CS/2,cy=y*CS+CS/2+dy*CS/2;s+=`<rect x="${cx-(dy?3.5:1.5)}" y="${cy-(dx?3.5:1.5)}" width="${dy?7:3}" height="${dx?7:3}" fill="#ffefb0" rx="1"/>`});
@@ -744,7 +745,7 @@ function render(){
   const seats=[];for(let k=0;k<V.n;k++)seats.push((ME+k)%V.n);
   const pls=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false);
     return `<div class="pl ${i===V.turn&&ph!=='end'?'turn':''} ${P.out?'out':''}" data-pl="${i}" data-a="pl" data-i="${i}">${i===V.turn&&ph!=='end'?'<span class="rl">👉</span>':''}<span class="hc">🂠${P.hand.length}</span><div class="r1"><span class="dt" style="background:${SUS[P.sus][1]}"></span><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span></div><div class="r2">${P.out?'☠️ 탈락':SUS[P.sus][0]+' · '+locName(V,i)}</div>${UI.sb&&UI.sb[i]?`<span class="sb">${UI.sb[i]}</span>`:''}</div>`}).join('');
-  const mv=my&&ph==='move'?reach(V,ME):null;
+  const mv=ph==='move'&&!ANIM&&V.roll?Object.assign(reach(V,V.turn),{col:SUS[V.players[V.turn].sus][1],act:my&&V.turn===ME}):null;
   const hg=V.opts.tl&&G.deadline&&!ANIM?`<span class="hg" id="hg"></span>`:'';
   const {msg,ctl,help}=ANIM?{msg:UI.amsg||'',ctl:'<div class="waitp">…</div>',help:''}:ctlHTML(V,live,my);
   $('#app').innerHTML=`<div class="game">
@@ -771,7 +772,7 @@ function ctlHTML(V,live,my){const ph=V.phase,M=V.players[ME],t=V.turn;let msg=''
       if(M.loc>=0&&M.called)btn.push(`<button class="sec" data-a="stay">🏠 머물며 추리</button>`);
       ctl=`<div class="acts2">${btn.join('')}</div><div class="acts2">${accB}</div>`}
     else ctl=wait(`${NM(t)}이(가) 움직이는 중…`)}
-  else if(ph==='move'){msg=`🎲 ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'노란 칸이나 노란 테두리 방을 누르세요':NM(t)+'이(가) 움직이는 중…'}</small>`;
+  else if(ph==='move'){msg=`🎲 ${V.dice?V.dice.join(' + ')+' = ':''}${V.roll}칸<small>${my?'색칠된 칸이나 테두리가 빛나는 방을 누르세요':NM(t)+'이(가) 움직이는 중…'}</small>`;
     if(my){const R=reach(V,ME),none=!Object.keys(R.cells).length&&!Object.keys(R.rooms).length,S=UI.sel&&UI.sel.path?UI.sel:null;
       ctl=none?`<div class="acts2"><button class="sec" data-a="stuck">갈 곳이 없습니다 · 차례 넘기기</button></div>`:S?`<div class="info">${S.r!=null?`<b>${ROOMS[S.r][1]} ${ROOMS[S.r][0]}</b>에 들어가시겠습니까? (${S.path.length+1}칸)`:`이 칸으로 이동하시겠습니까? (${S.path.length}칸 · 방이 아니면 추리할 수 없음)`}</div><div class="acts2"><button class="sec" data-a="selx">취소</button><button class="go" data-a="selgo">${S.r!=null?'들어가기':'이동'}</button></div>`:`<div class="info">지도에서 갈 곳을 누르세요. 방은 문(밝은 표시)으로만 들어갑니다.</div>`}
     else ctl=wait('이동 중…')}
