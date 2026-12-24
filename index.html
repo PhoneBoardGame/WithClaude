@@ -285,8 +285,8 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
   <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button><button id="bVib" aria-label="진동 켜기/끄기" title="진동">📳</button></div>
 <script>/* beta: 테스트 중인 게임(주소로만 올린 게임)·개발 중지 게임 */
 (function(){
-  var BETA=[['피드 더 크라켄','feedkraken.html'],['시크릿 히틀러','secrethitler.html'],['클루','clue.html'],['더 크루','thecrew.html']];
-  var STOP=[['할리갈리','순발력 게임이라 인터넷 지연 때문에 제외했습니다.'],['세븐 원더스','']];
+  var BETA=[['피드 더 크라켄','feedkraken.html'],['시크릿 히틀러','secrethitler.html'],['클루','clue.html'],['더 크루','thecrew.html'],['세븐 원더스','wonders.html']];
+  var STOP=[['할리갈리','순발력 게임이라 인터넷 지연 때문에 제외했습니다.']];
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function open(){var d=document.createElement('div');d.className='dim';
     d.innerHTML='<div class="pop"><h2>🧪 beta</h2><p>지금 테스트 중인 게임입니다.</p><div class="bl">'+BETA.map(function(g){return '<a href="'+g[1]+'">'+esc(g[0])+'</a>'}).join('')+'</div>'
