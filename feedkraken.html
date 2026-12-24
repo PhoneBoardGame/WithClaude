@@ -129,6 +129,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 지도 */
 .mapw{flex:1 1 auto;min-height:0;position:relative;display:flex;align-items:center;justify-content:center;padding:2px 8px}
 .mapw>svg{width:100%;height:100%;display:block}
+.vy{display:flex;flex-wrap:wrap;align-items:stretch;gap:3px;padding:7px 0;border-bottom:1px solid var(--line)}.vy .va{align-self:center;color:var(--mute);font-size:13px;font-weight:900}
+.vs{background:rgba(255,255,255,.07);border-radius:8px;padding:3px 7px 4px;font-size:12px;font-weight:800;display:flex;flex-direction:column;gap:2px;justify-content:center;align-items:flex-start;white-space:nowrap}
+.vs>b{font-size:9.5px;color:var(--mute);font-weight:800}.vs small{font-size:10px;color:var(--mute);font-weight:700}.vs .ri{width:15px;height:15px;margin-right:2px}.vs.bad{background:rgba(255,90,80,.16)}
+.vs.fx{white-space:normal;flex:1 1 140px}.vs .dots i{width:10px;height:14px;border-radius:2px}
+.vcd{width:20px;height:28px;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}
+.vcd.B{background:#2f7cf0}.vcd.R{background:#e23b3b}.vcd.Y{background:#e8b923}
+.vsep{text-align:center;font-size:12px;color:var(--mute);padding:8px 0 2px}
 .bub .ccr{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:5px;font-size:13.5px}.bub .ccr .ri{width:20px;height:20px}.bub .ccr .dots{gap:4px}.bub .ccr .dots i{width:20px;height:28px;border-radius:4px;box-shadow:0 0 0 1.5px rgba(255,255,255,.85),0 2px 3px rgba(0,0,0,.35)}.ctlw .info .dots i,.cc2 .ccgo .dots i{width:15px;height:21px;border-radius:3px;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.cc2 .ccgo .dots i.emp{box-shadow:inset 0 0 0 1.5px rgba(58,34,4,.5)}
 .bub .ccr .nc{font-size:12px;opacity:.7}
 #ship{transition:transform .75s cubic-bezier(.4,.1,.3,1)}
@@ -754,7 +761,8 @@ const lerpC=(a,b,t)=>{const A=parseInt(a.slice(1),16),B=parseInt(b.slice(1),16),
 function chestCard(c,cls){return c?`<span class="cc ${c.col} ${cls||''}"><i>${CIC[c.act]}</i></span>`:`<span class="cc back ${cls||''}"></span>`}
 function chest(role,i,cards,stat,mine,extra){return `<div class="chest ${mine?'mine':''}" ${mine?'data-a="handopen"':''}><div class="cn">${role} ${esc(pname(i))}</div>
   <div class="lid"></div><div class="box"><div class="ccs">${cards}</div><span class="lock"></span></div><div class="st ${stat[1]||''}">${stat[0]}</div>${extra||''}</div>`}
-function chestsHTML(V){const ph=V.phase;if(ANIM||(ph!=='keep'&&ph!=='navc'))return '';let out='';
+const chK=V=>[V.phase,V.round,V.navCount,V.cap,V.lt,V.nav].join(':');
+function chestsHTML(V){const ph=V.phase;if(ANIM||(ph!=='keep'&&ph!=='navc')||UI.noChest===chK(V))return '';let out='';
   const side=(i,role)=>{if(i<0)return '<div class="chest ghost"></div>';const H=V.hands&&V.hands[i]||[null,null],k=V.keep[i],done=k!=null;
     if(ph==='navc')return chest(role,i,`${chestCard(null,'gone')}${chestCard(null,'gone')}`,['넘김 ✔','ok'],false);
     let cs;if(i===ME&&H[0]){cs=H.map(c=>chestCard(c,done?(k===c||(k&&c&&k.id===c.id)?'pick':'dim'):'')).join('')}
@@ -786,7 +794,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
       const px=cx+ux*HR*.66+(col==='Y'?0:0),py=cy+uy*HR*.66,sh=(['R','Y','B'].indexOf(col)-1);
       const ox=px+(-uy)*sh*4.5*(col==='Y'||tx!==x?0:1)+(tx===x&&col!=='Y'?sh*5.5:0),oy=py;
       const a=Math.atan2(uy,ux)*180/Math.PI;ar+=`<path d="M5,0 L-3.2,-4 L-3.2,4Z" fill="${COLC[col==='B'?'B':col==='R'?'R':'Y']}" stroke="rgba(0,0,0,.45)" stroke-width=".5" transform="translate(${ox.toFixed(1)},${oy.toFixed(1)}) rotate(${a.toFixed(0)})"/>`})});
-  Object.keys(M.tok).forEach(k=>{const [x,y]=k.split(',').map(Number),t=M.tok[k];s+=`<g data-a="tile" data-k="${t}" style="cursor:pointer"><path d="${hexPath(X(x),Y(y),HR-1.5)}" fill="transparent"/><circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.55)"/><text x="${X(x)}" y="${Y(y)+1}" font-size="14" text-anchor="middle" dominant-baseline="middle">${MAPACT[t][1]}</text></g>`});
+  const TK=UI.ov&&UI.ov.tok||M.tok;Object.keys(TK).forEach(k=>{const [x,y]=k.split(',').map(Number),t=TK[k];s+=`<g data-a="tile" data-k="${t}" style="cursor:pointer"><path d="${hexPath(X(x),Y(y),HR-1.5)}" fill="transparent"/><circle cx="${X(x)}" cy="${Y(y)}" r="13" fill="rgba(0,0,0,.35)" stroke="rgba(255,255,255,.55)"/><text x="${X(x)}" y="${Y(y)+1}" font-size="14" text-anchor="middle" dominant-baseline="middle">${MAPACT[t][1]}</text></g>`});
   s+=`<text x="${X(0)}" y="${Y(0)+HR*.62}" font-size="8" fill="rgba(255,255,255,.7)" text-anchor="middle" font-weight="800">출발</text>`;
   s+=ar;
   if(path&&path.length>1)s+=`<polyline points="${path.map(([x,y])=>`${X(x)},${Y(y)}`).join(' ')}" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="2.5" stroke-dasharray="4 4" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -1000,6 +1008,32 @@ function logLine(V,e){const n=i=>esc(pname(i));
   case 'few':return `🌫️ 남은 사람이 적어 배가 표류합니다`;
   case 'round':return `<span style="color:var(--mute)">── ${e.r}번째 항해 ──</span>`;
   }return ''}
+/* 항해 기록: 지명 한 번을 한 줄로 (선장 → 팀 → 반란 → 카드 → 주장 → 효과) */
+function histHTML(V){const n=i=>esc(pname(i)),I=k=>`<svg class="ri"><use href="#r-${k}"/></svg>`,dd=x=>x.split('').map(dot).join('');
+  const grp=[{r:1,it:[]}];let cur=null,out=grp[0].it;
+  V.log.forEach(e=>{
+    if(e.k==='appoint'){cur={cap:e.cap,lt:e.lt,nav:e.nav,fx:[]};out.push(cur);return}
+    if(e.k==='round'){cur=null;const g={r:e.r,it:[]};grp.push(g);out=g.it;return}
+    if(['lsub','ksub','ccsub','nav','move','mapact','end'].includes(e.k))return;
+    if(cur&&!cur.after){
+      if(e.k==='loyal'){cur.loyal=e;if(e.ok)cur.mut=1;return}
+      if(e.k==='cap'&&cur.mut&&!cur.card){cur.newcap=e.p;cur.after=1;return}
+      if(e.k==='reveal'&&e.nav>=0){cur.card=e.c;return}
+      if(e.k==='cclaims'){cur.cl=e.L;return}
+      const t=logLine(V,e);if(t)cur.fx.push(t);return}
+    const t=logLine(V,e);if(t)out.push({line:t})});
+  const row=r=>{
+    if(r.line)return `<div class="hrow">${r.line}</div>`;
+    const c=[],A='<span class="va">›</span>';
+    c.push(`<div class="vs"><b>선장</b><span>${I('cap')}${n(r.cap)}</span></div>`);
+    c.push(`<div class="vs"><b>팀</b><span>${I('lt')}${n(r.lt)}</span><span>${I('nav')}${n(r.nav)}</span></div>`);
+    if(r.loyal){const L=r.loyal,g=Object.keys(L.v).filter(k=>L.v[k]>0).map(k=>`${n(+k)} ${L.v[k]}`).join(', ');
+      c.push(`<div class="vs ${L.ok?'bad':''}"><b>반란</b><span>${L.sum?`🔫 ${L.ok?'성공':'실패'} ${L.sum}/${L.need}`:'🤝 없음'}</span>${g?`<small>${g}</small>`:''}${r.newcap!=null?`<span>→ ${I('cap')}${n(r.newcap)}</span>`:''}</div>`)}
+    if(r.card)c.push(`<div class="vs"><b>카드</b><span class="vcd ${r.card.col}">${CIC[r.card.act]}</span><small>${CNAME[r.card.act]}</small></div>`);
+    if(r.cl)c.push(`<div class="vs"><b>주장</b>${r.cl.map(x=>`<span>${I(x.r)}${x.c?`<span class="dots">${dd(x.c)}</span>`:'<small>말 안 함</small>'}</span>`).join('')}</div>`);
+    const fx=r.fx.length?`<div class="vs fx"><b>효과</b>${r.fx.map(t=>`<span>${t}</span>`).join('')}</div>`:'';
+    return `<div class="vy">${c.join(A)}${fx}</div>`};
+  return grp.filter(g=>g.it.length).reverse().map(g=>`<div class="vsep">── ${g.r}번째 항해 ──</div>`+g.it.slice().reverse().map(row).join('')).join('')}
 function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
@@ -1027,7 +1061,7 @@ function drawSheet(keep){
       <div class="hsec">함께한 항해</div>${rv||'<div class="hrow">아직 없음</div>'}
       ${lo||cl?`<div class="hsec">반란·발표</div>${lo}${cl}`:''}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='hist'){const rows=V.log.slice().reverse().map(e=>logLine(V,e)).filter(Boolean).map(t=>`<div class="hrow">${t}</div>`).join('');
+  else if(k==='hist'){const rows=histHTML(V);
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 항해 기록</h2>${rows||'<p class="sh-sub">아직 기록이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2>${UI.sheet.d.h?`<div class="cds" style="margin:6px 0 10px">${UI.sheet.d.h}</div>`:''}<p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="${UI.sheet.d.back||'sheetx'}">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const R=G.result,t=R.team,win=TEAM(G.players[ME].fac)===t;
@@ -1051,7 +1085,7 @@ function fxFrom(prev){
   if(!prev)return;const evs=G.log.filter(e=>e.n>prev.seq);if(!evs.length)return;
   if(ANIM){ANIM.q.push(...evs);return}
   if(evs.every(e=>QUIET.includes(e.k)))return;
-  UI.ov={ship:clone(prev.ship),path:clone(prev.path),cap:prev.cap,lt:prev.lt,nav:prev.nav,offd:prev.offd.slice(),out:prev.players.map(P=>P.out)};
+  UI.ov={ship:clone(prev.ship),path:clone(prev.path),cap:prev.cap,lt:prev.lt,nav:prev.nav,offd:prev.offd.slice(),out:prev.players.map(P=>P.out),tok:prev.map&&prev.map.tok?clone(prev.map.tok):null};
   ANIM={q:evs.slice()};UI.amsg='';step()}
 function step(){
   if(!ANIM)return;const e=ANIM.q.shift();
@@ -1069,7 +1103,7 @@ function step(){
     if(e.c.col!=='B')chatter('deny',[e.cap,e.lt,e.nav].filter(i=>i>=0),1,.3);setTimeout(()=>{UI.rev=null;step()},1500*F());return;
   case 'move':{UI.amsg=`배가 ${e.col==='B'?'🔵 파랑':e.col==='R'?'🔴 빨강':'🟡 노랑'} 화살표로`;rb();const el=$('#ship');sfx('wave');
     requestAnimationFrame(()=>{if(el)el.style.transform=shipXY(G,{x:e.x,y:e.y})});setTimeout(()=>{o.ship={x:e.x,y:e.y};o.path=o.path.concat([[e.x,e.y]]);step()},900*F());return}
-  case 'mapact':rb();bubble(`${MAPACT[e.t][1]} ${MAPACT[e.t][0]}<small>${MAPACT[e.t][2]}</small>`,'',1500*F());sfx('bad');return go(1600);
+  case 'mapact':o.tok=null;rb();bubble(`${MAPACT[e.t][1]} ${MAPACT[e.t][0]}<small>${MAPACT[e.t][2]}</small>`,'',1500*F());sfx('bad');return go(1600);
   case 'cs':rb();flash(e.t);bubble(`🔍 ${n(e.t)}의 선실을 수색합니다`,'',1200*F());return go(1300);
   case 'claim':rb();flash(e.t);bubble(e.c?`📢 선장: "${n(e.t)}는 <span style="color:${TCOL[e.c]}">${TNM[e.c]}</span>입니다"`:`📢 선장은 말하지 않았습니다`,'',1800*F());sfx('turn');return go(1900);
   case 'fed':o.out[e.t]=1;if(o.lt===e.t)o.lt=-1;if(o.nav===e.t)o.nav=-1;rb();bubble(`🦑 ${n(e.t)}을(를) 크라켄에게…`,'yel',1900*F());sfx('kraken');vib([200,80,200]);chatter('fed',[...Array(G.n).keys()].filter(i=>i!==e.t&&!isOut(i)),1,.3);return go(2000);
@@ -1168,13 +1202,13 @@ document.addEventListener('click',e=>{
   case 'hist':openSheet('hist');break;
   case 'showend':openSheet('end');break;
   case 'tile':openSheet('tile',b.dataset.k);break;
-  case 'sheetx':closeSheet();if(G)render();checkNote();break;
+  case 'sheetx':if(UI.sheet&&UI.sheet.k==='hand')UI.noChest=chK(G);closeSheet();if(G)render();checkNote();break;
   case 'menu':pxMenu();break;
   case 'restart':closeSheet();startGame(G&&G.opts);break;
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'pl':openSheet('pl',+b.dataset.i);break;
-  case 'handopen':if(live){UI.drawK=dkey();openSheet('hand')}break;
+  case 'handopen':if(live){UI.drawK=dkey();UI.noChest=null;openSheet('hand')}break;
   case 'mtag':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();if(MEMO.g[i]===v)delete MEMO.g[i];else MEMO.g[i]=v;memoSave();drawSheet(true);render();break}
   case 'pk':{if(!live)break;const i=+b.dataset.i,ph=V.phase;
     if(ph==='appoint'){const ap=UI.ap||(UI.ap={lt:-1,nav:-1});if(ap.lt===i)ap.lt=-1;else if(ap.nav===i)ap.nav=-1;else if(ap.lt<0)ap.lt=i;else ap.nav=i}
