@@ -221,7 +221,7 @@ button.ccd:active{transform:scale(.96)}
 
 /* 판 크기 고정: 판은 처음 크기 그대로, 아래 조작 영역이 줄어듦 */
 .game>.mine{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
-.game>.msg{height:42px;min-height:42px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.game>.msg{height:42px;min-height:42px;overflow:hidden;display:block;padding-top:3px}
 .mine.tight{gap:4px;padding-top:5px}
 .mine.tight .acts2 button{height:40px;font-size:14px;border-radius:12px}
 .mine.tight .acts2.wrap button{height:36px}
@@ -235,6 +235,12 @@ button.ccd:active{transform:scale(.96)}
 .mine.tight .help{min-height:0}
 .mine.tight2 .acts2 button{height:34px;font-size:13px}.mine.tight2 .cd,.mine.tight2 .pc{width:44px;height:58px}.mine.tight2 .ccd{width:42px;height:56px}
 .mine.tight2 .help{display:none}.mine.tight2 .rolechip{padding:3px 8px;font-size:12px}.mine.tight2 .rolechip small{display:none}.mine.tight2 .myh .histb,.mine.tight2 .nbb{min-height:30px}.mine.tight2 .hand .ccd{width:34px;height:44px;font-size:8px}.mine.tight2 .hand .ccd .ci{font-size:13px}.mine.tight2 .pick6 button{font-size:9.5px;padding:2px 1px}
+.bcds{display:flex;gap:6px;justify-content:center;margin:8px 0 4px}.bcds .ccd{animation:deal .45s cubic-bezier(.2,.8,.3,1.1) both}.bcds .ccd:nth-child(2){animation-delay:.12s}.bcds .ccd:nth-child(3){animation-delay:.24s}
+@keyframes deal{0%{transform:translateY(-80px) rotateY(180deg) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
+.fl3{perspective:800px}.fl3 .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.fl3.open .in{transform:rotateY(180deg)}
+.fl3 .f,.fl3 .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center;border-radius:10px}
+.fl3 .f{transform:rotateY(180deg)}.fl3 .f .ccd{width:100%;height:100%;margin:0}
+.ccd.big{width:84px;height:112px}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -659,7 +665,7 @@ function mapSVG(V,mv){let s=`<rect x="-3" y="-3" width="${GW*CS+6}" height="${GH
   DOORS.forEach(([r,x,y])=>{const [rx,ry,rw,rh]=RRECT[r];let dx=0,dy=0;if(x<rx)dx=1;else if(x>=rx+rw)dx=-1;else if(y<ry)dy=1;else dy=-1;
     const cx=x*CS+CS/2+dx*CS/2,cy=y*CS+CS/2+dy*CS/2;s+=`<rect x="${cx-(dy?3.5:1.5)}" y="${cy-(dx?3.5:1.5)}" width="${dy?7:3}" height="${dx?7:3}" fill="#ffefb0" rx="1"/>`});
   {const [x,y,w,h]=CENTER;s+=`<rect x="${x*CS+.5}" y="${y*CS+.5}" width="${w*CS-1}" height="${h*CS-1}" rx="3" fill="#2e2416" stroke="#6a5028"/><text x="${(x+w/2)*CS}" y="${(y+h/2)*CS-4}" font-size="16" text-anchor="middle">✉️</text><text x="${(x+w/2)*CS}" y="${(y+h/2)*CS+12}" font-size="8" fill="#c8b48a" text-anchor="middle" font-weight="800">사건 봉투</text>`}
-  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;s+=`<text x="${(x+w)*CS-8-cnt*11}" y="${y*CS+(mv&&mv.rooms[r]!=null?40:30)}" font-size="9.5" text-anchor="middle">${WEA[k][1]}</text>`});
+  (V.wpos||[]).forEach((r,k)=>{const [x,y,w]=RRECT[r],cnt=V.wpos.slice(0,k).filter(z=>z===r).length;{const cx=(x+w)*CS-9-cnt*15,cy=y*CS+(mv&&mv.rooms[r]!=null?36:26);s+=`<g transform="translate(${cx},${cy}) rotate(${(k%3-1)*6})"><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="rgba(0,0,0,.35)" transform="translate(1,1.2)"/><rect x="-6.5" y="-8.5" width="13" height="18" rx="2" fill="#fbf1d6" stroke="#8a6a30" stroke-width=".7"/><rect x="-5" y="-7" width="10" height="15" rx="1.2" fill="none" stroke="#c8a860" stroke-width=".4"/><text x="0" y="1.5" font-size="8.5" text-anchor="middle" dominant-baseline="middle">${WEA[k][1]}</text></g>`}});
   s+=`<defs><linearGradient id="shd" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
     <linearGradient id="dsh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient><radialGradient id="skn" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ffe9d2"/><stop offset="1" stop-color="#c99a72"/></radialGradient></defs>`;
   if(UI.sel&&UI.sel.path){const pts=UI.sel.path.map(c=>[CX(c)*CS+CS/2,CY(c)*CS+CS/2]);const P=V.players[ME];if(P.loc<0)pts.unshift([CX(P.cell)*CS+CS/2,CY(P.cell)*CS+CS/2]);if(UI.sel.r!=null){const [x,y,w,h]=RRECT[UI.sel.r];pts.push([(x+w/2)*CS,(y+h/2)*CS])}
@@ -676,7 +682,7 @@ try{NB=Object.assign(NB,JSON.parse(localStorage.getItem(NBKEY)||'{}'))}catch(e){
 function nb(){const gid=G&&(G.gid||G.startAt);if(NB.gid!==gid){NB={gid,m:{},auto:NB.auto!==false}}return NB}
 function nbSave(){try{localStorage.setItem(NBKEY,JSON.stringify(NB))}catch(e){}}
 const NBC=['','✗','✓','?'];
-function nbHTML(V){nb();const n=V.n,poss=NB.auto?deduce(V,ME,0):null;
+function nbHTML(V){nb();const n=V.n,poss=CFG.nbAuto!==false?deduce(V,ME,0):null;
   const head=`<tr><th></th>${V.players.map((P,i)=>`<th><span style="display:inline-block;width:9px;height:9px;border-radius:50%;background:${SUS[P.sus][1]}"></span><br>${esc(pname(i)).slice(0,3)}</th>`).join('')}</tr>`;
   let rows='';[[0,6,'🕵️ 용의자'],[6,12,'🔪 도구'],[12,21,'🏠 장소']].forEach(([a,b,t])=>{rows+=`<tr class="cat"><td colspan="${n+1}">${t}</td></tr>`;
     for(let c=a;c<b;c++){const p=poss&&poss[c],gone=p&&!p.has(n),sol=p&&p.size===1&&p.has(n);
@@ -742,13 +748,13 @@ function render(){
   const hg=V.opts.tl&&G.deadline&&!ANIM?`<span class="hg" id="hg"></span>`:'';
   const {msg,ctl,help}=ANIM?{msg:UI.amsg||'',ctl:'<div class="waitp">…</div>',help:''}:ctlHTML(V,live,my);
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${ph==='end'?'수사 종료':esc(pname(V.turn))+'의 차례'}</b><small>나: <span style="color:${SUS[M.sus][1]}">●</span> ${SUS[M.sus][0]}</small></span>${hg}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${ph==='end'?'수사 종료':esc(pname(V.turn))+'의 차례'}</b><small>나: <span style="color:${SUS[M.sus][1]}">●</span> ${SUS[M.sus][0]}</small></span>${hg}<button class="ib" data-a="slog" style="padding:0 7px;font-size:13px;width:auto">🔎 추리 기록</button></div>
    <div class="pls" style="grid-template-columns:repeat(${V.n},1fr)">${pls}</div>
    <div class="mapw" id="mid">${mapSVG(V,mv)}</div>
    <div class="msg">${msg}</div>
    <div class="mine"><div class="myh"><div class="hand">${M.hand.map(c=>ccHTML(c)).join('')}</div><button class="nbb" data-a="nb">📒 수첩</button></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
-  if(UI.sheet&&['end','hist','nb'].includes(UI.sheet.k))drawSheet(true);
+  if(UI.sheet&&['end','hist','nb','slog'].includes(UI.sheet.k))drawSheet(true);
   fixBoard();clueTray();
   hgTick();
 }
@@ -798,8 +804,10 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 클루 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='nb'){nb();h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📒 수사 수첩</h2>
-      <div class="opt" style="margin:0 0 6px"><div class="ol"><b>자동 기록</b><span>내 카드·나에게 보여 준 카드·"없음"을 자동으로 표시</span></div><button class="tog ${NB.auto?'on':''}" data-a="nbauto" aria-label="자동 기록"></button></div>
-      ${nbHTML(V)}<div class="hsec">추리 기록</div>${V.log.filter(e=>['sug','nocard','shown','nobody','acc'].includes(e.k)).map(e=>`<div class="hrow">${logLine(V,e)}</div>`).reverse().join('')||'<div class="hrow">아직 없음</div>'}
+      <p class="sh-sub" style="margin:0 0 6px">칸을 누르면 ✗ ✓ ? 를 적을 수 있습니다.${CFG.nbAuto!==false?' 자동 기록이 켜져 있습니다(메뉴 ☰에서 끄기).':' 자동 기록은 메뉴 ☰에서 켤 수 있습니다.'}</p>
+      ${nbHTML(V)}<button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='slog'){h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🔎 추리 기록</h2><p class="sh-sub">최근 것이 위에 있습니다.</p>
+      ${V.log.filter(e=>['sug','nocard','shown','nobody','acc'].includes(e.k)).map(e=>`<div class="hrow">${logLine(V,e)}</div>`).reverse().join('')||'<div class="hrow">아직 없음</div>'}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='pl'){const i=UI.sheet.d,P=V.players[i];
     const rows=V.log.filter(e=>(e.k==='sug'&&e.p===i)||((e.k==='nocard'||e.k==='shown')&&e.p===i)||(e.k==='acc'&&e.p===i)).map(e=>`<div class="hrow">${logLine(V,e)}</div>`).reverse().join('');
@@ -853,13 +861,13 @@ function step(){
     if(el)el.style.transition=`transform ${dur}ms linear`;
     const nx=()=>{k++;if(k>=pts.length){delete UI.mpos[e.p];rb();return go(250)}const q=pts[k];if(el)el.style.transform=`translate(${q[0]-pts[0][0]}px,${q[1]-pts[0][1]}px)`;if(k%2)sfx('tap');setTimeout(nx,dur*F())};
     requestAnimationFrame(()=>nx());return}
-  case 'sug':UI.amsg=`🔎 ${n(e.p)}의 추리`;UI.sb={};rb();flash(e.p);bubble(`🔎 ${n(e.p)}<br>${sugTxt(e.s,e.w,e.r)}`,'',2000*F());sfx('turn');return go(2100);
+  case 'sug':UI.amsg=`🔎 ${n(e.p)}의 추리`;UI.sb={};rb();flash(e.p);bubble(`🔎 ${n(e.p)}의 추리<div class="bcds">${[e.s,e.w,e.r].map(c=>ccHTML(c)).join('')}</div><small>${sugTxt(e.s,e.w,e.r)}</small>`,'',2300*F());sfx('turn');return go(2400);
   case 'nocard':UI.sb[e.p]='없음';rb();sfx('tap');return go(600);
   case 'shown':{UI.sb[e.p]='🂠 보여 줌';rb();flash(e.p);const sh=(G.shows||[]).find(s=>s.n===e.n);
-    if(e.to===ME&&sh&&sh.c!=null){bubble(`${n(e.p)}이(가) 보여 준 카드<br>${ccHTML(sh.c,'','big')}`,'',2600*F());vib(60);sfx('good');return go(2700)}
+    if(e.to===ME&&sh&&sh.c!=null){bubble(`${n(e.p)}이(가) 보여 준 카드<div class="fl3 cfl open0" style="width:96px;height:128px;margin:8px auto 0"><div class="in"><div class="b" style="background:repeating-linear-gradient(135deg,#6a5028 0 7px,#5a4220 7px 14px);font-size:30px">🔎</div><div class="f">${ccHTML(sh.c,'','big')}</div></div></div>`,'',3000*F());setTimeout(()=>{const c=document.querySelector('.bub .cfl');if(c)c.classList.add('open');sfx('flip')},500*F());vib(60);sfx('good');return go(3100)}
     bubble(e.p===ME?`${n(e.to)}에게 카드를 보여 줬습니다`:`${n(e.p)}이(가) ${n(e.to)}에게 카드를 보여 줌`,'',1300*F());return go(1400)}
   case 'nobody':rb();bubble('❗ 아무도 보여 주지 못했습니다','',1600*F());sfx('bad');return go(1700);
-  case 'acc':rb();flash(e.p);bubble(`⚖️ ${n(e.p)}의 최종 지목<br>${sugTxt(e.s,e.w,e.r)}<small>${e.ok?'정답!':'틀렸습니다 — 탈락'}</small>`,'',2400*F());sfx(e.ok?'fanfare':'bad');return go(2500);
+  case 'acc':rb();flash(e.p);bubble(`⚖️ ${n(e.p)}의 최종 지목<div class="bcds">${[e.s,e.w,e.r].map(c=>ccHTML(c)).join('')}</div>${sugTxt(e.s,e.w,e.r)}<small>${e.ok?'정답!':'틀렸습니다 — 탈락'}</small>`,'',2400*F());sfx(e.ok?'fanfare':'bad');return go(2500);
   case 'end':rb();return go(200);
   }
   return go(0)}
@@ -946,6 +954,7 @@ document.addEventListener('click',e=>{
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'pl':openSheet('pl',+b.dataset.i);break;
   case 'nb':openSheet('nb');break;
+  case 'slog':openSheet('slog');break;
   case 'nbauto':nb();NB.auto=!NB.auto;nbSave();drawSheet(true);break;
   case 'nbc':{nb();const key=b.dataset.c+','+b.dataset.q,v=((NB.m[key]||0)+1)%4;if(v)NB.m[key]=v;else delete NB.m[key];nbSave();drawSheet(true);break}
   case 'roll':if(live)doAct(ME,{t:'roll'});break;
@@ -996,7 +1005,7 @@ function pxMenu(){
   const o=G.opts;
   PXM.open({info:`${G.n}명 · 시간 제한 ${o.tl?o.tl+'초':'없음'}`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
-    settings:[{label:'💬 부연설명',sub:'내 차례에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
+    settings:[{label:'💬 부연설명',sub:'내 차례에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}},{label:'📒 수첩 자동 기록',sub:'내 카드·나에게 보여 준 카드·"없음"을 수첩에 자동으로 표시',get:()=>CFG.nbAuto!==false,set:on=>{CFG.nbAuto=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
     hub:BUILD==='web'?()=>{pbgHubGo(()=>{(window.pbgToLobby?pbgToLobby():location.replace('index.html'))})}:null,hubConfirm:NET?'게임 목록으로 갈까요?':'',hubSub:host?'방장이 나가면 방이 닫힙니다':''});
 }

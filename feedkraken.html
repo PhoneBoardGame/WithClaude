@@ -144,6 +144,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cd .ci{font-size:26px;line-height:1}.cd small{font-size:10px;font-weight:700;opacity:.9}
 .cd.B{background:linear-gradient(160deg,#4a9aff,#1747a8)}.cd.R{background:linear-gradient(160deg,#ff6a5a,#8a1610)}.cd.Y{background:linear-gradient(160deg,#ffd75a,#b07a06);color:#2a1a00}
 .cd.back{background:repeating-linear-gradient(45deg,#1d4a5a 0 6px,#163a48 6px 12px);font-size:22px}
+.cd.big{width:104px;height:144px;font-size:14px;gap:4px}.cd.big .ci{font-size:42px}
 .cd.sm{width:46px;height:62px;font-size:10px}.cd.sm .ci{font-size:18px}.cd.sm small{display:none}
 .cds{display:flex;gap:10px;justify-content:center;align-items:center}
 button.cd:active{transform:scale(.96)}
@@ -182,7 +183,7 @@ button.cd:active{transform:scale(.96)}
 .rcard{border-radius:18px;padding:16px;text-align:center;margin:6px 0 12px;color:#fff}
 .rcard .ic{font-size:50px;line-height:1.1}.rcard h3{margin:6px 0 4px;font-size:22px}.rcard p{margin:4px 0 0;font-size:13px;line-height:1.55;color:rgba(255,255,255,.9)}
 .rcard .kl{margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);font-size:13px;font-weight:800;line-height:1.6}
-.rc-S{background:linear-gradient(160deg,#2a6ad0,#0d2a5a)}.rc-P{background:linear-gradient(160deg,#c0362a,#4a0c08)}.rc-L{background:linear-gradient(160deg,#9a6a10,#3a2604)}.rc-C{background:linear-gradient(160deg,#2e8a4a,#0c3418)}
+.idc.rc-S,.rc-S{background:linear-gradient(160deg,#2a6ad0,#0d2a5a)}.rc-P{background:linear-gradient(160deg,#c0362a,#4a0c08)}.rc-L{background:linear-gradient(160deg,#9a6a10,#3a2604)}.rc-C{background:linear-gradient(160deg,#2e8a4a,#0c3418)}
 .hsec{font-size:12px;color:var(--mute);font-weight:800;margin:10px 0 5px}
 .hrow{font-size:12.5px;padding:5px 2px;border-bottom:1px solid rgba(255,255,255,.07);line-height:1.5}.hrow .r{color:var(--mute);margin-right:6px;font-weight:800}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 4px}
@@ -235,7 +236,7 @@ button.cd:active{transform:scale(.96)}
 
 /* 판 크기 고정: 판은 처음 크기 그대로, 아래 조작 영역이 줄어듦 */
 .game>.mine{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden}
-.game>.msg{height:42px;min-height:42px;overflow:hidden;display:flex;flex-direction:column;justify-content:center}
+.game>.msg{height:42px;min-height:42px;overflow:hidden;display:block;padding-top:3px}
 .mine.tight{gap:4px;padding-top:5px}
 .mine.tight .acts2 button{height:40px;font-size:14px;border-radius:12px}
 .mine.tight .acts2.wrap button{height:36px}
@@ -249,6 +250,24 @@ button.cd:active{transform:scale(.96)}
 .mine.tight .help{min-height:0}
 .mine.tight2 .acts2 button{height:34px;font-size:13px}.mine.tight2 .cd,.mine.tight2 .pc{width:44px;height:58px}.mine.tight2 .ccd{width:42px;height:56px}
 .mine.tight2 .help{display:none}.mine.tight2 .rolechip{padding:3px 8px;font-size:12px}.mine.tight2 .rolechip small{display:none}.mine.tight2 .myh .histb,.mine.tight2 .nbb{min-height:30px}.mine.tight2 .hand .ccd{width:34px;height:44px;font-size:8px}.mine.tight2 .hand .ccd .ci{font-size:13px}.mine.tight2 .pick6 button{font-size:9.5px;padding:2px 1px}
+
+/* ---------- 카드 연출 ---------- */
+.idc{width:180px;min-height:250px;border-radius:16px;padding:14px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;color:#fff;box-shadow:0 12px 30px rgba(0,0,0,.6),inset 0 0 0 3px rgba(255,255,255,.35);position:relative;overflow:hidden}
+.idc::after{content:'';position:absolute;inset:6px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);pointer-events:none}
+.idc .ic{font-size:58px;line-height:1.1;margin-top:6px}.idc h3{margin:6px 0 2px;font-size:22px}.idc .tm{font-size:12.5px;font-weight:800;opacity:.9}
+.idc .ds{font-size:11.5px;line-height:1.45;margin-top:8px;opacity:.92}
+.idc .kl{margin-top:auto;padding-top:8px;font-size:11.5px;font-weight:800;line-height:1.5;border-top:1px solid rgba(255,255,255,.3);width:100%}
+.peekc{left:50% !important;right:auto !important;width:180px;transform:translate(-50%,-50%) !important}
+.fl3{width:190px;height:300px;margin:12px auto 14px;perspective:900px;cursor:pointer}
+.fl3 .in{position:relative;width:100%;height:100%;transition:transform .6s;transform-style:preserve-3d}.fl3.open .in{transform:rotateY(180deg)}
+.fl3 .f,.fl3 .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:flex;align-items:center;justify-content:center}
+.fl3 .b{border-radius:16px;flex-direction:column;font-size:46px;font-weight:800;color:rgba(255,255,255,.8);box-shadow:0 10px 26px rgba(0,0,0,.5),inset 0 0 0 3px rgba(255,255,255,.3)}
+.fl3 .b small{font-size:13px;margin-top:8px}
+.fl3 .f{transform:rotateY(180deg)}.fl3 .f .idc{min-height:300px;height:300px;width:190px}
+.handpop{text-align:center}.handpop h2{justify-content:center}
+.hcds{display:flex;gap:14px;justify-content:center;align-items:center;margin:14px 0 8px;perspective:800px;flex-wrap:wrap}
+.hcds.deal>*{animation:deal .55s cubic-bezier(.2,.8,.3,1.1) both}.hcds.deal>*:nth-child(2){animation-delay:.12s}.hcds.deal>*:nth-child(3){animation-delay:.24s}.hcds.deal>*:nth-child(4){animation-delay:.36s}
+@keyframes deal{0%{transform:translateY(-140px) rotateY(180deg) scale(.5);opacity:0}60%{opacity:1}100%{transform:none}}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -648,12 +667,7 @@ function mapSVG(V,ship,path){const M=V.map,cells=hexCells(M),X=HX,Y=y=>HY(V,y);l
     <radialGradient id="frock" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#2a1a14"/><stop offset=".7" stop-color="#5a3a2a"/><stop offset="1" stop-color="#5a3a2a" stop-opacity="0"/></radialGradient>
     <radialGradient id="ftown" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#c8b48a"/><stop offset=".6" stop-color="#9ab86a"/><stop offset="1" stop-color="#9ab86a" stop-opacity="0"/></radialGradient>
     <radialGradient id="fabyss" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#8a3ac8" stop-opacity=".55"/><stop offset="1" stop-color="#2a0a4a" stop-opacity="0"/></radialGradient></defs>`;
-  s+=`<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="14" fill="url(#fsea)"/>`;
-  /* 지형: 남쪽 양쪽 해안(출발 항구 근처), 왼쪽 위 암초(해적), 오른쪽 위 항구 마을(선원), 가운데 위 심해(크라켄) */
-  s+=`<ellipse cx="${L+10}" cy="${T+H-6}" rx="${w*.78}" ry="${h*.42}" fill="url(#fsand)"/><ellipse cx="${L+W-10}" cy="${T+H-6}" rx="${w*.78}" ry="${h*.42}" fill="url(#fsand)"/>
-    <ellipse cx="${L+6}" cy="${T+h*.18}" rx="${w*.55}" ry="${h*.26}" fill="url(#frock)"/><ellipse cx="${L+W-6}" cy="${T+h*.18}" rx="${w*.55}" ry="${h*.26}" fill="url(#ftown)"/>
-    <circle cx="0" cy="${Y(M.END)}" r="${HR*3.2}" fill="url(#fabyss)"/>
-    <text x="${L+W-24}" y="${T+H-22}" font-size="13" text-anchor="middle">🌴</text><text x="${L+22}" y="${T+H-24}" font-size="13" text-anchor="middle">🌴</text><text x="${L+W-14}" y="${T+20}" font-size="12" text-anchor="middle">🏘️</text><text x="${L+14}" y="${T+22}" font-size="12" text-anchor="middle">🪨</text>`;
+  s+=`<rect x="${L}" y="${T}" width="${W}" height="${H}" rx="14" fill="#0d2536"/><g id="fbg"></g>`;
   const zf={P:'url(#fpz)',S:'url(#fsz)',K:'url(#fkz)'},zi={P:'🏴‍☠️',S:'⚓',K:'🦑'};
   cells.forEach(([x,y])=>{const cx=X(x),cy=Y(y),z=zoneOf(M,x,y),d=hexPath(cx,cy,HR-1.5);
     s+=`<path d="${d}" fill="${z?zf[z]:lerpC('#3fbac4','#123766',Math.min(1,y/M.END))}" stroke="rgba(255,255,255,${z?.5:.32})" stroke-width="1.2"/><path d="${d}" fill="url(#fhl)" pointer-events="none"/>`;
@@ -678,6 +692,11 @@ function memo(){const gid=G&&(G.gid||G.startAt);if(MEMO.gid!==gid){MEMO={gid,g:{
 function memoSave(){try{localStorage.setItem(MKEY,JSON.stringify(MEMO))}catch(e){}}
 const GIC={S:'🔵',P:'🔴',K:'🟡'};
 
+const RVT=['당신의 진영은?','🌊','repeating-linear-gradient(135deg,#1d4a5a 0 8px,#163a48 8px 16px)'];
+function idCard(V){const M=V.players[ME],f=M.fac;if(!f)return '';
+  const kn=Object.keys(M.know||{}).map(Number).filter(i=>i!==ME&&!V.players[i].out).map(i=>`${esc(pname(i))} ${FAC[M.know[i]][0]}`);
+  return `<div class="idc rc-${f}"><div class="ic">${FIC[f]}</div><h3>${FAC[f][0]}</h3><div class="tm">${TNM[TEAM(f)]} 진영${M.f0&&M.f0!==f?` · 처음엔 ${FAC[M.f0][0]}`:''}</div>
+    <div class="ds">${FDESC[f]}</div><div class="kl">${kn.length?'아는 정체<br>'+kn.join('<br>'):'아는 사람 없음'}<br>🔫 총 ${M.guns}개</div></div>`}
 function roleCard(V){const M=V.players[ME],f=M.fac;if(!f)return '';
   const kn=Object.keys(M.know||{}).map(Number).filter(i=>i!==ME&&!V.players[i].out).map(i=>`<span style="color:${FAC[M.know[i]][1]}">${esc(pname(i))}</span> ${FAC[M.know[i]][0]}`);
   const was=M.f0&&M.f0!==f?`<div style="font-size:12px;margin-top:4px;opacity:.85">처음에는 ${FAC[M.f0][0]}이었지만 교단으로 개종되었습니다</div>`:'';
@@ -735,6 +754,16 @@ function fixBoard(){const gm=document.querySelector('.game'),bd=document.getElem
     UI.mapH=Math.max(160,gm.clientHeight-other-178);UI.bkey=key}
   bd.style.flex='0 0 auto';bd.style.height=UI.mapH+'px';
   mn.classList.remove('tight','tight2');if(mn.scrollHeight>mn.clientHeight+1){mn.classList.add('tight');if(mn.scrollHeight>mn.clientHeight+1)mn.classList.add('tight2')}}
+
+/* ---------- 카드 연출 ---------- */
+function handBtn(label){const drawn=UI.drawK===dkey();return `<div class="acts2"><button class="go" data-a="handopen">🃏 ${drawn?'카드 다시 보기':label}</button></div>`}
+function revealRole(){if(!G||!G.players[ME]||document.querySelector('.roleM'))return;const d=document.createElement('div');d.className='dim center roleM';
+  d.innerHTML=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center;margin:0">${RVT[0]}</h2><p class="sh-sub" style="margin:6px 0 0">카드를 눌러 확인하세요</p>
+   <div class="fl3" id="rc"><div class="in"><div class="b" style="background:${RVT[2]}">${RVT[1]}<small>탭해서 뒤집기</small></div><div class="f">${idCard(G)}</div></div></div>
+   <button class="big" id="rok" style="visibility:hidden">확인했어요</button></div>`;
+  document.body.appendChild(d);
+  d.querySelector('#rc').onclick=e=>{const c=e.currentTarget;if(c.classList.contains('open'))return;c.classList.add('open');sfx('flip');vib(30);setTimeout(()=>{d.querySelector('#rok').style.visibility='visible'},500)};
+  d.querySelector('#rok').onclick=()=>{d.remove();if(typeof checkNote==='function')checkNote()}}
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,live=!ANIM&&!watch&&!M.out;
@@ -762,10 +791,11 @@ function render(){
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round}번째 항해 · ${V.opts.long?'긴':'빠른'} 항해</b><small>⚓ 선원 ${d.E}칸 · 🏴‍☠️ 해적 ${d.W}칸 · 🦑 크라켄 ${d.K}칸</small></span>${hg}</div>
    <div class="pls" style="grid-template-columns:repeat(${cols},1fr)">${pls}</div>
-   <div class="mapw" id="mid">${mapSVG(V,ship,path)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${roleCard(V)}</div></div>
+   <div class="mapw" id="mid">${mapSVG(V,ship,path)}${UI.rev?`<div class="revc">${cardHTML(UI.rev)}</div>`:''}<div class="peekc">${idCard(V)}</div></div>
    <div class="msg">${msg}</div>
    <div class="mine"><div class="myh"><button class="rolechip" id="roleBtn">🎭 꾹 눌러 진영 보기<small>누르는 동안에만 보입니다</small></button>${M.guns!=null&&!M.out?`<span class="gun">🔫 ${M.guns}</span>`:''}<button class="histb" data-a="hist">📜 항해 기록</button></div>
      <div class="ctlw">${ctl}<div class="help">${help}</div></div></div></div>`;
+  if(UI.sheet&&UI.sheet.k==='hand'&&!(live&&((ph==='keep'&&(ME===cap||ME===V.lt)&&V.keep[ME]==null)||(ph==='navc'&&ME===V.nav))))closeSheet();
   if(UI.sheet&&['end','hist'].includes(UI.sheet.k))drawSheet(true);
   const rb=$('#roleBtn'),gm=$('.game');if(rb){const on=e=>{e.preventDefault();gm.classList.add('peek')},offf=()=>gm.classList.remove('peek');rb.addEventListener('pointerdown',on);['pointerup','pointerleave','pointercancel'].forEach(t=>rb.addEventListener(t,offf));rb.addEventListener('contextmenu',e=>e.preventDefault())}
   fixBoard();
@@ -793,11 +823,11 @@ function ctlHTML(V,live,mode){const ph=V.phase,M=V.players[ME],cap=V.cap;let msg
   else if(ph==='tie'){msg=`반란 동점!<small>선장이 동점인 사람 중 새 선장을 고릅니다</small>`;
     ctl=mode?`<div class="acts2"><button class="go" data-a="tie" ${UI.pick!=null?'':'disabled'}>${UI.pick!=null?esc(pname(UI.pick))+'에게 선장 넘기기':'새 선장을 누르세요'}</button></div>`:wait(`선장 ${NM(cap)}이(가) 고르는 중…`)}
   else if(ph==='keep'){msg=`${crew}<small>선장과 부선장이 카드를 1장씩 남기는 중…</small>`;
-    if(live&&(ME===cap||ME===V.lt)&&V.keep[ME]==null){const H=V.hands[ME]||[];ctl=`<div class="cds">${H.map((c,i)=>cardHTML(c,`data-a="keep" data-i="${i}"`)).join('')}</div>`;if(CFG.help)help='남길 카드를 누르세요. 다른 1장은 버립니다. 항해사는 받은 2장 중 1장을 고릅니다.'}
+    if(live&&(ME===cap||ME===V.lt)&&V.keep[ME]==null){ctl=handBtn('카드 2장 뽑기');if(CFG.help)help='2장 중 남길 카드 1장을 고르면 항해사에게 갑니다.'}
     else if(V.keep[ME]&&V.keep[ME]!==true)ctl=`<div class="cds">${cardHTML(V.keep[ME],'','sm')}<span class="info">이 카드를 항해사에게 넘겼습니다<br>상대를 기다리는 중…</span></div>`;
     else ctl=wait('카드를 고르는 중…')}
   else if(ph==='navc'){msg=`${crew}<small>항해사가 카드를 고르는 중…</small>`;
-    if(live&&ME===V.nav&&V.navOpts&&V.navOpts[0]){ctl=`<div class="cds">${V.navOpts.map((c,i)=>cardHTML(c,`data-a="navc" data-i="${i}"`)).join('')}<button class="cd back" data-a="jump" style="font-size:12px;background:#0a2a36"><span class="ci">🌊</span><b>명령 거부</b><small>뛰어내리기</small></button></div>`;if(CFG.help)help='공개할 카드를 누르세요. 누가 어떤 카드를 넘겼는지는 모릅니다.'}
+    if(live&&ME===V.nav&&V.navOpts&&V.navOpts[0]){ctl=handBtn('받은 카드 2장 보기');if(CFG.help)help='공개할 카드를 고르거나 명령을 거부할 수 있습니다.'}
     else ctl=wait(`항해사 ${NM(V.nav)}이(가) 고르는 중…`)}
   else if(ph==='emerg'){msg=`항해사가 바다로 뛰어내렸습니다!<small>선장이 새 항해사를 지명합니다</small>`;
     ctl=mode?`<div class="acts2"><button class="go" data-a="emerg" ${UI.pick!=null?'':'disabled'}>${UI.pick!=null?'🧭 '+esc(pname(UI.pick))+' 지명':'새 항해사를 누르세요'}</button></div>`:wait(`선장 ${NM(cap)}이(가) 고르는 중…`)}
@@ -854,6 +884,10 @@ function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 피드 더 크라켄 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  else if(k==='hand'){center=true;const ph=V.phase,deal=UI.dealK!==dkey();UI.dealK=dkey();let t='',cs='',sub='';
+    if(ph==='keep'){t='🃏 남길 카드 1장을 고르세요';sub='남긴 카드는 항해사에게 갑니다. 다른 1장은 버립니다.';cs=(V.hands[ME]||[]).map((c,i)=>cardHTML(c,`data-a="keep" data-i="${i}"`,'big')).join('')}
+    else if(ph==='navc'){t='🧭 공개할 카드를 고르세요';sub='선장·부선장이 넘긴 카드입니다. 누가 어떤 카드를 넘겼는지는 모릅니다.';cs=(V.navOpts||[]).map((c,i)=>cardHTML(c,`data-a="navc" data-i="${i}"`,'big')).join('')+`<button class="cd back big" data-a="jump" style="background:#0a2a36"><span class="ci">🌊</span><b>명령 거부</b><small>뛰어내리기</small></button>`}
+    h=`<div class="sheet handpop"><h2>${t}</h2><div class="hcds ${deal&&!keep?'deal':''}">${cs}</div><p class="sh-sub">${sub}</p><button class="sub" data-a="sheetx">👁 판 보기</button></div>`}
   else if(k==='role'){center=true;h=`<div class="sheet">${roleCard(V)}<button class="sub" data-a="sheetx">확인</button></div>`}
   else if(k==='note'){center=true;const N=UI.sheet.d;let t='',b='';
     if(N.k==='conv'){t='👁️ 개종되었습니다';b=`이제 당신은 <b style="color:${FAC.C[1]}">교단 신도</b>입니다. 교주는 <b>${esc(pname(N.by))}</b>입니다. 배를 크라켄에게 이끄세요.`}
@@ -872,7 +906,7 @@ function drawSheet(keep){
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='hist'){const rows=V.log.slice().reverse().map(e=>logLine(V,e)).filter(Boolean).map(t=>`<div class="hrow">${t}</div>`).join('');
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 항해 기록</h2>${rows||'<p class="sh-sub">아직 기록이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
-  else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2>${UI.sheet.d.h?`<div class="cds" style="margin:6px 0 10px">${UI.sheet.d.h}</div>`:''}<p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
+  else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2>${UI.sheet.d.h?`<div class="cds" style="margin:6px 0 10px">${UI.sheet.d.h}</div>`:''}<p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="${UI.sheet.d.back||'sheetx'}">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const R=G.result,t=R.team,win=TEAM(G.players[ME].fac)===t;
     h=`<div class="sheet endbox"><div class="crown">${t==='S'?'⚓':t==='P'?'🏴‍☠️':'🦑'}</div><h2 style="justify-content:center">${TNM[t]} 승리! ${win?'(승리)':'(패배)'}</h2><p class="sh-sub">${R.why==='fed'?'교주가 크라켄의 제물이 되었습니다':t==='K'?'배가 크라켄에게 닿았습니다':t==='S'?'배가 선원 항구에 닿았습니다':'배가 해적 소굴에 닿았습니다'}</p>
       <div class="rank2">${G.players.map((P,i)=>`<div style="border-left-color:${FAC[P.fac][1]}"><span class="en">${esc(pname(i))}${P.out?' ☠️':''}</span><span>${FIC[P.fac]} ${FAC[P.fac][0]}${P.f0!==P.fac?` <small style="opacity:.7">(처음 ${FAC[P.f0][0]})</small>`:''}</span>${TEAM(P.fac)===t?'<span>🏆</span>':''}</div>`).join('')}</div>
@@ -1015,6 +1049,7 @@ document.addEventListener('click',e=>{
   case 'quit':if(G&&G.phase!=='end'){openSheet('confirm',{t:'방 설정으로 나갈까요?',s:'지금 게임은 사라집니다.',y:'나가기',f:quit});return}quit();break;
   case 'yes':{const f=UI.sheet&&UI.sheet.d&&UI.sheet.d.f;closeSheet();f&&f();break}
   case 'pl':openSheet('pl',+b.dataset.i);break;
+  case 'handopen':if(live){UI.drawK=dkey();openSheet('hand')}break;
   case 'mtag':{const i=UI.sheet&&UI.sheet.d;if(i==null)break;const v=b.dataset.v;memo();if(MEMO.g[i]===v)delete MEMO.g[i];else MEMO.g[i]=v;memoSave();drawSheet(true);render();break}
   case 'pk':{if(!live)break;const i=+b.dataset.i,ph=V.phase;
     if(ph==='appoint'){const ap=UI.ap||(UI.ap={lt:-1,nav:-1});if(ap.lt===i)ap.lt=-1;else if(ap.nav===i)ap.nav=-1;else if(ap.lt<0)ap.lt=i;else ap.nav=i}
@@ -1024,9 +1059,9 @@ document.addEventListener('click',e=>{
   case 'gun':UI.gun=+b.dataset.v;render();break;
   case 'loyal':if(live){const g=UI.gun||0;ask(g?`🔫 총 ${g}개로 반란하시겠습니까?`:'🤝 선장을 따르시겠습니까?',g?'반란에 성공하면 낸 총은 사라집니다.':'총을 내지 않습니다.',g?'반란':'따르기',()=>doAct(ME,{t:'loyal',g}))}break;
   case 'tie':if(live&&UI.pick!=null){const q=UI.pick;ask(`👑 ${esc(pname(q))}에게 선장을 넘기시겠습니까?`,'',`넘기기`,()=>doAct(ME,{t:'tie',p:q}))}break;
-  case 'keep':if(live){const i=+b.dataset.i,H=V.hands[ME]||[],c=H[i],o=H[1-i];ask('이 카드를 남기시겠습니까?',o?`다른 카드(${CNAME[o.act]})는 버립니다.`:'','남기기',()=>doAct(ME,{t:'keep',i}),cardHTML(c))}break;
-  case 'navc':if(live){const i=+b.dataset.i,c=V.navOpts[i];ask('이 카드를 공개하시겠습니까?',`배가 ${DIRN[c.col]}로 움직입니다.`,'공개',()=>doAct(ME,{t:'navc',i}),cardHTML(c))}break;
-  case 'jump':if(live)openSheet('confirm',{t:'🌊 명령을 거부할까요?',s:'바다로 뛰어내려 탈락합니다. 선장이 새 항해사를 지명해 다시 항해합니다.',y:'뛰어내리기',f:()=>doAct(ME,{t:'navc',jump:1})});break;
+  case 'keep':if(live){const i=+b.dataset.i,H=V.hands[ME]||[],c=H[i],o=H[1-i];ask('이 카드를 남기시겠습니까?',o?`다른 카드(${CNAME[o.act]})는 버립니다.`:'','남기기',()=>doAct(ME,{t:'keep',i}),cardHTML(c),'handopen')}break;
+  case 'navc':if(live){const i=+b.dataset.i,c=V.navOpts[i];ask('이 카드를 공개하시겠습니까?',`배가 ${DIRN[c.col]}로 움직입니다.`,'공개',()=>doAct(ME,{t:'navc',i}),cardHTML(c),'handopen')}break;
+  case 'jump':if(live)openSheet('confirm',{back:'handopen',t:'🌊 명령을 거부할까요?',s:'바다로 뛰어내려 탈락합니다. 선장이 새 항해사를 지명해 다시 항해합니다.',y:'뛰어내리기',f:()=>doAct(ME,{t:'navc',jump:1})});break;
   case 'emerg':if(live&&UI.pick!=null){const q=UI.pick;ask(`🧭 ${esc(pname(q))}을(를) 항해사로 지명하시겠습니까?`,'','지명',()=>doAct(ME,{t:'emerg',nav:q}))}break;
   case 'target':if(live&&UI.pick!=null){const k=V.need.kind,q=UI.pick,nm=MAPACT[k]?MAPACT[k][1]+' '+MAPACT[k][0]:CIC[k]+' '+CNAME[k];ask(`${nm}: ${esc(pname(q))}`,k==='fk'?esc(pname(q))+'을(를) 바다에 던집니다.':'이 사람에게 하시겠습니까?',k==='fk'?'던지기':'확인',()=>doAct(ME,{t:'target',p:q}))}break;
   case 'claim':if(live){const c=b.dataset.c||'';ask(c?`"${esc(pname(V.need.t))}는 ${TNM[c]}입니다"`:'말하지 않으시겠습니까?',c?'이렇게 발표하시겠습니까?':'',c?'발표':'확인',()=>doAct(ME,{t:'claim',c}))}break;
@@ -1043,7 +1078,7 @@ document.addEventListener('input',e=>{
   if(e.target.id==='myname'){CFG.name=e.target.value.trim().slice(0,8)||'나';saveCfg()}
   else if(e.target.dataset.ai!=null){CFG.ais[+e.target.dataset.ai]=e.target.value.trim().slice(0,8)||'AI';saveCfg()}
 });
-function ask(t,sub,y,f,h){openSheet('confirm',{t,s:sub,y,f,h})}
+function ask(t,sub,y,f,h,back){openSheet('confirm',{t,s:sub,y,f,h,back})}
 function quit(){closeSheet();botT.forEach(clearTimeout);botKey='';ANIM=null;UI={sheet:null};G=null;saveG();render()}
 function startGame(opts){
   if(NET){netStart(opts);return}
@@ -1051,7 +1086,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);botKey='';ANIM=null;UI={sheet:null};resetPick();ME=0;SAY_SEEN=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.ais.map(()=>CFG.alv)]);saveG();
-  setDeadline();render();openSheet('role');schedule()}
+  setDeadline();render();revealRole();schedule()}
 window.addEventListener('resize',()=>{if(G&&!ANIM)render()});
 
 /* ---------- 게임 내 메뉴 (공통 모양 PXM) ---------- */
@@ -1177,7 +1212,7 @@ function netStart(opts){SAY_SEEN=0;
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.ai?(opts&&opts.alv!=null?+opts.alv:(CFG.alv!=null?CFG.alv:1)):1));
   G.players.forEach((P,i)=>P.pid=ps[i].pid);
   ME=seatOf(NET.pid);botKey='';
-  setDeadline();saveG();render();openSheet('role');schedule();netBroadcast();
+  setDeadline();saveG();render();revealRole();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();ANIM=null;G=null;UI={sheet:null,view:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -1227,7 +1262,7 @@ function guestOnMsg(d){
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();saysFrom(G);return}
     G=d.v;ME=d.seat;
-    if(first){render();SAY_SEEN=Math.max(0,...(G.says||[]).map(m=>m.id));if(G.phase!=='end')openSheet('role');return}
+    if(first){render();SAY_SEEN=Math.max(0,...(G.says||[]).map(m=>m.id));if(G.phase!=='end')revealRole();return}
     fxFrom(prev);if(!ANIM){render();checkNote()}saysFrom(G);
   }
 }
