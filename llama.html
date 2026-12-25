@@ -165,6 +165,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 .ed{font-size:11.5px;color:var(--mute);display:inline-flex;align-items:center;gap:2px;flex-wrap:wrap}
 .rank2 .ed .lc{--w:15px}
 .rank2 .m{color:var(--gold);min-width:44px;text-align:right}
+.ccnt{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.crow{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:12px;background:rgba(255,255,255,.06)}.crow.zero{opacity:.4}
+.cn2{display:flex;flex-direction:column;font-size:12px;font-weight:800;line-height:1.3}.cn2 b{font-size:17px;color:var(--gold)}.cn2 small{font-size:10.5px;color:var(--mute);font-weight:700}
 .rdy{font-size:12px;color:var(--mute);margin:-4px 0 10px;text-align:center}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -311,7 +314,7 @@ function newGame(names,ais,opts,lvs){
 function deal(G){
   G.round++;const d=[];for(let v=1;v<=7;v++)for(let k=0;k<8;k++)d.push(v);shuffle(d);
   G.players.forEach(P=>{P.hand=d.splice(0,6).sort((a,b)=>a-b);P.out=false;P.done=false});
-  G.top=d.pop();G.deck=d;G.cur=G.start;G.phase='play';G.rdy=null;G.res=null;
+  G.top=d.pop();G.disc=[G.top];G.deck=d;G.cur=G.start;G.phase='play';G.rdy=null;G.res=null;
   addLog(G,{k:'deal',r:G.round,top:G.top,cur:G.cur,dn:d.length});
 }
 const active=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].out);
@@ -325,7 +328,7 @@ function act(G,p,a){
   if(p!==G.cur)return '내 차례가 아닙니다';
   const P=G.players[p];
   if(a.t==='play'){const c=+a.c;const i=P.hand.indexOf(c);if(i<0)return '그 카드가 없습니다';if(!canPlay(G.top,c))return '낼 수 없는 카드입니다';
-    P.hand.splice(i,1);G.top=c;addLog(G,{k:'play',p,c});
+    P.hand.splice(i,1);G.top=c;(G.disc=G.disc||[]).push(c);addLog(G,{k:'play',p,c});
     if(!P.hand.length){P.done=true;roundEnd(G,p);return true}
     nextCur(G);addLog(G,{k:'turn',p:G.cur});return true}
   if(a.t==='draw'){if(!G.deck.length)return '더미에 카드가 없습니다';if(active(G).length<2)return '혼자 남으면 뽑을 수 없습니다';
@@ -496,14 +499,14 @@ function render(){
   const myl=hand.map((c,i)=>{const ok=myTurn&&canPlay(V.top,c);return cardHTML(c,{cls:myTurn?(ok?'ok':'no'):'',attr:ok?`data-a="pc" data-c="${c}"`:''})}).join('');
   let ctl;
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=G.rdy&&!G.rdy[ME]&&!UI.view?`<div class="acts2"><button class="go" data-a="next">다음 라운드</button></div>`:`<div class="waitp">${UI.view?'':'다른 사람을 기다리는 중…'}</div>`;
+  else if(ph==='rend')ctl=G.rdy&&!G.rdy[ME]&&!UI.view?`<div class="acts2"><button class="quit" style="background:rgba(255,255,255,.12);box-shadow:none" data-a="rres">📋 라운드 결과</button><button class="go" data-a="next">다음 라운드</button></div>`:`<div class="acts2"><button class="quit" style="background:rgba(255,255,255,.12);box-shadow:none" data-a="rres">📋 라운드 결과</button></div>`;
   else if(myTurn){const solo=active(V).length<2;
     ctl=`<div class="acts2"><button class="draw" data-a="draw" ${!deckLen(V)||solo?'disabled':''}>🂠 1장 뽑기<small>${solo?'혼자 남으면 못 뽑음':deckLen(V)?'':'더미가 비었음'}</small></button><button class="quit" data-a="lquit">✋ 그만두기<small>지금 ${penOf(hand)}점</small></button></div>`}
   else ctl=`<div class="waitp">${ph==='play'?(M.out?'이번 라운드를 그만뒀습니다 · ':'')+esc(pname(V.cur))+' 차례…':''}</div>`;
   const help=CFG.help&&myTurn?`<div class="help">위와 <b>같은 숫자</b>나 <b>1 큰 숫자</b>를 누르면 냅니다. (6 다음은 라마, 라마 다음은 1)</div>`:'';
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round}라운드</b><small>누가 ${V.opts.goal}점이 되면 끝 · 점수가 낮으면 승리</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="count" aria-label="카운팅">🔢</button><span class="ttl tst2"><b>${V.round}라운드</b><small>누가 ${V.opts.goal}점이 되면 끝 · 점수가 낮으면 승리</small></span>${hgHTML}</div>
    <div class="opps">${opps}</div>
    <div class="midw">${ctr}</div>
    <div class="mine"><div class="myc ${ph==='play'&&V.cur===ME?'cur':''}">
@@ -530,10 +533,13 @@ function drawSheet(keep){
   let s=$('#sheet');const oldSc=keep&&s&&s.querySelector('.sheet')?s.querySelector('.sheet').scrollTop:0;if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=UI.view||G;
   if(k==='rules')h=`<div class="sheet rules"><h2>📜 라마 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  else if(k==='count'){const VV=UI.view||G,dc=VV.disc||[],mh=Array.isArray(VV.players[ME].hand)?VV.players[ME].hand:[],n=(a,v)=>a.filter(x=>x===v).length;
+    const rows=[1,2,3,4,5,6,LL].map(v=>{const out=n(dc,v),mine=n(mh,v),left=8-out-mine;return `<div class="crow ${left?'':'zero'}">${cardHTML(v,{style:'--w:34px'})}<span class="cn2"><span><b>${left}</b>장 남음</span><small>나옴 ${out} · 내 손 ${mine} / 8</small></span></div>`}).join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🔢 카운팅 · ${VV.round}라운드</h2><p class="sh-sub">버림 더미에 나온 카드와 내 손패를 빼고, 덱과 다른 사람 손에 남은 장수입니다. 덱 ${deckLen(VV)}장.</p><div class="ccnt">${rows}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='rres'){center=true;const R=G.res;if(!R){closeSheet();return}const nr=G.players.filter((P,i)=>!G.rdy||!G.rdy[i]).length;
     h=`<div class="sheet endbox"><h2 style="justify-content:center">${G.round}라운드 결과</h2><p class="sh-sub">${R.fin>=0?esc(pname(R.fin))+' 손패를 다 냈습니다':'모두 그만뒀습니다'}</p><div class="rank2">${resRows(R,true)}</div>
-      ${G.phase==='rend'&&G.rdy&&!G.rdy[ME]?'<div class="acts"><button class="pri" data-a="next">다음 라운드</button></div>':`<p class="rdy">${G.phase==='rend'?`다른 사람을 기다리는 중… (${nr}명)`:''}</p><button class="sub" data-a="sheetx">닫기</button>`}</div>`}
+      ${G.phase==='rend'&&G.rdy&&!G.rdy[ME]?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="next">다음 라운드</button></div>':`<p class="rdy">${G.phase==='rend'?`다른 사람을 기다리는 중… (${nr}명)`:''}</p><button class="sub" data-a="sheetx">닫기</button>`}</div>`}
   else if(k==='end'){center=true;const rk=G.rank||rankOf(G),me=rk[0]===ME;
     h=`<div class="sheet endbox"><div class="crown">${me?'🏆':'🦙'}</div><h2 style="justify-content:center">${me?'승리했습니다!':esc(pname(rk[0]))+' 승리!'}</h2>
       <div class="rank2">${rk.map((p,k)=>{const P=G.players[p];return `<div class="${k===0?'w':''}"><span>${k+1}위</span><span class="en">${esc(pname(p))}</span><span class="ed">${chipsHTML(P)}</span><span class="m">${scoreOf(P)}점</span></div>`}).join('')}</div>
@@ -549,6 +555,7 @@ function gameClick(a,b,myTurn){
   else if(a==='draw'&&myTurn)doAct(ME,{t:'draw'});
   else if(a==='lquit'&&myTurn)openSheet('confirm',{t:'이번 라운드를 그만둘까요?',s:`손에 남은 카드 ${penOf(G.players[ME].hand)}점을 받습니다.`,y:'그만두기',f:()=>doAct(ME,{t:'quit'})});
   else if(a==='next'){closeSheet();doAct(ME,{t:'next'})}
+  else if(a==='rres'&&G.res)openSheet('rres');
 }
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
@@ -565,11 +572,11 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='play'){if(Array.isArray(P.hand)){const i=P.hand.indexOf(e.c);if(i>=0)P.hand.splice(i,1)}else P.hn=Math.max(0,(P.hn||0)-1);V.top=e.c}
+  if(e.k==='play'){if(Array.isArray(P.hand)){const i=P.hand.indexOf(e.c);if(i>=0)P.hand.splice(i,1)}else P.hn=Math.max(0,(P.hn||0)-1);V.top=e.c;(V.disc=V.disc||[]).push(e.c)}
   else if(e.k==='draw'){if(e.p===ME&&G.players[ME].hand)P.hand=G.players[ME].hand.slice();else if(Array.isArray(P.hand))P.hand.push(0);else P.hn=(P.hn||0)+1;V.deckN=e.dn}
   else if(e.k==='quit')P.out=true;
   else if(e.k==='turn')V.cur=e.p;
-  else if(e.k==='deal'){V.round=e.r;V.top=e.top;V.cur=e.cur;V.deckN=e.dn;V.phase='play';V.players.forEach((Q,i)=>{Q.out=false;if(i===ME)Q.hand=G.players[ME].hand.slice();else if(Array.isArray(Q.hand))Q.hand=[0,0,0,0,0,0];else Q.hn=6});V.res=null}
+  else if(e.k==='deal'){V.round=e.r;V.top=e.top;V.disc=[e.top];V.cur=e.cur;V.deckN=e.dn;V.phase='play';V.players.forEach((Q,i)=>{Q.out=false;if(i===ME)Q.hand=G.players[ME].hand.slice();else if(Array.isArray(Q.hand))Q.hand=[0,0,0,0,0,0];else Q.hn=6});V.res=null}
   else if(e.k==='rend'){e.res.forEach(r=>{const Q=V.players[r.p];const t=r.tot;Q.k=Math.floor(t/10);Q.w=t%10});V.res={fin:e.fin,res:e.res};V.phase='rend'}
   else if(e.k==='end')V.phase='end';
 }
