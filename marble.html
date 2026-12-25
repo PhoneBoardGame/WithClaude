@@ -148,8 +148,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kdeck .kb svg,.kfly svg{position:absolute;inset:22%;width:56%;height:56%}
 .kdeck small{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:9px;font-weight:900;color:#ffe48a;white-space:nowrap}
 .kfly{position:relative}
-.bl3{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:flex-end;gap:0;z-index:2;pointer-events:none}
-.bl3 svg{height:46%;max-height:17px;width:auto;flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}
+.bl3{position:absolute;left:0;right:0;top:0;height:30%;display:flex;justify-content:center;align-items:flex-end;gap:1px;z-index:2;pointer-events:none}
+.bl3 svg{height:125%;width:auto;flex:0 0 auto;filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+.cell.bt .bl3{top:auto;bottom:0;align-items:flex-end}
+.cell.vt .bl3,.cell.vl .bl3{top:0;bottom:0;height:auto;width:30%;flex-direction:column;align-items:center;justify-content:center;gap:0}
+.cell.vt .bl3{left:auto;right:0}.cell.vl .bl3{right:auto;left:0}
+.cell.vt .bl3 svg,.cell.vl .bl3 svg{height:31%;width:auto;max-width:130%}
+.cell.own .gb{filter:saturate(1.2)}
 .inner{grid-column:2/11;grid-row:2/11;border-radius:6px;background:radial-gradient(circle at 50% 40%,#2a6aa8,#0f3358);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;overflow:hidden;padding:6px}
 .inner .lg{font-family:"Nanum Myeongjo",serif;font-weight:900;font-size:22px;color:rgba(255,255,255,.18);letter-spacing:2px;position:absolute;top:8%}
 .dice{display:flex;gap:10px;perspective:400px;min-height:46px;align-items:center}
