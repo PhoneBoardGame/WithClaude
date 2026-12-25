@@ -146,6 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kdeck.used{right:calc(7% + 40px)}
 .kdeck .kb.gy{background:linear-gradient(150deg,#b9bcc4,#868a94);box-shadow:inset 0 0 0 1.5px #e4e6ea,0 2px 4px rgba(0,0,0,.45)}.kdeck .kb.gy svg{filter:grayscale(1) brightness(.8)}.kdeck .kb.empty{background:none;box-shadow:none;border:1.5px dashed rgba(255,255,255,.3)}
 .kdeck{position:absolute!important;right:7%;bottom:9%;z-index:2;width:30px;height:40px}
+.kdeck .kb{left:0;top:0}
 .kdeck .kb,.kfly{display:block;width:30px;height:40px;border-radius:5px;background:linear-gradient(150deg,#ffe48a,#d9a01a);box-shadow:inset 0 0 0 1.5px #fff6c8,0 2px 4px rgba(0,0,0,.45);position:absolute}
 .kdeck .kb svg,.kfly svg{position:absolute;inset:22%;width:56%;height:56%}
 .kdeck small{position:absolute;left:50%;bottom:-14px;transform:translateX(-50%);font-size:9px;font-weight:900;color:#ffe48a;white-space:nowrap}
@@ -181,6 +182,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .kback svg{width:55%;height:auto;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}.kback b{font-size:22px;color:#6a4206}
 .kfront{transform:rotateY(180deg);background:linear-gradient(160deg,#fff7d6,#f4d27a);border:4px solid #d9a01a;color:#3a2400}
 .kfront .kt{font-size:13px;font-weight:900;color:#8a5a08}.kfront b{font-size:24px;line-height:1.25}.kfront small{font-size:14px;font-weight:800;line-height:1.5}
+.ktap.go{font-size:15px;font-weight:900;color:#2a1d00;background:linear-gradient(#ffe36e,#f2b705);padding:10px 22px;border-radius:99px;box-shadow:0 4px 0 #a47a00;animation:ktp 1s ease-in-out infinite alternate}
+@keyframes ktp{to{transform:scale(1.06)}}
+.kpop.mine{cursor:pointer}
 .ktap{font-size:11.5px;color:rgba(255,255,255,.6);font-weight:700}
 .kcard.anim{animation:kin .45s cubic-bezier(.2,.9,.3,1.3)}
 .kcard{background:linear-gradient(160deg,#ffe48a,#e8b020);color:#3a2400;border-radius:10px;padding:8px 10px;font-size:12.5px;font-weight:900;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.4);max-width:86%}
@@ -330,8 +334,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/px.js?v=a3f2a4f3"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=b0de8a32"></script>
-<script src="js/pbga.js?v=8ae37097"></script>
+<script src="js/pbgs.js?v=e1f81e26"></script>
+<script src="js/pbga.js?v=899e3b40"></script>
 <!--PBGS-END-->
 <script src="js/pbg-net.js?v=23732d40"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
@@ -737,11 +741,11 @@ function render(){
   const pawns=V.players.map((P,i)=>{if(P.out)return '';const arr=occ[P.pos],k=arr.indexOf(i);const [x,y]=pawnPos(P.pos,k,arr.length,S2-4);return `<span class="pawn ${V.cur===i?'cur':''}" id="pw${i}" style="left:${x+2}px;top:${y+2}px;width:${pwW(S2-4)}px;height:${pwH(S2-4)}px">${pawnSVG(i)}</span>`}).join('');
   const d=V.dice||[1,1];
   const msg=UI.msg||(ph==='end'?'<b>게임 끝</b>':ph==='space'?`<b>${V.cur===ME?'나':esc(pname(V.cur))}</b> 우주여행 — 갈 칸을 고릅니다`:ph==='key'?`<b>${V.cur===ME?'내':esc(pname(V.cur))}</b>가 황금열쇠를 받았습니다${V.cur===ME?'':' — 확인하는 중…'}`:ph==='buy'?`<b>${esc(B[V.players[V.cur].pos][0])}</b> — 살까요?`:ph==='build'?`<b>${esc(B[V.players[V.cur].pos][0])}</b>에 건물을 올릴까요?`:`<b>${V.cur===ME?'내':esc(pname(V.cur))}</b> 차례`);
-  const inner=`<div class="inner"><span class="lg">BLUE MARBLE</span><div class="imsg">${msg}</div><span class="kdeck used" id="kused">${(()=>{const u=V.kuN!=null?V.kuN:(V.kused||[]).length;return u?`<i class="kb gy" style="transform:translate(3px,-3px)"></i>${u>1?'<i class="kb gy" style="transform:translate(1.5px,-1.5px)"></i>':''}<i class="kb gy">${KEYB}</i>`:'<i class="kb empty"></i>'})()}<small>사용 ${V.kuN!=null?V.kuN:(V.kused||[]).length}</small></span><span class="kdeck" id="kdeck"><i class="kb" style="transform:translate(3px,-3px)"></i><i class="kb" style="transform:translate(1.5px,-1.5px)"></i><i class="kb">${KEYB}</i><small>황금열쇠</small></span><span class="fund">기금 ${won(V.fund)} · ${Math.min(V.lap,V.opts.laps)}/${V.opts.laps}바퀴</span></div>`;
+  const inner=`<div class="inner"><span class="lg">BLUE MARBLE</span><div class="imsg">${msg}</div><span class="kdeck used" id="kused">${kStack(V.kuN!=null?V.kuN:(V.kused||[]).length,'gy')}<small>사용 ${V.kuN!=null?V.kuN:(V.kused||[]).length}</small></span><span class="kdeck" id="kdeck">${kStack(KEYS.length-(V.kuN!=null?V.kuN:(V.kused||[]).length),'')}<small>황금열쇠 ${KEYS.length-(V.kuN!=null?V.kuN:(V.kused||[]).length)}</small></span><span class="fund">기금 ${won(V.fund)} · ${Math.min(V.lap,V.opts.laps)}/${V.opts.laps}바퀴</span></div>`;
   let ctl;const P=V.players[ME];
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏆 결과 보기</button></div>`;
   else if(myTurn&&ph==='roll')ctl=`<div class="acts2"><button class="go" data-a="roll">🎲 주사위 굴리기<small>${P.isl?`무인도 — 더블이면 탈출${P.escK?' (탈출권 사용)':''}`:V.dbl?'더블! 한 번 더':''}</small></button></div>`;
-  else if(myTurn&&ph==='key')ctl=`<div class="acts2"><button class="go" data-a="kopen">🔑 황금열쇠 확인하기<small>누르면 카드를 열고 바로 효과가 적용됩니다</small></button></div>`;
+  else if(myTurn&&ph==='key')ctl=`<div class="acts2"><button class="go" data-a="kopen">🔑 황금열쇠 확인하기<small>가운데 카드를 눌러도 됩니다</small></button></div>`;
   else if(myTurn&&ph==='buy'){const i=P.pos;ctl=`<div class="acts2"><button class="sec2" data-a="skip">안 사기</button><button class="go" data-a="buy">${esc(B[i][0])} 사기<small>${won(bPrice(i))} · 통행료 ${won(rentOf(Object.assign({},V,{lv:V.lv}),i))}</small></button></div>`}
   else if(myTurn&&ph==='build'){const i=P.pos,l=(V.lv[i]||0)+1;ctl=`<div class="acts2"><button class="sec2" data-a="skip">그냥 두기</button><button class="go" data-a="build">${['','별장','빌딩','호텔'][l]} 짓기<small>${won(buildCost(i,l))} · 통행료 ${won(Math.round(bPrice(i)*[.25,1,2.2,3.6][l]))}로</small></button></div>`}
   else if(myTurn&&ph==='space')ctl=`<div class="waitp" style="color:#fff">판에서 갈 칸을 누르세요${V.own[32]>=0&&V.own[32]!==ME?` · 탑승료 ${won(SPACEFEE)}`:''}</div>`;
@@ -752,7 +756,7 @@ function render(){
    <div class="pls" style="--n:${V.n}">${pls}</div>
    <div class="midw"><div class="board" style="width:${S2}px;height:${S2}px">${cells}${inner}<div class="pawns">${pawns}</div></div></div>
    <div class="mine"><div class="ctlw">${ctl}</div></div></div>`;
-  UI.kcAnim=false;boardTray();
+  UI.kcAnim=false;boardTray();if(myTurn&&ph==='key')keyMine();
   if(UI.sheet&&['end'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
 }
@@ -806,7 +810,7 @@ function drawSheet(keep){
 }
 function gameClick(a,b,myTurn){
   if(a==='roll'&&myTurn)doAct(ME,{t:'roll'});
-  else if(a==='kopen'&&myTurn)doAct(ME,{t:'open'});
+  else if(a==='kopen'&&myTurn){const M=$('.kpop.mine');if(M)M.click();else doAct(ME,{t:'open'})}
   else if(a==='buy'&&myTurn)doAct(ME,{t:'buy'});
   else if(a==='build'&&myTurn)doAct(ME,{t:'build'});
   else if(a==='skip'&&myTurn)doAct(ME,{t:'skip'});
@@ -844,7 +848,19 @@ function evText(e,p){const nm=i=>i===ME?'나':esc(pname(i)),cn=i=>`<b>${esc(B[i]
   case 'key':return `🔑 황금열쇠: ${KEYS[e.id][1]}`;case 'island':return '🏝 무인도';case 'fundin':return `❤️ 기금 ${won(e.amt)} 냄`;case 'fundout':return `❤️ 기금 ${won(e.amt)} 받음`;
   case 'salary':return `💵 월급 ${won(SAL)}`;case 'sell':return `🏚 ${cn(e.i)} ${won(e.v)}에 팖`;case 'bankrupt':return '💥 파산';case 'fly':return `🚀 ${cn(e.to)}(으)로 우주여행`;
   case 'usepass':return '🎫 우대권 사용';case 'skip':return `✋ ${cn(e.i)} 패스`;case 'nomoney':return `😢 ${cn(e.i)} 살 돈이 모자람`}return ''}
-function keyPop(id,who){const old=$('.kpop');if(old)old.remove();
+/* 덱: 1장이면 1장, 여러 장이면 장수만큼 겹쳐 보임(최대 8겹) */
+function kStack(n,cls){if(!n)return '<i class="kb empty"></i>';const L=Math.min(n,8);let h='';for(let k=L-1;k>=0;k--)h+=`<i class="kb ${cls}" style="transform:translate(${(k*1.4).toFixed(1)}px,${(-k*1.4).toFixed(1)}px)">${k===0?KEYB:''}</i>`;return h}
+/* 내가 뽑은 황금열쇠: 큰 카드 뒷면 → 눌러서 확인하기 → 뒤집혀 효과 → 눌러서 확인 완료 */
+function keyMine(){if($('.kpop'))return;const d=document.createElement('div');d.className='kpop mine';
+  d.innerHTML=`<div class="kwho">내 황금열쇠</div><div class="kcd"><div class="kin"><div class="kf kback">${KEYB}<b>황금열쇠</b></div><div class="kf kfront"></div></div></div><div class="ktap go">👆 눌러서 확인하기</div>`;
+  document.body.appendChild(d);sfx('flip');
+  d.addEventListener('click',()=>{if(d.classList.contains('done')){d.remove();fly(`<i class="kfly">${KEYB}</i>`,rectOf('#kdeck'),rectOf('#kused'),450);return}
+    if(d.dataset.sent)return;if(G&&G.phase==='key'&&G.cur===ME){d.dataset.sent=1;doAct(ME,{t:'open'})}})}
+function keyPop(id,who){const M=$('.kpop.mine');
+  if(M&&!M.classList.contains('done')){M.querySelector('.kfront').innerHTML=`<span class="kt">🔑 황금열쇠</span><b>${KEYS[id][1]}</b><small>${KEYS[id][2]}</small>`;
+    setTimeout(()=>{M.classList.add('open','done');sfx('fanfare');const t=M.querySelector('.ktap');t.textContent='👆 눌러서 확인 완료'},120);return 'mine'}
+  keyPop0(id,who)}
+function keyPop0(id,who){const old=$('.kpop');if(old)old.remove();
   const d=document.createElement('div');d.className='kpop';
   d.innerHTML=`<div class="kwho">${who}의 황금열쇠</div><div class="kcd"><div class="kin"><div class="kf kback">${KEYB}<b>황금열쇠</b></div><div class="kf kfront"><span class="kt">🔑 황금열쇠</span><b>${KEYS[id][1]}</b><small>${KEYS[id][2]}</small></div></div></div><div class="ktap">눌러서 닫기</div>`;
   document.body.appendChild(d);d.addEventListener('click',()=>d.remove());
@@ -869,7 +885,7 @@ function animEv(e,V){
   if(e.k==='usepass'){UI.msg=`<b>${n(e.p)}</b> 우대권 사용 — 통행료 면제`;return 700}
   if(e.k==='key'){UI.kc=e.id;UI.kcAnim=true;UI.msg=`<b>${n(e.p)}</b> 황금열쇠를 열었습니다`;render();
     if(window.BOT_FAST){sfx('fanfare');return 100}
-    keyPop(e.id,n(e.p));setTimeout(()=>fly(`<i class="kfly">${KEYB}</i>`,rectOf('.kpop .kcd')||rectOf('#kdeck'),rectOf('#kused'),500,'gyf'),3150);return 3700}
+    if(keyPop(e.id,n(e.p))==='mine')return 1000;setTimeout(()=>fly(`<i class="kfly">${KEYB}</i>`,rectOf('#kdeck'),rectOf('#kused'),500,'gyf'),3150);return 3700}
   if(e.k==='island'){UI.msg=`<b>${n(e.p)}</b> 무인도에 갇혔습니다`;sfx('turn');return 800}
   if(e.k==='fundin'){UI.msg=`<b>${n(e.p)}</b> 사회복지기금 ${won(e.amt)} 납부`;return 700}
   if(e.k==='fundout'){UI.msg=`<b>${n(e.p)}</b> 사회복지기금 ${won(e.amt)} 수령!`;sfx('fanfare');return 900}
@@ -892,10 +908,10 @@ function fxFrom(prevV){
 function step(){
   if(!ANIM)return;
   const e=ANIM.q.shift();
-  if(!e){ANIM=null;UI.view=null;animEnd=Date.now();render();afterAnim();return}
+  if(!e){ANIM=null;UI.view=null;animEnd=Date.now();try{render()}catch(er){console.error(er)}afterAnim();return}
   const V=UI.view;let dur=0;try{dur=animEv(e,V)||0}catch(er){console.error(er)}
   if(window.BOT_FAST)dur*=.08;
-  setTimeout(()=>{try{applyEv(V,e)}catch(er){console.error(er)}render();step()},dur);
+  setTimeout(()=>{try{applyEv(V,e)}catch(er){console.error(er)}try{render()}catch(er){console.error(er)}step()},dur);
 }
 function afterAnim(){
   if(G.phase==='end'&&!(UI.sheet&&UI.sheet.k==='end')){setTimeout(()=>{if(G&&G.phase==='end'){openSheet('end');sfx('fanfare');if(typeof iWon==='function'&&iWon())sfx('win')}},600)}

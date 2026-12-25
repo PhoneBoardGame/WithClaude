@@ -108,6 +108,21 @@ var L=[
 ['clue','cl_bluff',2,'연막 작전','내 카드로 남들을 헷갈리게 했습니다.','내 손에 있는 카드가 든 추리를 하고 승리'],
 ['clue','cl_pass',2,'비밀 통로','벽 너머로 사라졌습니다.','비밀 통로를 2번 이상 쓰고 승리'],
 ['clue','cl_last',3,'최후의 탐정','모두 틀릴 때 저만 맞혔습니다.','다른 사람이 2명 이상 지목에 실패한 뒤 승리'],
+['llama','ll_first',1,'라마 길들이기','라마 떼를 이끌었습니다.','라마에서 1위'],
+['llama','ll_empty',1,'빈손','손에 남은 게 하나도 없습니다.','한 라운드에서 손패를 모두 냄'],
+['llama','ll_low',2,'가벼운 짐','짐을 거의 지지 않았습니다.','10점 이하로 1위'],
+['llama','ll_six',2,'라마 떼','여섯 마리 사이에서 앞장섰습니다.','6명 게임에서 1위','6명'],
+['llama','ll_zero',3,'깨끗한 털','칩 하나 없이 끝냈습니다.','0점으로 1위'],
+['thegame','tg_ten',1,'거의 다 왔다','열 장도 안 남았습니다.','남은 카드 10장 이하로 끝냄','',1],
+['thegame','tg_back',1,'되돌리기','10 차이로 더미를 되돌렸습니다.','한 판에 뒤로 가기 3번 이상'],
+['thegame','tg_win',2,'98장의 기적','모든 카드를 내려놓았습니다.','98장을 모두 냄','',1],
+['thegame','tg_five',3,'다섯 명의 침묵','말없이 다섯이 해냈습니다.','5명이 98장을 모두 냄','5명',1],
+['thegame','tg_solo',3,'홀로 98장','혼자서 모든 카드를 내려놓았습니다.','혼자 98장을 모두 냄','1명',1],
+['dalmuti','dm_great',1,'위대한 달무티','가장 높은 자리에 앉았습니다.','라운드를 1등으로 끝냄'],
+['dalmuti','dm_win',1,'왕좌','끝까지 높은 자리를 지켰습니다.','위대한 달무티에서 1위'],
+['dalmuti','dm_rev',2,'혁명가','광대 둘로 세상을 뒤집었습니다.','혁명을 일으킴'],
+['dalmuti','dm_rise',2,'인생 역전','농노가 왕이 되었습니다.','큰 농노로 시작한 라운드를 1등으로 끝냄'],
+['dalmuti','dm_all',3,'전승','한 번도 자리를 내주지 않았습니다.','모든 라운드를 1등으로 끝내고 1위'],
 ['wonders','wd_sci',3,'과학의 시대','석판과 톱니바퀴가 문명을 이끌었습니다.','과학 점수 30점 이상'],
 ['wonders','wd_gold',2,'황금기','찬란한 문명을 일궜습니다.','총점 60점 이상'],
 ['wonders','wd_mil',2,'정복자','이웃 모두를 굴복시켰습니다.','군사 점수 15점 이상'],
@@ -246,7 +261,7 @@ var L=[
 ['scout','so_fate',1,'뒤집힌 운명','뒤집었더니 줄이 맞았습니다.','손패를 뒤집은 뒤 같은 숫자 3장이 나란히 있다','l'],
 ['scout','so_five',2,'다섯 갈래 길','모든 라운드에서 웃었습니다.','5명 게임에서 모든 라운드 점수를 플러스로 마치고 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','feedkraken','clue','wonders','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','feedkraken','clue','wonders','llama','thegame','dalmuti','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -314,6 +329,21 @@ var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hu
  cl_bluff:function(c){var h=c.G.players[c.me].hand||[];return c.end&&c.win&&(c.G.log||[]).some(function(e){return e.k==='sug'&&e.p===c.me&&(h.indexOf(e.s)>=0||h.indexOf(e.w)>=0||h.indexOf(e.r)>=0)})},
  cl_pass:function(c){return c.end&&c.win&&(c.G.log||[]).filter(function(e){return e.k==='passage'&&e.p===c.me}).length>=2},
  cl_last:function(c){return c.end&&c.win&&c.G.players.filter(function(P){return P.out}).length>=2},
+ ll_first:function(c){return c.end&&c.rank===1},
+ ll_empty:function(c){var G=c.G;return !!(G.res&&G.res.fin===c.me)},
+ ll_low:function(c){var P=c.P;return c.end&&c.rank===1&&P.w+P.k*10<=10},
+ ll_six:function(c){return c.end&&c.n===6&&c.rank===1},
+ ll_zero:function(c){var P=c.P;return c.end&&c.rank===1&&P.w+P.k*10===0},
+ tg_ten:function(c){var G=c.G;return c.end&&G.result&&G.result.rem<=10},
+ tg_back:function(c){var G=c.G,n=0;(G.hist||[]).forEach(function(h){h.forEach(function(x){if(x.p===c.me&&x.b)n++})});return n>=3},
+ tg_win:function(c){var G=c.G;return c.end&&G.result&&G.result.win},
+ tg_five:function(c){var G=c.G;return c.end&&c.n===5&&c.hum===5&&G.result&&G.result.win},
+ tg_solo:function(c){var G=c.G;return c.end&&c.n===1&&G.result&&G.result.win},
+ dm_great:function(c){var G=c.G;return !!(G.res&&G.res.place[0]===c.me)},
+ dm_win:function(c){return c.end&&c.rank===1},
+ dm_rev:function(c){var G=c.G;return !!(G.revo&&G.revWho===c.me)},
+ dm_rise:function(c){var G=c.G;return G.phase==='rend'&&G.res&&G.res.place[0]===c.me&&G.order[G.n-1]===c.me&&!G.revo},
+ dm_all:function(c){var G=c.G,s=c.st;if(G.res&&G.res.place[0]!==c.me)s.x=1;return c.end&&!s.x&&c.rank===1},
  wd_sci:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].sci>=30},
  wd_gold:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].total>=60},
  wd_mil:function(c){var R=c.G.result;return c.end&&R&&R.sc[c.me].mil>=15},

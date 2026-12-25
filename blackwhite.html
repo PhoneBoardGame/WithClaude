@@ -284,8 +284,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/px.js?v=a3f2a4f3"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=b0de8a32"></script>
-<script src="js/pbga.js?v=8ae37097"></script>
+<script src="js/pbgs.js?v=e1f81e26"></script>
+<script src="js/pbga.js?v=899e3b40"></script>
 <!--PBGS-END-->
 <script src="js/surv.js?v=58353578"></script>
 <script src="js/pbg-net.js?v=23732d40"></script>
@@ -592,10 +592,10 @@ function fxFrom(prevV){
 function step(){
   if(!ANIM)return;
   const e=ANIM.q.shift();
-  if(!e){ANIM=null;UI.view=null;animEnd=Date.now();render();afterAnim();return}
+  if(!e){ANIM=null;UI.view=null;animEnd=Date.now();try{render()}catch(er){console.error(er)}afterAnim();return}
   const V=UI.view;let dur=0;try{dur=animEv(e,V)||0}catch(er){console.error(er)}
   if(window.BOT_FAST)dur*=.08;
-  setTimeout(()=>{try{applyEv(V,e)}catch(er){console.error(er)}render();step()},dur);
+  setTimeout(()=>{try{applyEv(V,e)}catch(er){console.error(er)}try{render()}catch(er){console.error(er)}step()},dur);
 }
 function afterAnim(){
   if(G.phase==='end')survDone();
