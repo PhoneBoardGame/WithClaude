@@ -462,7 +462,14 @@ function botAction(G,p,lvOver){
   if(G.phase==='roll')return {t:'roll'};
   if(G.phase==='key')return {t:'open'};
   if(G.phase==='buy'){const i=P.pos,left=P.cash-bPrice(i);let ok=left>=reserve;if(bType(i)==='city'){const g=B[i][3];if(G.own.some((o,j)=>o===p&&B[j][3]===g))ok=ok||left>=reserve*.6}return {t:ok?'buy':'skip'}}
-  if(G.phase==='build'){const i=P.pos,c=buildCost(i,(G.lv[i]||0)+1);return {t:P.cash-c>=reserve*.9?'build':'skip'}}
+  if(G.phase==='build'){const i=P.pos,l=(G.lv[i]||0)+1,c=buildCost(i,l);if(P.cash-c<reserve)return {t:'skip'};
+    /* 확률로 짓기: 별장 60% · 빌딩 45% · 호텔 35%, 지역 독점·넉넉한 돈이면 더, 끝이 가까우면 덜 */
+    let pr=[0,.6,.45,.35][l];const g=B[i][3];
+    if(B.every((b,j)=>b[1]!=='city'||b[3]!==g||G.own[j]===p))pr+=.15;
+    if(P.cash-c>reserve*2.5+60)pr+=.15;
+    const left=(G.opts.laps||20)-(P.laps||0);if(left<=3)pr*=.5;
+    if(lv===0)pr*=.8;
+    return {t:Math.random()<Math.min(.9,pr)?'build':'skip'}}
   if(G.phase==='space'){let best=0,bv=-1;
     G.own.forEach((o,i)=>{if(o===p&&bType(i)==='city'&&(G.lv[i]||0)<3&&P.cash>buildCost(i,(G.lv[i]||0)+1)+reserve){const v=bPrice(i);if(v>bv){bv=v;best=i}}});
     if(bv<0)B.forEach((b,i)=>{if((b[1]==='city'||b[1]==='sp')&&G.own[i]<0&&P.cash>bPrice(i)+reserve&&bPrice(i)>bv){bv=bPrice(i);best=i}});

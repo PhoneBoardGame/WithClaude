@@ -1056,6 +1056,7 @@ function render(){
     acts=tip+(c.k==='tig'?`<div class="acts"><button class="sec" data-a="tig" data-v="esc">🏳️ 탈출로 내기</button><button class="pri" data-a="tig" data-v="pir">⚔️ 해적으로 내기</button></div>`
       :`<div class="acts"><button class="sec" data-a="unsel">다시 고르기</button><button class="pri" data-a="playsel">${esc(SP_NAME[c.k]||SUIT_NAME[c.s]+' '+c.v)} 내기</button></div>`);
   }
+  if(ph==='round'&&!(NET&&NET.watch)){const last=G.round>=G.opts.rounds;acts=`<div class="acts"><button class="sec" data-a="rsheet">📋 라운드 결과</button>${nxBtn('pri','next',last?'🏆 최종 결과':'▶ '+(G.round+1)+'라운드')}</div>`}
   const help=helpText(my);
   const meLead=ME===G.lead&&(ph==='bid'||ph==='play'&&(!G.trick.length||G.trick[0].p===ME));
   const hgHTML=G.opts.tl&&G.deadline?`<span class="hg" id="hg"></span>`:'';
@@ -1263,6 +1264,7 @@ document.addEventListener('click',e=>{
   case 'start':startGame();break;
   case 'rules':openSheet('rules');break;
   case 'score':openSheet('score');break;
+  case 'rsheet':if(G&&G.phase==='round')openSheet('round');break;
   case 'count':openSheet('count');break;
   case 'lastt':openSheet('last');break;
   case 'cinfo':{let e=null,back=false;if(b.dataset.h!=null){const c=G.players[ME].hand[+b.dataset.h];if(c)e={c}}else if(b.dataset.t!=null)e=G.trick[+b.dataset.t];else if(b.dataset.l!=null&&G.last){e=G.last.trick[+b.dataset.l];back=true}
