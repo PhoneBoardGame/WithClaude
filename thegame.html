@@ -110,7 +110,18 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes cin{0%{transform:scale(.6);opacity:0}100%{transform:none;opacity:1}}
 /* 다른 플레이어 */
 .opps{flex:0 0 auto;display:flex;gap:6px;padding:2px 8px 6px;flex-wrap:wrap}
-.op{flex:1 1 0;min-width:30%;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:5px 8px;display:flex;flex-direction:column;gap:3px}
+.hseq{display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 2px;margin:4px 0 12px}
+.hseq .gc,.pvc .gc{--w:38px}.hseq .st0{opacity:.5}
+.hx{display:inline-flex;align-items:center;gap:2px}.hx>i{font-style:normal;color:var(--mute);font-weight:900;font-size:13px;width:10px;text-align:center}.hx>i.bk{color:#7fe08a;font-size:15px}
+.hc{display:inline-flex;flex-direction:column;align-items:center;gap:1px}.hc small{font-size:10px;font-weight:800;color:var(--mute);max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hc small.bk{color:#7fe08a}
+.pvr{padding:7px 0;border-top:1px solid var(--line)}.pvl{display:block;font-size:12px;font-weight:800;color:var(--mute);margin-bottom:5px}.pvc{display:flex;flex-wrap:wrap;gap:4px}.pvc .none{font-size:12px;color:var(--mute)}
+.ccg{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin:6px 0 8px}
+.cc{display:inline-flex;align-items:center;justify-content:center;height:26px;border-radius:6px;background:rgba(255,255,255,.1);font-size:12px;font-weight:900}
+.cc.out{background:transparent;color:rgba(255,255,255,.28);text-decoration:line-through}
+.cc.mine{background:var(--gold);color:#2a1d00}
+.ccl{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);font-weight:800;flex-wrap:wrap}.ccl .cc{width:26px;height:20px;font-size:10px}
+.ccr{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}.ccr span{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.08)}.ccr b{color:var(--gold)}
+.op{cursor:pointer;flex:1 1 0;min-width:30%;border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:5px 8px;display:flex;flex-direction:column;gap:3px}
 .op.cur{border-color:var(--gold);background:rgba(255,179,90,.12);box-shadow:0 0 10px rgba(255,179,90,.3)}
 .op .nm{font-weight:800;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .op .hd{display:flex;align-items:center;min-height:22px}
@@ -295,7 +306,7 @@ function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0},opts||{});
   const d=shuffle([...Array(98)].map((_,i)=>i+2)),hs=handSize(n);
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:2,hand:d.splice(0,hs).sort((a,b)=>a-b)})),
-    deck:d,piles:[1,1,100,100],flags:[[],[],[],[]],cur:0,played:0,phase:'play',seq:0,log:[],startAt:Date.now()};
+    deck:d,piles:[1,1,100,100],flags:[[],[],[],[]],hist:[[],[],[],[]],cur:0,played:0,phase:'play',seq:0,log:[],startAt:Date.now()};
   // 시작 플레이어: 가장 낮은(올라가기 좋은) 카드가 있는 사람
   let bp=0,bv=999;G.players.forEach((P,i)=>{const v=Math.min(P.hand[0]-1,100-P.hand[P.hand.length-1]);if(v<bv){bv=v;bp=i}});G.cur=bp;
   addLog(G,{k:'start',cur:G.cur});checkStuck(G);return G;
@@ -315,7 +326,7 @@ function act(G,p,a){
   const P=G.players[p];
   if(a.t==='play'){const c=+a.c,i=a.i|0,h=P.hand.indexOf(c);if(h<0)return '그 카드가 없습니다';if(i<0||i>3)return '잘못된 더미';
     const k=costOf(G.piles[i],c,i);if(k==null)return isUp(i)?'올라가는 더미에는 더 큰 수(또는 정확히 10 작은 수)만 낼 수 있습니다':'내려가는 더미에는 더 작은 수(또는 정확히 10 큰 수)만 낼 수 있습니다';
-    P.hand.splice(h,1);G.piles[i]=c;G.played++;
+    P.hand.splice(h,1);G.piles[i]=c;G.played++;(G.hist=G.hist||[[],[],[],[]])[i].push({c,p,b:k<0?1:0});
     // 내 표시는 그 더미에 내면 지움
     G.flags[i]=G.flags[i].filter(x=>x.p!==p);
     addLog(G,{k:'play',p,c,i,back:k<0});
@@ -350,7 +361,10 @@ function botAction(G,p){
   if(G.phase!=='play'||G.cur!==p)return null;
   const b=bestMove(G,p);
   if(need(G)>0){if(b)return {t:'play',c:b.m.c,i:b.m.i};return {t:'end'}}
-  const thr=G.deck.length>20?1:G.deck.length?2:99;
+  /* 덱이 남았으면 싼 수만 더 냄. 덱이 비면 1장만 내도 되므로, 싸거나(3 이하) 뒤로 가기일 때만 더 냄.
+     다른 사람이 모두 손패를 다 냈을 때만(나 혼자 남음) 남은 카드를 가장 싼 순서로 이어서 냄. */
+  const others=G.players.some((Q,i)=>i!==p&&Q.hand.length);
+  const thr=G.deck.length>20?1:G.deck.length?2:others?3:99;
   if(b&&(b.v<=thr))return {t:'play',c:b.m.c,i:b.m.i};
   return {t:'end',flags:myFlags(G,p)};
 }
@@ -459,13 +473,13 @@ function render(){
   const myTurn=!UI.view&&!watch&&ph==='play'&&V.cur===ME;
   const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
   const opps=seats.map(i=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false),hn=handN(P);
-    return `<div class="op ${ph==='play'&&V.cur===i?'cur':''}" data-p="${i}" data-px="${esc(P.pid||'')}"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span><span class="hd" data-cl="${i}">${Array.from({length:Math.min(hn,8)},()=>cardHTML(null)).join('')}<span class="hn">${hn}장</span></span></div>`}).join('');
+    return `<div class="op ${ph==='play'&&V.cur===i?'cur':''}" data-a="pv" data-p="${i}" data-px="${esc(P.pid||'')}"><span class="nm">${P.ai?'🤖':''}${esc(P.name)}${off?'📴':''}</span><span class="hd" data-cl="${i}">${Array.from({length:Math.min(hn,8)},()=>cardHTML(null)).join('')}<span class="hn">${hn}장</span></span></div>`}).join('');
   const hand=Array.isArray(M.hand)?M.hand:[];
   if(UI.sel!=null&&!hand.includes(UI.sel))UI.sel=null;
   const piles=V.piles.map((t,i)=>{const up=isUp(i),k=myTurn&&UI.sel!=null?costOf(t,UI.sel,i):null;
     const fl=V.flags[i].map(x=>`<span class="${x.f}">${x.f==='stop'?'✋':'⭐'}${esc(x.p===ME?'나':pname(x.p))}</span>`).join('');
     const mine=V.flags[i].find(x=>x.p===ME);
-    return `<div class="pl ${k!=null?(k<0?'jump':'can'):''}" id="pl${i}" ${k!=null?`data-a="pp" data-i="${i}"`:''}>
+    return `<div class="pl ${k!=null?(k<0?'jump':'can'):''}" id="pl${i}" data-a="pp" data-i="${i}">
       ${ph==='play'&&!watch?`<button class="flb ${mine?'on':''}" data-a="flag" data-i="${i}" aria-label="표시">${mine?(mine.f==='stop'?'✋':'⭐'):'🏳'}</button>`:''}
       ${k!=null?`<span class="cost">${k<0?'↶ 뒤로':'+'+k}</span>`:''}
       <span class="dir">${up?'<b>▲</b> 1 → 99':'<b>▼</b> 100 → 2'}</span>${cardHTML(t,{cls:UI.newPile===i?'new':''})}<div class="fl">${fl}</div></div>`}).join('');
@@ -478,11 +492,11 @@ function render(){
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   const rem=V.deckN!=null?V.deckN+V.players.reduce((a,P)=>a+handN(P),0):remain(V);
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>남은 카드 ${rem}장</b><small>98장을 모두 내면 승리 · 함께하는 게임</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="count" aria-label="카운팅">🔢</button><span class="ttl tst2"><b>남은 카드 ${rem}장</b><small>98장을 모두 내면 승리 · 함께하는 게임</small></span>${hgHTML}</div>
    ${V.n>1?`<div class="opps">${opps}</div>`:''}
    <div class="midw"><div style="width:100%;max-width:380px"><div class="piles">${piles}</div><div class="info"><span class="deckm" id="deck">${cardHTML(null)} 덱 <b>${deckLen(V)}</b>장</span><span>${ph==='play'?(V.cur===ME?'내':esc(pname(V.cur)))+` 차례 · <b>${V.played}</b>장 냄`:''}</span></div></div></div>
    <div class="mine"><div class="myc ${myTurn?'cur':''}">
-     <div class="myh"><span>나</span><span class="need">${myTurn?(nd>0?`${nd}장 더`:'더 내거나 끝내기'):''}</span></div>
+     <div class="myh"><span data-a="pv" data-p="${ME}" style="cursor:pointer">나 <small style="color:var(--mute)">낸 카드 ›</small></span><span class="need">${myTurn?(nd>0?`${nd}장 더`:'더 내거나 끝내기'):''}</span></div>
      <div class="myl" data-cl="${ME}">${hand.map(c=>cardHTML(c,{cls:(UI.sel===c?'sel':'')+(myTurn&&!V.piles.some((t,i)=>costOf(t,c,i)!=null)?' dim':''),attr:myTurn?`data-a="hc" data-c="${c}"`:''})).join('')}</div></div><div class="ctlw">${ctl}${help}</div></div></div>`;
   UI.newPile=null;
   if(UI.sheet&&['end'].includes(UI.sheet.k))drawSheet(true);
@@ -503,7 +517,20 @@ function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function drawSheet(keep){
   let s=$('#sheet');const oldSc=keep&&s&&s.querySelector('.sheet')?s.querySelector('.sheet').scrollTop:0;if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=UI.view||G;
-  if(k==='rules')h=`<div class="sheet rules"><h2>📜 더 게임 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  const HI=(UI.view||G).hist||[[],[],[],[]],nm=p=>p===ME?'나':esc(pname(p)),PN=['▲ 올라가는 더미 1','▲ 올라가는 더미 2','▼ 내려가는 더미 1','▼ 내려가는 더미 2'];
+  if(k==='pile'){const i=UI.sheet.d.i,L=HI[i];
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${PN[i]}</h2><p class="sh-sub">낸 순서대로 · ${L.length}장${L.some(x=>x.b)?' · ↶ 뒤로 가기':''}</p>
+      <div class="hseq">${cardHTML(isUp(i)?1:100,{cls:'st0'})}${L.map(x=>`<span class="hx">${x.b?'<i class="bk">↶</i>':'<i>›</i>'}<span class="hc">${cardHTML(x.c)}<small>${nm(x.p)}</small></span></span>`).join('')}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='pv'){const p=UI.sheet.d.p,L=[];HI.forEach((A,i)=>A.forEach((x,j)=>{if(x.p===p)L.push({...x,i,j})}));
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${nm(p)} · 낸 카드 ${L.length}장</h2><p class="sh-sub">더미별로 낸 카드입니다</p>
+      ${[0,1,2,3].map(i=>{const A=L.filter(x=>x.i===i);return `<div class="pvr"><span class="pvl">${PN[i]}</span><div class="pvc">${A.length?A.map(x=>`<span class="hc">${cardHTML(x.c)}${x.b?'<small class="bk">↶ 뒤로</small>':''}</span>`).join(''):'<span class="none">없음</span>'}</div></div>`}).join('')}
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='count'){const VV=UI.view||G,out=new Set(),mine=new Set(Array.isArray(VV.players[ME].hand)?VV.players[ME].hand:[]);HI.forEach(A=>A.forEach(x=>out.add(x.c)));
+    let cells='';for(let v=2;v<=99;v++)cells+=`<span class="cc ${out.has(v)?'out':mine.has(v)?'mine':''}">${v}</span>`;
+    const unk=98-out.size-mine.size,rng=[[2,25],[26,50],[51,75],[76,99]].map(([a,b])=>{let n=0;for(let v=a;v<=b;v++)if(!out.has(v)&&!mine.has(v))n++;return `<span>${a}~${b}: <b>${n}</b>장</span>`}).join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🔢 카운팅</h2><p class="sh-sub">낸 카드 ${out.size}장 · 내 손 ${mine.size}장 · <b style="color:var(--gold)">아직 안 나온 카드 ${unk}장</b>(덱과 다른 사람 손)</p>
+      <div class="ccg">${cells}</div><div class="ccl"><span class="cc out">12</span> 낸 카드 <span class="cc mine">12</span> 내 손 <span class="cc">12</span> 안 나옴</div><div class="ccr">${rng}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='rules')h=`<div class="sheet rules"><h2>📜 더 게임 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='flag'){center=true;const i=UI.sheet.d,mine=(G.flags[i]||[]).find(x=>x.p===ME);
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${isUp(i)?'▲ 올라가는':'▼ 내려가는'} 더미에 표시</h2><p class="sh-sub">숫자 대신 표시로 알려 줍니다.</p>
@@ -522,7 +549,8 @@ function gameClick(a,b,myTurn){
   if(a==='hc'&&myTurn){const c=+b.dataset.c;UI.sel=UI.sel===c?null:c;
     // 낼 수 있는 더미가 하나뿐이면 바로 표시만
     render()}
-  else if(a==='pp'&&myTurn&&UI.sel!=null){const c=UI.sel;UI.sel=null;doAct(ME,{t:'play',c,i:+b.dataset.i})}
+  else if(a==='pp'){const i=+b.dataset.i;if(myTurn&&UI.sel!=null&&costOf(G.piles[i],UI.sel,i)!=null){const c=UI.sel;UI.sel=null;doAct(ME,{t:'play',c,i})}else openSheet('pile',{i})}
+  else if(a==='pv')openSheet('pv',{p:+b.dataset.p})
   else if(a==='endt'&&myTurn){UI.sel=null;doAct(ME,{t:'end'})}
   else if(a==='flag'&&G&&G.phase==='play')openSheet('flag',+b.dataset.i);
   else if(a==='setf'){const i=UI.sheet&&UI.sheet.d;closeSheet();if(i!=null)doAct(ME,{t:'flag',i,f:b.dataset.f||null})}
@@ -542,7 +570,7 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='play'){if(Array.isArray(P.hand)){const i=P.hand.indexOf(e.c);if(i>=0)P.hand.splice(i,1)}else P.hn=Math.max(0,(P.hn||0)-1);V.piles[e.i]=e.c;V.played=(V.played||0)+1;V.flags[e.i]=V.flags[e.i].filter(x=>x.p!==e.p)}
+  if(e.k==='play'){if(Array.isArray(P.hand)){const i=P.hand.indexOf(e.c);if(i>=0)P.hand.splice(i,1)}else P.hn=Math.max(0,(P.hn||0)-1);V.piles[e.i]=e.c;V.played=(V.played||0)+1;(V.hist=V.hist||[[],[],[],[]])[e.i].push({c:e.c,p:e.p,b:e.back?1:0});V.flags[e.i]=V.flags[e.i].filter(x=>x.p!==e.p)}
   else if(e.k==='end'){if(e.p===ME&&G.players[ME].hand)P.hand=G.players[ME].hand.slice();else if(Array.isArray(P.hand))for(let k=0;k<e.dr;k++)P.hand.push(0);else P.hn=(P.hn||0)+e.dr;V.deckN=e.dn;V.played=0}
   else if(e.k==='flag'){V.flags[e.i]=V.flags[e.i].filter(x=>x.p!==e.p);if(e.f)V.flags[e.i].push({p:e.p,f:e.f})}
   else if(e.k==='turn')V.cur=e.p;

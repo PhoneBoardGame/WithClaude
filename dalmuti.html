@@ -122,7 +122,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .st .hn{margin-left:auto;white-space:nowrap;display:inline-flex;align-items:center;gap:3px}
 .st .hn .dc{--w:11px}
 .st .ps{position:absolute;right:6px;top:-6px;font-size:10px;font-weight:900;background:#555;border-radius:6px;padding:0 5px}
-.st .ord{display:inline-flex;width:16px;height:16px;border-radius:50%;background:rgba(255,255,255,.14);align-items:center;justify-content:center;font-size:10px;font-weight:900;flex:0 0 auto}
+.st .ord{display:inline-flex;width:17px;height:17px;color:#fff;border-radius:50%;background:rgba(255,255,255,.14);align-items:center;justify-content:center;font-size:10px;font-weight:900;flex:0 0 auto}
 /* 가운데 */
 .midw{flex:1 0 auto;display:flex;align-items:center;min-height:150px;padding:0 8px}
 .tbl{flex:1;border-radius:16px;background:rgba(0,0,0,.25);min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;position:relative}
@@ -173,11 +173,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ohn{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.ohn span{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.08)}
 .taxl{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}.taxl .dc{--w:52px}
 /* 신분 피라미드 */
-.seats{display:flex!important;flex-direction:column;align-items:center;gap:5px;position:relative;grid-template-columns:none!important}
-.tier{display:flex;justify-content:center;gap:5px;width:100%}
-.tier .st{flex:0 1 auto;width:58%}
-.tier.mid{padding:0 22px}
-.tier.mid .st{flex:1 1 0;width:auto;max-width:48%;min-width:0}
+.seats{display:flex!important;flex-direction:column;gap:5px;position:relative;padding:2px 24px 4px!important;grid-template-columns:none!important}
+.sl{display:flex;flex-direction:column;gap:4px}
+.seats.lst .st{flex-direction:row;align-items:center;gap:6px;padding:5px 8px}
+.seats.lst .st .t1{flex:1;min-width:0}
+.seats.lst .st .t2{flex:0 0 auto}
+.tier{display:flex;gap:5px;width:100%}
+.tier .st{flex:1 1 0;min-width:0}
+.seats.tri .st .t1 .pt{display:none}
+.seats.tri .st .ri{display:none}
+.seats.tri .tier{position:relative}
+.seats.tri .st .t1{gap:4px}
+.seats.tri .st .t2 .ttl2{display:none}
+.seats.tri .st .t2 .ptb{color:var(--gold);font-weight:900}
+.seats.lst .st .t2 .ptb{display:none}
 .st .ri{width:22px;height:22px;flex:0 0 auto;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25)}
 .st .ri svg{width:18px;height:18px}
 .taxarr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:4}
@@ -548,10 +557,11 @@ function render(){
     const fp=V.finished?V.finished.indexOf(i):-1;
     return `<div class="st ${ph==='play'&&V.cur===i?'cur':''} ${i===ME?'me':''} ${P.fin?'fin':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">
       ${UI.passFx&&UI.passFx[i]?'<span class="ps">패스</span>':''}
-      <div class="t1"><span class="ri">${TICO[tierOf(pos,V.n)]}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''}</span><span class="pt">${P.pts}점</span></div>
-      <div class="t2"><span class="ttl2">${titleOf(pos,V.n)}</span><span class="hn">${P.fin?`🏁 ${fp+1}등`:cardHTML(null)+hn+'장'}</span></div></div>`});
-  const nn=V.n,tiers=[[0],[1],Array.from({length:Math.max(0,nn-4)},(x,k)=>k+2),[nn-2],[nn-1]].filter(t=>t.length&&t.every(k=>k<nn));
-  const seats=tiers.map((t,ti)=>`<div class="tier ${t.length>1?'mid':''}">${t.map(k=>seatH[k]).join('')}</div>`).join('')+'<svg class="taxarr" id="taxarr"></svg>';
+      <div class="t1"><span class="ord">${pos+1}</span><span class="ri">${TICO[tierOf(pos,V.n)]}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''}</span><span class="pt">${P.pts}점</span></div>
+      <div class="t2"><span class="ttl2">${titleOf(pos,V.n)}</span><span class="ptb">${P.pts}점</span><span class="hn">${P.fin?`🏁 ${fp+1}등`:cardHTML(null)+hn+'장'}</span></div></div>`});
+  /* 5명까지는 세로 한 줄(신분 순서), 6명부터는 세 줄: 달무티 / 상인 / 농노 (큰 농노를 왼쪽에 두어 세금 화살표가 겹치지 않게) */
+  const nn=V.n,lst=nn<=5;
+  const seats=(lst?`<div class="sl">${seatH.join('')}</div>`:[[0,1],Array.from({length:nn-4},(x,k)=>k+2),[nn-1,nn-2]].map(t=>`<div class="tier">${t.map(k=>seatH[k]).join('')}</div>`).join(''))+'<svg class="taxarr" id="taxarr"></svg>';
   const T=V.trick;
   const trick=T?`<div class="trick ${UI.newTrick?'new':''}" id="trick">${T.cs.map(c=>cardHTML(c)).join('')}</div><div class="tcap"><b>${esc(pname(T.by))}</b> · ${T.cnt}장<small>${T.cnt}장으로 <b>${T.r===J?'13':T.r}</b>보다 작은 숫자를 내야 합니다</small></div>`
     :`<div class="trick" id="trick"></div><div class="tcap">${ph==='play'?`<b>${esc(pname(V.cur))}</b> 선 — 아무 숫자나 원하는 장수만큼`:ph==='tax'?'세금을 주고받는 중':ph==='rev'?'혁명?':ph==='rend'?'라운드 끝':''}</div>`;
@@ -577,7 +587,7 @@ function render(){
   const mpos=V.order.indexOf(ME);
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="count" aria-label="카운팅">🔢</button><span class="ttl tst2"><b>${V.round} / ${V.opts.rounds}라운드${V.revo?V.revo==='big'?' · 대혁명!':' · 혁명':''}</b><small>먼저 다 내면 높은 신분 · 점수 합계로 승리</small></span>${hgHTML}</div>
-   <div class="seats">${seats}</div>
+   <div class="seats ${lst?'lst':'tri'}">${seats}</div>
    <div class="midw"><div class="tbl">${trick}</div></div>
    <div class="mine"><div class="myc ${myTurn?'cur':''}">
      <div class="myh"><span>나</span><span class="ttl2">${titleOf(mpos,V.n)}</span><span class="sel">${hand.length}장</span></div>
