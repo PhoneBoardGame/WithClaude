@@ -498,7 +498,7 @@ function render(){
   if(ph==='end')ctl=`<div class="acts2"><button class="go" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend')ctl=G.rdy&&!G.rdy[ME]&&!UI.view?`<div class="acts2"><button class="go" data-a="next">다음 라운드</button></div>`:`<div class="waitp">${UI.view?'':'다른 사람을 기다리는 중…'}</div>`;
   else if(myTurn){const solo=active(V).length<2;
-    ctl=`<div class="acts2"><button class="draw" data-a="draw" ${!deckLen(V)||solo?'disabled':''}>🂠 1장 뽑기<small>${solo?'혼자 남으면 못 뽑음':deckLen(V)?'':'더미가 비었음'}</small></button><button class="quit" data-a="quit">✋ 그만두기<small>지금 ${penOf(hand)}점</small></button></div>`}
+    ctl=`<div class="acts2"><button class="draw" data-a="draw" ${!deckLen(V)||solo?'disabled':''}>🂠 1장 뽑기<small>${solo?'혼자 남으면 못 뽑음':deckLen(V)?'':'더미가 비었음'}</small></button><button class="quit" data-a="lquit">✋ 그만두기<small>지금 ${penOf(hand)}점</small></button></div>`}
   else ctl=`<div class="waitp">${ph==='play'?(M.out?'이번 라운드를 그만뒀습니다 · ':'')+esc(pname(V.cur))+' 차례…':''}</div>`;
   const help=CFG.help&&myTurn?`<div class="help">위와 <b>같은 숫자</b>나 <b>1 큰 숫자</b>를 누르면 냅니다. (6 다음은 라마, 라마 다음은 1)</div>`:'';
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
@@ -547,7 +547,7 @@ function drawSheet(keep){
 function gameClick(a,b,myTurn){
   if(a==='pc'&&myTurn)doAct(ME,{t:'play',c:+b.dataset.c});
   else if(a==='draw'&&myTurn)doAct(ME,{t:'draw'});
-  else if(a==='quit'&&myTurn)openSheet('confirm',{t:'이번 라운드를 그만둘까요?',s:`손에 남은 카드 ${penOf(G.players[ME].hand)}점을 받습니다.`,y:'그만두기',f:()=>doAct(ME,{t:'quit'})});
+  else if(a==='lquit'&&myTurn)openSheet('confirm',{t:'이번 라운드를 그만둘까요?',s:`손에 남은 카드 ${penOf(G.players[ME].hand)}점을 받습니다.`,y:'그만두기',f:()=>doAct(ME,{t:'quit'})});
   else if(a==='next'){closeSheet();doAct(ME,{t:'next'})}
 }
 

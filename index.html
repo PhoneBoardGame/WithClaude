@@ -158,6 +158,9 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .game .reqs.on{display:flex}
 .game .reqs span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:#ffe08a;color:#3a2a00;box-shadow:0 2px 6px rgba(0,0,0,.35);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .list.inroom{gap:20px}
+.topl{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;display:flex;gap:6px}
+.topl .betab{position:static;display:inline-flex;align-items:center;text-decoration:none}
+.survb{color:#ffd9a0!important;border-color:rgba(233,196,106,.45)!important;background:rgba(120,30,40,.35)!important}
 .betab{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;height:40px;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font:inherit;font-size:14px;font-weight:900;letter-spacing:.5px;cursor:pointer}
 .pop .bl{display:flex;flex-direction:column;gap:6px;margin:8px 0 4px;text-align:left}
 .pop .bl a,.pop .bl button{display:block;width:100%;padding:12px 14px;border-radius:12px;border:0;background:#e4ecf4;color:#14233a;font:inherit;font-weight:800;font-size:15px;text-decoration:none;text-align:left;cursor:pointer}
@@ -287,7 +290,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 </head>
 <body>
 <div class="app">
-  <button class="betab" id="betaBtn" aria-label="테스트 중인 게임">beta</button>
+  <div class="topl"><button class="betab" id="betaBtn" aria-label="테스트 중인 게임">beta</button><a class="betab survb" href="survival.html" aria-label="서바이벌 예능 게임">survival</a></div>
   <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button><button id="bVib" aria-label="진동 켜기/끄기" title="진동">📳</button></div>
 <script>/* beta: 테스트 중인 게임(주소로만 올린 게임)·개발 중지 게임 */
 (function(){

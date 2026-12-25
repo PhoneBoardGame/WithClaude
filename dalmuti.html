@@ -103,8 +103,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dc{--w:38px;width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.12);flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;position:relative;
   background:linear-gradient(170deg,#fbf3dc,#e6d3a6);box-shadow:inset 0 0 0 calc(var(--w)*.05) var(--c),0 2px 5px rgba(0,0,0,.4)}
 .dc b{font-family:Georgia,serif;font-weight:900;font-size:calc(var(--w)*.52);color:var(--c);line-height:1}
-.dc small{font-size:calc(var(--w)*.2);font-weight:900;color:var(--c);opacity:.8;margin-top:1px;white-space:nowrap}
-.dc svg{width:74%;height:60%}
+.dc small{font-size:calc(var(--w)*.17);font-weight:900;color:var(--c);opacity:.85;margin-top:1px;white-space:nowrap;letter-spacing:-.3px}
+.dc svg{width:78%;height:58%;margin-top:calc(var(--w)*.12)}
+.dc .no{position:absolute;left:calc(var(--w)*.08);top:calc(var(--w)*.04);font-family:Georgia,serif;font-weight:900;font-size:calc(var(--w)*.3);color:var(--c);line-height:1}
+.dc.mini b{font-size:calc(var(--w)*.62)}
 .dc.back{background:repeating-linear-gradient(45deg,#5a3a8a 0 5px,#4a2c76 5px 10px);box-shadow:inset 0 0 0 calc(var(--w)*.05) var(--gold),0 2px 4px rgba(0,0,0,.4)}
 /* 자리(순위 순) */
 .seats{flex:0 1 auto;min-height:0;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:2px 8px 4px}
@@ -125,7 +127,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .midw{flex:1 0 auto;display:flex;align-items:center;min-height:150px;padding:0 8px}
 .tbl{flex:1;border-radius:16px;background:rgba(0,0,0,.25);min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px;position:relative}
 .trick{display:flex;justify-content:center;flex-wrap:wrap;gap:2px;min-height:76px;align-items:center}
-.trick .dc{--w:46px}.trick .dc+.dc{margin-left:-20px}
+.trick .dc{--w:62px}.trick .dc+.dc{margin-left:-30px}
 .trick.new .dc{animation:cin .4s cubic-bezier(.2,.9,.3,1.3) both}
 @keyframes cin{0%{transform:translateY(-26px) scale(.7);opacity:0}100%{transform:none;opacity:1}}
 .tcap{font-size:13px;font-weight:800;text-align:center;line-height:1.45}.tcap b{color:var(--gold)}
@@ -141,7 +143,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .grp{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px;min-height:62px;align-items:flex-end}
 .gp{position:relative;display:inline-flex;flex-direction:column;align-items:center;cursor:pointer}
 .gp .stk{position:relative}
-.gp .dc{--w:36px}
+.gp .dc{--w:50px}
 .gp .cnt{position:absolute;right:-6px;top:-6px;min-width:18px;height:18px;border-radius:9px;background:#1a0f28;border:1px solid var(--line);font-size:10.5px;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0 3px;z-index:3}
 .gp .pick{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);font-size:10.5px;font-weight:900;background:var(--gold);color:#2a1800;border-radius:7px;padding:0 5px;z-index:3;white-space:nowrap}
 .gp.on .stk{transform:translateY(-8px)}
@@ -163,7 +165,23 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rank2 .ed{font-size:11.5px;color:var(--mute)}
 .rank2 .m{color:var(--gold);min-width:44px;text-align:right}
 .rdy{font-size:12px;color:var(--mute);margin:-4px 0 10px;text-align:center}
-.taxl{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}.taxl .dc{--w:34px}
+.ccnt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.crow{display:flex;align-items:center;gap:7px;padding:5px 7px;border-radius:12px;background:rgba(255,255,255,.06)}
+.crow.zero{opacity:.4}
+.crow .cb{display:none}
+.cn2{display:flex;flex-direction:column;font-size:12px;font-weight:800;line-height:1.3}.cn2 b{font-size:17px;color:var(--gold)}.cn2 small{font-size:10.5px;color:var(--mute);font-weight:700}
+.ohn{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}.ohn span{font-size:12px;font-weight:800;padding:4px 9px;border-radius:99px;background:rgba(255,255,255,.08)}
+.taxl{display:flex;justify-content:center;gap:4px;margin:6px 0 10px}.taxl .dc{--w:52px}
+/* 신분 피라미드 */
+.seats{display:flex!important;flex-direction:column;align-items:center;gap:5px;position:relative;grid-template-columns:none!important}
+.tier{display:flex;justify-content:center;gap:5px;width:100%}
+.tier .st{flex:0 1 auto;width:58%}
+.tier.mid{padding:0 22px}
+.tier.mid .st{flex:1 1 0;width:auto;max-width:48%;min-width:0}
+.st .ri{width:22px;height:22px;flex:0 0 auto;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;background:rgba(0,0,0,.25)}
+.st .ri svg{width:18px;height:18px}
+.taxarr{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:4}
+.taxarr .lb{font-size:10.5px;font-weight:900;paint-order:stroke;stroke:#1a0f28;stroke-width:3px}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -309,7 +327,7 @@ function deal(G){
   G.players.forEach(P=>{P.hand=[];P.fin=false;P.got=null});
   let k=0;while(d.length){G.players[G.order[k%G.n]].hand.push(d.pop());k++}
   G.players.forEach(P=>P.hand.sort((a,b)=>a-b));
-  G.finished=[];G.trick=null;G.passes=0;G.taxRet=null;G.rdy=null;G.res=null;G.revo=null;
+  G.finished=[];G.trick=null;G.passes=0;G.taxRet=null;G.taxP=[];G.played=[];G.rdy=null;G.res=null;G.revo=null;
   addLog(G,{k:'deal',r:G.round,order:G.order.slice(),hn:G.players.map(P=>P.hand.length)});
   // 광대 2장을 가진 사람: 혁명 여부를 정함
   const jj=G.players.findIndex(P=>P.hand.filter(c=>c===J).length===2);
@@ -318,7 +336,7 @@ function deal(G){
 }
 function doTax(G){
   const o=G.order,n=G.n;G.taxRet={};
-  const give=(from,to,cnt)=>{const F=G.players[from],T=G.players[to];const g=F.hand.splice(0,cnt);T.hand.push(...g);T.hand.sort((a,b)=>a-b);T.got=g.slice();G.taxRet[to]={to:from,cnt};addLog(G,{k:'tax',from,to,cnt})};
+  const give=(from,to,cnt)=>{const F=G.players[from],T=G.players[to];const g=F.hand.splice(0,cnt);T.hand.push(...g);T.hand.sort((a,b)=>a-b);T.got=g.slice();G.taxRet[to]={to:from,cnt};(G.taxP=G.taxP||[]).push({from,to,cnt,done:false});addLog(G,{k:'tax',from,to,cnt})};
   give(o[n-1],o[0],2);give(o[n-2],o[1],1);
   G.phase='tax';
 }
@@ -345,7 +363,7 @@ function act(G,p,a){
       if(big)G.order.reverse();G.taxRet={};startPlay(G);return true}
     addLog(G,{k:'norev',p});doTax(G);return true}
   if(G.phase==='tax'){const t=G.taxRet[p];if(!t)return '돌려줄 카드가 없습니다';const cs=(a.cs||[]).map(Number);if(cs.length!==t.cnt)return t.cnt+'장을 골라 주세요';if(!hasCards(P.hand,cs))return '그 카드가 없습니다';
-    takeCards(P.hand,cs);const T=G.players[t.to];T.hand.push(...cs);T.hand.sort((x,y)=>x-y);delete G.taxRet[p];P.got=null;addLog(G,{k:'ret',from:p,to:t.to,cnt:t.cnt});
+    takeCards(P.hand,cs);const T=G.players[t.to];T.hand.push(...cs);T.hand.sort((x,y)=>x-y);delete G.taxRet[p];P.got=null;(G.taxP||[]).forEach(x=>{if(x.to===p)x.done=true});addLog(G,{k:'ret',from:p,to:t.to,cnt:t.cnt});
     if(!Object.keys(G.taxRet).length)startPlay(G);return true}
   if(G.phase!=='play')return '지금은 할 수 없습니다';
   if(p!==G.cur)return '내 차례가 아닙니다';
@@ -357,7 +375,7 @@ function act(G,p,a){
     G.cur=nx;addLog(G,{k:'turn',p:nx});return true}
   if(a.t==='play'){const cs=(a.cs||[]).map(Number);const si=setInfo(cs);if(!si)return '같은 숫자끼리만 낼 수 있습니다(광대는 함께)';if(!hasCards(P.hand,cs))return '그 카드가 없습니다';
     if(G.trick){if(si.cnt!==G.trick.cnt)return G.trick.cnt+'장을 내야 합니다';if(si.r>=G.trick.r)return '더 작은 숫자를 내야 합니다'}
-    takeCards(P.hand,cs);G.trick={r:si.r,cnt:si.cnt,cs:cs.slice().sort((x,y)=>x-y),by:p};G.passes=0;addLog(G,{k:'play',p,cs:G.trick.cs,r:si.r});
+    takeCards(P.hand,cs);(G.played=G.played||[]).push(...cs);G.trick={r:si.r,cnt:si.cnt,cs:cs.slice().sort((x,y)=>x-y),by:p};G.passes=0;addLog(G,{k:'play',p,cs:G.trick.cs,r:si.r});
     if(!P.hand.length){P.fin=true;G.finished.push(p);addLog(G,{k:'fin',p,place:G.finished.length});
       if(alive(G)<=1){const last=G.players.findIndex(Q=>!Q.fin);if(last>=0){G.players[last].fin=true;G.finished.push(last)}roundEnd(G);return true}}
     const nx=nextPlayer(G,p);
@@ -462,9 +480,28 @@ document.addEventListener('pointerdown',unlock,{passive:true});
 
 const RC=r=>r===J?'#c0392b':`hsl(${Math.round(45-(r-1)*4)},${Math.round(70-(r-1)*3)}%,${Math.round(34+(r-1)*1.2)}%)`;
 const RN=['','달무티','대주교','시종장','남작부인','수녀원장','기사','재봉사','석공','요리사','양치기','광부','농노'];
+/* 직업마다 그림 (숫자 = 신분: 1 달무티 … 12 농노) */
+const RSVG=['',
+ '<path d="M5 24h30l-3-13-7 6-5-11-5 11-7-6z" fill="#f2c94a" stroke="#8a6408" stroke-width="1.2" stroke-linejoin="round"/><rect x="5" y="25" width="30" height="5" rx="1.5" fill="#c0392b"/><circle cx="20" cy="27.5" r="1.6" fill="#f2c94a"/><circle cx="20" cy="5" r="2" fill="#f2c94a"/>',
+ '<path d="M20 3c7 5 10 11 10 19v8H10v-8C10 14 13 8 20 3z" fill="#f4efe4" stroke="var(--c)" stroke-width="1.4"/><path d="M20 3v27" stroke="#c9a227" stroke-width="1.6"/><path d="M15 15h10M20 10v10" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round"/><rect x="9" y="29" width="22" height="4" rx="1.5" fill="#c9a227"/>',
+ '<circle cx="13" cy="13" r="7" fill="none" stroke="#c9a227" stroke-width="3"/><path d="M18 18l14 14M26 26l4-4M29 29l3-3" stroke="#c9a227" stroke-width="3" stroke-linecap="round"/>',
+ '<path d="M20 30L6 12a20 20 0 0 1 28 0z" fill="#e06a9a" stroke="#8a2a52" stroke-width="1.2"/><path d="M20 30L10 9M20 30L15 6M20 30V5M20 30L25 6M20 30L30 9" stroke="#8a2a52" stroke-width=".9"/><circle cx="20" cy="30" r="2.4" fill="#c9a227"/>',
+ '<rect x="16" y="12" width="8" height="20" rx="2" fill="#f4efe4" stroke="var(--c)" stroke-width="1.2"/><path d="M20 3c3 3 3 6 0 8-3-2-3-5 0-8z" fill="#f2a93b"/><path d="M20 12v-2" stroke="#333" stroke-width="1"/><path d="M11 33h18" stroke="var(--c)" stroke-width="2.4" stroke-linecap="round"/>',
+ '<path d="M20 4l12 4v10c0 8-6 13-12 16C14 31 8 26 8 18V8z" fill="#3d6fb8" stroke="#1d3a6a" stroke-width="1.3"/><path d="M20 9v20M13 17h14" stroke="#f2c94a" stroke-width="3" stroke-linecap="round"/>',
+ '<circle cx="11" cy="28" r="4" fill="none" stroke="#555" stroke-width="2.2"/><circle cx="23" cy="28" r="4" fill="none" stroke="#555" stroke-width="2.2"/><path d="M13 25L27 5M21 25L9 6" stroke="#888" stroke-width="2.4" stroke-linecap="round"/><path d="M31 6c-4 6-2 12 2 16" stroke="#c0392b" stroke-width="1.4" fill="none"/>',
+ '<rect x="5" y="22" width="12" height="7" fill="#b5653b" stroke="#6a3a1c"/><rect x="17" y="22" width="12" height="7" fill="#c47a4a" stroke="#6a3a1c"/><rect x="11" y="29" width="12" height="5" fill="#b5653b" stroke="#6a3a1c"/><path d="M24 4l10 6-3 5-10-6z" fill="#777" stroke="#333"/><path d="M27 11L20 22" stroke="#8a5a2a" stroke-width="2.6" stroke-linecap="round"/>',
+ '<path d="M10 17c-4 0-5-6 0-7 0-5 7-6 9-3 2-4 9-3 10 1 5 0 5 7 1 9z" fill="#fff" stroke="#999" stroke-width="1.2"/><rect x="11" y="17" width="18" height="9" fill="#fff" stroke="#999" stroke-width="1.2"/><path d="M8 30h24" stroke="#555" stroke-width="2.4" stroke-linecap="round"/><path d="M13 26v4M27 26v4" stroke="#555" stroke-width="2"/>',
+ '<ellipse cx="18" cy="22" rx="10" ry="7" fill="#fff" stroke="#999" stroke-width="1.2"/><circle cx="12" cy="20" r="3" fill="#fff" stroke="#999"/><circle cx="22" cy="18" r="3" fill="#fff" stroke="#999"/><circle cx="8" cy="21" r="3.6" fill="#555"/><path d="M13 28v4M22 28v4" stroke="#555" stroke-width="2"/><path d="M31 33V9c0-4 6-4 6 0" stroke="#8a5a2a" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+ '<path d="M6 12c8-6 20-6 28 0l-4 2C24 10 16 10 10 14z" fill="#888" stroke="#333" stroke-width="1"/><path d="M20 11l-4 22" stroke="#8a5a2a" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="27" r="3.4" fill="#f2c94a"/><circle cx="28" cy="31" r="2" fill="#d8b23a"/>',
+ '<path d="M20 34V10" stroke="#b8902a" stroke-width="1.6"/><g fill="#e8c35a" stroke="#a07a1a" stroke-width=".8"><ellipse cx="20" cy="7" rx="2.4" ry="4"/><ellipse cx="16" cy="12" rx="2.2" ry="3.6" transform="rotate(-25 16 12)"/><ellipse cx="24" cy="12" rx="2.2" ry="3.6" transform="rotate(25 24 12)"/><ellipse cx="15.5" cy="18" rx="2.2" ry="3.6" transform="rotate(-25 15.5 18)"/><ellipse cx="24.5" cy="18" rx="2.2" ry="3.6" transform="rotate(25 24.5 18)"/></g><path d="M14 34l6-8 6 8" stroke="#8a5a2a" stroke-width="2" fill="none"/>'];
+const rsvg=r=>`<svg viewBox="0 0 40 36">${RSVG[r]}</svg>`;
+/* 신분 아이콘: 달무티 왕관, 상인 돈주머니, 농노 밀 */
+const TICO={d:'<svg viewBox="0 0 40 36">'+RSVG[1]+'</svg>',m:'<svg viewBox="0 0 40 40"><path d="M14 10h12l-3 5c7 3 10 9 10 14 0 5-5 7-13 7s-13-2-13-7c0-5 3-11 10-14z" fill="#c9a227" stroke="#7a5a10" stroke-width="1.3"/><path d="M15 15h10" stroke="#7a5a10" stroke-width="2"/><text x="20" y="31" font-size="11" font-weight="900" text-anchor="middle" fill="#7a5a10">$</text></svg>',s:'<svg viewBox="0 0 40 36">'+RSVG[12]+'</svg>'};
+const tierOf=(pos,n)=>pos<2?'d':pos>=n-2?'s':'m';
 const JSVG='<svg viewBox="0 0 30 24"><path d="M3 20L6 6l5 8 4-11 4 11 5-8 3 14z" fill="#c0392b" stroke="#5a1010" stroke-width="1"/><path d="M3 20L6 6l5 8 4-11" fill="#2c7be5" opacity=".8"/><circle cx="6" cy="5" r="2.2" fill="#f2c94a"/><circle cx="15" cy="2.6" r="2.2" fill="#f2c94a"/><circle cx="24" cy="5" r="2.2" fill="#f2c94a"/><rect x="2" y="19" width="26" height="4" rx="1.5" fill="#f2c94a"/></svg>';
 function cardHTML(v,o){o=o||{};if(v==null)return `<span class="dc back ${o.cls||''}" ${o.attr||''}></span>`;
-  return `<span class="dc ${o.cls||''}" style="--c:${RC(v)};${o.style||''}" ${o.attr||''}>${v===J?JSVG+'<small>광대</small>':`<b>${v}</b><small>${RN[v]}</small>`}</span>`}
+  if(o.mini)return `<span class="dc mini ${o.cls||''}" style="--c:${RC(v)};${o.style||''}" ${o.attr||''}><b>${v===J?'J':v}</b></span>`;
+  return `<span class="dc ${o.cls||''}" style="--c:${RC(v)};${o.style||''}" ${o.attr||''}><span class="no">${v===J?'J':v}</span>${v===J?JSVG:rsvg(v)}<small>${v===J?'광대':RN[v]}</small></span>`}
 const handN=P=>Array.isArray(P.hand)?P.hand.length:(P.hn||0);
 
 /* ---------- 설정 화면 ---------- */
@@ -507,12 +544,14 @@ function render(){
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch;
   const live=!UI.view&&!watch;
   const myTurn=live&&ph==='play'&&V.cur===ME;
-  const seats=V.order.map((i,pos)=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false),hn=handN(P);
+  const seatH=V.order.map((i,pos)=>{const P=V.players[i],off=NET&&P.pid&&NET.room&&NET.room.players.some(q=>q.pid===P.pid&&!q.ai&&q.on===false),hn=handN(P);
     const fp=V.finished?V.finished.indexOf(i):-1;
     return `<div class="st ${ph==='play'&&V.cur===i?'cur':''} ${i===ME?'me':''} ${P.fin?'fin':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">
       ${UI.passFx&&UI.passFx[i]?'<span class="ps">패스</span>':''}
-      <div class="t1"><span class="ord">${pos+1}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''}</span><span class="pt">${P.pts}점</span></div>
-      <div class="t2"><span class="ttl2">${titleOf(pos,V.n)}</span><span class="hn">${P.fin?`🏁 ${fp+1}등`:cardHTML(null)+hn+'장'}</span></div></div>`}).join('');
+      <div class="t1"><span class="ri">${TICO[tierOf(pos,V.n)]}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${off?'📴':''}</span><span class="pt">${P.pts}점</span></div>
+      <div class="t2"><span class="ttl2">${titleOf(pos,V.n)}</span><span class="hn">${P.fin?`🏁 ${fp+1}등`:cardHTML(null)+hn+'장'}</span></div></div>`});
+  const nn=V.n,tiers=[[0],[1],Array.from({length:Math.max(0,nn-4)},(x,k)=>k+2),[nn-2],[nn-1]].filter(t=>t.length&&t.every(k=>k<nn));
+  const seats=tiers.map((t,ti)=>`<div class="tier ${t.length>1?'mid':''}">${t.map(k=>seatH[k]).join('')}</div>`).join('')+'<svg class="taxarr" id="taxarr"></svg>';
   const T=V.trick;
   const trick=T?`<div class="trick ${UI.newTrick?'new':''}" id="trick">${T.cs.map(c=>cardHTML(c)).join('')}</div><div class="tcap"><b>${esc(pname(T.by))}</b> · ${T.cnt}장<small>${T.cnt}장으로 <b>${T.r===J?'13':T.r}</b>보다 작은 숫자를 내야 합니다</small></div>`
     :`<div class="trick" id="trick"></div><div class="tcap">${ph==='play'?`<b>${esc(pname(V.cur))}</b> 선 — 아무 숫자나 원하는 장수만큼`:ph==='tax'?'세금을 주고받는 중':ph==='rev'?'혁명?':ph==='rend'?'라운드 끝':''}</div>`;
@@ -537,18 +576,29 @@ function render(){
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   const mpos=V.order.indexOf(ME);
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${V.round} / ${V.opts.rounds}라운드${V.revo?V.revo==='big'?' · 대혁명!':' · 혁명':''}</b><small>먼저 다 내면 높은 신분 · 점수 합계로 승리</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="count" aria-label="카운팅">🔢</button><span class="ttl tst2"><b>${V.round} / ${V.opts.rounds}라운드${V.revo?V.revo==='big'?' · 대혁명!':' · 혁명':''}</b><small>먼저 다 내면 높은 신분 · 점수 합계로 승리</small></span>${hgHTML}</div>
    <div class="seats">${seats}</div>
    <div class="midw"><div class="tbl">${trick}</div></div>
    <div class="mine"><div class="myc ${myTurn?'cur':''}">
      <div class="myh"><span>나</span><span class="ttl2">${titleOf(mpos,V.n)}</span><span class="sel">${hand.length}장</span></div>
      <div class="grp" data-cl="${ME}">${grp||'<span class="lead">손패를 다 냈습니다</span>'}</div></div><div class="ctlw">${ctl}${help}</div></div></div>`;
-  UI.newTrick=null;
+  UI.newTrick=null;drawTaxArr(V);
   if(UI.sheet&&['end','rres'].includes(UI.sheet.k))drawSheet(true);
   if(live&&ph==='rev'&&V.revWho===ME&&!(UI.sheet&&UI.sheet.k==='rev'))openSheet('rev');
   if(live&&ph==='rend'&&V.res&&!(UI.sheet&&UI.sheet.k==='rres')&&UI.rresN!==V.round){UI.rresN=V.round;openSheet('rres')}
   hgTick();
 }
+/* 세금을 주고받는 두 사람 사이 화살표 (농노 → 달무티: 세금, 달무티 → 농노: 돌려주기) */
+function drawTaxArr(V){const sv=$('#taxarr');if(!sv)return;const T=V.taxP;
+  if(!T||!T.length||!(V.phase==='tax'||UI.taxFx)){sv.innerHTML='';return}
+  const box=sv.parentNode.getBoundingClientRect();let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>';
+  T.forEach((t,k)=>{const a=$(`.seats [data-cl="${t.from}"]`),b=$(`.seats [data-cl="${t.to}"]`);if(!a||!b)return;
+    const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),side=k===0?-1:1;
+    const ax=(side<0?A.left:A.right)-box.left,ay=A.top+A.height/2-box.top,bx=(side<0?B.left:B.right)-box.left,by=B.top+B.height/2-box.top;
+    const px=side<0?11:box.width-11,cx=2*px-(ax+bx)/2,cy=(ay+by)/2,col=t.done?'#7fe08a':'#f2c94a';
+    h+=`<path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="${col}" stroke-width="2.6" marker-start="${t.done?'url(#ah)':''}" marker-end="url(#ah)" ${t.done?'':'stroke-dasharray="6 4"'}/>`;
+    h+=`<text class="lb" x="${px}" y="${cy}" fill="${col}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${side<0?-90:90} ${px} ${cy})">${t.done?'세금 '+t.cnt+'장 ⇄ 돌려받음':'세금 '+t.cnt+'장'}</text>`});
+  sv.innerHTML=h}
 function rulesHTML(){
   return `<h4>목표</h4>라운드마다 손패를 <b>먼저 다 낸 순서</b>대로 신분 점수를 받습니다(1등 ${'인원−1'}점 … 꼴찌 0점). 정한 라운드가 끝나면 합계가 가장 높은 사람이 이깁니다.
     <h4>카드</h4>1부터 12까지, 숫자만큼 장수가 있습니다(1은 1장, 12는 12장). <b>숫자가 작을수록 강합니다.</b> 광대 2장은 함께 낸 카드와 같은 숫자로 쓰고, 혼자 내면 13입니다.
@@ -566,6 +616,12 @@ function drawSheet(keep){
   let s=$('#sheet');const oldSc=keep&&s&&s.querySelector('.sheet')?s.querySelector('.sheet').scrollTop:0;if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;
   if(k==='rules')h=`<div class="sheet rules"><h2>📜 위대한 달무티 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  else if(k==='count'){const V=UI.view||G,pl=V.played||[],mh=Array.isArray(V.players[ME].hand)?V.players[ME].hand:[];
+    const cnt=(a,r)=>a.filter(c=>c===r).length,rows=[...Array.from({length:12},(x,i)=>i+1),J].map(r=>{const tot=r===J?2:r,out=cnt(pl,r),mine=cnt(mh,r),left=tot-out-mine;
+      return `<div class="crow ${left?'':'zero'}">${cardHTML(r,{style:'--w:40px'})}<span class="cb"><i style="width:${out/tot*100}%" class="o"></i><i style="width:${mine/tot*100}%" class="m"></i></span><span class="cn2"><span><b>${left}</b>장 남음</span><small>나옴 ${out} · 내 손 ${mine} / ${tot}</small></span></div>`}).join('');
+    const others=V.order.filter(i=>i!==ME).map(i=>`<span>${esc(pname(i))} ${V.players[i].fin?'🏁':handN(V.players[i])+'장'}</span>`).join('');
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🔢 카운팅 · ${V.round}라운드</h2><p class="sh-sub">이번 라운드에 나온 카드와 내 손패를 빼고, 다른 사람 손에 남아 있는 장수입니다.</p>
+      <div class="ccnt">${rows}</div><div class="ohn">${others}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='rev'){center=true;const big=G.order.indexOf(ME)===G.n-1;
     h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">광대 2장을 받았습니다!</h2><p class="sh-sub">${big?'큰 농노가 일으키면 <b>대혁명</b> — 신분이 거꾸로 뒤집힙니다.':'혁명을 일으키면 이번 라운드 세금이 없어집니다.'}</p>
@@ -618,13 +674,16 @@ function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
   const syncHands=()=>V.players.forEach((Q,i)=>{if(i===ME&&G.players[ME].hand)Q.hand=G.players[ME].hand.slice();});
   if(e.k==='play'){if(Array.isArray(P.hand)&&e.p!==ME)P.hand.splice(0,e.cs.length);else if(e.p===ME&&Array.isArray(P.hand))e.cs.forEach(c=>{const i=P.hand.indexOf(c);if(i>=0)P.hand.splice(i,1)});else P.hn=Math.max(0,(P.hn||0)-e.cs.length);
-    V.trick={r:e.r,cnt:e.cs.length,cs:e.cs,by:e.p};V.passes=0;UI.passFx={}}
+    V.trick={r:e.r,cnt:e.cs.length,cs:e.cs,by:e.p};V.passes=0;UI.passFx={};(V.played=V.played||[]).push(...e.cs)}
   else if(e.k==='pass'){UI.passFx=UI.passFx||{};UI.passFx[e.p]=1}
   else if(e.k==='clear'){V.trick=null;UI.passFx={}}
   else if(e.k==='turn')V.cur=e.p;
   else if(e.k==='fin'){P.fin=true;(V.finished=V.finished||[]).push(e.p)}
   else if(e.k==='deal'){V.round=e.r;V.order=e.order;V.trick=null;V.finished=[];V.phase='play';V.revo=null;UI.passFx={};V.players.forEach((Q,i)=>{Q.fin=false;if(i===ME)Q.hand=G.players[ME].hand.slice();else if(Array.isArray(Q.hand))Q.hand=Array(e.hn[i]).fill(0);else Q.hn=e.hn[i]})}
-  else if(e.k==='tax'||e.k==='ret'){const F=V.players[e.from],T=V.players[e.to];[[F,-e.cnt],[T,e.cnt]].forEach(([Q,d])=>{if(!Array.isArray(Q.hand))Q.hn=(Q.hn||0)+d});syncHands()}
+  if(e.k==='tax'){V.taxP=V.taxP||[];if(!V.taxP.some(x=>x.from===e.from&&x.to===e.to))V.taxP.push({from:e.from,to:e.to,cnt:e.cnt,done:false})}
+  if(e.k==='ret')(V.taxP||[]).forEach(x=>{if(x.to===e.from)x.done=true});
+  if(e.k==='deal'){V.taxP=[];V.played=[]}
+  if(e.k==='tax'||e.k==='ret'){const F=V.players[e.from],T=V.players[e.to];[[F,-e.cnt],[T,e.cnt]].forEach(([Q,d])=>{if(!Array.isArray(Q.hand))Q.hn=(Q.hn||0)+d});syncHands()}
   else if(e.k==='rev'){V.revo=e.big?'big':'small';if(e.big)V.order=V.order.slice().reverse()}
   else if(e.k==='rend'){e.place.forEach(p=>{V.players[p].pts=(V.players[p].pts||0)+e.pts[p]});V.res={place:e.place,pts:e.pts};V.phase='rend'}
   else if(e.k==='end')V.phase='end';
@@ -634,7 +693,7 @@ function animEv(e,V){
   if(e.k==='pass'){sfx('tap');return 280}
   if(e.k==='clear'){sfx('take');return 520}
   if(e.k==='fin'){sfx('fanfare');return 600}
-  if(e.k==='tax'||e.k==='ret'){sfx('chip');fly(cardHTML(null,{style:'--w:30px'}),rectOf(`[data-cl="${e.from}"]`),rectOf(`[data-cl="${e.to}"]`),480);return 520}
+  if(e.k==='tax'||e.k==='ret'){sfx('chip');UI.taxFx=1;setTimeout(()=>{UI.taxFx=0},2500);fly(cardHTML(null,{style:'--w:40px'}),rectOf(`[data-cl="${e.from}"]`),rectOf(`[data-cl="${e.to}"]`),480);return 520}
   if(e.k==='rev'){sfx('fanfare');toast(e.big?'대혁명! 신분이 뒤집힙니다':'혁명! 이번 라운드 세금이 없습니다');return 900}
   if(e.k==='deal'){sfx('flip');return e.r>1?300:0}
   return 0}
