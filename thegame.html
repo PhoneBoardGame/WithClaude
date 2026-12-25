@@ -492,7 +492,7 @@ function render(){
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   const rem=V.deckN!=null?V.deckN+V.players.reduce((a,P)=>a+handN(P),0):remain(V);
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><button class="ib" data-a="count" aria-label="카운팅">🔢</button><span class="ttl tst2"><b>남은 카드 ${rem}장</b><small>98장을 모두 내면 승리 · 함께하는 게임</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>남은 카드 ${rem}장</b><small>98장을 모두 내면 승리 · 함께하는 게임</small></span>${hgHTML}<button class="ib cnt" data-a="count" aria-label="카운팅">📊</button></div>
    ${V.n>1?`<div class="opps">${opps}</div>`:''}
    <div class="midw"><div style="width:100%;max-width:380px"><div class="piles">${piles}</div><div class="info"><span class="deckm" id="deck">${cardHTML(null)} 덱 <b>${deckLen(V)}</b>장</span><span>${ph==='play'?(V.cur===ME?'내':esc(pname(V.cur)))+` 차례 · <b>${V.played}</b>장 냄`:''}</span></div></div></div>
    <div class="mine"><div class="myc ${myTurn?'cur':''}">
@@ -528,7 +528,7 @@ function drawSheet(keep){
   else if(k==='count'){const VV=UI.view||G,out=new Set(),mine=new Set(Array.isArray(VV.players[ME].hand)?VV.players[ME].hand:[]);HI.forEach(A=>A.forEach(x=>out.add(x.c)));
     let cells='';for(let v=2;v<=99;v++)cells+=`<span class="cc ${out.has(v)?'out':mine.has(v)?'mine':''}">${v}</span>`;
     const unk=98-out.size-mine.size,rng=[[2,25],[26,50],[51,75],[76,99]].map(([a,b])=>{let n=0;for(let v=a;v<=b;v++)if(!out.has(v)&&!mine.has(v))n++;return `<span>${a}~${b}: <b>${n}</b>장</span>`}).join('');
-    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>🔢 카운팅</h2><p class="sh-sub">낸 카드 ${out.size}장 · 내 손 ${mine.size}장 · <b style="color:var(--gold)">아직 안 나온 카드 ${unk}장</b>(덱과 다른 사람 손)</p>
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카운팅</h2><p class="sh-sub">낸 카드 ${out.size}장 · 내 손 ${mine.size}장 · <b style="color:var(--gold)">아직 안 나온 카드 ${unk}장</b>(덱과 다른 사람 손)</p>
       <div class="ccg">${cells}</div><div class="ccl"><span class="cc out">12</span> 낸 카드 <span class="cc mine">12</span> 내 손 <span class="cc">12</span> 안 나옴</div><div class="ccr">${rng}</div><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='rules')h=`<div class="sheet rules"><h2>📜 더 게임 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
