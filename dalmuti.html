@@ -573,8 +573,8 @@ function render(){
   const rows=[[[0,1],'d'],[Array.from({length:nn-4},(x,k)=>k+2),'m'],[[nn-2],'s1'],[[nn-1],'s2']].filter(r=>r[0].length);
   const seats=`<div class="tiers" style="--sw:calc((100% - ${(mN-1)*5}px) / ${mN})">`+rows.map(([t,k])=>{const inner=t.map(q=>seatH[q]).join('');
     if(k==='m')return `<div class="tier m">${inner}</div>`;
-    const L=k==='d'?sym('d','달무티'):k==='s1'?sym('s','작은 농노'):sym('s','큰 농노');
-    return `<div class="tier ${k}">${L}${inner}${L}</div>`}).join('')+'</div><svg class="taxarr" id="taxarr"></svg>';
+    const L=k==='d'?sym('d','위대한 달무티'):k==='s1'?sym('s','작은 농노'):sym('s','큰 농노'),Rt=k==='d'?sym('d','달무티'):L;
+    return `<div class="tier ${k}">${L}${inner}${Rt}</div>`}).join('')+'</div><svg class="taxarr" id="taxarr"></svg>';
   const T=V.trick;
   const trick=T?`<div class="trick ${UI.newTrick?'new':''}" id="trick">${T.cs.map(c=>cardHTML(c)).join('')}</div><div class="tcap"><b>${esc(pname(T.by))}</b> · ${T.cnt}장<small>${T.cnt}장으로 <b>${T.r===J?'13':T.r}</b>보다 작은 숫자를 내야 합니다</small></div>`
     :`<div class="trick" id="trick"></div><div class="tcap">${ph==='play'?`<b>${esc(pname(V.cur))}</b> 선 — 아무 숫자나 원하는 장수만큼`:ph==='tax'?'세금을 주고받는 중':ph==='rev'?'혁명?':ph==='rend'?'라운드 끝':''}</div>`;
