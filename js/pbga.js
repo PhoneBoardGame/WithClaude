@@ -108,6 +108,11 @@ var L=[
 ['clue','cl_bluff',2,'연막 작전','내 카드로 남들을 헷갈리게 했습니다.','내 손에 있는 카드가 든 추리를 하고 승리'],
 ['clue','cl_pass',2,'비밀 통로','벽 너머로 사라졌습니다.','비밀 통로를 2번 이상 쓰고 승리'],
 ['clue','cl_last',3,'최후의 탐정','모두 틀릴 때 저만 맞혔습니다.','다른 사람이 2명 이상 지목에 실패한 뒤 승리'],
+['marble','mb_win',1,'세계 일주','세계를 돌며 부를 쌓았습니다.','부루마블에서 1위'],
+['marble','mb_hotel',1,'호텔 개업','첫 손님을 맞을 준비가 끝났습니다.','호텔을 지음'],
+['marble','mb_toll',2,'통행료 폭탄','한 번에 큰돈을 받아냈습니다.','한 번에 통행료 100만 원 이상 받음'],
+['marble','mb_mono',2,'독점','한 지역을 모두 차지했습니다.','같은 색 도시를 모두 가짐'],
+['marble','mb_last',3,'최후의 1인','모두가 파산하고 혼자 남았습니다.','3명 이상 게임에서 다른 사람이 모두 파산해 1위'],
 ['llama','ll_first',1,'라마 길들이기','라마 떼를 이끌었습니다.','라마에서 1위'],
 ['llama','ll_empty',1,'빈손','손에 남은 게 하나도 없습니다.','한 라운드에서 손패를 모두 냄'],
 ['llama','ll_low',2,'가벼운 짐','짐을 거의 지지 않았습니다.','10점 이하로 1위'],
@@ -261,7 +266,7 @@ var L=[
 ['scout','so_fate',1,'뒤집힌 운명','뒤집었더니 줄이 맞았습니다.','손패를 뒤집은 뒤 같은 숫자 3장이 나란히 있다','l'],
 ['scout','so_five',2,'다섯 갈래 길','모든 라운드에서 웃었습니다.','5명 게임에서 모든 라운드 점수를 플러스로 마치고 1등','5명']
 ];
-var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','hanami','thecrew','feedkraken','clue','wonders','llama','thegame','dalmuti','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
+var ORDER=['saboteur','werewolf','kraken','loveletter','celestia','darkhorse','davinci','ciao','skullking','coyote','coup','lasvegas','flip7','mahe','hanabi','nothanks','sixnimmt','liars','incan','sushi','mind','citadels','avalon','secrethitler','haenyeo','winners','hanami','thecrew','feedkraken','clue','wonders','marble','llama','thegame','dalmuti','bang','codenames','splendor','roach','rummikub','spyfall','highsociety','blokus','yacht','hanamikoji','lostcities','azul','kingdomino','century','carcassonne','skull','scout'];
 var ACH=L.map(function(a){return {g:a[0],id:a[1],lv:a[2],nm:a[3],tx:a[4],cd:a[5],hid:a[6]||'',coop:!!a[7]}});
 var BY={},BYG={};ACH.forEach(function(a){BY[a.id]=a;(BYG[a.g]||(BYG[a.g]=[])).push(a)});
 /* ---------- 2. 저장 ---------- */
@@ -329,6 +334,11 @@ var D={ // 끝났을 때(c.end) 또는 진행 중(c.tick) 판정. c={G,me,P,n,hu
  cl_bluff:function(c){var h=c.G.players[c.me].hand||[];return c.end&&c.win&&(c.G.log||[]).some(function(e){return e.k==='sug'&&e.p===c.me&&(h.indexOf(e.s)>=0||h.indexOf(e.w)>=0||h.indexOf(e.r)>=0)})},
  cl_pass:function(c){return c.end&&c.win&&(c.G.log||[]).filter(function(e){return e.k==='passage'&&e.p===c.me}).length>=2},
  cl_last:function(c){return c.end&&c.win&&c.G.players.filter(function(P){return P.out}).length>=2},
+ mb_win:function(c){return c.end&&c.rank===1},
+ mb_hotel:function(c){return (c.G.log||[]).some(function(e){return e.k==='build'&&e.p===c.me&&e.l===3})},
+ mb_toll:function(c){return (c.G.log||[]).some(function(e){return e.k==='rent'&&e.to===c.me&&e.amt>=100})},
+ mb_mono:function(c){var G=c.G;if(typeof B==='undefined'||!G.own)return false;var g={};B.forEach(function(b,i){if(b[1]==='city'){var k=b[3];if(!g[k])g[k]=[0,0];g[k][0]++;if(G.own[i]===c.me)g[k][1]++}});return Object.keys(g).some(function(k){return g[k][1]===g[k][0]})},
+ mb_last:function(c){var G=c.G;return c.end&&c.n>=3&&c.rank===1&&G.result&&G.result.why==='one'},
  ll_first:function(c){return c.end&&c.rank===1},
  ll_empty:function(c){var G=c.G;return !!(G.res&&G.res.fin===c.me)},
  ll_low:function(c){var P=c.P;return c.end&&c.rank===1&&P.w+P.k*10<=10},

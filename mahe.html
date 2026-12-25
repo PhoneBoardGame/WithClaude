@@ -288,8 +288,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 <script src="js/px.js?v=a3f2a4f3"></script>
 <!--PX-END-->
 <!--PBGS-BEGIN-->
-<script src="js/pbgs.js?v=e1f81e26"></script>
-<script src="js/pbga.js?v=899e3b40"></script>
+<script src="js/pbgs.js?v=20933a1d"></script>
+<script src="js/pbga.js?v=c14b0d4d"></script>
 <!--PBGS-END-->
 <script src="js/pbg-net.js?v=23732d40"></script>
 <script src="js/pbg-bgm.js?v=859b35cf"></script>
@@ -375,7 +375,7 @@ function move(G){
   G.todo=G.todo.filter(i=>i!==G.mv);
   const g=lift(G,G.mv);
   if(steps<d21){
-    const to=from+steps,s=stackAt(G,to);g.forEach(i=>{G.tur[i].pos=to;s.push(i)});
+    const to=from===21?steps:from+steps,s=stackAt(G,to);g.forEach(i=>{G.tur[i].pos=to;s.push(i)});
     addLog(G,{k:'move',t:G.mv,g,from,to,steps,dice:G.dice.slice(),cross:false});
     nextSub(G);return;
   }
@@ -407,7 +407,7 @@ function simLand(S,mv,dice){
   if(from>0){const s=S.st[from];s.splice(s.indexOf(mv))}
   if(sum>7){g.forEach(i=>S.tur[i].pos=0);return S}
   const steps=sum*dice.length,d21=from===21?21:21-from;
-  if(steps<d21){const to=from+steps;S.st[to]=S.st[to]||[];g.forEach(i=>{S.tur[i].pos=to;S.st[to].push(i)});return S}
+  if(steps<d21){const to=from===21?steps:from+steps;S.st[to]=S.st[to]||[];g.forEach(i=>{S.tur[i].pos=to;S.st[to].push(i)});return S}
   const top=g[g.length-1],v=S.deck.length?S.deck.shift():7;S.gain[S.tur[top].o]+=v;S.tur[top].pos=0;
   const rest=g.slice(0,-1),rem=steps-d21,to=rem?rem:21;S.st[to]=S.st[to]||[];rest.forEach(i=>{S.tur[i].pos=to;S.st[to].push(i)});return S}
 function posScore(S,p,G){
