@@ -178,8 +178,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seats.lst .st{flex-direction:row;align-items:center;gap:6px;padding:5px 8px}
 .seats.lst .st .t1{flex:1;min-width:0}
 .seats.lst .st .t2{flex:0 0 auto}
-.tier{display:flex;gap:5px;width:100%}
-.tier .st{flex:1 1 0;min-width:0}
+.tiers{display:flex;flex-direction:column;gap:5px;width:100%}
+.tier{display:flex;gap:5px;width:100%;justify-content:center;align-items:center}
+.tier .st{flex:0 0 var(--sw);width:var(--sw);min-width:0}
+.tsym{flex:0 1 auto;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;opacity:.9}
+.tsym svg{width:30px;height:28px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.tsym small{font-size:9.5px;font-weight:900;color:var(--mute);white-space:nowrap}
+.tier.d .tsym svg{width:34px;height:32px}
+.tier.s2 .tsym{opacity:.7}
 .seats.tri .st .t1 .pt{display:none}
 .seats.tri .st .ri{display:none}
 .seats.tri .tier{position:relative}
@@ -562,7 +568,13 @@ function render(){
       <div class="t2"><span class="ttl2">${titleOf(pos,V.n)}</span><span class="ptb">${P.pts}점</span><span class="hn">${P.fin?`🏁 ${fp+1}등`:cardHTML(null)+hn+'장'}</span></div></div>`});
   /* 네 줄: 달무티 둘 / 상인들 / 작은 농노 / 큰 농노 */
   const nn=V.n,lst=false;
-  const seats=(lst?`<div class="sl">${seatH.join('')}</div>`:[[0,1],Array.from({length:nn-4},(x,k)=>k+2),[nn-2],[nn-1]].filter(t=>t.length).map(t=>`<div class="tier">${t.map(k=>seatH[k]).join('')}</div>`).join(''))+'<svg class="taxarr" id="taxarr"></svg>';
+  /* 모든 자리 너비는 상인 자리와 같게(상인이 1명 이하면 2칸 기준). 달무티 줄은 가운데를 기준으로 양쪽 대칭, 농노는 가운데. 빈 옆자리에 신분 그림 */
+  const mN=Math.max(3,nn-4),sym=(k,lb)=>`<span class="tsym">${TICO[k]}<small>${lb}</small></span>`;
+  const rows=[[[0,1],'d'],[Array.from({length:nn-4},(x,k)=>k+2),'m'],[[nn-2],'s1'],[[nn-1],'s2']].filter(r=>r[0].length);
+  const seats=`<div class="tiers" style="--sw:calc((100% - ${(mN-1)*5}px) / ${mN})">`+rows.map(([t,k])=>{const inner=t.map(q=>seatH[q]).join('');
+    if(k==='m')return `<div class="tier m">${inner}</div>`;
+    const L=k==='d'?sym('d','달무티'):k==='s1'?sym('s','작은 농노'):sym('s','큰 농노');
+    return `<div class="tier ${k}">${L}${inner}${L}</div>`}).join('')+'</div><svg class="taxarr" id="taxarr"></svg>';
   const T=V.trick;
   const trick=T?`<div class="trick ${UI.newTrick?'new':''}" id="trick">${T.cs.map(c=>cardHTML(c)).join('')}</div><div class="tcap"><b>${esc(pname(T.by))}</b> · ${T.cnt}장<small>${T.cnt}장으로 <b>${T.r===J?'13':T.r}</b>보다 작은 숫자를 내야 합니다</small></div>`
     :`<div class="trick" id="trick"></div><div class="tcap">${ph==='play'?`<b>${esc(pname(V.cur))}</b> 선 — 아무 숫자나 원하는 장수만큼`:ph==='tax'?'세금을 주고받는 중':ph==='rev'?'혁명?':ph==='rend'?'라운드 끝':''}</div>`;
@@ -607,7 +619,8 @@ function drawTaxArr(V){const sv=$('#taxarr');if(!sv)return;const T=V.taxP;
     const A=a.getBoundingClientRect(),B=b.getBoundingClientRect(),side=k===0?-1:1;
     const ax=(side<0?A.left:A.right)-box.left,ay=A.top+A.height/2-box.top,bx=(side<0?B.left:B.right)-box.left,by=B.top+B.height/2-box.top;
     const px=side<0?11:box.width-11,cx=2*px-(ax+bx)/2,cy=(ay+by)/2,col=t.done?'#7fe08a':'#f2c94a';
-    h+=`<path d="M${ax} ${ay} Q${cx} ${cy} ${bx} ${by}" fill="none" stroke="${col}" stroke-width="2.6" marker-start="${t.done?'url(#ah)':''}" marker-end="url(#ah)" ${t.done?'':'stroke-dasharray="6 4"'}/>`;
+    const r=8,dy=by>ay?1:-1,ex=px-side*0;
+    h+=`<path d="M${ax} ${ay} H${px-side*r} Q${px} ${ay} ${px} ${ay+dy*r} V${by-dy*r} Q${px} ${by} ${px-side*r} ${by} H${bx}" fill="none" stroke="${col}" stroke-width="2.6" marker-start="${t.done?'url(#ah)':''}" marker-end="url(#ah)" ${t.done?'':'stroke-dasharray="6 4"'}/>`;
     h+=`<text class="lb" x="${px}" y="${cy}" fill="${col}" text-anchor="middle" dominant-baseline="middle" transform="rotate(${side<0?-90:90} ${px} ${cy})">${t.done?'세금 '+t.cnt+'장 ⇄ 돌려받음':'세금 '+t.cnt+'장'}</text>`});
   sv.innerHTML=h}
 function rulesHTML(){
