@@ -101,8 +101,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .logo h1{color:#fff;text-shadow:0 2px 0 #0a2a5a,0 0 14px rgba(255,210,74,.5)}
 /* 플레이어 */
 .pls{flex:0 0 auto;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:5px;padding:2px 8px 6px}
-.pc{border-radius:12px;background:rgba(255,255,255,.07);border:1.5px solid transparent;padding:4px 6px;min-width:0;position:relative}
-.pc.cur{border-color:var(--gold);background:rgba(255,210,74,.12);box-shadow:0 0 10px rgba(255,210,74,.3)}
+.pc{border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 38%,transparent),color-mix(in srgb,var(--pc) 14%,transparent));border:2px solid color-mix(in srgb,var(--pc) 70%,transparent);padding:4px 7px;min-width:0;position:relative}
+.pc.cur{border-color:#fff;border-width:2.5px;background:linear-gradient(160deg,color-mix(in srgb,var(--pc) 62%,transparent),color-mix(in srgb,var(--pc) 26%,transparent));box-shadow:0 0 0 2px var(--pc),0 0 14px color-mix(in srgb,var(--pc) 80%,transparent)}
 .pc.out{opacity:.4}
 .pc .nm{display:flex;align-items:center;gap:4px;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pc .dot{width:11px;height:11px;border-radius:50%;flex:0 0 auto;box-shadow:0 0 0 1.5px #fff}
@@ -720,7 +720,7 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V0=UI.view||G,S=V0.__s||null;const V=V0,ph=V.phase,watch=NET&&NET.watch,live=!UI.view&&!watch;
   const myTurn=live&&V.cur===ME&&['roll','buy','build','space','key'].includes(ph);
-  const pls=V.players.map((P,i)=>`<div class="pc ${V.cur===i&&ph!=='end'?'cur':''} ${P.out?'out':''}" data-cl="${i}" data-px="${esc(P.pid||'')}"><div class="nm"><span class="dot" style="background:${PCOL[i]}"></span>${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</div><div class="cash" id="cash${i}">${P.out?'파산':won(P.cash)}</div><div class="as">${P.isl?'🏝 무인도 '+P.isl:'자산 '+won(assetOf(V,i))}</div>${P.passK||P.escK?`<span class="kk">${P.passK?'🎫':''}${P.escK?'🗝':''}</span>`:''}</div>`).join('');
+  const pls=V.players.map((P,i)=>`<div class="pc ${V.cur===i&&ph!=='end'?'cur':''} ${P.out?'out':''}" style="--pc:${PCOL[i]}" data-cl="${i}" data-px="${esc(P.pid||'')}"><div class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</div><div class="cash" id="cash${i}">${P.out?'파산':won(P.cash)}</div><div class="as">${P.isl?'🏝 무인도 '+P.isl:'자산 '+won(assetOf(V,i))}</div>${P.passK||P.escK?`<span class="kk">${P.passK?'🎫':''}${P.escK?'🗝':''}</span>`:''}</div>`).join('');
   const S2=boardSize();
   const pick=myTurn&&ph==='space';
   const cells=B.map((b,i)=>cellHTML(V,i,pick&&i!==30)).join('');
