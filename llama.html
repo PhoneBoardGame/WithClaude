@@ -135,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pile{display:flex;flex-direction:column;align-items:center;gap:6px}
 .pile .lc{--w:74px}
 .nxt{font-size:11.5px;font-weight:800;color:var(--mute);text-align:center;line-height:1.5}
-.nxt .lc{--w:20px;vertical-align:middle;margin:0 1px}
+.nxt .lc{--w:26px;vertical-align:middle;margin:0 1px}
 .cap{min-width:0;font-size:13px;font-weight:800;line-height:1.45;text-align:center}.cap b{color:var(--gold)}
 /* 나 */
 .mine{display:flex;flex-direction:column;gap:6px}
@@ -432,7 +432,7 @@ const BS=BGMS[typeof BGMID!=='undefined'?BGMID:'_']||BGMS._;BS._sc=BSC[BS.sc]||B
 /*BGMX-END*/
 document.addEventListener('pointerdown',unlock,{passive:true});
 
-const LCOL=['','#2e8b57','#d4a017','#d2553a','#3b7dd8','#8e4ec6','#e0457b','#5a3a22'];
+const LCOL=['','#2e8b57','#a86a00','#d2553a','#3b7dd8','#8e4ec6','#e0457b','#5a3a22'];
 const LLAMA_SVG='<svg viewBox="0 0 40 40"><path d="M27 4c2 0 3 2 3 4v3c2 0 3 1 3 3l-2 1-2-1v12c0 2-1 3-2 4v6h-3v-5h-9v5h-3v-6c-2-1-3-3-3-5 0-3 2-5 5-5h9V9c0-1 0-3 1-4l-1-3c1 0 2 1 2 2z" fill="#f5ead2" stroke="#5a3a22" stroke-width="1.6" stroke-linejoin="round"/><circle cx="29" cy="10" r="1.2" fill="#5a3a22"/><path d="M14 22c3 1 7 1 10 0" stroke="#d2553a" stroke-width="2" fill="none"/><path d="M15 25h8" stroke="#3b7dd8" stroke-width="2"/></svg>';
 function cardHTML(v,o){o=o||{};if(v==null)return `<span class="lc back ${o.cls||''}" ${o.attr||''}></span>`;
   return `<span class="lc ${v===LL?'ll':''} ${o.cls||''}" style="--c:${LCOL[v]};${o.style||''}" ${o.attr||''}>${v===LL?LLAMA_SVG:`<b>${v}</b>`}</span>`}
