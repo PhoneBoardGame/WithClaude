@@ -434,13 +434,13 @@ if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAc
 const SKEY='vr-solo-v1',CKEY='vr-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'];
 let ME=0;
-let CFG={name:'나',ais:['잭','몰리','토비','루나','빌','코코','레오','미아'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',nights:6};
+let CFG={name:'나',ais:['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',nights:6};
 let G=null,UI={sheet:null,view:null};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 // 소리·진동은 모든 게임과 로비가 같이 쓰는 설정(js/pbg-sound.js)을 따름
 if(window.PBGSnd){const g=PBGSnd.get({bgm:CFG.bgm,sfx:CFG.sfx,vib:CFG.vib});CFG.bgm=g.bgm;CFG.sfx=g.sfx;CFG.vib=g.vib}
 const sndPush=()=>{try{window.PBGSnd&&PBGSnd.set({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false})}catch(e){}};
-if(!Array.isArray(CFG.ais)||CFG.ais.length<5)CFG.ais=['잭','몰리','토비','루나','빌','코코','레오','미아'];
+if(!Array.isArray(CFG.ais)||CFG.ais.length<5)CFG.ais=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘'];
 if(!Array.isArray(CFG.lv))CFG.lv=[];while(CFG.lv.length<CFG.ais.length)CFG.lv.push(1);CFG.lv.length=CFG.ais.length;
 const LVN=['쉬움','중간','어려움'];
 // AI 난이도는 AI마다 따로 고르지 않고 하나로 통일. 이름은 게임 분위기에 맞춤 (아래 작은 글씨로 난이도 하·중·상)
@@ -489,7 +489,11 @@ const CNK=()=>{const V=UI.view||G;return (V&&V.surv&&V.surv.coin)||'garnet'};
 const coinH=n=>`<span class="cn">${SURV.coin(CNK())}${n}</span>`;
 /* 여러 값 중 하나를 고르는 설정 줄 (새 서바이벌 게임 공용) */
 function segRow(lbl,desc,key,vals,cur,dis){return `<div class="opt" style="display:block"><div class="ol"><b>${lbl}</b><span>${desc}</span></div><div class="segs">${vals.map(([v,t])=>`<button class="${cur===v?'on':''}" ${dis?'disabled':`data-a="${key}" data-v="${v}"`}>${t}</button>`).join('')}</div></div>`}
+/* 방송 인원으로 맞추기 (AI 연습) */
+function recClick(a,b){if(a!=='recai')return false;const n=+b.dataset.n,want=n-1;CFG.ais=CFG.ais.slice(0,want);CFG.lv=(CFG.lv||[]).slice(0,want);
+  const used=new Set(CFG.ais);AINAMES.filter(x=>!used.has(x)).forEach(x=>{if(CFG.ais.length<want){CFG.ais.push(x);CFG.lv.push(1)}});saveCfg();renderSetup();return true}
 function segClick(a,b,cmap,rmap){
+  if(recClick(a,b))return true;
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
@@ -532,7 +536,7 @@ function _renderSetup(){
     :`<div class="card"><h3>참가자 <small>${n}명 · ${MINP}~${MAXP}명</small></h3>
     <div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
     ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
-    <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>${alvHTML(CFG.alv,'alv')}</div>`;
+    <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button><button class="addai" data-a="recai" data-n="12" style="margin-top:6px" ${n===12?'disabled':''}>📺 방송 인원 12명으로 맞추기${n===12?' ✔':''}</button>${alvHTML(CFG.alv,'alv')}</div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
   <div class="logo"><div class="fan">${logo}</div><h1>바이러스 게임</h1><p>테러리스트의 총과 바이러스, 치료제를 찾아라</p></div>
