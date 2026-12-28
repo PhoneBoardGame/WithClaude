@@ -794,7 +794,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     ['out','데스매치 탈락','데스매치에서 몇 명이 떨어지는지',[[1,'1명'],[2,'2명']]],
     ['reward','메인매치 1위 보상','1위가 받는 게임 화폐',[[0,'없음'],[1,'+1개'],[2,'+2개']]],
     ['start','시작 화폐','모두 같은 개수로 시작',[[0,'0개'],[1,'1개'],[2,'2개'],[3,'3개'],[5,'5개']]],
-    ['alv','AI 난이도','AI 참가자의 실력',[[0,'새내기'],[1,'도전자'],[2,'고수']]]];
+    ['alv','AI 난이도','AI 참가자의 실력',[[0,'새내기'],[1,'도전자'],[2,'지니어스']]]];
   function ruleHTML(edit){var R=L.rule||DEFRULE;
     var h='<div class="rulep"><div class="rt"><b>⚔️ 생존 규칙</b>'+(edit?'':'<small>방장이 정해요</small>')+'</div>';
     h+='<div class="rtype"><button class="on" '+(edit?'data-a="rtype"':'disabled')+'><b>메인 / 데스 매치</b><small>메인매치로 순위를 정하고, 하위 '+R.dm+'명이 데스매치에서 겨뤄 '+R.out+'명 탈락</small></button><button disabled><b>매 경기 1명 탈락</b><small>준비 중</small></button></div>';
@@ -981,7 +981,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
   var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   function cho(t){return t.replace(/[가-힣]/g,function(c){return CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]})}
   var norm=function(t){return String(t||'').toLowerCase().replace(/[\s·.'é]/g,function(c){return c==='é'?'e':''})};
-  var KW=window.PBG_KW={blackwhite:'흑과백 흑백 블랙 화이트 숫자 타일 데스매치 black white',janggi12:'십이장기 12장기 동물장기 장기 왕 데스매치',minusauction:'마이너스경매 경매 큐브 칩 노땡스 메인매치 minus auction',todaymenu:'오늘의메뉴 메뉴 짜장면 짬뽕 볶음밥 예측 메인매치 today menu'};
+  var KW=window.PBG_KW={blackwhite:'흑과백 흑백 블랙 화이트 숫자 타일 지니어스 데스매치 black white',janggi12:'십이장기 12장기 동물장기 장기 왕 지니어스 데스매치',minusauction:'마이너스경매 경매 큐브 칩 노땡스 지니어스 메인매치 minus auction',todaymenu:'오늘의메뉴 메뉴 짜장면 짬뽕 볶음밥 예측 지니어스 메인매치 today menu'};
   function info(g){var id=g.dataset.game,b=g.querySelector('b'),nm=b?b.textContent:'',tags=[].map.call(g.querySelectorAll('.tag'),function(t){return t.textContent}).join(' '),d=g.querySelector('.desc');
     return {id:id,txt:norm(nm+' '+((window.PBG_EN||{})[id]||'')+' '+(KW[id]||'')+' '+tags+' '+(d?d.textContent:'')),nm:norm(nm),cho:norm(cho(nm))}}
   function run(){
