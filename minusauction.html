@@ -149,7 +149,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .run.multi .cube+.cube{opacity:.55}
 .chipi{display:inline-block;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe08a,#c9961f);box-shadow:inset 0 0 0 2px rgba(0,0,0,.2),0 1px 2px rgba(0,0,0,.4);vertical-align:-2px}
 .prs{flex:1 1 auto;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:4px 8px}
-.pr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid transparent}
+.pr{min-height:48px;display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);border:1.5px solid transparent}
 .pr.cur{border-color:var(--gold);background:rgba(233,196,106,.1)}
 .pr .sv-avw{width:30px;height:30px}
 .pr .nm{width:22%;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -165,7 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .myb{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:14px;background:rgba(255,255,255,.06);border:1.5px solid transparent;margin-bottom:6px}
 .myb.cur{border-color:var(--gold)}
 .myb .sv-avw{width:36px;height:36px}
-.myb .runs{flex:1;min-width:0}
+.myb .runs{min-height:24px;flex:1;min-width:0}
 .myb .rt{text-align:right;font-weight:900;font-size:12.5px;line-height:1.5}
 .myb .rt .tot{color:var(--gold);font-size:15px}
 
@@ -473,7 +473,7 @@ function _renderSetup(){
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
-    :`<div class="card"><h3>참가자 <small>${n}명 · ${MINP}~${MAXP}명</small></h3>
+    :`<div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${n}명 · ${MINP}~${MAXP}명</small>`}</h3>
     <div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
     ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button><button class="addai" data-a="recai" data-n="6" style="margin-top:6px" ${n===6?'disabled':''}>📺 방송 인원 6명으로 맞추기${n===6?' ✔':''}</button>${alvHTML(CFG.alv,'alv')}</div>`;
@@ -870,7 +870,7 @@ function renderRoom(){
       ${qrSvg(link)}<p style="color:var(--mute);font-size:12px;margin:8px 0 4px;word-break:break-all">${esc(link)}</p>
       <button class="sub" data-a="copy" style="margin-top:4px">🔗 링크 복사</button></div>`:
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
-    <div class="card"><h3>참가자 <small>${ps.length}명 · ${MINP}~${MAXP}명</small></h3>${rows}
+    <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
     <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}<div class="opt"><div class="ol"><b>칩 개수 공개</b><span>다른 사람의 남은 칩 개수를 보여 줍니다.</span></div><button class="tog ${o.open?'on':''}" ${host?`data-a="ropt" data-k="open"`:'disabled style="opacity:.6"'} aria-label="칩 개수 공개"></button></div></div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
