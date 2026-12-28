@@ -321,7 +321,6 @@ function survDone(){if(!SM||!G||G.phase!=='end'||!NET||NET.role!=='host'||SM.don
 function svBack(){clearInterval(survDone.t);if(NET&&NET.role==='host')pbgHubGo(()=>location.replace('survival.html'));else location.replace('survival.html')}
 
 /* ===================== 바이러스 게임 규칙 =====================
-   (데블스 플랜 시즌1 1일차 메인 매치를 바탕으로 만든 게임. 방송에서 밝혀지지 않은 부분은 이 게임에 맞게 정함)
    자리 번호 순서(1→2→…→n→1)로 앉음. 역할은 비밀.
    테러리스트: 게임 동안 총 1발 + 바이러스 1개(한 밤에 하나씩). 서로 누가 테러리스트인지 앎.
    광신도: 테러리스트의 총이나 바이러스에 죽는 것이 목표(빨리 죽을수록 좋음).
@@ -445,7 +444,7 @@ if(!Array.isArray(CFG.ais)||CFG.ais.length<5)CFG.ais=['잭','몰리','토비','�
 if(!Array.isArray(CFG.lv))CFG.lv=[];while(CFG.lv.length<CFG.ais.length)CFG.lv.push(1);CFG.lv.length=CFG.ais.length;
 const LVN=['쉬움','중간','어려움'];
 // AI 난이도는 AI마다 따로 고르지 않고 하나로 통일. 이름은 게임 분위기에 맞춤 (아래 작은 글씨로 난이도 하·중·상)
-const ALV=[['새내기','하'],['도전자','중'],['지니어스','상']];
+const ALV=[['새내기','하'],['도전자','중'],['고수','상']];
 if(CFG.alv==null)CFG.alv=CFG.lv.length?Math.max(...CFG.lv.map(v=>v==null?1:+v)):1;
 CFG.alv=Math.max(0,Math.min(2,+CFG.alv||0));
 function alvHTML(v,act,ro){v=v==null?1:v;return `<div class="alv"><div class="alv-h">🤖 AI 난이도${ro?' <small>방장만 바꿀 수 있어요</small>':''}</div><div class="alv-seg">${ALV.map(([n,l],k)=>`<button ${ro?'disabled':`data-a="${act}" data-v="${k}"`} class="${v===k?'on':''}"><b>${n}</b><small>난이도 ${l}</small></button>`).join('')}</div></div>`}
@@ -596,8 +595,7 @@ function rulesHTML(){
     <h4>역할</h4><ul>${['T','F','O','J','R','C'].map(r=>`<li><b>${RI[r]} ${RN[r]}</b>: ${ROLED[r]}</li>`).join('')}<li>시민 중 1명은 <b>항체 보유자</b>입니다. 바이러스에 걸리지 않고, 자기가 항체 보유자인 것을 압니다.</li></ul>
     <h4>밤</h4>살아 있는 사람 모두 몰래 행동을 정합니다. 능력이 없는 사람도 역할이 드러나지 않도록 '의심'할 사람을 고릅니다.
     <h4>아침</h4><ol><li>총에 맞은 사람이 죽습니다.</li><li>감염된 지 하룻밤이 지난 사람이 죽고, 바이러스는 <b>다음 번호</b>의 살아 있는 사람에게 옮습니다. 항체 보유자를 만나면 멈춥니다.</li><li>새로 바이러스를 맞은 사람이 감염됩니다(본인도 모릅니다).</li><li>기자·연구원이 결과를 받습니다. 연구원이 항체 보유자를 검사하면 치료제 개발이 한 단계 나아가고(모두에게 공개), <b>두 번</b>(연구원이 2명이면 세 번) 검사하면 <b>치료제 완성</b>!</li></ol>죽은 사람의 역할은 모두에게 공개됩니다. 아침에는 이야기를 나눈 뒤 다음 밤으로 갑니다.
-    <h4>승리</h4><ul><li><b>시민 팀</b>: 테러리스트가 모두 죽거나 치료제를 완성하면 승리</li><li><b>테러리스트</b>: 능력 없는 시민이 모두 죽거나, ${G?G.opts.nights:(CFG.nights||6)}번째 밤이 지날 때까지 살아남으면 승리</li><li><b>광신도</b>: 테러리스트의 총이나 바이러스에 죽으면 승리(일찍 죽을수록 높은 순위)</li></ul>
-    <p style="font-size:12px;color:var(--mute)">데블스 플랜 시즌1의 바이러스 게임을 바탕으로, 방송에서 밝혀지지 않은 세부 규칙은 이 게임에 맞게 정했습니다.</p>`;
+    <h4>승리</h4><ul><li><b>시민 팀</b>: 테러리스트가 모두 죽거나 치료제를 완성하면 승리</li><li><b>테러리스트</b>: 능력 없는 시민이 모두 죽거나, ${G?G.opts.nights:(CFG.nights||6)}번째 밤이 지날 때까지 살아남으면 승리</li><li><b>광신도</b>: 테러리스트의 총이나 바이러스에 죽으면 승리(일찍 죽을수록 높은 순위)</li></ul>`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
