@@ -463,7 +463,11 @@ const CNK=()=>{const V=UI.view||G;return (V&&V.surv&&V.surv.coin)||'garnet'};
 const coinH=n=>`<span class="cn">${SURV.coin(CNK())}${n}</span>`;
 /* 여러 값 중 하나를 고르는 설정 줄 (새 서바이벌 게임 공용) */
 function segRow(lbl,desc,key,vals,cur,dis){return `<div class="opt" style="display:block"><div class="ol"><b>${lbl}</b><span>${desc}</span></div><div class="segs">${vals.map(([v,t])=>`<button class="${cur===v?'on':''}" ${dis?'disabled':`data-a="${key}" data-v="${v}"`}>${t}</button>`).join('')}</div></div>`}
+/* 방송 인원으로 맞추기 (AI 연습) */
+function recClick(a,b){if(a!=='recai')return false;const n=+b.dataset.n,want=n-1;CFG.ais=CFG.ais.slice(0,want);CFG.lv=(CFG.lv||[]).slice(0,want);
+  const used=new Set(CFG.ais);AINAMES.filter(x=>!used.has(x)).forEach(x=>{if(CFG.ais.length<want){CFG.ais.push(x);CFG.lv.push(1)}});saveCfg();renderSetup();return true}
 function segClick(a,b,cmap,rmap){
+  if(recClick(a,b))return true;
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
@@ -595,13 +599,28 @@ function applyEv(V,e){
   else if(e.k==='turn')V.turn=e.p;
   else if(e.k==='end'){V.phase='end';V.win=e.w;V.why=e.why}
 }
+/* 부드러운 이동: 실제 말 모양을 복사해 transform으로 일직선 이동, 다 그려진 뒤에 지움(깜빡임 없음) */
+function glide(el,fr,tr,dur,keep,z){if(!el||!fr||!tr)return null;const d=el.cloneNode(true);
+  d.style.cssText=`position:fixed;left:${fr.left}px;top:${fr.top}px;width:${fr.width}px;height:${fr.height}px;margin:0;z-index:${z||80};pointer-events:none;visibility:visible;will-change:transform`;
+  d.style.setProperty('--s',Math.round(fr.width)+'px');document.body.appendChild(d);const dx=(tr.left+tr.width/2)-(fr.left+fr.width/2),dy=(tr.top+tr.height/2)-(fr.top+fr.height/2),sc=tr.width&&fr.width?tr.width/fr.width:1;
+  const a=d.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx}px,${dy}px) scale(${sc})`}],{duration:dur,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  const f=window.BOT_FAST?.08:1;setTimeout(()=>d.remove(),(keep||dur)*f+(window.BOT_FAST?20:160));return d}
+const rr=el=>el?el.getBoundingClientRect():null;
 function animEv(e,V){
-  if(e.k==='mv'){sfx(e.cap?'take':'tap');const q=V.b[e.f];
-    const fr=rectOf('#c'+e.f),to=rectOf('#c'+e.to);if(q&&fr){const el=$('#c'+e.f+' .pc');if(el)el.style.visibility='hidden';fly(pcH(q.t,q.o===ME,{style:`--s:${Math.round(fr.width-12)}px`}),fr,to,360)}
-    if(e.cap){setTimeout(()=>{fly(pcH(e.cap==='G'?'P':e.cap,e.p===ME,{style:'--s:34px'}),rectOf('#c'+e.to),rectOf('#h'+e.p),380)},360);if(e.cap==='K')setTimeout(()=>banner('왕을 잡았다!'),380)}
-    if(e.pro)setTimeout(()=>banner('子 → 侯','상대 진영에 들어가 뒤집혔습니다'),380);
-    return e.cap?760:400}
-  if(e.k==='dr'){sfx('chip');fly(pcH(e.pt,e.p===ME,{style:'--s:40px'}),rectOf('#h'+e.p),rectOf('#c'+e.to),380);return 400}
+  const MV=320,CP=340;
+  if(e.k==='mv'){sfx(e.cap?'take':'tap');
+    const src=$('#c'+e.f+' .pc'),dstCell=$('#c'+e.to),dst=$('#c'+e.to+' .pc');
+    if(src&&dstCell){const fr=rr(src),cr=rr(dstCell),tr={left:cr.left+(cr.width-fr.width)/2,top:cr.top+(cr.height-fr.height)/2,width:fr.width,height:fr.height};
+      glide(src,fr,tr,MV,e.cap?MV+CP:MV,81);src.style.visibility='hidden'}
+    if(e.cap&&dst){const ftt=window.BOT_FAST?.08:1;
+      setTimeout(()=>{const hb=$('#h'+e.p),fr2=rr(dst);if(hb&&fr2){const hr=rr(hb),sz=Math.min(40,fr2.width);glide(dst,fr2,{left:hr.left+hr.width/2-sz/2,top:hr.top+hr.height/2-sz/2,width:sz,height:sz},CP,CP,79)}dst.style.visibility='hidden';
+        if(e.cap==='K')banner('왕을 잡았다!')},MV*ftt)}
+    if(e.pro)setTimeout(()=>banner('子 → 侯','상대 진영에 들어가 뒤집혔습니다'),MV*(window.BOT_FAST?.08:1)+20);
+    return e.cap?MV+CP:MV}
+  if(e.k==='dr'){sfx('chip');const cr=rr($('#c'+e.to)),hb=$('#h'+e.p);
+    if(cr&&hb){const tmp=document.createElement('div');tmp.innerHTML=pcH(e.pt,e.p===ME,{style:`--s:${Math.round(cr.width-12)}px`});const el=tmp.firstElementChild,hr=rr(hb),sz=Math.round(cr.width-12);
+      const fr={left:hr.left+hr.width/2-sz/2,top:hr.top+hr.height/2-sz/2,width:sz,height:sz};glide(el,fr,{left:cr.left+6,top:cr.top+6,width:sz,height:sz},MV)}
+    return MV}
   if(e.k==='turn'&&e.warn===e.p){}
   if(e.k==='end'&&e.why==='king'){banner('왕 입성','상대 진영에서 버텼습니다');return 900}
   return 0}
