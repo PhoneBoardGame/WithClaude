@@ -154,7 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seat .who .stk{font-size:17px;margin-top:2px}
 .seat.op .who .stk{justify-content:flex-end}
 .stk{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:900;color:var(--gold)}
-.chipi{display:inline-block;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle,#c8323f 0 38%,#fff 39% 46%,#c8323f 47% 60%,transparent 61%),repeating-conic-gradient(#c8323f 0 22.5deg,#fff 22.5deg 45deg);box-shadow:0 0 0 1.5px #7a1520,0 1px 3px rgba(0,0,0,.5);vertical-align:-3px}
+.chipi{display:inline-block;width:17px;height:17px;border-radius:50%;background:radial-gradient(circle,#2b2b31 0 36%,#e9e9e9 37% 43%,#2b2b31 44% 60%,transparent 61%),repeating-conic-gradient(#202025 0 22.5deg,#f2f2f2 22.5deg 45deg);box-shadow:0 0 0 1.5px #0d0d10,0 2px 3px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.15);vertical-align:-3px}
 .table{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:14px 8px 8px}
 .felt{width:100%;max-width:440px;border-radius:26px;padding:14px 8px 10px;background:radial-gradient(ellipse at 50% 40%,#2f6a46,#123522 75%);box-shadow:inset 0 0 0 3px rgba(233,196,106,.35),inset 0 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:8px}
 .frow{display:grid;grid-template-columns:1fr 112px 1fr;align-items:center;width:100%}
@@ -165,8 +165,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fore .bt b{font-size:17px;color:#fff}
 .potw{display:flex;flex-direction:column;align-items:center;gap:6px}
 .pile{position:relative;width:112px;height:90px}
-.coin{position:absolute;width:30px;height:9px;border-radius:4px;--c:#c8323f;background:repeating-linear-gradient(90deg,var(--c) 0 5px,#f4f4f4 5px 8px);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.35),0 1px 1px rgba(0,0,0,.45)}
-.coin.b{--c:#2a5bd7}.coin.g{--c:#1f9d55}.coin.k{--c:#26262b}.coin.p{--c:#8b3fd1}
+.coin{position:absolute;display:block;width:34px;height:19px}
+.coin::after{content:"";position:absolute;left:0;right:0;top:5px;height:14px;border-radius:50%;background:linear-gradient(rgba(0,0,0,0) 40%,rgba(0,0,0,.35)),repeating-linear-gradient(90deg,#16161a 0 5px,#d9d9d9 5px 8px,#16161a 8px 13px);box-shadow:0 2px 2px rgba(0,0,0,.45)}
+.coin::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;border-radius:50%;z-index:1;background:radial-gradient(ellipse at 50% 50%,#34343b 0 34%,#e6e6e6 35% 40%,#26262c 41% 60%,transparent 61%),repeating-conic-gradient(from 10deg,#1d1d22 0 22.5deg,#efefef 22.5deg 45deg);box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 2px 2px rgba(255,255,255,.18)}
 .pot{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:99px;padding:4px 12px;white-space:nowrap}
 .pot b{font-size:19px;color:var(--gold)}
 .pot small{font-size:10.5px;opacity:.8}
@@ -513,8 +514,8 @@ function endBtns(std){if(!SM||!NET)return std;
 
 function cardH(v,o){o=o||{};if(v==null)return `<span class="ipc back ${o.cls||''}" style="${o.style||''}" ${o.attr||''}>?</span>`;
   return `<span class="ipc ${v===10?'ten':''} ${o.cls||''}" style="${o.style||''}" ${o.attr||''}><span class="cs a">${v}</span>${v}<span class="cs b">${v}</span></span>`}
-function pileH(n){let h='';const m=Math.min(n,45),X=[41,8,74,24,58],CL=['','b','g','k','p'];
-  for(let i=0;i<m;i++){const c=i%5,k=Math.floor(i/5),x=X[c]+(c>2?0:0),y=90-11-k*7-(c>2?13:0);h+=`<i class="coin ${CL[c]}" style="left:${x}px;top:${y}px;z-index:${(c>2?0:20)+k}"></i>`}
+function pileH(n){let h='';const m=Math.min(n,60),X=[39,3,75,21,57];
+  for(let i=0;i<m;i++){const c=i%5,k=Math.floor(i/5),y=90-19-k*4-(c>2?11:0);h+=`<i class="coin" style="left:${X[c]}px;top:${y}px;z-index:${(c>2?0:30)+k}"></i>`}
   return h}
 const chipH=n=>`<span class="stk"><i class="chipi"></i>${n}</span>`;
 
@@ -659,13 +660,13 @@ function applyEv(V,e){
 function animEv(e,V){
   if(e.k==='deal'){sfx('flip');return 500}
   if(e.k==='raise'||e.k==='call'){if(!e.c)return 200;sfx('chip');const n=Math.min(e.c,5),fr=rectOf(`[data-cl="${e.p}"] .chipi`)||rectOf(`[data-cl="${e.p}"]`),to=rectOf('#pile');
-    for(let i=0;i<n;i++)setTimeout(()=>fly('<i class="coin" style="position:static;display:block"></i>',fr,to&&{left:to.left+to.width/2-12+(i%3-1)*14,top:to.top+to.height-20,width:24,height:10},340),i*70);return 380+n*70}
+    for(let i=0;i<n;i++)setTimeout(()=>fly('<i class="coin" style="position:relative"></i>',fr,to&&{left:to.left+to.width/2-12+(i%3-1)*14,top:to.top+to.height-20,width:24,height:10},340),i*70);return 380+n*70}
   if(e.k==='res'){const t=e.why==='die'?(e.w===ME?'상대가 다이':'다이'):e.why==='tie'?'무승부':e.w===ME?'승리':'패배';
     const mc=$('#mc');if(mc){sfx('flip');const a1=mc.animate([{transform:'scaleX(1)'},{transform:'scaleX(0)'}],{duration:220,easing:'ease-in',fill:'forwards'});
       setTimeout(()=>{const w=document.createElement('div');w.innerHTML=cardH(e.cards[ME],{attr:'id="mc"'});const n=w.firstElementChild;mc.replaceWith(n);n.animate([{transform:'scaleX(0)'},{transform:'scaleX(1)'}],{duration:260,easing:'ease-out'});const sm=n.parentNode&&n.parentNode.querySelector('small');if(sm)sm.textContent='내 카드'},window.BOT_FAST?18:220)}
     const f=window.BOT_FAST?.08:1;
     setTimeout(()=>{sfx(e.w===ME?'take':'flip');banner(t,`${e.cards[ME]} : ${e.cards[1-ME]}${e.pen?' · 10 벌칙':''}`);vib(e.w===ME?[80,40,80]:60);
-      if(e.w!=null&&e.why!=='tie'){const fr=rectOf('#pile'),to=rectOf(`[data-cl="${e.w}"] .chipi`);const pl=$('#pile');for(let i=0;i<5;i++)setTimeout(()=>fly('<i class="coin" style="position:static;display:block"></i>',fr&&{left:fr.left+fr.width/2-12+(i%3-1)*16,top:fr.top+fr.height-24,width:24,height:7},to,420),300+i*60);setTimeout(()=>{if(pl)pl.innerHTML=''},500)}},1100*f);
+      if(e.w!=null&&e.why!=='tie'){const fr=rectOf('#pile'),to=rectOf(`[data-cl="${e.w}"] .chipi`);const pl=$('#pile');for(let i=0;i<5;i++)setTimeout(()=>fly('<i class="coin" style="position:relative"></i>',fr&&{left:fr.left+fr.width/2-12+(i%3-1)*16,top:fr.top+fr.height-24,width:24,height:7},to,420),300+i*60);setTimeout(()=>{if(pl)pl.innerHTML=''},500)}},1100*f);
     return 2600}
   if(e.k==='shuf'){banner('덱을 새로 섞습니다','20장');return 1200}
   return 0}
