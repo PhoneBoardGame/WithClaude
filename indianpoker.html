@@ -171,6 +171,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pot{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:99px;padding:4px 12px;white-space:nowrap}
 .pot b{font-size:19px;color:var(--gold)}
 .pot small{font-size:10.5px;opacity:.8}
+.odds{display:flex;gap:6px;justify-content:center;width:100%;min-height:26px}
+.odds span{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(0,0,0,.3);color:#dfe;white-space:nowrap}
+.odds b{font-size:13px}.odds .ow b{color:#8ff0b0}.odds .ol2 b{color:#ff9aa2}.odds .ot b{color:#fff}
 .lastact{min-height:20px;font-size:13px;font-weight:800;color:#fff;text-align:center}
 .fore{display:flex;flex-direction:column;align-items:center;gap:4px}
 .fore small{font-size:11px;color:var(--mute);font-weight:800}
@@ -341,7 +344,7 @@ function svBack(){clearInterval(survDone.t);if(NET&&NET.role==='host')pbgHubGo((
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>300)G.log.splice(0,G.log.length-300)}
 const FULL=()=>{const d=[];for(let v=1;v<=10;v++){d.push(v,v)}return d};
-const defOpts=()=>({tl:CFG.tl,chips:CFG.chips||20,rounds:CFG.rounds||0});
+const defOpts=()=>({tl:CFG.tl,chips:CFG.chips||20,rounds:CFG.rounds||0,count:CFG.count!==false});
 function newGame(names,ais,opts,lvs){
   const o=Object.assign({tl:0,chips:20,rounds:0},opts||{});
   const G={n:2,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,chips:o.chips,card:null,bet:0})),
@@ -517,6 +520,9 @@ function cardH(v,o){o=o||{};if(v==null)return `<span class="ipc back ${o.cls||''
 function pileH(n){let h='';const m=Math.min(n,60),X=[39,3,75,21,57];
   for(let i=0;i<m;i++){const c=i%5,k=Math.floor(i/5),y=90-19-k*4-(c>2?11:0);h+=`<i class="coin" style="left:${X[c]}px;top:${y}px;z-index:${(c>2?0:30)+k}"></i>`}
   return h}
+function ipCnt(on,act,dis){return `<div class="opt"><div class="ol"><b>카운팅</b><span>나온 카드와 내가 이길·질 확률을 보여 줍니다.</span></div><button class="tog ${on?'on':''}" ${dis?'disabled style="opacity:.6"':`data-a="${act}"`} aria-label="카운팅"><i></i></button></div>`}
+function oddsOf(V){const op=1-ME,oc=V.players[op].card;if(oc==null)return null;const left=FULL();(V.seen||[]).concat([oc]).forEach(v=>{const i=left.indexOf(v);if(i>=0)left.splice(i,1)});
+  if(!left.length)return null;let w=0,t=0,l=0;left.forEach(v=>{if(v>oc)w++;else if(v===oc)t++;else l++});const n=left.length;return {w:Math.round(w/n*100),t:Math.round(t/n*100),l:Math.round(l/n*100),n}}
 const chipH=n=>`<span class="stk"><i class="chipi"></i>${n}</span>`;
 
 /* ---------- 설정 화면 ---------- */
@@ -532,7 +538,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logo=`${[7,null,10].map((v,i)=>cardH(v,{style:`--w:52px;transform:rotate(${(i-1)*10}deg)`})).join('')}`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}${segRow('시작 칩','두 사람 모두 같은 개수로 시작합니다','cchips',[[10,'10'],[20,'20'],[30,'30']],CFG.chips||20)}${segRow('라운드 제한','끝나면 칩이 많은 사람이 이깁니다','crounds',[[0,'없음'],[10,'10'],[20,'20']],CFG.rounds||0)}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">2명이 하는 게임입니다.</p></div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}${segRow('시작 칩','두 사람 모두 같은 개수로 시작합니다','cchips',[[10,'10'],[20,'20'],[30,'30']],CFG.chips||20)}${segRow('라운드 제한','끝나면 칩이 많은 사람이 이깁니다','crounds',[[0,'없음'],[10,'10'],[20,'20']],CFG.rounds||0)}${ipCnt(CFG.count!==false,'cnt')}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">2명이 하는 게임입니다.</p></div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -572,6 +578,7 @@ function render(){
       <div class="potw"><div class="pile" id="pile">${pileH(show&&R&&R.why!=='tie'?0:pot)}</div><div class="pot" id="pot">판돈 <b>${pot}</b>${V.carry&&!show?`<small>(이월 ${V.carry})</small>`:''}</div></div>
       <div class="fore">${oppCard}<small>${esc(pname(op))}의 카드</small><span class="bt">건 칩 <b>${show?'-':O.bet}</b></span></div>
     </div>
+    ${V.opts.count!==false?(()=>{const o=ph==='bet'?oddsOf(V):null;return `<div class="odds">${o?`<span class="ow">이길 확률 <b>${o.w}%</b></span><span class="ot">비김 <b>${o.t}%</b></span><span class="ol2">질 확률 <b>${o.l}%</b></span>`:'<span class="ot">&nbsp;</span>'}</div>`})():''}
     <div class="lastact">${la||'&nbsp;'}</div></div></div>`;
   let ctl;
   const mx=myTurn?maxRaise(V,ME):0;if(myTurn){if(!(UI.rv>=1))UI.rv=1;if(UI.rv>mx)UI.rv=Math.max(1,mx)}
@@ -584,7 +591,7 @@ function render(){
   const help=CFG.help&&myTurn?`<div class="help">상대 카드는 <b>${O.card}</b>. 내 카드가 더 크다고 생각하면 걸고, 아니면 다이. <b>10을 들고 다이하면 칩 10개 벌칙</b>입니다.</div>`:'';
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>인디언 포커 · ${V.round}라운드${V.opts.rounds?'/'+V.opts.rounds:''}</b><small>남은 카드 ${V.dn!=null?V.dn:V.deck.length}장 · 칩이 떨어지면 패배</small></span>${hgHTML}<button class="ib cnt" data-a="count">📊</button></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>인디언 포커 · ${V.round}라운드${V.opts.rounds?'/'+V.opts.rounds:''}</b><small>남은 카드 ${V.dn!=null?V.dn:V.deck.length}장 · 칩이 떨어지면 패배</small></span>${hgHTML}${V.opts.count!==false?'<button class="ib cnt" data-a="count">📊</button>':''}</div>
    <div class="seats">${seatH(ME,0)}${seatH(op,1)}</div>${table}
    <div class="mine">
      <div class="ctlw">${ctl}${help}</div></div></div>`;
@@ -614,6 +621,7 @@ function drawSheet(keep){
     if(V.phase==='bet'&&V.players[op].card!=null)seen.push(V.players[op].card);
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📊 카드 카운팅</h2><p class="sh-sub">이번 덱(20장)에서 나온 카드와 아직 안 나온 카드입니다. 내 카드는 '안 나온 카드' 중 하나입니다.</p>
       <div class="cntg">${[1,2,3,4,5,6,7,8,9,10].map(v=>{const u=seen.filter(x=>x===v).length;return `<div>${cardH(v,{cls:u>=2?'dim':''})}<span>남음 <b>${2-u}</b></span></div>`}).join('')}</div>
+      ${(()=>{const o=V.phase==='bet'?oddsOf(V):null;return o?`<p class="sh-sub" style="text-align:center">상대 카드 <b>${V.players[op].card}</b> 기준, 안 나온 ${o.n}장 중 내 카드가 더 클 확률 <b style="color:#8ff0b0">${o.w}%</b> · 같을 확률 <b>${o.t}%</b> · 작을 확률 <b style="color:#ff9aa2">${o.l}%</b></p>`:''})()}
       <button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const w=G.win,me=w===ME;
     const row=p=>{const P=G.players[p];return `<div class="${p===w?'w':''}">${avH(P)}<span class="en">${esc(pname(p))}</span><span class="m">칩 ${P.chips}</span></div>`};
@@ -969,7 +977,7 @@ function renderRoom(){
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}${segRow('시작 칩','두 사람 모두 같은 개수','rchips',[[10,'10'],[20,'20'],[30,'30']],o.chips||20,!host)}${segRow('라운드 제한','끝나면 칩이 많은 사람이 승리','rrounds',[[0,'없음'],[10,'10'],[20,'20']],o.rounds||0,!host)}</div>
+    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}${segRow('시작 칩','두 사람 모두 같은 개수','rchips',[[10,'10'],[20,'20'],[30,'30']],o.chips||20,!host)}${segRow('라운드 제한','끝나면 칩이 많은 사람이 승리','rrounds',[[0,'없음'],[10,'10'],[20,'20']],o.rounds||0,!host)}${ipCnt(o.count!==false,'rcnt',!host)}</div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
