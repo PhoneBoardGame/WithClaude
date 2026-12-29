@@ -143,21 +143,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ipc.back{background:repeating-linear-gradient(45deg,#7a1a22 0 6px,#5c1219 6px 12px);box-shadow:inset 0 0 0 3px #e9c46a,0 4px 10px rgba(0,0,0,.5);color:#e9c46a;font-size:calc(var(--w)*.5)}
 .ipc.sm{--w:22px;font-size:12px}
 .ipc.dim{opacity:.25}
-.seat{margin:6px 8px 0;padding:10px;border-radius:18px;background:rgba(255,255,255,.05);display:flex;align-items:center;gap:12px;border:1.5px solid transparent}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 8px 0}
+.seat{padding:8px;border-radius:16px;background:rgba(255,255,255,.05);display:flex;align-items:center;gap:8px;border:1.5px solid transparent;min-width:0;height:62px}
+.seat.op{flex-direction:row-reverse;text-align:right}
 .seat.cur{border-color:var(--gold);background:rgba(233,196,106,.08)}
-.seat .sv-avw{width:44px;height:44px}
+.seat .sv-avw{width:40px;height:40px;flex:0 0 auto}
 .seat .who{flex:1;min-width:0}
-.seat .who b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.seat .who small{display:block;min-height:16px;font-size:11.5px;color:var(--mute);font-weight:800;margin-top:2px}
+.seat .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .who small{display:block;min-height:16px;font-size:11px;color:var(--mute);font-weight:800;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seat .who .stk{font-size:17px;margin-top:2px}
+.seat.op .who .stk{justify-content:flex-end}
 .stk{display:flex;align-items:center;gap:5px;font-size:20px;font-weight:900;color:var(--gold)}
 .chipi{display:inline-block;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe58a,#c08a1e 70%);box-shadow:inset 0 0 0 2px rgba(255,255,255,.5),0 1px 2px rgba(0,0,0,.5);vertical-align:-2px}
-.table{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:10px 12px;min-height:250px}
-.felt{width:100%;max-width:420px;border-radius:26px;padding:14px 10px;background:radial-gradient(ellipse at 50% 40%,#2f6a46,#123522 75%);box-shadow:inset 0 0 0 3px rgba(233,196,106,.35),inset 0 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:10px}
-.pot{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:99px;padding:5px 14px}
-.pot b{font-size:20px;color:var(--gold)}
-.bets{display:flex;justify-content:space-around;width:100%;font-size:12px;font-weight:800;color:#dfe}
-.bets>div{display:flex;flex-direction:column;align-items:center;gap:2px}
-.bets b{font-size:18px;color:#fff}
+.table{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:14px 8px 8px}
+.felt{width:100%;max-width:440px;border-radius:26px;padding:14px 8px 10px;background:radial-gradient(ellipse at 50% 40%,#2f6a46,#123522 75%);box-shadow:inset 0 0 0 3px rgba(233,196,106,.35),inset 0 0 40px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:8px}
+.frow{display:grid;grid-template-columns:1fr 112px 1fr;align-items:center;width:100%}
+.fore{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fore .ipc{--w:72px}
+.fore small{font-size:11px;color:#cfe3d6;font-weight:800;white-space:nowrap}
+.fore .bt{font-size:12px;font-weight:800;color:#dfe;display:flex;align-items:center;gap:4px}
+.fore .bt b{font-size:17px;color:#fff}
+.potw{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pile{position:relative;width:104px;height:84px}
+.coin{position:absolute;width:24px;height:10px;border-radius:50%;background:linear-gradient(#ffe58a,#d9a431 60%,#a5741a);box-shadow:0 2px 0 #7a5410,0 3px 3px rgba(0,0,0,.35);transition:none}
+.pot{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:900;color:#fff;background:rgba(0,0,0,.35);border-radius:99px;padding:4px 12px;white-space:nowrap}
+.pot b{font-size:19px;color:var(--gold)}
+.pot small{font-size:10.5px;opacity:.8}
 .lastact{min-height:20px;font-size:13px;font-weight:800;color:#fff;text-align:center}
 .fore{display:flex;flex-direction:column;align-items:center;gap:4px}
 .fore small{font-size:11px;color:var(--mute);font-weight:800}
@@ -501,6 +512,9 @@ function endBtns(std){if(!SM||!NET)return std;
 
 function cardH(v,o){o=o||{};if(v==null)return `<span class="ipc back ${o.cls||''}" style="${o.style||''}" ${o.attr||''}>?</span>`;
   return `<span class="ipc ${v===10?'ten':''} ${o.cls||''}" style="${o.style||''}" ${o.attr||''}><span class="cs a">${v}</span>${v}<span class="cs b">${v}</span></span>`}
+function pileH(n){let h='';const m=Math.min(n,40),cols=[[52,0],[30,0],[74,0],[41,-18],[63,-18],[8,0],[96,0]];
+  for(let i=0;i<m;i++){const c=cols[i%cols.length],k=Math.floor(i/cols.length);const x=c[0]-12+((i*37)%5-2),y=84-14-k*5+c[1]*0+((i*13)%3-1);h+=`<i class="coin" style="left:${x}px;top:${y-(c[1]?6:0)}px;z-index:${k*10+(c[1]?1:5)}"></i>`}
+  return h}
 const chipH=n=>`<span class="stk"><i class="chipi"></i>${n}</span>`;
 
 /* ---------- 설정 화면 ---------- */
@@ -545,16 +559,18 @@ function render(){
   const oppCard=O.card!=null?cardH(O.card,{attr:'id="oc"'}):cardH(null,{attr:'id="oc"'});
   const myCard=show&&R?cardH(R.cards[ME],{attr:'id="mc"'}):cardH(null,{attr:'id="mc"'});
   const stat=(p)=>{const P=V.players[p];return ph==='bet'&&V.cur===p?(V.acts===0?'선 · 베팅 중…':'고르는 중…'):V.first===p&&ph==='bet'?'선':''};
-  const oppH=`<div class="seat ${ph==='bet'&&V.cur===op?'cur':''}" data-cl="${op}" data-px="${esc(O.pid||'')}">${avH(O)}<div class="who"><b>${O.ai?'🤖 ':''}${esc(pname(op))}</b><small>${stat(op)}</small></div>${chipH(O.chips)}</div>`;
+  const seatH=(p,isOp)=>{const P=V.players[p];return `<div class="seat ${isOp?'op':''} ${ph==='bet'&&V.cur===p?'cur':''}" data-cl="${p}" ${isOp?`data-px="${esc(P.pid||'')}"`:''}>${avH(P)}<div class="who"><b>${P.ai?'🤖 ':''}${p===ME?esc(meNm()):esc(pname(p))}</b><small>${stat(p)||'&nbsp;'}</small>${chipH(P.chips)}</div></div>`};
   let la='';
   if(show&&R){la=R.why==='die'?`${R.p===ME?'내가':esc(pname(R.p))+'님이'} 다이했습니다${R.pen?` · 10 벌칙 ${R.pen}개`:''}`:R.why==='tie'?`같은 숫자! 판돈 ${R.pot}개는 다음 라운드로`:`${R.w===ME?'내가':esc(pname(R.w))+'님이'} 판돈 ${R.pot}개를 가져갑니다`}
   else if(V.last)la=`${V.last.p===ME?'나':esc(pname(V.last.p))}: ${V.last.k}개 더 걸기`;
+  const pot=show&&R?R.pot:potOf(V);
   const table=`<div class="table"><div class="felt">
-    <div class="fore">${oppCard}<small>${esc(pname(op))}의 카드</small></div>
-    <div class="pot">판돈 <b id="pot">${potOf(V)}</b>${V.carry?`<span style="font-size:11px;opacity:.8">(이월 ${V.carry})</span>`:''}</div>
-    <div class="bets"><div>${esc(pname(op))}<b>${O.bet}</b></div><div>나<b>${M.bet}</b></div></div>
-    <div class="lastact">${la}</div>
-    <div class="fore">${myCard}<small>${show?'내 카드':'내 카드 (나만 못 봄)'}</small></div></div></div>`;
+    <div class="frow">
+      <div class="fore">${myCard}<small>${show?'내 카드':'내 카드 (나만 못 봄)'}</small><span class="bt">건 칩 <b>${show?'-':M.bet}</b></span></div>
+      <div class="potw"><div class="pile" id="pile">${pileH(show&&R&&R.why!=='tie'?0:pot)}</div><div class="pot" id="pot">판돈 <b>${pot}</b>${V.carry&&!show?`<small>(이월 ${V.carry})</small>`:''}</div></div>
+      <div class="fore">${oppCard}<small>${esc(pname(op))}의 카드</small><span class="bt">건 칩 <b>${show?'-':O.bet}</b></span></div>
+    </div>
+    <div class="lastact">${la||'&nbsp;'}</div></div></div>`;
   let ctl;
   const mx=myTurn?maxRaise(V,ME):0;if(myTurn){if(!(UI.rv>=1))UI.rv=1;if(UI.rv>mx)UI.rv=Math.max(1,mx)}
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
@@ -567,8 +583,8 @@ function render(){
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>인디언 포커 · ${V.round}라운드${V.opts.rounds?'/'+V.opts.rounds:''}</b><small>남은 카드 ${V.dn!=null?V.dn:V.deck.length}장 · 칩이 떨어지면 패배</small></span>${hgHTML}<button class="ib cnt" data-a="count">📊</button></div>
-   ${oppH}${table}
-   <div class="mine"><div class="seat ${ph==='bet'&&V.cur===ME?'cur':''}" data-cl="${ME}" style="margin:0 0 8px">${avH(M)}<div class="who"><b>${esc(meNm())}</b><small>${stat(ME)}</small></div>${chipH(M.chips)}</div>
+   <div class="seats">${seatH(ME,0)}${seatH(op,1)}</div>${table}
+   <div class="mine">
      <div class="ctlw">${ctl}${help}</div></div></div>`;
   if(UI.sheet&&['end','count'].includes(UI.sheet.k))drawSheet(true);
   hgTick();
@@ -641,9 +657,9 @@ function applyEv(V,e){
 }
 function animEv(e,V){
   if(e.k==='deal'){sfx('flip');return 500}
-  if(e.k==='raise'){sfx('chip');fly('<i class="chipi" style="width:20px;height:20px"></i>',rectOf(`[data-cl="${e.p}"]`),rectOf('#pot'),380);return 420}
-  if(e.k==='call'){sfx('chip');return 300}
-  if(e.k==='res'){const t=e.why==='die'?(e.w===ME?'상대가 다이':'다이'):e.why==='tie'?'무승부':e.w===ME?'승리':'패배';sfx(e.w===ME?'take':'flip');banner(t,`${e.cards[ME]} : ${e.cards[1-ME]}${e.pen?' · 10 벌칙':''}`);vib(e.w===ME?[80,40,80]:60);return 1400}
+  if(e.k==='raise'||e.k==='call'){if(!e.c)return 200;sfx('chip');const n=Math.min(e.c,5),fr=rectOf(`[data-cl="${e.p}"] .chipi`)||rectOf(`[data-cl="${e.p}"]`),to=rectOf('#pile');
+    for(let i=0;i<n;i++)setTimeout(()=>fly('<i class="coin" style="position:static;display:block"></i>',fr,to&&{left:to.left+to.width/2-12+(i%3-1)*14,top:to.top+to.height-20,width:24,height:10},340),i*70);return 380+n*70}
+  if(e.k==='res'){const t=e.why==='die'?(e.w===ME?'상대가 다이':'다이'):e.why==='tie'?'무승부':e.w===ME?'승리':'패배';sfx(e.w===ME?'take':'flip');banner(t,`${e.cards[ME]} : ${e.cards[1-ME]}${e.pen?' · 10 벌칙':''}`);if(e.w!=null&&e.why!=='tie'){const fr=rectOf('#pile'),to=rectOf(`[data-cl="${e.w}"] .chipi`);for(let i=0;i<5;i++)setTimeout(()=>fly('<i class="coin" style="position:static;display:block"></i>',fr&&{left:fr.left+fr.width/2-12+(i%3-1)*16,top:fr.top+fr.height-24,width:24,height:10},to,420),300+i*60)}vib(e.w===ME?[80,40,80]:60);return 1400}
   if(e.k==='shuf'){banner('덱을 새로 섞습니다','20장');return 1200}
   return 0}
 function fxFrom(prevV){
