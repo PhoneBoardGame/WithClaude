@@ -251,6 +251,8 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .gyulhap{--c1:#34489a;--c2:#080c22}
 .indianpoker{--c1:#2a6a45;--c2:#05150c}
 .laserjanggi{--c1:#8f2a20;--c2:#1a0503}
+.topl{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;display:flex;gap:6px}
+.topl .betab{position:static;display:inline-flex;align-items:center;text-decoration:none}
 .backb{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-size:13.5px;font-weight:900;text-decoration:none}
 header .crest{width:64px;height:64px;display:inline-block}
 header h1{font-family:"Nanum Myeongjo","Noto Serif KR",serif;color:#fff;text-shadow:0 0 18px rgba(233,196,106,.4)}
@@ -372,7 +374,18 @@ body.svon .list{opacity:.55}
 </head>
 <body>
 <div class="app">
-  <a class="backb" href="index.html">‹ 보드게임</a>
+  <div class="topl"><button class="betab" id="betaBtn" aria-label="테스트 중인 서바이벌 게임">beta</button><a class="betab" href="index.html" style="font-size:13.5px">‹ 보드게임</a></div>
+<script>/* beta: 테스트 중인 서바이벌 게임(주소로만 올린 게임) — 보드게임 beta와 따로 */
+(function(){
+  var BETA=[['먹이사슬','foodchain.html'],['기억의 미로','maze.html'],['같은 그림 찾기','pairs.html']];
+  function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function open(){var d=document.createElement('div');d.className='dim';
+    d.innerHTML='<div class="pop"><h2>🧪 beta</h2><p>'+(BETA.length?'지금 테스트 중인 서바이벌 게임입니다.':'지금 테스트 중인 서바이벌 게임이 없습니다.')+'</p>'+(BETA.length?'<div class="bl">'+BETA.map(function(g){return '<a href="'+g[1]+'">'+esc(g[0])+'</a>'}).join('')+'</div>':'')
+      +'<div class="row"><button class="sec" data-x="1">닫기</button></div></div>';
+    d.addEventListener('click',function(e){var t=e.target;if(t===d||t.getAttribute('data-x'))d.remove()});
+    document.body.appendChild(d)}
+  var b=document.getElementById('betaBtn');if(b)b.addEventListener('click',open);
+})();</script>
   <div class="sndbar"><button id="bBgm" aria-label="배경음악 켜기/끄기" hidden>🎵</button><button id="bSfx" aria-label="소리 켜기/끄기">🔊</button><button id="bVib" aria-label="진동 켜기/끄기" title="진동">📳</button></div>
   <header>
     <div class="dice"><svg class="crest" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5d77f"/><stop offset="1" stop-color="#b8862a"/></linearGradient></defs><path d="M32 4l24 9v17c0 15-10 25-24 30C18 55 8 45 8 30V13z" fill="#16131b" stroke="url(#cg)" stroke-width="3"/><path d="M20 22h24M20 22l4 22h16l4-22" stroke="url(#cg)" stroke-width="2.4" fill="none" stroke-linejoin="round"/><circle cx="32" cy="33" r="5" fill="#c2213a" stroke="#ff8aa0" stroke-width="1"/><path d="M32 12v6M26 14l2 5M38 14l-2 5" stroke="url(#cg)" stroke-width="2" stroke-linecap="round"/></svg></div>
