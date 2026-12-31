@@ -135,24 +135,35 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 먹이사슬 ===== */
-.pls{flex-wrap:wrap;overflow:visible}
-.pls .pl{flex:0 0 calc(20% - 5px);min-width:0}.pls .pl .sv-avw{width:26px;height:26px}
-.pl.dead{opacity:.4}.pl .rl{font-size:10px;font-weight:900;color:#ffb3b3}
-.pl .ck{position:absolute;top:2px;right:4px;font-size:10px;color:var(--ok)}
-.board{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding:10px}
-.myrole{min-height:82px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
-.myrole .tx{flex:1;font-size:12px;color:var(--mute);line-height:1.5}.myrole .tx b{color:#fff;font-size:15px}
-.ani{width:44px;height:44px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;flex:0 0 auto;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-.ani.s{width:22px;height:22px;font-size:11px}
-.areas{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.ar{border-radius:16px;padding:10px;min-height:92px;border:2px solid transparent;color:#fff;text-align:left;display:flex;flex-direction:column;gap:6px}
-.ar b{font-size:16px}.ar small{font-size:11px;opacity:.85;font-weight:800}
-.ar.a0{background:linear-gradient(160deg,#2f7a3f,#143a1d)}.ar.a1{background:linear-gradient(160deg,#2f6fb0,#12305a)}.ar.a2{background:linear-gradient(160deg,#a8862f,#4a3a10)}.ar.a3{background:linear-gradient(160deg,#5a4a6a,#241a30)}
+.pls{flex-wrap:wrap;overflow:visible;gap:4px}
+.pls .pl{flex:0 0 calc(14.28% - 4px);min-width:0;padding:4px 2px}.pls .pl .sv-avw{width:24px;height:24px}
+.pls .pl .nm{font-size:10px}
+.pl.dead{opacity:.35}.pl.dead .sv-avw{filter:grayscale(1)}
+.pl .ck{position:absolute;top:1px;right:2px;font-size:9px;color:var(--ok)}
+.pl .pk{font-size:9px;font-weight:900;color:#ffd27a;min-height:11px;white-space:nowrap;overflow:hidden}
+.board{flex:1 0 auto;display:flex;flex-direction:column;gap:8px;padding:8px 10px}
+.myrole{min-height:86px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
+.myrole .tx{flex:1;font-size:11.5px;color:var(--mute);line-height:1.45}.myrole .tx b{color:#fff;font-size:15px}
+.myrole .tx em{font-style:normal;color:#ffd27a;font-weight:800}
+.ani{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;flex:0 0 auto;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.15)}
+.ani.s{width:24px;height:24px;font-size:11px}
+.areas{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ar{border-radius:15px;padding:9px;min-height:70px;border:2px solid transparent;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px}
+.ar b{font-size:15px}.ar small{font-size:10.5px;opacity:.9;font-weight:800}
+.ar.a0{background:linear-gradient(160deg,#2f6fb0,#12305a)}.ar.a1{background:linear-gradient(160deg,#5a8fc8,#24466e)}.ar.a2{background:linear-gradient(160deg,#a8862f,#4a3a10)}.ar.a3{background:linear-gradient(160deg,#2f7a3f,#143a1d)}
 .ar.sel{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,106,.35)}
-.ar[disabled]{opacity:.35}
-.ar .ps{display:flex;flex-wrap:wrap;gap:3px}.ar .ps .sv-avw{width:24px;height:24px}
-.ar .ps .x{position:relative}.ar .ps .x::after{content:"✕";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#ff6b6b;font-weight:900;font-size:18px;text-shadow:0 0 3px #000}
-.ev{font-size:12.5px;font-weight:800;color:#ffd0d0;line-height:1.5}
+.ar[disabled]{opacity:.3}
+.ar.here{border-color:#fff}
+.tl{display:flex;flex-direction:column;gap:5px}
+.tg{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;border:2px solid transparent;background:rgba(255,255,255,.06);color:#fff;font-weight:800;font-size:13.5px;text-align:left}
+.tg .sv-avw{width:28px;height:28px}.tg small{margin-left:auto;font-size:11px;color:#ffd27a}
+.tg.sel{border-color:var(--gold);background:rgba(233,196,106,.12)}
+.tg.no{justify-content:center;color:var(--mute)}
+.ev{font-size:12.5px;font-weight:800;color:#ffe0e0;line-height:1.55;padding:8px 10px;border-radius:12px;background:rgba(0,0,0,.22)}
+.ev .g{color:#bff0cf}
+.sec2{font-size:11.5px;color:var(--mute);font-weight:800;margin:2px 0 -2px}
+.memo{display:flex;flex-wrap:wrap;gap:4px}
+.memo span{font-size:11px;font-weight:800;padding:3px 8px;border-radius:99px;background:rgba(255,210,122,.12);color:#ffd27a}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -313,87 +324,144 @@ function rkNo(p){let n=1;for(const g of rkGroups(G)){if(g.includes(p))return n;n
 function iWon(){return G.rank&&rkTop().includes(ME)}
 function rdyInit(G){G.rdy={};G.players.forEach((P,i)=>{if(P.ai)G.rdy[i]=1})}
 function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p});if(G.players.every((Q,i)=>G.rdy[i]))go();return true}
-/* ===================== 먹이사슬 규칙 =====================
-   모두 동물 하나를 비밀로 받음(자기 것만 앎). 라운드마다 숲·강·들판·동굴 중 갈 곳을 아무에게도 보이지 않게 고름.
-   모두 고르면 같은 곳에 있는 포식자가 먹을 수 있는 동물 하나를 잡아먹음(강한 포식자부터). 잡아먹힌 동물은 탈락, 역할 공개.
-   포식자는 2라운드 연속 못 먹으면 굶어서 탈락. 카멜레온은 처음 한 번은 잡아먹히지 않음. 악어는 강·들판에만 갈 수 있음.
-   라운드가 끝나면 누가 어디에 있었는지 공개. 정한 라운드까지 살아남으면 1위 그룹, 탈락한 사람은 늦게 탈락할수록 앞섬. */
-const AREAS=['숲','강','들판','동굴'];
-const ROLES=['사자','토끼','사슴','독수리','쥐','악어','하이에나','수달','뱀','카멜레온'];
-const EAT={사자:['하이에나','사슴','토끼','쥐','카멜레온'],악어:['사슴','하이에나','수달','토끼'],독수리:['뱀','쥐','토끼','카멜레온'],하이에나:['토끼','쥐','수달'],뱀:['쥐','토끼']};
-const TIER=['사자','악어','독수리','하이에나','뱀'];
-const ONLY={악어:[1,2]};
-const RCOL={사자:'#c8902f',악어:'#3f7a3f',독수리:'#6a5030',하이에나:'#8a7a50',뱀:'#5a8a2f',토끼:'#b08aa0',사슴:'#a06a3f',쥐:'#7a7a8a',수달:'#4a6a8a',카멜레온:'#3faa8a'};
-const RDESC={사자:'하이에나·사슴·토끼·쥐·카멜레온을 먹습니다',악어:'사슴·하이에나·수달·토끼를 먹습니다. 강·들판에만 갑니다',독수리:'뱀·쥐·토끼·카멜레온을 먹습니다',하이에나:'토끼·쥐·수달을 먹습니다',뱀:'쥐·토끼를 먹습니다',
-  토끼:'먹이입니다. 살아남으세요',사슴:'먹이입니다. 살아남으세요',쥐:'먹이입니다. 살아남으세요',수달:'먹이입니다. 살아남으세요',카멜레온:'먹이입니다. 처음 한 번은 잡아먹히지 않습니다'};
-const isPred=r=>!!EAT[r];
-const defOpts=()=>({tl:0,rounds:CFG.rounds||5});
+/* ===================== 먹이사슬 (방송 규칙) =====================
+   13명이 동물 13마리를 하나씩 비밀로 받음. 시작 전 다른 사람 1명(까마귀는 2명)의 동물을 엿봄.
+   까마귀는 우승자 1명을 예측하고, 카멜레온은 엿보일 때 보여 줄 위장 동물을 정함.
+   4라운드. 라운드마다 하늘·강·들·숲 중 한 곳으로 이동 → 같은 곳에 있는 동물 하나를 공격(안 해도 됨).
+   계급: 사자 1 > 악어 2 > 독수리 3 > 하이에나 4 > 나머지 5. 낮은 계급을 공격하면 잡아먹고, 같으면 아무 일 없고,
+   높은 계급을 공격하면 거꾸로 잡아먹힘. 뱀을 공격한 동물은 죽음.
+   사슴·수달·토끼·청둥오리는 살아 있는 넷(남은 것들)이 모두 한 곳에 있으면 잡아먹히지 않음(뱀 공격은 예외).
+   주 거주지가 아닌 곳에서 라운드를 보냈으면 다음 라운드엔 반드시 주 거주지로. 금지 지역에는 갈 수 없음.
+   사자는 한 라운드, 악어·독수리는 두 라운드, 하이에나는 세 라운드 연속 못 먹으면 굶어 죽음.
+   공격 상황은 같은 곳에 있던 사람만 앎. 죽은 사람은 이름만 공개(동물은 비공개).
+   끝나면 승리 조건을 채운 사람이 모두 우승자. */
+const AREAS=['하늘','강','들','숲'];
+const ROLES=['사자','악어','독수리','하이에나','뱀','카멜레온','사슴','수달','토끼','청둥오리','까마귀','악어새','쥐'];
+const RANK={사자:1,악어:2,독수리:3,하이에나:4};const rankOf=r=>RANK[r]||5;
+const HOME={사자:2,하이에나:2,사슴:2,악어:1,수달:1,악어새:1,독수리:0,청둥오리:0,까마귀:0,카멜레온:3,뱀:3,토끼:3,쥐:3};
+const BAN={사자:[0],악어:[0],하이에나:[0],뱀:[0],카멜레온:[0],사슴:[0],수달:[0],토끼:[0],쥐:[0]};
+const PEEK2=['까마귀','악어새','쥐'];
+const HUNG={사자:1,악어:2,독수리:2,하이에나:3};
+const GRP=['사슴','수달','토끼','청둥오리'];
+const RCOL={사자:'#c8902f',악어:'#3f7a3f',독수리:'#6a5030',하이에나:'#8a7a50',뱀:'#5a8a2f',카멜레온:'#3faa8a',사슴:'#a06a3f',수달:'#4a6a8a',토끼:'#b08aa0',청둥오리:'#3f8a6a',까마귀:'#2a2a33',악어새:'#8a9aa8',쥐:'#7a7a8a'};
+const WIN={사자:'끝까지 살아남기',악어:'끝까지 살아남기',독수리:'끝까지 살아남기',하이에나:'사자가 죽으면 승리(내가 죽어도)',뱀:'게임이 끝날 때 9명 이상 죽어 있으면 승리',카멜레온:'끝까지 살아남기',
+  사슴:'끝까지 살아남기',수달:'끝까지 살아남기',토끼:'끝까지 살아남기',청둥오리:'끝까지 살아남기',까마귀:'예측한 사람이 우승하면 승리',악어새:'악어가 승리하면 승리',쥐:'사자가 승리하면 승리'};
+const NOTE={사자:'한 라운드라도 못 먹으면 굶어 죽음',악어:'두 라운드 연속 못 먹으면 굶어 죽음',독수리:'두 라운드 연속 못 먹으면 굶어 죽음',하이에나:'세 라운드 연속 못 먹으면 굶어 죽음',
+  뱀:'공격할 수 없음 · 뱀을 공격한 동물은 죽음',카멜레온:'엿보일 때 다른 동물로 위장',사슴:'사슴·수달·토끼·청둥오리 중 살아 있는 동물이 모두 한 곳에 있으면 잡아먹히지 않음',
+  수달:'사슴·수달·토끼·청둥오리 중 살아 있는 동물이 모두 한 곳에 있으면 잡아먹히지 않음',토끼:'사슴·수달·토끼·청둥오리 중 살아 있는 동물이 모두 한 곳에 있으면 잡아먹히지 않음',
+  청둥오리:'사슴·수달·토끼·청둥오리 중 살아 있는 동물이 모두 한 곳에 있으면 잡아먹히지 않음',까마귀:'2명을 엿봄 · 시작할 때 우승자 1명을 예측',악어새:'2명을 엿봄',쥐:'2명을 엿봄'};
+const defOpts=()=>({tl:0});
 function newGame(names,ais,opts,lvs){
-  const o=Object.assign({tl:0,rounds:5},opts||{});
-  const roles=shuffle(ROLES.slice(0,names.length));
-  const G={n:names.length,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,role:roles[i],alive:1,dr:0,hungry:0,eat:0,cam:0,at:[]})),
-    round:0,pick:{},res:null,rdy:null,phase:'pick',seq:0,log:[],startAt:Date.now()};
-  addLog(G,{k:'start'});newRound(G);return G;
+  const o=Object.assign({tl:0},opts||{});
+  const roles=shuffle(ROLES.slice());
+  const G={n:names.length,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,role:roles[i],alive:1,dr:0,starve:0,ate:0,away:0,peek:[],seen:{},pred:-1,dis:null,where:[]})),
+    round:0,mv:{},atk:{},done:{},res:null,rdy:null,phase:'setup',seq:0,log:[],startAt:Date.now()};
+  addLog(G,{k:'start'});return G;
 }
-function newRound(G){G.round++;G.pick={};G.res=null;G.phase='pick';G.rdy=null;addLog(G,{k:'round',r:G.round})}
 const alive=G=>G.players.map((P,i)=>i).filter(i=>G.players[i].alive);
-function actorsOf(G){if(G.phase==='pick')return alive(G).filter(i=>G.pick[i]==null);if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
+function canGo(G,p,a){const P=G.players[p];if((BAN[P.role]||[]).includes(a))return false;if(P.away&&a!==HOME[P.role])return false;return true}
+function actorsOf(G){
+  if(G.phase==='setup')return G.players.map((P,i)=>i).filter(i=>!G.done[i]);
+  if(G.phase==='move')return alive(G).filter(i=>G.mv[i]==null);
+  if(G.phase==='attack')return alive(G).filter(i=>G.atk[i]==null);
+  if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
 function act(G,p,a){
   a=a||{};const P=G.players[p];
-  if(G.phase==='rend'){if(a.t!=='next')return '지금은 할 수 없습니다';return rdyAct(G,p,()=>{if(G.round>=G.opts.rounds||alive(G).length<=1)finish(G);else newRound(G)})}
-  if(G.phase!=='pick')return '지금은 할 수 없습니다';
+  if(G.phase==='rend'){if(a.t!=='next')return '지금은 할 수 없습니다';return rdyAct(G,p,()=>{if(G.round>=4)finish(G);else newRound(G)})}
+  if(G.phase==='setup'){
+    if(a.t!=='setup')return '지금은 할 수 없습니다';if(G.done[p])return true;
+    const need=PEEK2.includes(P.role)?2:1,pk=[...new Set((a.peek||[]).map(Number))].filter(x=>x>=0&&x<G.n&&x!==p).slice(0,need);
+    if(pk.length<need)return need===2?'엿볼 사람 2명을 고르세요':'엿볼 사람을 고르세요';
+    if(P.role==='까마귀'){const q=+a.pred;if(!(q>=0&&q<G.n)||q===p)return '우승을 예측할 사람을 고르세요';P.pred=q}
+    if(P.role==='카멜레온'){if(a.dis&&ROLES.includes(a.dis)&&a.dis!=='카멜레온')P.dis=a.dis}
+    P.peek=pk;G.done[p]=1;addLog(G,{k:'ready',p});
+    if(G.players.every((Q,i)=>G.done[i])){G.players.forEach((Q,i)=>{Q.peek.forEach(t=>{const T=G.players[t];Q.seen[t]=T.role==='카멜레온'&&T.dis?T.dis:T.role})});newRound(G)}
+    return true}
   if(!P.alive)return '탈락했습니다';
-  const v=+a.v;if(a.t!=='go'||!(v>=0&&v<4))return '갈 곳을 고르세요';
-  if(ONLY[P.role]&&!ONLY[P.role].includes(v))return P.role+'는 '+ONLY[P.role].map(i=>AREAS[i]).join('·')+'에만 갈 수 있습니다';
-  if(G.pick[p]!=null)return '이미 골랐습니다';
-  G.pick[p]=v;addLog(G,{k:'pick',p});
-  if(alive(G).every(i=>G.pick[i]!=null))resolve(G);
-  return true;
+  if(G.phase==='move'){const v=+a.v;if(a.t!=='go'||!(v>=0&&v<4))return '갈 곳을 고르세요';
+    if((BAN[P.role]||[]).includes(v))return P.role+'는 '+AREAS[v]+'에 갈 수 없습니다';
+    if(P.away&&v!==HOME[P.role])return '지난 라운드를 다른 곳에서 보내서 '+AREAS[HOME[P.role]]+'(으)로 돌아가야 합니다';
+    if(G.mv[p]!=null)return '이미 골랐습니다';G.mv[p]=v;addLog(G,{k:'mv',p});
+    if(alive(G).every(i=>G.mv[i]!=null)){G.phase='attack';G.atk={};addLog(G,{k:'arrive',r:G.round})}
+    return true}
+  if(G.phase==='attack'){if(a.t!=='atk')return '알 수 없는 행동';if(G.atk[p]!=null)return '이미 정했습니다';if(P.role==='뱀'&&a.v!=null&&+a.v!==-1)return '뱀은 공격할 수 없습니다';
+    const t=a.v==null||a.v===-1?-1:+a.v;
+    if(t!==-1&&(t===p||!G.players[t]||!G.players[t].alive||G.mv[t]!==G.mv[p]))return '같은 곳에 있는 동물만 공격할 수 있습니다';
+    G.atk[p]=t;addLog(G,{k:'atk',p});
+    if(alive(G).every(i=>G.atk[i]!=null))resolve(G);
+    return true}
+  return '지금은 할 수 없습니다';
 }
+function newRound(G){G.round++;G.mv={};G.atk={};G.res=null;G.phase='move';G.rdy=null;addLog(G,{k:'round',r:G.round})}
 function resolve(G){
-  const ev=[],dead=new Set(),ate=new Set();
-  alive(G).forEach(i=>G.players[i].at.push(G.pick[i]));
-  TIER.forEach(r=>{G.players.forEach((P,i)=>{if(P.role!==r||!P.alive||dead.has(i))return;const ar=G.pick[i];
-    const food=alive(G).filter(j=>j!==i&&!dead.has(j)&&G.pick[j]===ar&&EAT[r].includes(G.players[j].role));
-    if(!food.length)return;const j=food[Math.floor(Math.random()*food.length)],Q=G.players[j];
-    if(Q.role==='카멜레온'&&!Q.cam){Q.cam=1;ev.push({t:'hide',b:j,ar});return}
-    ate.add(i);dead.add(j);ev.push({t:'eat',a:i,b:j,ar,role:Q.role,by:r})})});
-  dead.forEach(j=>{const Q=G.players[j];Q.alive=0;Q.dr=G.round});
-  G.players.forEach((P,i)=>{if(!P.alive||!isPred(P.role))return;if(ate.has(i)){P.hungry=0;P.eat++}else{P.hungry++;if(P.hungry>=2){P.alive=0;P.dr=G.round;ev.push({t:'starve',b:i,role:P.role})}}});
-  const at={};G.players.forEach((P,i)=>{if(G.pick[i]!=null)at[i]=G.pick[i]});
-  G.res={at,ev};G.phase='rend';rdyInit(G);G.last=G.round>=G.opts.rounds||alive(G).length<=1?1:0;
-  addLog(G,{k:'res',r:G.round,at,ev,alive:G.players.map(P=>P.alive),last:G.last});
+  const P=G.players,dead=new Set(),fed=new Set(),ev=[];
+  const grpAlive=alive(G).filter(i=>GRP.includes(P[i].role)),safe=grpAlive.length&&grpAlive.every(i=>G.mv[i]===G.mv[grpAlive[0]]);
+  const order=alive(G).filter(i=>G.atk[i]>=0).sort((a,b)=>rankOf(P[a].role)-rankOf(P[b].role));
+  order.forEach(a=>{if(dead.has(a))return;const t=G.atk[a];if(dead.has(t))return;const A=P[a],T=P[t],ar=G.mv[a],ra=rankOf(A.role),rt=rankOf(T.role);
+    if(T.role==='뱀'){dead.add(a);ev.push({ar,a,t,r:'snake'});return}
+    if(ra<rt){if(safe&&GRP.includes(T.role)){ev.push({ar,a,t,r:'safe'});return}dead.add(t);fed.add(a);ev.push({ar,a,t,r:'eat'});return}
+    if(ra===rt){ev.push({ar,a,t,r:'same'});return}
+    dead.add(a);fed.add(t);ev.push({ar,a,t,r:'back'})});
+  const starve=[];
+  alive(G).forEach(i=>{const Q=P[i];if(dead.has(i))return;if(HUNG[Q.role]){if(fed.has(i))Q.starve=0;else{Q.starve++;if(Q.starve>=HUNG[Q.role]){dead.add(i);starve.push(i)}}}});
+  alive(G).forEach(i=>{P[i].where.push(G.mv[i]);P[i].away=G.mv[i]!==HOME[P[i].role]?1:0;if(fed.has(i))P[i].ate++});
+  const died=[...dead];died.forEach(i=>{P[i].alive=0;P[i].dr=G.round});
+  G.res={ev,died,starve,mv:Object.assign({},G.mv)};G.phase='rend';rdyInit(G);G.last=G.round>=4?1:0;
+  addLog(G,{k:'res',r:G.round,died,last:G.last,alive:P.map(Q=>Q.alive)});
 }
-function finish(G){G.phase='end';G.players.forEach(P=>{if(P.alive)P.dr=99});G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.players[b].dr-G.players[a].dr);addLog(G,{k:'end',rank:G.rank,roles:G.players.map(P=>P.role)})}
-function rkKey(G,p){return G.players[p].dr}
-function survNote(G){return '생존: '+G.players.filter(P=>P.alive).map(P=>P.name+'('+P.role+')').join(', ')}
+function winners(G){
+  const P=G.players,dead=P.filter(Q=>!Q.alive).length,find=r=>P.findIndex(Q=>Q.role===r),w=new Set();
+  const base=i=>{const Q=P[i];switch(Q.role){case '하이에나':return !P[find('사자')].alive;case '뱀':return dead>=9;case '까마귀':case '악어새':case '쥐':return null;default:return !!Q.alive}};
+  P.forEach((Q,i)=>{if(base(i))w.add(i)});
+  const croc=find('악어'),lion=find('사자');P.forEach((Q,i)=>{if(Q.role==='악어새'&&w.has(croc))w.add(i);if(Q.role==='쥐'&&w.has(lion))w.add(i)});
+  P.forEach((Q,i)=>{if(Q.role==='까마귀'&&Q.pred>=0&&w.has(Q.pred))w.add(i)});
+  return w}
+function finish(G){const w=winners(G);G.win=[...w];G.players.forEach((P,i)=>P.won=w.has(i)?1:0);G.phase='end';
+  G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.players[b].won-G.players[a].won||G.players[b].alive-G.players[a].alive);
+  addLog(G,{k:'end',rank:G.rank,roles:G.players.map(P=>P.role),win:G.win})}
+function rkKey(G,p){return G.players[p].won}
+function survNote(G){return '우승: '+G.win.map(i=>G.players[i].name+'('+G.players[i].role+')').join(', ')}
 /* ---------- AI ----------
-   포식자: 지난 라운드에 사람이 많았던 곳(그리고 먹이가 죽지 않았던 곳)을 좋아함. 배고프면 더 붐비는 곳으로.
-   먹이: 지난 라운드에 누가 잡아먹힌 곳과 그곳에서 살아남은 사람들이 가는 곳을 피함. 쉬울수록 무작위. */
+   엿보기: 무작위. 까마귀 예측: 엿본 동물 중 이기기 쉬운 쪽(하이에나·뱀·무리 동물), 없으면 무작위.
+   이동: 기본은 주 거주지. 무리 동물(사슴·수달·토끼·청둥오리)은 홀수 라운드에 강으로 모였다가 짝수 라운드에 돌아옴.
+   포식자는 배고프면 먹이가 많은 숲·들로. 공격: 포식자는 엿본 정보로 확실히 낮은 계급을 먼저, 모르면 계급이 높을수록 과감하게(사자는 거의 항상).
+   뱀으로 보이는 동물·계급이 높은 동물은 피함. 먹이 동물은 공격하지 않음. 쉬움일수록 무작위. */
 function botAction(G,p,lvOver){
+  const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),R=P.role,pick=a=>a[Math.floor(Math.random()*a.length)];
   if(G.phase==='rend')return G.rdy&&!G.rdy[p]?{t:'next'}:null;
-  if(G.phase!=='pick'||!G.players[p].alive||G.pick[p]!=null)return null;
-  const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
-  let ok=[0,1,2,3];if(ONLY[P.role])ok=ONLY[P.role];
-  if(lv===0||!G.res)return {t:'go',v:ok[Math.floor(Math.random()*ok.length)]};
-  const cnt=[0,0,0,0],kill=[0,0,0,0];Object.values(G.res.at).forEach(a=>cnt[a]++);G.res.ev.forEach(e=>{if(e.t==='eat')kill[e.ar]++});
-  const sc=ok.map(a=>{let s=Math.random()*(lv===1?2:1);if(isPred(P.role))s+=cnt[a]*(P.hungry?1.2:.7)-kill[a]*.3;else s+=-kill[a]*1.5-cnt[a]*.35;return [s,a]});
-  sc.sort((x,y)=>y[0]-x[0]);return {t:'go',v:sc[0][1]};
+  if(G.phase==='setup'){if(G.done[p])return null;const others=G.players.map((Q,i)=>i).filter(i=>i!==p);const pk=shuffle(others.slice()).slice(0,PEEK2.includes(R)?2:1);
+    const a={t:'setup',peek:pk};if(R==='까마귀'){const good=pk.filter(i=>['하이에나','뱀','사슴','수달','토끼','청둥오리'].includes(G.players[i].role));a.pred=good.length&&lv>0?good[0]:pick(others)}
+    if(R==='카멜레온')a.dis=pick(['사슴','토끼','수달','청둥오리','악어새']);return a}
+  if(!P.alive)return null;
+  if(G.phase==='move'){if(G.mv[p]!=null)return null;const ok=[0,1,2,3].filter(a=>canGo(G,p,a));let v=HOME[R];
+    if(GRP.includes(R)&&lv>0&&G.round%2===1&&ok.includes(1))v=1;
+    else if(HUNG[R]&&P.starve>=HUNG[R]-1&&Math.random()<(lv===0?.3:.7)){const c=ok.filter(a=>a===3||a===2);if(c.length)v=pick(c)}
+    else if(lv===0&&Math.random()<.35)v=pick(ok);
+    if(!ok.includes(v))v=pick(ok);return {t:'go',v}}
+  if(G.phase==='attack'){if(G.atk[p]!=null)return null;if(!HUNG[R])return {t:'atk',v:-1};
+    const here=alive(G).filter(i=>i!==p&&G.mv[i]===G.mv[p]);if(!here.length)return {t:'atk',v:-1};
+    const my=rankOf(R),known=here.filter(i=>P.seen[i]!=null);
+    const sure=known.filter(i=>P.seen[i]!=='뱀'&&rankOf(P.seen[i])>my);if(sure.length&&lv>0)return {t:'atk',v:pick(sure)};
+    const unk=here.filter(i=>P.seen[i]==null);const need=P.starve>=HUNG[R]-1;
+    const bold=my===1?.9:my===2?.55:my===3?.45:.3;
+    if(unk.length&&(need||Math.random()<bold))return {t:'atk',v:pick(unk)};
+    return {t:'atk',v:-1}}
+  return null;
 }
-const BOTD=(G,p)=>G.phase==='pick'?1500+Math.random()*2500:900;
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction};
+const BOTD=(G,p)=>G.phase==='rend'?900:1500+Math.random()*2500;
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,winners};
 
 /* ===================== 화면 ===================== */
 const SKEY='fc-solo-v1',CKEY='fc-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라','루시','벤','에바','노아'];
 let ME=0;
-let CFG={name:'나',ais:['잭','몰리','토비','루나','빌','코코','레오'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',rounds:5};
+let CFG={name:'나',ais:['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai'};
 let G=null,UI={sheet:null,view:null};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 // 소리·진동은 모든 게임과 로비가 같이 쓰는 설정(js/pbg-sound.js)을 따름
 if(window.PBGSnd){const g=PBGSnd.get({bgm:CFG.bgm,sfx:CFG.sfx,vib:CFG.vib});CFG.bgm=g.bgm;CFG.sfx=g.sfx;CFG.vib=g.vib}
 const sndPush=()=>{try{window.PBGSnd&&PBGSnd.set({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false})}catch(e){}};
-if(!Array.isArray(CFG.ais)||CFG.ais.length<4)CFG.ais=['잭','몰리','토비','루나','빌','코코','레오'];
+if(!Array.isArray(CFG.ais)||CFG.ais.length<12)CFG.ais=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'];
 if(!Array.isArray(CFG.lv))CFG.lv=[];while(CFG.lv.length<CFG.ais.length)CFG.lv.push(1);CFG.lv.length=CFG.ais.length;
 const LVN=['쉬움','중간','어려움'];
 // AI 난이도는 AI마다 따로 고르지 않고 하나로 통일. 이름은 게임 분위기에 맞춤 (아래 작은 글씨로 난이도 하·중·상)
@@ -404,7 +472,7 @@ function alvHTML(v,act,ro){v=v==null?1:v;return `<div class="alv"><div class="al
 function lvHTML(v,act,i,ro){v=v==null?1:v;if(ro)return `<span class="ss-lv"><span>${LVN[v]}</span></span>`;return `<span class="ss-lv" title="AI 난이도">${LVN.map((t,k)=>`<button data-a="${act}" data-i="${i}" data-v="${k}" class="${v===k?'on':''}">${t}</button>`).join('')}</span>`}
 let NET=null;
 const isHost=()=>!NET||NET.role==='host';
-const MINP=5,MAXP=10;
+const MINP=13,MAXP=13;
 try{const s=JSON.parse(localStorage.getItem(SKEY)||'null');if(s&&s.players&&s.phase!=='end')G=s}catch(e){}
 const saveCfg=()=>{try{localStorage.setItem(CKEY,JSON.stringify(CFG))}catch(e){}};
 const saveG=()=>{if(NET){netSave();return}try{if(G&&G.phase!=='end')localStorage.setItem(SKEY,JSON.stringify(G));else localStorage.removeItem(SKEY)}catch(e){}};
@@ -455,7 +523,7 @@ function banner(t,s){const d=document.createElement('div');d.className='banner';
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
-const aniH=(r,s)=>r?`<span class="ani ${s?'s':''}" style="background:${RCOL[r]||'#555'}">${r[0]}</span>`:`<span class="ani ${s?'s':''}" style="background:#444">?</span>`;
+const aniH=(r,s)=>r?`<span class="ani ${s?'s':''}" style="background:${RCOL[r]||'#555'}">${r.slice(0,s?1:2)}</span>`:`<span class="ani ${s?'s':''}" style="background:#444">?</span>`;
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -469,8 +537,8 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const logo=`${['사자','토끼','독수리'].map(r=>aniH(r)).join('')}`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${segRow('라운드 수','정한 라운드까지 살아남으면 1위 그룹','crounds',[[4,'4'],[5,'5'],[6,'6']],CFG.rounds||5)}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">5~10명이 하는 게임입니다.</p></div>`;
+  const logo=`${['사자','악어','독수리'].map(r=>aniH(r)).join('')}`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3><p style="margin:0;font-size:12px;color:var(--mute)">13명이 하는 게임입니다. 사람이 모자라면 AI가 채웁니다.</p></div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -480,7 +548,7 @@ function _renderSetup(){
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>${alvHTML(CFG.alv,'alv')}</div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
-  <div class="logo"><div class="fan">${logo}</div><h1>먹이사슬</h1><p>숨은 동물들, 잡아먹거나 살아남거나</p></div>
+  <div class="logo"><div class="fan">${logo}</div><h1>먹이사슬</h1><p>숨은 동물 13마리, 각자의 승리 조건</p></div>
   <div class="card"><h3>게임 방식</h3><div class="ss-modes">
     <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
     <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
@@ -493,42 +561,62 @@ function _renderSetup(){
 
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
-  const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
-  const can=!UI.view&&!watch&&ph==='pick'&&M.alive&&G.pick&&G.pick[ME]==null;
+  const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end',R=M.role;
+  const mine=!UI.view&&!watch;
   const order=[ME,...V.players.map((P,i)=>i).filter(i=>i!==ME)];
-  const done=i=>V.pick&&V.pick[i]!=null||V.done&&V.done[i];
-  const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''} ${P.alive?'':'dead'}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span><span class="rl">${!P.alive&&P.role?esc(P.role):'&nbsp;'}</span>${ph==='pick'&&P.alive&&done(i)?'<span class="ck">✔</span>':''}</div>`}).join('');
-  const role=M.role;
-  const hg=isPred(role)&&M.alive?` · ${M.hungry?'<b style="color:#ff9a9a;font-size:12px">배고픔! 이번에 못 먹으면 탈락</b>':'배부름'}`:'';
-  const mr=`<div class="myrole">${aniH(role)}<div class="tx"><b>나는 ${esc(role)}</b>${M.alive?'':' · 탈락'}<br>${esc(RDESC[role]||'')}${hg}</div></div>`;
-  const R=V.res;
-  const areas=`<div class="areas">${AREAS.map((n,a)=>{const lock=ONLY[role]&&!ONLY[role].includes(a);
-    if(ph!=='pick'&&R){const who=Object.keys(R.at).map(Number).filter(i=>R.at[i]===a),dd=R.ev.filter(e=>e.t==='eat'&&e.ar===a).map(e=>e.b);
-      return `<div class="ar a${a}"><b>${n}</b><span class="ps">${who.map(i=>`<span class="${dd.includes(i)?'x':''}">${avH(V.players[i])}</span>`).join('')||'<small>아무도 없음</small>'}</span></div>`}
-    const sel=UI.pick===a||(G.pick&&G.pick[ME]===a&&!UI.view);
-    return `<button class="ar a${a} ${sel?'sel':''}" ${can&&!lock?`data-a="fgo" data-v="${a}"`:''} ${lock&&can?'disabled':''}><b>${n}</b><small>${lock?'갈 수 없음':sel?'여기로 갑니다':''}</small></button>`}).join('')}</div>`;
-  const evs=R&&ph!=='pick'?`<div class="ev">${R.ev.length?R.ev.map(e=>e.t==='hide'?`${esc(AREAS[e.ar])}: 누군가 공격을 피했습니다`:e.t==='eat'?`${esc(AREAS[e.ar])}: ${esc(pname(e.b))}(${esc(e.role)})이(가) 잡아먹혔습니다`:`${esc(pname(e.b))}(${esc(e.role)})이(가) 굶어서 탈락했습니다`).join('<br>'):'아무도 탈락하지 않았습니다'}</div>`:'';
-  const board=`<div class="board">${mr}${areas}${evs}</div>`;
-  let ctl;
-  if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
-  else if(can)ctl=`<div class="btnrow"><button class="pri" data-a="fok" ${UI.pick==null?'disabled':''}>${UI.pick==null?'갈 곳을 고르세요':esc(AREAS[UI.pick])+'(으)로 가기'}</button></div>`;
-  else ctl=`<div class="waitp">${M.alive?'':'탈락했습니다 · '}다른 동물이 고르는 중… (${V.players.filter((P,i)=>P.alive&&done(i)).length}/${V.players.filter(P=>P.alive).length})</div>`;
-  const help=CFG.help&&ph==='pick'&&M.alive?`<div class="help">고른 곳은 라운드가 끝날 때 공개됩니다. 같은 곳에 있는 포식자가 먹을 수 있는 동물을 잡아먹습니다.</div>`:'';
+  const done=i=>(V.done&&V.done[i])||(ph==='move'&&V.mv&&V.mv[i]!=null)||(ph==='attack'&&V.atk&&V.atk[i]!=null);
+  const seen=M.seen||{};
+  const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''} ${P.alive?'':'dead'}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span><span class="pk">${end&&P.role?esc(P.role):seen[i]?esc(seen[i])+'?':i===M.pred?'예측':''}</span>${!end&&P.alive&&done(i)?'<span class="ck">✔</span>':''}</div>`}).join('');
+  const hg=HUNG[R]&&M.alive?` · <em>${M.starve?'배고픔 '+M.starve+'/'+HUNG[R]:'배부름'}</em>`:'';
+  const ext=R==='까마귀'&&M.pred>=0?` · 예측: <em>${esc(pname(M.pred))}</em>`:R==='카멜레온'&&M.dis?` · 위장: <em>${esc(M.dis)}</em>`:'';
+  const mr=`<div class="myrole">${aniH(R)}<div class="tx"><b>나는 ${esc(R)}</b> · 계급 ${rankOf(R)} · 집 ${AREAS[HOME[R]]}${M.alive?'':' · <em>탈락</em>'}${hg}${ext}<br>승리: ${esc(WIN[R])}${NOTE[R]?'<br>'+esc(NOTE[R]):''}</div></div>`;
+  let body='',ctl='',help='';
+  if(ph==='setup'){
+    const need=PEEK2.includes(R)?2:1;UI.pk=UI.pk||[];const myDone=V.done&&V.done[ME];
+    if(myDone||!mine)body=`<div class="ev">엿본 동물: ${(M.peek||[]).map(i=>`${esc(pname(i))} → <span class="g">${esc(seen[i]||'?')}</span>`).join(', ')||'다른 사람이 끝내면 공개됩니다'}</div>`;
+    else{const ppl=V.players.map((P,i)=>i).filter(i=>i!==ME);
+      body=`<div class="sec2">엿볼 사람 ${need}명을 고르세요 (${UI.pk.length}/${need})</div><div class="tl" style="display:grid;grid-template-columns:1fr 1fr;gap:5px">${ppl.map(i=>`<button class="tg ${UI.pk.includes(i)?'sel':''}" data-a="fpk" data-v="${i}">${avH(V.players[i])}${esc(pname(i))}</button>`).join('')}</div>`;
+      if(R==='까마귀')body+=`<div class="sec2">우승할 것 같은 사람 1명</div><div class="tl" style="display:grid;grid-template-columns:1fr 1fr;gap:5px">${ppl.map(i=>`<button class="tg ${UI.pr===i?'sel':''}" data-a="fpr" data-v="${i}">${avH(V.players[i])}${esc(pname(i))}</button>`).join('')}</div>`;
+      if(R==='카멜레온')body+=`<div class="sec2">엿보일 때 보여 줄 동물</div><div class="memo">${ROLES.filter(r=>r!=='카멜레온').map(r=>`<button class="tg ${UI.dis===r?'sel':''}" style="padding:5px 9px;font-size:12px" data-a="fds" data-v="${r}">${r}</button>`).join('')}</div>`;
+      const ok=UI.pk.length===need&&(R!=='까마귀'||UI.pr!=null);
+      ctl=`<div class="btnrow"><button class="pri" data-a="fsetok" ${ok?'':'disabled'}>준비 완료</button></div>`}
+    if(!ctl)ctl=`<div class="waitp">다른 동물을 기다리는 중… (${V.players.filter((P,i)=>V.done&&V.done[i]).length}/${V.n})</div>`;
+    help=CFG.help?`<div class="help">엿본 동물은 나만 봅니다. 카멜레온은 다른 동물로 보일 수 있습니다.</div>`:'';
+  }else{
+    const myA=V.mv?V.mv[ME]:null,here=ph==='attack'||ph==='rend'?V.players.map((P,i)=>i).filter(i=>i!==ME&&V.mv&&V.mv[i]===myA&&(ph==='attack'?V.players[i].alive:true)):[];
+    const canMv=mine&&ph==='move'&&M.alive&&G.mv&&G.mv[ME]==null;
+    const areas=`<div class="areas">${AREAS.map((n,a)=>{const ban=(BAN[R]||[]).includes(a),must=M.away&&a!==HOME[R],lock=ban||must;const sel=UI.pick===a||(G.mv&&G.mv[ME]===a&&!UI.view);
+      const sub=ban?'갈 수 없음':must?'이번엔 집으로':a===HOME[R]?'내 집':'';
+      return `<button class="ar a${a} ${sel?'sel':''} ${myA===a&&ph!=='move'?'here':''}" ${canMv&&!lock?`data-a="fgo" data-v="${a}"`:''} ${canMv&&lock?'disabled':''}><b>${n}</b><small>${sub}${myA===a&&ph!=='move'?' · 내가 있는 곳':''}</small></button>`}).join('')}</div>`;
+    body=areas;
+    if(ph==='attack'&&M.alive){const canA=mine&&G.atk&&G.atk[ME]==null,noA=R==='뱀';
+      body+=`<div class="sec2">${AREAS[myA]}에 함께 있는 동물 ${here.length}마리</div><div class="tl">${here.map(i=>`<button class="tg ${UI.tg===i?'sel':''}" ${canA&&!noA?`data-a="ftg" data-v="${i}"`:''}>${avH(V.players[i])}${esc(pname(i))}<small>${seen[i]?esc(seen[i])+'(엿봄)':''}</small></button>`).join('')}<button class="tg no ${UI.tg===-1?'sel':''}" ${canA?'data-a="ftg" data-v="-1"':''}>${noA?'뱀은 공격할 수 없습니다 · 넘어가기':'공격하지 않기'}</button></div>`;
+      ctl=canA?`<div class="btnrow"><button class="pri" data-a="fatk" ${UI.tg==null?'disabled':''}>${UI.tg==null?'공격할 동물을 고르세요':UI.tg===-1?'공격하지 않기':esc(pname(UI.tg))+' 공격하기'}</button></div>`:`<div class="waitp">다른 동물이 정하는 중…</div>`;
+      help=CFG.help?`<div class="help">낮은 계급을 공격하면 잡아먹고, 높은 계급을 공격하면 거꾸로 잡아먹힙니다. 뱀을 공격하면 죽습니다.</div>`:''}
+    else if(ph==='move'){ctl=canMv?`<div class="btnrow"><button class="pri" data-a="fok" ${UI.pick==null?'disabled':''}>${UI.pick==null?'갈 곳을 고르세요':esc(AREAS[UI.pick])+'(으)로 가기'}</button></div>`:`<div class="waitp">${M.alive?'':'탈락했습니다 · '}다른 동물이 이동하는 중…</div>`;
+      help=CFG.help&&M.alive?`<div class="help">집이 아닌 곳에서 라운드를 보내면 다음 라운드엔 집으로 돌아가야 합니다.</div>`:''}
+    else if(ph==='attack')ctl=`<div class="waitp">탈락했습니다 · 다른 동물이 정하는 중…</div>`;
+    if(ph==='rend'||end){const Rs=V.res;if(Rs){const mineEv=(Rs.ev||[]),txt=e=>{const a=esc(pname(e.a)),t=esc(pname(e.t));return e.r==='eat'?`${a} → ${t} 공격 · <span class="g">${t} 잡아먹힘</span>`:e.r==='back'?`${a} → ${t} 공격 · <span class="g">${a} 거꾸로 잡아먹힘</span>`:e.r==='snake'?`${a} → ${t} 공격 · <span class="g">${a} 죽음</span>`:e.r==='safe'?`${a} → ${t} 공격 · 아무 일 없음`:`${a} → ${t} 공격 · 아무 일 없음`};
+      body+=`<div class="ev">${M.alive||Rs.died.includes(ME)?`<b>${AREAS[myA]!=null?AREAS[myA]:''}에서 본 일</b><br>${mineEv.length?mineEv.map(txt).join('<br>'):'공격이 없었습니다'}<br>`:''}<b>이번 라운드 사망</b><br>${Rs.died.length?Rs.died.map(i=>esc(pname(i))).join(', '):'아무도 죽지 않았습니다'}</div>`}
+      if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;else ctl=V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;}
+  }
+  const memo=Object.keys(seen).length&&ph!=='setup'?`<div class="memo">${Object.keys(seen).map(i=>`<span>${esc(pname(+i))}: ${esc(seen[i])}</span>`).join('')}</div>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>먹이사슬 · ${V.round}/${V.opts.rounds}라운드</b><small>끝까지 살아남으면 1위 그룹</small></span></div>
-   <div class="pls">${pls}</div>${board}
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>먹이사슬 · ${ph==='setup'?'준비':V.round+'/4라운드'}</b><small>승리 조건은 동물마다 다릅니다</small></span></div>
+   <div class="pls">${pls}</div><div class="board">${mr}${body}${memo}</div>
    <div class="mine"><div class="ctlw">${ctl}${help}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
 }
 function rulesHTML(){
-  return `<h4>목표</h4>정한 라운드가 끝날 때까지 <b>살아남으면</b> 1위 그룹입니다. 탈락한 사람은 늦게 탈락할수록 앞섭니다.
-    <h4>동물</h4>모두 동물 하나를 받고, 내 동물만 압니다.<ul>${ROLES.map(r=>`<li><b>${r}</b>: ${RDESC[r]}</li>`).join('')}</ul>
-    <h4>라운드</h4><ul><li>숲·강·들판·동굴 중 갈 곳을 고릅니다. 고른 곳은 라운드가 끝날 때 공개됩니다.</li><li>같은 곳에 있는 포식자가 먹을 수 있는 동물 하나를 잡아먹습니다. 사자 → 악어 → 독수리 → 하이에나 → 뱀 순서입니다.</li><li>잡아먹힌 동물은 탈락하고 동물이 공개됩니다.</li><li>포식자는 <b>2라운드 연속</b> 못 먹으면 굶어서 탈락합니다.</li></ul>`;
+  return `<h4>준비</h4>13명이 동물 13마리를 하나씩 받습니다. 내 동물은 나만 압니다. 시작 전에 다른 사람 1명(까마귀·악어새·쥐는 2명)의 동물을 엿봅니다. 까마귀는 이때 우승할 사람 1명을 예측합니다(나 자신은 안 됨).
+    <h4>라운드 (4라운드)</h4><ul><li>하늘·강·들·숲 중 한 곳으로 이동합니다. 집(주 거주지)이 아닌 곳에서 라운드를 보냈으면 다음 라운드엔 반드시 집으로 돌아가야 합니다.</li><li>같은 곳에 있는 동물 하나를 공격할 수 있습니다.</li><li>나보다 <b>낮은 계급</b>을 공격하면 잡아먹고, <b>같은 계급</b>이면 아무 일도 없고, <b>높은 계급</b>을 공격하면 거꾸로 잡아먹힙니다.</li><li>공격 상황은 같은 곳에 있던 사람만 압니다. 죽은 사람은 이름만 공개되고 동물은 공개되지 않습니다.</li></ul>
+    <h4>계급</h4>사자 1 › 악어 2 › 독수리 3 › 하이에나 4 › 나머지 5
+    <h4>동물</h4><ul>${ROLES.map(r=>`<li><b>${r}</b> (집 ${AREAS[HOME[r]]}${BAN[r]?', 하늘 못 감':''}): ${WIN[r]}${NOTE[r]?' · '+NOTE[r]:''}</li>`).join('')}</ul>
+    <h4>끝</h4>4라운드가 끝나면 승리 조건을 채운 사람이 모두 우승자입니다.`;
 }
-function endSub(){return '살아남은 동물 '+G.players.filter(P=>P.alive).length+'마리'}
+function endSub(){return '우승자 '+G.win.length+'명'}
 function edOf(p){return G.players[p].role}
-function mOf(p){const P=G.players[p];return P.alive?'생존':P.dr+'R 탈락'}
+function mOf(p){const P=G.players[p];return (P.won?'우승':'패배')+' · '+(P.alive?'생존':P.dr+'R 사망')}
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
@@ -547,11 +635,16 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
-  if(segClick(a,b,{crounds:'rounds'},{rrounds:'rounds'}))return;
   if(a==='next'){doAct(ME,{t:'next'});return}
-  if(!G||UI.view)return;
-  if(a==='fgo'){UI.pick=+b.dataset.v;render()}
-  else if(a==='fok'&&UI.pick!=null){const v=UI.pick;UI.pick=null;doAct(ME,{t:'go',v})}
+  if(!G||UI.view)return;const v=b&&b.dataset?b.dataset.v:null;
+  if(a==='fpk'){const i=+v,need=PEEK2.includes(G.players[ME].role)?2:1;UI.pk=UI.pk||[];if(UI.pk.includes(i))UI.pk=UI.pk.filter(x=>x!==i);else{UI.pk.push(i);if(UI.pk.length>need)UI.pk.shift()}render()}
+  else if(a==='fpr'){UI.pr=+v;render()}
+  else if(a==='fds'){UI.dis=v;render()}
+  else if(a==='fsetok'){const x={t:'setup',peek:UI.pk||[],pred:UI.pr,dis:UI.dis};UI.pk=[];UI.pr=null;UI.dis=null;doAct(ME,x)}
+  else if(a==='fgo'){UI.pick=+v;render()}
+  else if(a==='fok'&&UI.pick!=null){const x=UI.pick;UI.pick=null;doAct(ME,{t:'go',v:x})}
+  else if(a==='ftg'){UI.tg=+v;render()}
+  else if(a==='fatk'&&UI.tg!=null){const x=UI.tg;UI.tg=null;doAct(ME,{t:'atk',v:x})}
 }
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
@@ -567,15 +660,19 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
   setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
-  if(e.k==='round'){V.round=e.r;V.phase='pick';V.pick={};V.done={};V.res=null;V.rdy=null}
-  else if(e.k==='pick'){V.done=V.done||{};V.done[e.p]=1}
-  else if(e.k==='res'){V.phase='rend';V.res={at:e.at,ev:e.ev};V.last=e.last;V.rdy={};V.players.forEach((P,i)=>{P.alive=e.alive[i];if(P.ai)V.rdy[i]=1});e.ev.forEach(x=>{if(x.role)V.players[x.b].role=x.role})}
+  if(e.k==='ready'){V.done=V.done||{};V.done[e.p]=1}
+  else if(e.k==='round'){V.round=e.r;V.phase='move';V.mv={};V.atk={};V.res=null;V.rdy=null}
+  else if(e.k==='mv'){V.mv=V.mv||{};if(e.p!==ME)V.mv[e.p]=-9}
+  else if(e.k==='arrive'){V.phase='attack'}
+  else if(e.k==='atk'){V.atk=V.atk||{};V.atk[e.p]=-9}
+  else if(e.k==='res'){V.phase='rend';V.last=e.last;V.rdy={};V.players.forEach((P,i)=>{P.alive=e.alive[i];if(P.ai)V.rdy[i]=1})}
   else if(e.k==='rdy'){V.rdy=V.rdy||{};V.rdy[e.p]=1}
   else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.players.forEach((P,i)=>P.role=e.roles[i])}
 }
 function animEv(e,V){
-  if(e.k==='round'){if(e.r>1){sfx('flip');banner(e.r+'라운드','갈 곳을 고르세요');return 1100}return 0}
-  if(e.k==='res'){const me=e.ev.find(x=>x.b===ME&&x.t!=='hide');const out=e.ev.filter(x=>x.t!=='hide').length;sfx(e.ev.some(x=>x.t!=='hide')?'chip':'take');banner(me?(me.t==='eat'?'잡아먹혔다!':'굶어서 탈락'):out?`탈락 ${out}마리`:'모두 무사','');if(me)vib([200,80,200]);return 1500}
+  if(e.k==='round'){sfx('flip');banner(e.r+'라운드','갈 곳을 고르세요');return 1100}
+  if(e.k==='arrive'){sfx('turn');banner('공격 시간','같은 곳에 있는 동물을 공격할 수 있습니다');return 1100}
+  if(e.k==='res'){const me=e.died.includes(ME);sfx(e.died.length?'chip':'take');banner(me?'잡아먹혔다…':e.died.length?`사망 ${e.died.length}명`:'아무도 죽지 않았다',e.died.map(i=>i===ME?'나':pname(i)).join(', '));if(me)vib([200,80,200]);return 1600}
   return 0}
 function fxFrom(prevV){
   if(!prevV)return;
@@ -695,7 +792,7 @@ function pxMenu(){
   if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 갑니다',confirm:'방 설정으로 돌아갈까요?',confirmSub:'지금 게임은 사라집니다.',yes:'돌아가기',fn:quit})}
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
-  PXM.open({info:`${G.n}명 · ${G.opts.rounds}라운드 · 끝까지 살아남기`,
+  PXM.open({info:`13명 · 4라운드 · 동물마다 승리 조건이 다름`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'화면 아래에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
@@ -729,9 +826,13 @@ function hostResume(c){const h=lsGet('fc-host-'+c,null);if(h&&h.room&&h.room.pla
 
 /* ---------- 방장 ---------- */
 function viewFor(seat){
-  const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-60);c.gid=G.startAt;
-  if(G.phase!=='end')c.players.forEach((P,i)=>{if(i!==seat&&P.alive){P.role=null;P.hungry=0}});
-  if(G.phase==='pick'){c.done={};Object.keys(G.pick).forEach(k=>c.done[k]=1);c.pick={};if(G.pick[seat]!=null)c.pick[seat]=G.pick[seat]}
+  const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-80);c.gid=G.startAt;
+  if(G.phase!=='end')c.players.forEach((P,i)=>{if(i!==seat){P.role=null;P.starve=0;P.pred=-1;P.dis=null;P.seen={};P.peek=[];P.where=[];P.away=0}});
+  const myA=G.mv[seat];
+  if(G.phase==='move'){const m={};Object.keys(G.mv).forEach(k=>m[k]=+k===seat?G.mv[k]:-9);c.mv=m}
+  else if(G.phase==='attack'||G.phase==='rend'||G.phase==='end'){const m={};Object.keys(G.mv).forEach(k=>{if(G.mv[k]===myA)m[k]=G.mv[k]});c.mv=m}
+  if(G.phase==='attack'){const a={};Object.keys(G.atk).forEach(k=>a[k]=+k===seat?G.atk[k]:-9);c.atk=a}
+  if(c.res){c.res.ev=G.res.ev.filter(e=>e.ar===myA);c.res.mv=null;c.res.starve=[]}
   return c;
 }
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('fc-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('fc-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
@@ -876,7 +977,7 @@ function renderRoom(){
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${segRow('라운드 수','정한 라운드까지 살아남으면 1위 그룹','rrounds',[[4,'4'],[5,'5'],[6,'6']],o.rounds||5,!host)}</div>
+    <div class="card"><h3>방 설정</h3><p style="margin:0;font-size:12px;color:var(--mute)">13명이 하는 게임입니다. 사람이 모자라면 AI를 넣어 13명을 채우세요.</p></div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
