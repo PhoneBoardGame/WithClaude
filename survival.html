@@ -835,7 +835,9 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     popup('<h2>친구 초대하기</h2><p>휴대폰 카메라로 QR을 찍으면 이 로비로 들어와요<br><b>'+(L.mode==='surv'?'⚔️ 생존 모드':'🎲 단일 모드')+'</b></p>'+qrSvg(link)+'<div class="code">'+L.code+'</div><div class="link">'+esc(link)+'</div><div class="row"><button class="sec" data-copy>링크 복사</button><button class="pri" data-x>닫기</button></div>',
       function(d){d.querySelector('[data-x]').onclick=function(){d.remove()};d.querySelector('[data-copy]').onclick=function(){try{navigator.clipboard.writeText(link).then(function(){toast('링크를 복사했어요')},function(){toast('복사하지 못했어요. 링크를 길게 눌러 복사해 주세요')})}catch(e){toast('링크를 길게 눌러 복사해 주세요')}}});
   }
-  function showRules(g){var G=GAMES[g];popup('<h2>'+esc(G.name)+'</h2><p style="text-align:left;font-size:13.5px;line-height:1.65;color:#2b3a4a">'+esc(G.rule)+'</p><p>👥 '+G.min+(G.max>G.min?'~'+G.max:'')+'명 · '+(G.dm?'데스매치용':'메인매치용')+'</p><div class="row"><button class="pri" data-x>닫기</button></div>',function(d){d.querySelector('[data-x]').onclick=function(){d.remove()}})}
+  function openTut(g){var f=document.createElement('div');f.className='tutfr';f.innerHTML='<iframe src="tutorial.html#'+g+'" title="게임 설명"></iframe>';$('#ovl').innerHTML='';$('#ovl').appendChild(f)}
+  window.addEventListener('message',function(e){if(e.data==='pbg-close-tutorial'){var f=document.querySelector('.tutfr');if(f)f.remove()}});
+  function showRules0(g){var G=GAMES[g];popup('<h2>'+esc(G.name)+'</h2><p style="text-align:left;font-size:13.5px;line-height:1.65;color:#2b3a4a">'+esc(G.rule)+'</p><p>👥 '+G.min+(G.max>G.min?'~'+G.max:'')+'명 · '+(G.dm?'데스매치용':'메인매치용')+'</p><div class="row"><button class="pri" data-x>닫기</button></div>',function(d){d.querySelector('[data-x]').onclick=function(){d.remove()}})}
   function closeRules(){var d=document.querySelector('#ovl .dim');if(d)d.remove()}
 
   /* 생존 규칙 */
@@ -968,7 +970,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     if(a==='leave'){if(confirm(host?'방을 닫을까요? 모두 로비에서 나가게 돼요.':'방에서 나갈까요?'))closeRoom();return}
     if(a==='ready'){setReady(!L.ready);return}
     if(a==='req'){toggleReq(g);return}
-    if(a==='tut'){e.preventDefault();showRules(g);return}
+    if(a==='tut'){e.preventDefault();openTut(g);return}
     if(a==='myav'){pickAv();return}
     if(a==='play'){
       if(!L.role){if(!(window.HubSound&&HubSound.on()))return;e.preventDefault();snd('go');navigate(GAMES[g].file,320);return}
