@@ -391,11 +391,14 @@ body.svon .list{opacity:.55}
 <script>/* beta: 테스트 중인 서바이벌 게임(주소로만 올린 게임) — 보드게임 beta와 따로 */
 (function(){
   var BETA=[['모노레일','monorail.html'],['숫자장기','numjanggi.html']];
+  var STOP=[['해 달 별','두 사람 말고도 결과를 정하는 다른 참가자가 필요한 게임이라 제외했습니다.'],['베팅 가위바위보','두 사람 말고도 베팅하는 다른 참가자가 필요한 게임이라 제외했습니다.'],['콰트로','두 사람 말고도 패를 정하는 다른 참가자가 필요한 게임이라 제외했습니다.']];
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function open(){var d=document.createElement('div');d.className='dim';
     d.innerHTML='<div class="pop"><h2>🧪 beta</h2><p>'+(BETA.length?'지금 테스트 중인 서바이벌 게임입니다.':'지금 테스트 중인 서바이벌 게임이 없습니다.')+'</p>'+(BETA.length?'<div class="bl">'+BETA.map(function(g){return '<a href="'+g[1]+'">'+esc(g[0])+'</a>'}).join('')+'</div>':'')
+      +'<h3>⛔ 개발 중지</h3><div class="bl">'+STOP.map(function(g,i){return '<button class="stop" data-i="'+i+'">'+esc(g[0])+'</button><div class="rsn" id="rsn'+i+'">'+esc(g[1])+'</div>'}).join('')+'</div>'
       +'<div class="row"><button class="sec" data-x="1">닫기</button></div></div>';
-    d.addEventListener('click',function(e){var t=e.target;if(t===d||t.getAttribute('data-x'))d.remove()});
+    d.addEventListener('click',function(e){var t=e.target;if(t===d||t.getAttribute('data-x')){d.remove();return}
+      var b=t.closest&&t.closest('.stop');if(b){var r=document.getElementById('rsn'+b.getAttribute('data-i'));if(r)r.classList.toggle('on')}});
     document.body.appendChild(d)}
   var b=document.getElementById('betaBtn');if(b)b.addEventListener('click',open);
 })();</script>
