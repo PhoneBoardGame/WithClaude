@@ -138,6 +138,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pls{justify-content:center;gap:4px;padding:2px 6px;flex-wrap:wrap}
 .pls .pl{flex:0 0 calc(33.3% - 4px);min-width:0;height:70px;box-sizing:border-box;padding:3px 2px}.pls .pl .sv-avw{width:24px;height:24px}
 .pls .pl.me{border:1.5px solid rgba(255,255,255,.5)}
+.pls.g2 .pl{flex:0 0 calc(50% - 4px)}
 .pl .sc{font-family:Georgia,serif;font-size:16px;font-weight:900;color:var(--gold)}
 .pl .rs{position:absolute;top:2px;right:4px;font-size:10px;font-weight:900;color:#ff9ab0}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 10px}
@@ -539,7 +540,7 @@ function render(){
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='put'?who(V.cur)+' 님이 동전을 넣는 중…':ph==='ans'?who(V.tgt)+' 님이 답하는 중…':ph==='dbt'?'의심할 사람을 기다리는 중…':ph==='chal'?'리셋 직전 · 도전을 기다리는 중…':''} <span id="cdn"></span></div>`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>돼지 저금통</b><small>넣은 동전을 기억하세요 · ${WIN}점이면 끝</small></span></div>
-   <div class="pls">${pls}</div>${board}
+   <div class="pls ${V.n===4?'g2':''}">${pls}</div>${board}
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   cdTick();
