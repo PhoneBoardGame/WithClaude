@@ -165,6 +165,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes gflash{0%{opacity:.95}100%{opacity:0}}
 .tbl.shake{animation:gshake .4s}
 @keyframes gshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
+.aimline.spin{animation:aspin .8s cubic-bezier(.35,.05,.2,1) forwards}
+.cyl.spin{animation:cspin .8s cubic-bezier(.35,.05,.2,1) forwards}
+@keyframes aspin{from{transform:rotate(var(--a0))}to{transform:rotate(var(--a1))}}
+@keyframes cspin{from{transform:rotate(0deg)}to{transform:rotate(var(--cd))}}
 .hub{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#15171b;box-shadow:0 0 0 2px #5c626c}
 .evl{font-size:11.5px;font-weight:800;color:#dfe6ee;text-align:center;height:46px;overflow:hidden;line-height:1.35;max-width:420px}
 .myb{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;height:48px;box-sizing:border-box}
@@ -413,7 +417,7 @@ function botAction(G,p,lvOver){
   if(P.cr>=1)return {t:'pub',j:bj};
   return {t:'mp',v:1};
 }
-const BOTD=(G,p)=>1300;
+const BOTD=(G,p)=>{if(G.phase!=='act')return 1300;const P=G.players[p];return P.cr<=0?2500+Math.random()*5500:1500+Math.random()*3000};
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction};
 
 /* ===================== 화면 ===================== */
@@ -555,8 +559,8 @@ function render(){
   const a0=ang(V.aim);const chs=[0,1,2,3,4,5].map(j=>{const a=a0+Math.PI/3*j;const kk=bulE?{v:bulE[j],old:false}:know[j];const cls=kk?(kk.v?'b':'e')+(kk.old?' old':''):mk[j]!=null?(mk[j]?'mb':'me'):'';
     const tgt=(V.aim+j)%n;const sel=UI.j===j||(UI.j!=null&&(UI.j+1)%6===j);
     return `<button class="ch ${cls} ${sel?'sel':''}" style="left:${75+50*Math.cos(a)}px;top:${75+50*Math.sin(a)}px" data-a="jsel" data-v="${j}">${kk?(kk.v?'●':'○'):mk[j]!=null?(mk[j]?'●?':'○?'):j+1}</button>`}).join('');
-  const aimA=ang(V.aim)*180/Math.PI-90;
-  const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline" style="transform:rotate(${aimA}deg)"></div><div class="cyl">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V,cnt).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div></div>`;
+  const aimA=ang(V.aim)*180/Math.PI-90;const rA=UI.rotA&&UI.rotA.aim===V.aim&&Date.now()<UI.rotA.until?UI.rotA:null;
+  const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline ${rA?'spin':''}" style="transform:rotate(${aimA}deg);${rA?`--a0:${rA.a0}deg;--a1:${rA.a1}deg`:''}"></div><div class="cyl ${rA?'spin':''}" style="${rA?`--cd:${rA.d}deg`:''}">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V,cnt).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div></div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}라운드 · 조작 적립 ${M.mp||0}/6</small></div><span style="font-size:11px;color:var(--mute);font-weight:900">크레딧</span><span class="cr">${M.cr}</span></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
@@ -658,8 +662,7 @@ function applyEv(V,e){
 function animEv(e,V){
   if(e.k==='round'){sfx('turn');return 500}
   if(e.k==='pub'||(e.k==='priv'&&e.p===ME&&e.r)){sfx('flip');if(e.k==='pub'||V.opts.count===false){UI.flash={j:e.j,r:e.r,until:Date.now()+2300};render();if(e.k==='pub')banner('공개 조사',(e.j+1)+'번 '+(e.r[0]?'총알':'빈칸')+' · '+((e.j+1)%6+1)+'번 '+(e.r[1]?'총알':'빈칸'));return V.opts.count===false?2400:1300}return 900}
-  if(e.k==='rot'){const n=V.n,d=e.by*360/n;const a0=(-90+360*((V.aim-ME+n)%n)/n)-90;const al=$('.aimline'),cy=$('.cyl');
-    [al,cy].forEach(x=>{if(x)x.style.transition='transform .75s cubic-bezier(.35,.05,.2,1)'});requestAnimationFrame(()=>{if(al)al.style.transform=`rotate(${a0+d}deg)`;if(cy)cy.style.transform=`rotate(${d}deg)`});
+  if(e.k==='rot'){const n=V.n,d=e.by*360/n;const a0=(-90+360*((V.aim-ME+n)%n)/n)-90;UI.rotA={aim:V.aim,a0,a1:a0+d,d,until:Date.now()+1000};render();
     for(let k=0;k<e.by*3;k++)setTimeout(()=>gunS('tick'),k*230/e.by);return 1050}
   if(e.k==='manip'){sfx('take');banner('조작!','누군가 약실 두 개를 맞바꿨습니다');return 1500}
   if(e.k==='fire'){const n=V.n;const al=$('.aimline'),tb=$('.tbl');let cur=(-90+360*((V.aim-ME+n)%n)/n)-90;const T0=1500,ST=2100;
