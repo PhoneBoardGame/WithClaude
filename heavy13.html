@@ -148,8 +148,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .peds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:420px}
 .ped{border-radius:16px;padding:8px 6px 6px;background:rgba(255,255,255,.04);border:2px solid var(--pc);display:flex;flex-direction:column;align-items:center;gap:6px;height:150px;box-sizing:border-box;position:relative}
 .ped.hot{box-shadow:0 0 0 3px rgba(255,80,80,.35)}
-.ped .cubes{display:grid;grid-template-columns:repeat(4,16px);grid-auto-rows:16px;gap:3px;height:85px;align-content:end}
-.ped .cubes i{width:16px;height:16px;border-radius:3px;background:var(--pc);box-shadow:inset -2px -2px 0 rgba(0,0,0,.25)}
+.ped .cubes{display:grid;grid-template-columns:repeat(4,22px);grid-auto-rows:22px;gap:2px;height:94px;align-content:end}
+.ped .cubes i{width:22px;height:22px;border-radius:5px;background:var(--pc);box-shadow:inset -2px -2px 0 rgba(0,0,0,.25);font-style:normal;font-family:Georgia,serif;font-weight:900;font-size:14px;color:#fff;display:flex;align-items:center;justify-content:center}
 .ped .cubes i.nw{outline:2px solid #fff}
 .ped .sum{font-family:Georgia,serif;font-size:22px;font-weight:900}
 .ped .sum small{font-size:12px;color:var(--mute);font-family:inherit}
@@ -339,11 +339,11 @@ function iWon(){return G.rank&&rkTop().includes(ME)}
 function rdyInit(G){G.rdy={};G.players.forEach((P,i)=>{if(P.ai)G.rdy[i]=1})}
 function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p});if(G.players.every((Q,i)=>G.rdy[i]))go();return true}
 /* ===================== 무거운 13 (방송 규칙) =====================
-   받침대 3개(빨강·초록·파랑). 각자 바위 카드 0~6 7장과 색깔 칩(빨강 2·초록 2·파랑 2·레인보우 1). 7라운드가 끝나면 같은 구성으로 다시 받음. 총 14라운드.
-   라운드: 모두 카드 1장 + 칩 1개를 비공개로 냄 → 공개. 칩 색 받침대에 카드 숫자만큼 큐브를 놓음.
+   받침대 3개(빨강·초록·파랑). 카드 한 장 = 그 숫자가 적힌 큐브 1개. 각자 바위 카드 0~6 7장과 색깔 칩(빨강 2·초록 2·파랑 2·레인보우 1). 7라운드가 끝나면 같은 구성으로 다시 받음. 총 14라운드.
+   라운드: 모두 카드 1장 + 칩 1개를 비공개로 냄 → 공개. 칩 색 받침대에 그 숫자 큐브 1개를 올림.
    놓는 순서: 레인보우 칩(받침대를 고름) → 카드가 높은 순 → 같으면 선 플레이어부터 자리 순.
    패스: 자기 차례에 라운드마다 한 번 미룰 수 있음. 미룬 사람은 나머지가 다 놓은 뒤, 패스한 순서의 역순으로 놓음.
-   벌점: 놓아서 받침대 합이 13 이상이 되면, 놓기 직전 받침대에 있던 큐브를 모두 가져가 그 개수만큼 벌점. 방금 놓은 큐브는 남음.
+   벌점: 올려서 받침대 숫자 합이 13 이상이 되면, 올리기 직전 받침대에 있던 큐브를 모두 가져가 그 개수만큼 벌점(0 큐브도 1개). 방금 올린 큐브는 남음.
    다음 라운드 선 = 이번 라운드에 마지막으로 벌점을 받은 사람(없으면 그대로). 첫 선은 무작위.
    순위: 벌점이 적은 순. 같으면 더 최근에 벌점을 받은 사람이 아래. */
 const NR=14,CL=['빨강','초록','파랑'],CC=['#e0444e','#35b262','#3a7fe0'];
@@ -352,7 +352,7 @@ const fresh=P=>{P.hand=[0,1,2,3,4,5,6];P.chips=[2,2,2];P.rb=1};
 function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0},opts||{});
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,pen:0,lp:-1,sub:null,pl:null})),
-    round:0,lead:Math.floor(Math.random()*n),ped:[0,0,0],pseq:0,phase:'sub',order:[],oi:0,passQ:[],stage:0,seq:0,log:[],startAt:Date.now()};
+    round:0,lead:Math.floor(Math.random()*n),ped:[[],[],[]],pseq:0,phase:'sub',order:[],oi:0,passQ:[],stage:0,seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start',lead:G.lead});newRound(G);return G;
 }
 function newRound(G){G.round++;if(G.round%7===1)G.players.forEach(fresh);
@@ -376,9 +376,10 @@ function reveal(G){const ids=G.players.map((P,i)=>i);
   ids.forEach(i=>{const P=G.players[i],s=P.sub;P.hand.splice(P.hand.indexOf(s.c),1);if(s.ch===3)P.rb=0;else P.chips[s.ch]--});
   G.order=ids.slice().sort((a,b)=>{const A=G.players[a].sub,B=G.players[b].sub;if((A.ch===3)!==(B.ch===3))return A.ch===3?-1:1;return B.c-A.c||seatRank(G,a)-seatRank(G,b)});
   G.oi=0;G.passQ=[];G.stage=0;G.cur=G.order[0];G.phase='place';addLog(G,{k:'reveal',subs:G.players.map(P=>P.sub),order:G.order})}
-function place(G,p,col){const P=G.players[p],v=P.sub.c,before=G.ped[col];let pen=0;
-  if(v>0&&before+v>=13){pen=before;G.ped[col]=v;P.pen+=pen;P.lp=++G.pseq;G.lastP=p;G.rpen.push({p,pen})}else G.ped[col]+=v;
-  P.pl={col,pen};addLog(G,{k:'place',p,col,v,pen,ped:G.ped.slice()})}
+const psum=a=>a.reduce((x,y)=>x+y,0);
+function place(G,p,col){const P=G.players[p],v=P.sub.c,st=G.ped[col];let pen=0;
+  if(psum(st)+v>=13){pen=st.length;G.ped[col]=[v];P.pen+=pen;P.lp=++G.pseq;G.lastP=p;G.rpen.push({p,pen})}else st.push(v);
+  P.pl={col,pen};addLog(G,{k:'place',p,col,v,pen,ped:G.ped.map(a=>a.slice())})}
 function advance(G){
   if(!G.stage){G.oi++;if(G.oi<G.order.length){G.cur=G.order[G.oi];addLog(G,{k:'turn',p:G.cur});return}G.stage=1}
   if(G.passQ.length){G.cur=G.passQ.pop();addLog(G,{k:'turn',p:G.cur,pq:1});return}
@@ -398,14 +399,14 @@ function botAction(G,p,lvOver){
   if(G.phase==='sub'){if(P.sub)return null;const oth=G.n-1,exp=lv===0?0:oth*3/3*(lv===2?.9:.6);
     const left7=7-((G.round-1)%7);let best=null,bs=1e9;
     for(const c of P.hand)for(let ch=0;ch<4;ch++){if(ch<3&&!P.chips[ch])continue;if(ch===3&&!P.rb)continue;
-      let cost;const risk=col=>{const s=G.ped[col];const e=s+c+exp*(c>=4?.3:.8);return c===0?0:(s+c>=13?s+2:e>=13?s*.55:0)};
-      if(ch===3){cost=Math.min(risk(0),risk(1),risk(2))+(Math.min(...G.ped)>=8||(lv===2&&left7<=2)?0:4)}else cost=risk(ch);
-      if(c===0)cost+=Math.min(...G.ped)>=7?0:2.5;cost+=(6-c)*.06*(left7>2?1:.2)+Math.random()*(lv===0?3:lv===1?1:.3);
+      let cost;const risk=col=>{const s=psum(G.ped[col]),k=G.ped[col].length;const e=s+c+exp*(c>=4?.3:.8);return c===0?0:(s+c>=13?k+2:e>=13?k*.55:0)};
+      if(ch===3){cost=Math.min(risk(0),risk(1),risk(2))+(Math.min(...G.ped.map(psum))>=8||(lv===2&&left7<=2)?0:4)}else cost=risk(ch);
+      if(c===0)cost+=Math.min(...G.ped.map(psum))>=7?0:2.5;cost+=(6-c)*.06*(left7>2?1:.2)+Math.random()*(lv===0?3:lv===1?1:.3);
       if(cost<bs){bs=cost;best={t:'sub',c,ch}}}
     return best}
   if(G.phase==='place'){if(G.cur!==p)return null;const v=P.sub.c;
-    let col=P.sub.ch;if(col===3){const safe=[0,1,2].filter(x=>G.ped[x]+v<13);col=safe.length?(lv>0?safe.sort((a,b)=>G.ped[b]-G.ped[a])[0]:pick(safe)):[0,1,2].sort((a,b)=>G.ped[a]-G.ped[b])[0]}
-    const pen=v>0&&G.ped[col]+v>=13?G.ped[col]:0;
+    let col=P.sub.ch;if(col===3){const safe=[0,1,2].filter(x=>psum(G.ped[x])+v<13);col=safe.length?(lv>0?safe.sort((a,b)=>G.ped[b].length-G.ped[a].length)[0]:pick(safe)):[0,1,2].sort((a,b)=>G.ped[a].length-G.ped[b].length)[0]}
+    const pen=psum(G.ped[col])+v>=13?G.ped[col].length:0;
     const later=G.stage?0:G.order.length-G.oi-1;
     if(pen>0&&!P.pass&&!G.stage&&later>0&&(lv>0||Math.random()<.5))return {t:'pass'};
     return P.sub.ch===3?{t:'place',col}:{t:'place'}}
@@ -534,8 +535,8 @@ function render(){
     const mid=s?`${cdH(s.c)}${chpH(s.ch)}${P.pl?(P.pl.pen?`<span class="pen">+${P.pl.pen}</span>`:'<span style="font-size:10px;color:var(--ok)">✓</span>'):P.pass?'<span style="font-size:10px;color:var(--mute)">미룸</span>':''}`:'&nbsp;';
     return `<div class="pl ${i===ME?'me':''} ${(ph==='place'&&V.cur===i)?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${st}${i===V.lead?'<span class="ld13">선</span>':''}${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="sb">${mid}</span><span class="s">벌점 <b style="color:#ff8a94">${P.pen}</b></span></div>`}).join('');
   const lastPl=(V.lastEv&&V.lastEv.k==='place')?V.lastEv:null;
-  const peds=[0,1,2].map(c=>{const s=V.ped[c];const nw=lastPl&&lastPl.col===c?lastPl.v:0;
-    return `<div class="ped ${s>=9?'hot':''}" style="--pc:${CC[c]}" id="ped${c}"><span class="lbl">${CL[c]}</span><div class="cubes">${Array.from({length:s},(_,k)=>`<i class="${k>=s-nw?'nw':''}"></i>`).join('')}</div><div class="sum">${s}<small> / 13</small></div></div>`}).join('');
+  const peds=[0,1,2].map(c=>{const a=V.ped[c]||[],s=a.reduce((x,y)=>x+y,0);const nw=lastPl&&lastPl.col===c;
+    return `<div class="ped ${s>=9?'hot':''}" style="--pc:${CC[c]}" id="ped${c}"><span class="lbl">${CL[c]} · ${a.length}개</span><div class="cubes">${a.map((v,k)=>`<i class="${nw&&k===a.length-1?'nw':''}">${v}</i>`).join('')}</div><div class="sum">${s}<small> / 13</small></div></div>`}).join('');
   const ordr=rev&&V.order?V.order.map((i,k)=>{const P=V.players[i];const dn=!!P.pl;const cur=ph==='place'&&V.cur===i;return `<span class="${cur?'cur':''} ${dn?'dn':''}">${k+1}. ${i===ME?'나':esc(P.name)} ${cdH(P.sub.c)}</span>`}).join(''):'';
   const board=`<div class="board"><div class="peds">${peds}</div><div class="ordr">${ordr||(ph==='sub'?'<span>카드와 칩을 고르는 중</span>':'')}</div></div>`;
   const meb=`<div class="myb ${(actG&&ph==='sub')||myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${NR}라운드${ME===V.lead?' · 선':''}</small></div><span style="font-size:11px;color:var(--mute);font-weight:900">벌점</span><span class="pen">${M.pen}</span></div>`;
@@ -547,8 +548,8 @@ function render(){
       <div class="chips">${[0,1,2].map(c=>`<button class="${UI.ch===c?'on':''}" data-a="ch" data-v="${c}" ${Mx.chips[c]?'':'disabled'}>${chpH(c)}×${Mx.chips[c]}</button>`).join('')}<button class="${UI.ch===3?'on':''}" data-a="ch" data-v="3" ${Mx.rb?'':'disabled'}>${chpH(3)}×${Mx.rb}</button></div>
       <div class="btnrow"><button class="pri" data-a="sub" ${UI.c!=null&&UI.ch!=null?'':'disabled'}>${UI.c!=null&&UI.ch!=null?'카드 '+UI.c+' · '+(UI.ch===3?'레인보우':CL[UI.ch])+' 내기':'카드와 칩을 고르세요'}</button></div>`}
   else if(myTurn){const s=M.sub,v=s.c,canP=!V.stage&&!M.pass;
-    if(s.ch===3)ctl=`<div class="stat"><b>내 차례</b> · 레인보우: 카드 ${v}을 놓을 받침대를 고르세요</div><div class="chips">${[0,1,2].map(c=>{const pen=v>0&&V.ped[c]+v>=13?V.ped[c]:0;return `<button data-a="put" data-v="${c}">${chpH(c)}${CL[c]} ${pen?'<b style="color:#ff8a94">벌점 '+pen+'</b>':'안전'}</button>`}).join('')}</div><div class="btnrow">${canP?'<button class="sec" data-a="pass">미루기(패스)</button>':''}</div>`;
-    else{const c=s.ch,pen=v>0&&V.ped[c]+v>=13?V.ped[c]:0;ctl=`<div class="stat"><b>내 차례</b> · ${CL[c]} 받침대에 ${v}개를 놓습니다 ${pen?'· <b style="color:#ff8a94">벌점 '+pen+'</b>':'· 안전'}</div><div class="btnrow">${canP?'<button class="sec" data-a="pass">미루기(패스)</button>':''}<button class="pri" data-a="put">놓기</button></div>`}
+    if(s.ch===3)ctl=`<div class="stat"><b>내 차례</b> · 레인보우: ${v} 큐브를 올릴 받침대를 고르세요</div><div class="chips">${[0,1,2].map(c=>{const pen=(V.ped[c]||[]).reduce((x,y)=>x+y,0)+v>=13?V.ped[c].length:0;return `<button data-a="put" data-v="${c}">${chpH(c)}${CL[c]} ${pen?'<b style="color:#ff8a94">벌점 '+pen+'</b>':'안전'}</button>`}).join('')}</div><div class="btnrow">${canP?'<button class="sec" data-a="pass">미루기(패스)</button>':''}</div>`;
+    else{const c=s.ch,pen=(V.ped[c]||[]).reduce((x,y)=>x+y,0)+v>=13?V.ped[c].length:0;ctl=`<div class="stat"><b>내 차례</b> · ${CL[c]} 받침대에 ${v} 큐브를 올립니다 ${pen?'· <b style="color:#ff8a94">벌점 '+pen+'</b>':'· 안전'}</div><div class="btnrow">${canP?'<button class="sec" data-a="pass">미루기(패스)</button>':''}<button class="pri" data-a="put">놓기</button></div>`}
     ctl+=`<div class="stat" style="font-size:11px">${V.stage?'미룬 사람이 역순으로 놓는 중':'미루면 다른 사람이 다 놓은 뒤에 놓습니다(라운드당 한 번)'}</div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='place'?esc(pname(V.cur))+' 님이 놓는 중…':'다른 사람을 기다리는 중…'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
@@ -561,10 +562,10 @@ function render(){
 }
 function rulesHTML(){
   return `<h4>준비</h4>받침대 3개(빨강·초록·파랑)가 있습니다. 각자 바위 카드 <b>0~6</b> 7장과 색깔 칩(빨강 2·초록 2·파랑 2·<b>레인보우 1</b>)을 받습니다. 7라운드가 끝나면 같은 구성으로 다시 받고, 모두 <b>14라운드</b>를 합니다.
-    <h4>라운드</h4><ul><li>모두 카드 1장과 칩 1개를 비공개로 냅니다. 공개되면 칩 색깔 받침대에 카드 숫자만큼 큐브를 놓습니다.</li>
+    <h4>라운드</h4><ul><li>모두 카드 1장과 칩 1개를 비공개로 냅니다. 공개되면 칩 색깔 받침대에 <b>그 숫자가 적힌 큐브 1개</b>를 올립니다.</li>
     <li>놓는 순서: <b>레인보우</b>를 낸 사람(받침대를 고름) → <b>카드가 높은 순</b> → 같으면 선 플레이어부터 자리 순.</li>
     <li><b>미루기(패스)</b>: 자기 차례에 라운드마다 한 번 미룰 수 있습니다. 미룬 사람은 나머지가 다 놓은 뒤, 미룬 순서의 역순으로 놓습니다.</li></ul>
-    <h4>벌점</h4>놓아서 받침대 합이 <b>13 이상</b>이 되면, 놓기 직전 받침대에 있던 큐브를 모두 가져가 그 개수만큼 벌점을 받습니다. 방금 놓은 큐브는 받침대에 남습니다. 0은 합을 올리지 않습니다.
+    <h4>벌점</h4>올려서 받침대의 숫자 합이 <b>13 이상</b>이 되면, 올리기 직전 받침대에 있던 큐브를 모두 가져가 <b>큐브 개수</b>만큼 벌점을 받습니다(0 큐브도 1개). 방금 올린 큐브는 받침대에 남습니다.
     <h4>선 플레이어</h4>그 라운드에 마지막으로 벌점을 받은 사람이 다음 라운드의 선이 됩니다.
     <h4>승리</h4>14라운드 뒤 벌점이 적은 순서로 순위를 매깁니다. 같으면 더 최근에 벌점을 받은 사람이 아래입니다.`;
 }
@@ -626,7 +627,7 @@ function applyEv(V,e){
 function animEv(e,V){
   if(e.k==='round'){sfx('turn');banner(e.r+'라운드',e.reset?'카드와 칩을 새로 받았습니다':'카드와 칩을 고르세요');return 1000}
   if(e.k==='reveal'){sfx('flip');return 900}
-  if(e.k==='place'){if(e.pen){sfx('take');banner((e.p===ME?'나':pname(e.p))+' 벌점 +'+e.pen,CL[e.col]+' 받침대 '+(V.ped[e.col])+' + '+e.v+' ≥ 13');return 1500}sfx('chip');return e.p===ME?250:600}
+  if(e.k==='place'){if(e.pen){sfx('take');banner((e.p===ME?'나':pname(e.p))+' 벌점 +'+e.pen,CL[e.col]+' 받침대 큐브 '+e.pen+'개 가져감');return 1500}sfx('chip');return e.p===ME?250:600}
   if(e.k==='pass'){return 400}
   return 0}
 function fxFrom(prevV){
