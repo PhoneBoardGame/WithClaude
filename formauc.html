@@ -139,6 +139,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl .tl{display:flex;flex-wrap:wrap;gap:1px;justify-content:center;min-height:16px;max-width:100%}
 .pl .tl .tile{--w:15px}
 .pl .s{font-size:9.5px}
+.pl .lbd{display:flex;gap:2px;justify-content:center;height:17px;align-items:center;max-width:100%;overflow:hidden}
+.pl .lbd i{font-style:normal;min-width:15px;height:15px;border-radius:4px;background:linear-gradient(160deg,#e9c46a,#b88a2a);color:#2a1d00;font-family:Georgia,serif;font-size:10px;font-weight:900;display:inline-flex;align-items:center;justify-content:center;padding:0 1px;box-sizing:border-box}
+.pl .lbd i.top{outline:1.5px solid #fff}
+.pl .lbd i.g{background:linear-gradient(160deg,#ff8a9c,#c0304a);color:#fff}
+.sb{display:grid;grid-template-columns:repeat(6,1fr);gap:3px;width:100%;max-width:420px;padding:6px;border-radius:12px;background:#0b0a10;box-shadow:inset 0 0 0 1.5px #2b2838;box-sizing:border-box}
+.sb .sc{display:flex;flex-direction:column;align-items:center;gap:1px;padding:2px 1px 3px;border-radius:6px;background:rgba(255,255,255,.04);height:46px;box-sizing:border-box;overflow:hidden}
+.sb .sc em{font-style:normal;font-size:9px;font-weight:900;color:#7fd3ff;line-height:11px;font-family:ui-monospace,monospace}
+.sb .sc .tt{display:flex;gap:1px;height:16px}
+.sb .sc .tile{--w:13px;font-size:9px}
+.sb .sc .w{font-size:9px;font-weight:900;line-height:12px;height:12px;color:var(--mute);display:flex;align-items:center;gap:2px;max-width:100%;overflow:hidden;white-space:nowrap}
+.sb .sc .w .sv-avw{width:12px;height:12px}
+.sb .sc.cur{background:rgba(233,196,106,.2);box-shadow:0 0 0 1.5px var(--gold)}
+.sb .sc.gone{opacity:.55}.sb .sc.gone .tt{opacity:.55}
+.sb .sc.mw{box-shadow:inset 0 0 0 1.5px rgba(127,211,255,.6)}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 10px;justify-content:center}
 .seq{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;max-width:420px}
 .seq .it{display:flex;gap:1px;padding:2px;border-radius:6px;background:rgba(255,255,255,.05);opacity:.5}
@@ -343,7 +357,7 @@ function newGame(names,ais,opts,lvs){
     ai:-1,top:null,dl:0,phase:'auc',res:[],seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start'});nextAuc(G);return G;
 }
-function nextAuc(G){G.ai++;G.top=null;if(G.ai>=SEQ.length){finish(G,null);return}G.dl=Date.now()+FIRST*FASTF();G.phase='auc';addLog(G,{k:'auc',i:G.ai})}
+function nextAuc(G){G.ai++;G.top=null;G.players.forEach(P=>P.lb=[]);if(G.ai>=SEQ.length){finish(G,null);return}G.dl=Date.now()+FIRST*FASTF();G.phase='auc';addLog(G,{k:'auc',i:G.ai})}
 function actorsOf(G){return G.phase==='auc'?G.players.map((P,i)=>i):[]}
 const special=G=>SEQ[G.ai]&&SEQ[G.ai][0]==='C11';
 function act(G,p,a){
@@ -354,12 +368,12 @@ function act(G,p,a){
     if(Math.abs(v-10)>1e-9)return '답이 '+fmt(v)+'입니다. 10이 아닙니다';addLog(G,{k:'form',p,ex:ex.map(i=>P.tiles[i])});finish(G,p);return true}
   if(a.t!=='bid')return '큐브를 내세요';
   if(special(G)){const v=Math.floor(+a.v);if(!(v>=1&&v<=P.coins))return '가진 가넷 안에서 내세요';if(G.top&&v<=G.top.v)return '지금보다 많이 내야 합니다';
-    G.top={p,v};G.dl=Date.now()+WIN*FASTF();addLog(G,{k:'bid',p,v,g:1});return true}
+    P.lb=(P.lb||[]).concat([v]);G.top={p,v};G.dl=Date.now()+WIN*FASTF();addLog(G,{k:'bid',p,v,g:1});return true}
   const v=Math.floor(+a.v),k=P.cubes.indexOf(v);if(k<0)return '가진 큐브만 낼 수 있습니다';
   if(G.top&&v<G.top.v)return '지금 가장 높은 큐브보다 크거나 같아야 합니다';if(G.top&&G.top.p===p)return '이미 가장 높게 냈습니다';
   P.cubes.splice(k,1);
   if(G.top&&v===G.top.v){addLog(G,{k:'tie',p,v,o:G.top.p});G.res.push({i:G.ai,w:-1,tie:1});G.top=null;nextAuc(G);return true}
-  G.top={p,v};G.dl=Date.now()+WIN*FASTF();addLog(G,{k:'bid',p,v});return true}
+  P.lb=(P.lb||[]).concat([v]);G.top={p,v};G.dl=Date.now()+WIN*FASTF();addLog(G,{k:'bid',p,v});return true}
 function close(G){const lot=SEQ[G.ai];
   if(!G.top){addLog(G,{k:'none',i:G.ai});G.res.push({i:G.ai,w:-1});nextAuc(G);return}
   const w=G.top.p,P=G.players[w];
@@ -519,11 +533,13 @@ function render(){
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
   const can=!UI.view&&!watch&&ph==='auc';
   const order=[];for(let k=1;k<V.n;k++)order.push((ME+k)%V.n);
-  const pls=order.map(i=>{const P=V.players[i];const top=V.top&&V.top.p===i;return `<div class="pl ${top?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span><span class="s">큐브 ${P.cubes.length}개${top?' · '+V.top.v:''}</span><div class="tl">${P.tiles.map(t=>tileH(t)).join('')}</div></div>`}).join('');
-  const seq=`<div class="seq">${SEQ.map((l,k)=>`<span class="it ${k===V.ai&&!end?'cur':''} ${k<V.ai||end?'gone':''}">${l.map(t=>tileH(t)).join('')}</span>`).join('')}</div>`;
   const lot=SEQ[V.ai]||[];const sp=lot[0]==='C11';
+  const pls=order.map(i=>{const P=V.players[i];const top=V.top&&V.top.p===i;return `<div class="pl ${top?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span><span class="s">큐브 ${P.cubes.length}개</span><div class="lbd">${ph==='auc'?(P.lb||[]).map((v,k,a)=>`<i class="${sp?'g':''} ${top&&k===a.length-1?'top':''}">${v}</i>`).join(''):''}</div><div class="tl">${P.tiles.map(t=>tileH(t)).join('')}</div></div>`}).join('');
+  const rs={};(V.res||[]).forEach(r=>rs[r.i]=r);
+  const seq=`<div class="sb">${SEQ.map((l,k)=>{const r=rs[k];const w=r?(r.w>=0?avH(V.players[r.w])+esc(r.w===ME?'나':V.players[r.w].name):r.tie?'유찰':'응찰 없음'):'&nbsp;';
+    return `<div class="sc ${k===V.ai&&!end?'cur':''} ${k<V.ai||end?'gone':''} ${r&&r.w===ME?'mw':''}"><em>${k+1}회</em><span class="tt">${l.map(t=>tileH(t)).join('')}</span><span class="w">${w}</span></div>`}).join('')}</div>`;
   const lotH=end?`<div class="lot"><div class="info"><b>경매 끝</b>${V.win>=0?esc(V.win===ME?'나':pname(V.win))+' 우승':'우승자 없음'}</div></div>`:`<div class="lot"><div class="tiles">${lot.map(t=>tileH(t)).join('')}</div><div class="info"><span>${V.ai+1}/24회${sp?' · <b style="font-size:12px">가넷 특별경매</b>':''}</span>${V.top?`<b>${esc(V.top.p===ME?'나':pname(V.top.p))} · ${sp?V.top.v+'가넷':'큐브 '+V.top.v}</b>`:'<span>아직 응찰 없음</span>'}<span id="cdn">&nbsp;</span></div></div>`;
-  const board=`<div class="board">${lotH}${seq}</div>`;
+  const board=`<div class="board">${seq}${lotH}</div>`;
   UI.ex=UI.ex||[];
   const myT=M.tiles.map((t,i)=>tileH(t,{cls:UI.form&&UI.ex.includes(i)?'used':'',attr:UI.form?`data-a="ft" data-i="${i}"`:''})).join('');
   const meb=`<div class="myb ${V.top&&V.top.p===ME?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small>가넷 ${M.coins}</small></div><div class="row"><span class="lb">타일</span>${myT||'<span class="lb" style="width:auto">아직 없음</span>'}</div></div>`;
@@ -598,10 +614,11 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='auc'){V.ai=e.i;V.top=null;V.phase='auc'}
-  else if(e.k==='bid'){if(!e.g){const k=P.cubes.indexOf(e.v);if(k>=0)P.cubes.splice(k,1)}V.top={p:e.p,v:e.v}}
-  else if(e.k==='tie'){const k=P.cubes.indexOf(e.v);if(k>=0)P.cubes.splice(k,1);V.top=null}
-  else if(e.k==='win'){const lot=SEQ[e.i];if(lot[0]==='C11'){P.coins-=e.v;P.cubes.push(11)}else lot.forEach(t=>P.tiles.push(t));V.top=null}
+  if(e.k==='auc'){V.ai=e.i;V.top=null;V.phase='auc';V.players.forEach(Q=>Q.lb=[])}
+  else if(e.k==='bid'){P.lb=(P.lb||[]).concat([e.v]);if(!e.g){const k=P.cubes.indexOf(e.v);if(k>=0)P.cubes.splice(k,1)}V.top={p:e.p,v:e.v}}
+  else if(e.k==='tie'){P.lb=(P.lb||[]).concat([e.v]);V.res=(V.res||[]).concat([{i:V.ai,w:-1,tie:1}]);const k=P.cubes.indexOf(e.v);if(k>=0)P.cubes.splice(k,1);V.top=null}
+  else if(e.k==='win'){V.res=(V.res||[]).concat([{i:e.i,w:e.p}]);const lot=SEQ[e.i];if(lot[0]==='C11'){P.coins-=e.v;P.cubes.push(11)}else lot.forEach(t=>P.tiles.push(t));V.top=null}
+  else if(e.k==='none'){V.res=(V.res||[]).concat([{i:e.i,w:-1}])}
   else if(e.k==='end'){V.phase='end';V.win=e.w;V.sc=e.sc}
 }
 function animEv(e,V){
