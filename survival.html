@@ -277,6 +277,8 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .fruitstore{--c1:#4a2a10;--c2:#1a0e05}
 .heavy13{--c1:#3a2c1c;--c2:#14100a}
 .gradation{--c1:#3a3a44;--c2:#101014}
+.wallgo1{--c1:#2a2f3a;--c2:#0e1117}
+.wallgo{--c1:#2a2f3a;--c2:#0e1117}
 .topl{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;display:flex;gap:6px}
 .topl .betab{position:static;display:inline-flex;align-items:center;text-decoration:none}
 .backb{position:absolute;top:calc(10px + env(safe-area-inset-top));left:12px;z-index:5;height:40px;display:inline-flex;align-items:center;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.08);color:var(--ink);font-size:13.5px;font-weight:900;text-decoration:none}
@@ -403,7 +405,7 @@ body.svon .list{opacity:.55}
   <div class="topl"><button class="betab" id="betaBtn" aria-label="테스트 중인 서바이벌 게임">beta</button><a class="betab" href="index.html" style="font-size:13.5px">‹ 보드게임</a></div>
 <script>/* beta: 테스트 중인 서바이벌 게임(주소로만 올린 게임) — 보드게임 beta와 따로 */
 (function(){
-  var BETA=[['러시안 룰렛','roulette.html'],['HIT, STAY','hitstay.html'],['돼지 저금통','piggy.html'],['수식의 탑','formtower.html'],['벽바둑 Ⅱ','wallgo.html'],['벽바둑 Ⅰ','wallgo1.html'],['경매 빙고','auctbingo.html'],['균형의 만칼라','balmancala.html']];
+  var BETA=[['러시안 룰렛','roulette.html'],['HIT, STAY','hitstay.html'],['돼지 저금통','piggy.html'],['수식의 탑','formtower.html'],['경매 빙고','auctbingo.html'],['균형의 만칼라','balmancala.html']];
   var STOP=[['관전자나 게스트가 필요한 게임','플레이어 외에 관전자나 게스트가 따로 있어야 해서 제외',['해 달 별','베팅 가위바위보','콰트로','하우머치']]];
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function open(){var d=document.createElement('div');d.className='dim';
@@ -635,12 +637,26 @@ body.svon .list{opacity:.55}
       <div class="acts"><a class="go" href="gradation.html">플레이</a><a class="tut" href="#">게임 설명</a></div>
       <div class="reqs"></div>
     </div>
+    <div class="game wallgo1" data-game="wallgo1">
+      <a class="main">
+      <span class="ic"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="3" y="3" width="34" height="34" rx="3" fill="#1b1f26" stroke="#d8d2c2" stroke-width="2"/><path d="M14 4v20M4 24h12M26 20v16M26 20h10" stroke="#e9c46a" stroke-width="2.6"/><path d="M20 14h10" stroke="#7fb3ff" stroke-width="2.6"/><rect x="6" y="8" width="6" height="6" rx="2" fill="#e9c46a"/><rect x="27" y="27" width="6" height="6" rx="2" fill="#7fb3ff"/></svg></span>
+      <span class="tx"><span class="hd"><span class="hl"><b>벽바둑</b><span class="tags"><span class="tag">감옥 매치</span><span class="tag">추상 전략</span><span class="tag">영역</span><span class="tag hide">벽</span></span></span><span class="nt"><span class="np">👥 2~3(3)</span><span>⏱ 10~20분</span></span></span><span class="desc">말을 옮기고 벽을 세워 내 영역을 넓게</span></span></a>
+      <div class="acts"><a class="go" href="wallgo1.html">플레이</a><a class="tut" href="#">게임 설명</a></div>
+      <div class="reqs"></div>
+    </div>
+    <div class="game wallgo" data-game="wallgo">
+      <a class="main">
+      <span class="ic"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="3" y="3" width="34" height="34" rx="3" fill="#1b1f26" stroke="#d8d2c2" stroke-width="2"/><path d="M14 4v20M4 24h12M26 20v16M26 20h10" stroke="#e9c46a" stroke-width="2.6"/><path d="M20 14h10" stroke="#7fb3ff" stroke-width="2.6"/><rect x="6" y="8" width="6" height="6" rx="1" fill="#e9c46a"/><circle cx="30" cy="30" r="3.6" fill="#7fb3ff"/></svg></span>
+      <span class="tx"><span class="hd"><span class="hl"><b>벽바둑 II</b><span class="tags"><span class="tag">감옥 매치</span><span class="tag">추상 전략</span><span class="tag">영역</span><span class="tag hide">사각 말</span><span class="tag hide">원형 말</span></span></span><span class="nt"><span class="np">👥 2~3(3)</span><span>⏱ 10~20분</span></span></span><span class="desc">사각 말과 원형 말로 벽을 세워 영역 싸움</span></span></a>
+      <div class="acts"><a class="go" href="wallgo.html">플레이</a><a class="tut" href="#">게임 설명</a></div>
+      <div class="reqs"></div>
+    </div>
   </nav>
 <script>
 /* 비슷한 게임의 다른 버전: 한 카드로 묶고 이름 옆 전환 버튼으로 바꿈 (고른 버전은 휴대폰에 기억) */
 (function(){
-  var VG=window.PBG_VARIANTS=[['indianpoker','indianholdem'],['blackwhite','blackwhite2'],['minusauction','minusauction2'],['pairs','samenum'],['fishstore','fruitstore']];
-  var LAB={indianpoker:'포커',indianholdem:'홀덤',blackwhite:'I',blackwhite2:'II',minusauction:'I',minusauction2:'II',pairs:'그림',samenum:'숫자',fishstore:'생선',fruitstore:'과일'};
+  var VG=window.PBG_VARIANTS=[['indianpoker','indianholdem'],['blackwhite','blackwhite2'],['minusauction','minusauction2'],['pairs','samenum'],['fishstore','fruitstore'],['wallgo1','wallgo']];
+  var LAB={indianpoker:'포커',indianholdem:'홀덤',blackwhite:'I',blackwhite2:'II',minusauction:'I',minusauction2:'II',pairs:'그림',samenum:'숫자',fishstore:'생선',fruitstore:'과일',wallgo1:'I',wallgo:'II'};
   var K='pbg-surv-var',S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
   function card(g){return document.querySelector('.game[data-game="'+g+'"]')}
   function show(grp,g){grp.forEach(function(x){var c=card(x);if(c)c.classList.toggle('valt',x!==g)})}
@@ -742,7 +758,7 @@ body.svon .list{opacity:.55}
 })();
 </script>
 <script src="js/vendor/qrcode.js?v=e5b887d3"></script>
-<script>window.GMETA={"minusauction":{"min":3,"max":8,"t1":15,"t2":25,"d":1},"todaymenu":{"min":3,"max":12,"t1":10,"t2":15,"d":0},"blackwhite":{"min":2,"max":2,"t1":10,"t2":15,"d":1},"janggi12":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"virus":{"min":12,"max":12,"t1":15,"t2":25,"d":1},"openpass":{"min":2,"max":8,"t1":15,"t2":25,"d":2},"gyulhap":{"min":2,"max":6,"t1":10,"t2":15,"d":1},"indianpoker":{"min":2,"max":2,"t1":10,"t2":20,"d":0},"laserjanggi":{"min":2,"max":2,"t1":15,"t2":25,"d":2},"foodchain":{"min":13,"max":13,"t1":20,"t2":30,"d":2},"maze":{"min":2,"max":2,"t1":10,"t2":20,"d":1},"indianholdem":{"min":2,"max":2,"t1":15,"t2":25,"d":1},"blackwhite2":{"min":2,"max":2,"t1":10,"t2":15,"d":1},"timeauc":{"min":2,"max":8,"t1":15,"t2":25,"d":1},"pairs":{"min":2,"max":2,"t1":5,"t2":10,"d":1},"dualpoker":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"truthdet":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"samenum":{"min":2,"max":2,"t1":10,"t2":15,"d":2},"monorail":{"min":2,"max":2,"t1":5,"t2":10,"d":2},"blindomok":{"min":2,"max":2,"t1":5,"t2":15,"d":2},"seedpoker":{"min":3,"max":7,"t1":10,"t2":20,"d":1},"minusauction2":{"min":3,"max":8,"t1":15,"t2":25,"d":1},"numjanggi":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"mystsign":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"formauc":{"min":3,"max":6,"t1":10,"t2":15,"d":1},"fishstore":{"min":3,"max":10,"t1":10,"t2":15,"d":1},"midrace":{"min":4,"max":11,"t1":15,"t2":20,"d":2},"fruitstore":{"min":3,"max":13,"t1":10,"t2":15,"d":1},"heavy13":{"min":3,"max":7,"t1":15,"t2":20,"d":2},"gradation":{"min":2,"max":3,"t1":10,"t2":20,"d":2}};
+<script>window.GMETA={"minusauction":{"min":3,"max":8,"t1":15,"t2":25,"d":1},"todaymenu":{"min":3,"max":12,"t1":10,"t2":15,"d":0},"blackwhite":{"min":2,"max":2,"t1":10,"t2":15,"d":1},"janggi12":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"virus":{"min":12,"max":12,"t1":15,"t2":25,"d":1},"openpass":{"min":2,"max":8,"t1":15,"t2":25,"d":2},"gyulhap":{"min":2,"max":6,"t1":10,"t2":15,"d":1},"indianpoker":{"min":2,"max":2,"t1":10,"t2":20,"d":0},"laserjanggi":{"min":2,"max":2,"t1":15,"t2":25,"d":2},"foodchain":{"min":13,"max":13,"t1":20,"t2":30,"d":2},"maze":{"min":2,"max":2,"t1":10,"t2":20,"d":1},"indianholdem":{"min":2,"max":2,"t1":15,"t2":25,"d":1},"blackwhite2":{"min":2,"max":2,"t1":10,"t2":15,"d":1},"timeauc":{"min":2,"max":8,"t1":15,"t2":25,"d":1},"pairs":{"min":2,"max":2,"t1":5,"t2":10,"d":1},"dualpoker":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"truthdet":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"samenum":{"min":2,"max":2,"t1":10,"t2":15,"d":2},"monorail":{"min":2,"max":2,"t1":5,"t2":10,"d":2},"blindomok":{"min":2,"max":2,"t1":5,"t2":15,"d":2},"seedpoker":{"min":3,"max":7,"t1":10,"t2":20,"d":1},"minusauction2":{"min":3,"max":8,"t1":15,"t2":25,"d":1},"numjanggi":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"mystsign":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"formauc":{"min":3,"max":6,"t1":10,"t2":15,"d":1},"fishstore":{"min":3,"max":10,"t1":10,"t2":15,"d":1},"midrace":{"min":4,"max":11,"t1":15,"t2":20,"d":2},"fruitstore":{"min":3,"max":13,"t1":10,"t2":15,"d":1},"heavy13":{"min":3,"max":7,"t1":15,"t2":20,"d":2},"gradation":{"min":2,"max":3,"t1":10,"t2":20,"d":2},"wallgo1":{"min":2,"max":3,"t1":10,"t2":20,"d":2},"wallgo":{"min":2,"max":3,"t1":10,"t2":20,"d":2}};
 window.LVN=['very easy','easy','medium','hard','very hard'];
 window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t2)/2;n=Math.max(m.min,Math.min(m.max,n));return m.max>m.min?m.t1+(m.t2-m.t1)*(n-m.min)/(m.max-m.min):m.t1};
 </script>
@@ -814,7 +830,11 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     heavy13:{file:'heavy13.html',name:'무거운 13',min:3,max:7,dm:false,
       rule:'받침대 3개에 숫자 큐브를 올립니다. 매 라운드 카드(0~6)와 색깔 칩을 비공개로 내고, 정해진 순서대로 칩 색 받침대에 카드 숫자 큐브를 올립니다. 합이 13 이상이 되면 그 전에 있던 큐브 개수만큼 벌점. 14라운드 뒤 벌점이 적은 순서.'},
     gradation:{file:'gradation.html',name:'그라데이션',min:2,max:3,dm:false,
-      rule:'통 7개에 합 30 이하, 오름차순으로 숫자 큐브를 넣고 1:1로 7라운드 대결합니다. 상대 통은 색만 보이고, 숫자가 큰 쪽이 1점. 대결을 2연승한 사람이 우승합니다.'}};
+      rule:'통 7개에 합 30 이하, 오름차순으로 숫자 큐브를 넣고 1:1로 7라운드 대결합니다. 상대 통은 색만 보이고, 숫자가 큰 쪽이 1점. 대결을 2연승한 사람이 우승합니다.'},
+    wallgo1:{file:'wallgo1.html',name:'벽바둑',min:2,max:3,dm:false,
+      rule:'7×7 판에서 말을 1~2칸(한 번 꺾기 가능) 옮긴 뒤 그 말 옆에 반드시 벽을 세웁니다. 모두의 말이 벽으로 갈리면 끝나고, 내 말이 있는 영역의 칸 수가 가장 넓으면 생존. 3명이면 1라운드 승자가 생존하고 남은 2명이 2라운드로 탈락자를 가립니다.'},
+    wallgo:{file:'wallgo.html',name:'벽바둑 II',min:2,max:3,dm:false,
+      rule:'7×7 판에서 사각 말(한 방향 1~2칸)과 원형 말(1칸 뒤 꺾어 1칸)을 옮긴 뒤 그 말 옆에 반드시 벽을 세웁니다. 모두의 말이 벽으로 갈리면 끝나고, 내 말이 있는 영역의 칸 수가 가장 넓으면 생존. 3명이면 1라운드 승자가 생존하고 남은 2명이 2라운드로 탈락자를 가립니다.'}};
   var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
   var TOP='pbg-surv-hub-v1/',SKEY='pbg-surv-session',NKEY='pbg-name',STALE=15000,LATE=12000,SPIN=7000;
   var AIN=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'];
@@ -1283,7 +1303,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
   var CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
   function cho(t){return t.replace(/[가-힣]/g,function(c){return CHO[Math.floor((c.charCodeAt(0)-0xAC00)/588)]})}
   var norm=function(t){return String(t||'').toLowerCase().replace(/[\s·.'é]/g,function(c){return c==='é'?'e':''})};
-  var KW=window.PBG_KW={blackwhite:'흑과백 흑백 블랙 화이트 숫자 타일 지니어스 데스매치 black white',janggi12:'십이장기 12장기 동물장기 장기 왕 지니어스 데스매치',minusauction:'마이너스경매 경매 큐브 칩 노땡스 지니어스 메인매치 minus auction',todaymenu:'오늘의메뉴 메뉴 짜장면 짬뽕 볶음밥 예측 지니어스 메인매치 today menu',virus:'바이러스게임 바이러스 테러리스트 치료제 시민 팀전 마피아 지니어스 메인매치 virus',openpass:'오픈패스 오픈 패스 수식 계산 카드 지니어스 메인매치 open pass',gyulhap:'결합 합 셋 세트 패턴 순발력 지니어스 데스매치 set',indianpoker:'인디언포커 포커 베팅 칩 블러핑 지니어스 데스매치 indian poker',laserjanggi:'레이저장기 레이저 거울 장기 지니어스 데스매치 laser',foodchain:"먹이사슬 동물 사자 악어 독수리 하이에나 서식지 지니어스 메인매치 food chain",maze:"기억의미로 미로 벽 기억 지니어스 데스매치 maze",indianholdem:"인디언홀덤 홀덤 포커 족보 트리플 스트레이트 더블 베팅 칩 지니어스 데스매치 indian holdem",blackwhite2:"흑과백2 흑과백 흑백 포인트 표시등 지니어스 데스매치 black white 2",timeauc:"시간경매 경매 시간 버튼 토큰 데블스플랜 감옥매치 time auction",pairs:"같은그림찾기 그림 기억력 벨트 데스매치 memory pairs",dualpoker:"양면포커 포커 카드 칩 블러핑 데스매치 dual poker",truthdet:"진실탐지기 암호 추리 거짓말 질문 데스매치 truth detector",samenum:"같은숫자찾기 숫자 수식 기억력 버저 데스매치 same number",monorail:"모노레일 철로 타일 순환선 기차역 지니어스 데스매치 monorail",blindomok:"블라인드오목 오목 기억력 색 감옥매치 blind gomoku omok",seedpoker:"시드포커 시드 포커 카드 칩 베팅 메인매치 seed poker",minusauction2:"마이너스경매2 마이너스 경매 가넷 히든 큐브 칩 메인매치 minus auction",numjanggi:"숫자장기 장기 숫자 지뢰 왕 마이너스 데스매치 number janggi",mystsign:"미스터리사인 미스터리 사인 규칙 추리 숫자 버저 지니어스 데스매치 mystery sign",formauc:"수식경매 수식 경매 큐브 타일 10 메인매치 formula auction",fishstore:"생선가게 생선 가게 판매권 희망가 최저가 눈치 메인매치 fish store",midrace:"중간 달리기 중간달리기 레이스 캐릭터 능력 이동 카드 순위 메인매치 middle race",fruitstore:"과일가게 과일 가게 희망가 최저가 눈치 교체 비밀 메인매치 fruit store",heavy13:"무거운 13 무거운13 받침대 큐브 벌점 레인보우 미루기 감옥 매치 heavy 13",gradation:"그라데이션 통 큐브 색 대결 2연승 감옥 매치 gradation"};
+  var KW=window.PBG_KW={blackwhite:'흑과백 흑백 블랙 화이트 숫자 타일 지니어스 데스매치 black white',janggi12:'십이장기 12장기 동물장기 장기 왕 지니어스 데스매치',minusauction:'마이너스경매 경매 큐브 칩 노땡스 지니어스 메인매치 minus auction',todaymenu:'오늘의메뉴 메뉴 짜장면 짬뽕 볶음밥 예측 지니어스 메인매치 today menu',virus:'바이러스게임 바이러스 테러리스트 치료제 시민 팀전 마피아 지니어스 메인매치 virus',openpass:'오픈패스 오픈 패스 수식 계산 카드 지니어스 메인매치 open pass',gyulhap:'결합 합 셋 세트 패턴 순발력 지니어스 데스매치 set',indianpoker:'인디언포커 포커 베팅 칩 블러핑 지니어스 데스매치 indian poker',laserjanggi:'레이저장기 레이저 거울 장기 지니어스 데스매치 laser',foodchain:"먹이사슬 동물 사자 악어 독수리 하이에나 서식지 지니어스 메인매치 food chain",maze:"기억의미로 미로 벽 기억 지니어스 데스매치 maze",indianholdem:"인디언홀덤 홀덤 포커 족보 트리플 스트레이트 더블 베팅 칩 지니어스 데스매치 indian holdem",blackwhite2:"흑과백2 흑과백 흑백 포인트 표시등 지니어스 데스매치 black white 2",timeauc:"시간경매 경매 시간 버튼 토큰 데블스플랜 감옥매치 time auction",pairs:"같은그림찾기 그림 기억력 벨트 데스매치 memory pairs",dualpoker:"양면포커 포커 카드 칩 블러핑 데스매치 dual poker",truthdet:"진실탐지기 암호 추리 거짓말 질문 데스매치 truth detector",samenum:"같은숫자찾기 숫자 수식 기억력 버저 데스매치 same number",monorail:"모노레일 철로 타일 순환선 기차역 지니어스 데스매치 monorail",blindomok:"블라인드오목 오목 기억력 색 감옥매치 blind gomoku omok",seedpoker:"시드포커 시드 포커 카드 칩 베팅 메인매치 seed poker",minusauction2:"마이너스경매2 마이너스 경매 가넷 히든 큐브 칩 메인매치 minus auction",numjanggi:"숫자장기 장기 숫자 지뢰 왕 마이너스 데스매치 number janggi",mystsign:"미스터리사인 미스터리 사인 규칙 추리 숫자 버저 지니어스 데스매치 mystery sign",formauc:"수식경매 수식 경매 큐브 타일 10 메인매치 formula auction",fishstore:"생선가게 생선 가게 판매권 희망가 최저가 눈치 메인매치 fish store",midrace:"중간 달리기 중간달리기 레이스 캐릭터 능력 이동 카드 순위 메인매치 middle race",fruitstore:"과일가게 과일 가게 희망가 최저가 눈치 교체 비밀 메인매치 fruit store",heavy13:"무거운 13 무거운13 받침대 큐브 벌점 레인보우 미루기 감옥 매치 heavy 13",gradation:"그라데이션 통 큐브 색 대결 2연승 감옥 매치 gradation",wallgo1:"벽바둑 벽 바둑 영역 말 벽 부수기 감옥 매치 wall go",wallgo:"벽바둑 2 벽바둑2 사각 말 원형 말 영역 감옥 매치 wall go 2"};
   function info(g){var id=g.dataset.game,b=g.querySelector('b'),nm=b?b.textContent:'',tags=[].map.call(g.querySelectorAll('.tag'),function(t){return t.textContent}).join(' '),d=g.querySelector('.desc');
     return {id:id,txt:norm(nm+' '+((window.PBG_EN||{})[id]||'')+' '+(KW[id]||'')+' '+tags+' '+(d?d.textContent:'')),nm:norm(nm),cho:norm(cho(nm))}}
   function run(){
@@ -1312,7 +1332,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 (function(){
   var K='pbg-sort',RK='pbg-recent',list=document.querySelector('.list'),btn=document.getElementById('sortb');
   var MODES=[['abc','ㄱㄴㄷ','가나다순'],['eng','ABC','알파벳순'],['lv','Lv','난이도순'],['time','⏱','플레이 시간순'],['recent','★','최근 플레이순']];
-  var EN=window.PBG_EN={blackwhite:'Black and White',janggi12:'Twelve Janggi',minusauction:'Minus Auction',todaymenu:"Today's Menu",virus:'Virus Game',openpass:'Open, Pass',gyulhap:'Combination',indianpoker:'Indian Poker',laserjanggi:'Laser Janggi',foodchain:"Food Chain",maze:"Memory Maze",indianholdem:"Indian Hold'em",blackwhite2:"Black and White II",timeauc:"Time Auction",pairs:"Find the Same Picture",dualpoker:"Dual Poker",truthdet:"Truth Detector",samenum:"Find the Same Number",monorail:"Monorail",blindomok:"Blind Gomoku",seedpoker:"Seed Poker",minusauction2:"Minus Auction II",numjanggi:"Number Janggi",mystsign:"Mystery Sign",formauc:"Formula Auction",fishstore:"Fish Store",midrace:"Middle Race",fruitstore:"Fruit Store",heavy13:"Heavy 13",gradation:"Gradation"};
+  var EN=window.PBG_EN={blackwhite:'Black and White',janggi12:'Twelve Janggi',minusauction:'Minus Auction',todaymenu:"Today's Menu",virus:'Virus Game',openpass:'Open, Pass',gyulhap:'Combination',indianpoker:'Indian Poker',laserjanggi:'Laser Janggi',foodchain:"Food Chain",maze:"Memory Maze",indianholdem:"Indian Hold'em",blackwhite2:"Black and White II",timeauc:"Time Auction",pairs:"Find the Same Picture",dualpoker:"Dual Poker",truthdet:"Truth Detector",samenum:"Find the Same Number",monorail:"Monorail",blindomok:"Blind Gomoku",seedpoker:"Seed Poker",minusauction2:"Minus Auction II",numjanggi:"Number Janggi",mystsign:"Mystery Sign",formauc:"Formula Auction",fishstore:"Fish Store",midrace:"Middle Race",fruitstore:"Fruit Store",heavy13:"Heavy 13",gradation:"Gradation",wallgo1:"Wall Go",wallgo:"Wall Go II"};
   var games=Array.prototype.slice.call(list.querySelectorAll('.game'));games.forEach(function(g,i){g.dataset.ord=i});
   function name(g){var b=g.querySelector('b');return b?b.textContent.trim():''}
   function mins(g){var n=0;try{n=(window.pbgRoomN&&window.pbgRoomN())||0}catch(e){}return gTime(g.dataset.game,n)}
