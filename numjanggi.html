@@ -168,6 +168,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rvl button{border:2px solid transparent;border-radius:10px;padding:2px;background:rgba(255,255,255,.06)}
 .rvl button.on{border-color:var(--gold)}
 .rvl .pc{--s:34px}
+.mid3{flex:1 1 0;min-height:0;display:flex;align-items:stretch;gap:3px;padding:4px 3px 0}
+.side{flex:0 0 46px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 2px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px solid transparent;box-sizing:border-box;min-height:0}
+.side.cur{border-color:var(--gold)}
+.side .sv-avw{width:32px;height:32px}
+.side .nm{font-size:10.5px;font-weight:900;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.side .st{font-size:9.5px;font-weight:800;color:var(--mute);height:12px;line-height:12px;white-space:nowrap}
+.side .lb{font-size:9.5px;font-weight:900;color:var(--mute);margin-top:4px}
+.side .dl{display:grid;grid-template-columns:repeat(2,19px);gap:3px;justify-content:center;align-content:start}
+.side .dl .pc{--s:19px;font-size:10px}
+.side .dl button{border:0;padding:0;background:none;border-radius:6px}
+.side .dl button.on{outline:2px solid var(--gold);outline-offset:1px}
+.side .none{font-size:9.5px;color:var(--mute);font-weight:800;text-align:center}
+.mid3 .bwrap{padding:0}
+.mine .ctlw{min-height:96px;height:96px;overflow:hidden}
+.mine{padding-top:6px}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -635,7 +650,7 @@ function render(){
   const lg=myTurn&&ph==='play'?genMoves(V.b,ME):[];const sel=myTurn&&ph==='play'?UI.sel:null;
   const tg=new Set();if(sel!=null)lg.forEach(m=>{if(m.f===sel)tg.add(m.to)});
   const rvT=new Set();if(myTurn&&ph==='rev')for(let c=0;c<BW;c++){const i=ownBack(ME)*BW+c;if(!V.b[i])rvT.add(i)}
-  const Wp=Math.min(innerWidth,520),cs=Math.max(34,Math.min(64,Math.floor((Wp-44)/6),Math.floor((innerHeight-336)/9)));
+  const Wp=Math.min(innerWidth,620),cs=Math.max(30,Math.min(80,Math.floor((Wp-6-2*46-6-12-15)/6),Math.floor((innerHeight-56-118-12-24)/9)));
   let cells='';
   for(let k=0;k<NC;k++){const i=dIdx(k),q=bb[i];
     const zone=inCamp(ME,i)?'cm':inCamp(op,i)?'co':'';
@@ -648,7 +663,11 @@ function render(){
     const x=P6+(Math.min(A.c,B.c))*(cs+G3)+(A.c===B.c?cs/2:cs+G3/2),y=P6+(Math.min(A.r,B.r))*(cs+G3)+(A.r===B.r?cs/2:cs+G3/2);
     mns+=`<span class="mn" style="left:${x}px;top:${y}px">−</span>`});
   const deadH=o=>{const d=V.dead[o];if(!d.length)return '<span class="none">잃은 말 없음</span>';return d.map(x=>pcH(o!==ME&&!x.rev&&!end?{v:null}:x,o===ME,{noey:1,cls:'dd'})).join('')};
-  const st=p=>ph==='set'?(V.players[p].set?'배치 완료':'배치하는 중…'):ph==='rev'&&V.cur===p?'되살리는 중…':ph==='play'&&V.cur===p?'차례':'';
+  const st=p=>ph==='set'?(V.players[p].set?'배치 완료':'배치 중'):ph==='rev'&&V.cur===p?'되살리기':ph==='play'&&V.cur===p?'차례':'';
+  const dl=o=>{const d=V.dead[o];if(!d.length)return '<span class="none">없음</span>';const rvm=o===ME&&myTurn&&ph==='rev';
+    return `<div class="dl">${d.map((x,k)=>{const h=pcH(o!==ME&&!x.rev&&!end?{v:null}:x,o===ME,{noey:1,cls:'dd'});return rvm?`<button class="${UI.rk===k?'on':''}" data-a="rk" data-v="${k}">${h}</button>`:h}).join('')}</div>`};
+  if(myTurn&&ph==='rev'&&(UI.rk==null||UI.rk>=V.dead[ME].length))UI.rk=0;
+  const sideH=p=>{const P=V.players[p];return `<div class="side ${!end&&ph!=='set'&&V.cur===p?'cur':''}">${avH(P)}<span class="nm">${p===ME?'나':(P.ai?'🤖':'')+esc(pname(p))}</span><span class="st">${st(p)||'&nbsp;'}</span><span class="lb">잡힌 말</span>${dl(p)}</div>`};
   const opp=`<div class="opp ${!end&&ph!=='set'&&V.cur===op?'cur':''}">${avH(O)}<div class="who"><b>${O.ai?'🤖 ':''}${esc(pname(op))}</b><small>${st(op)||'&nbsp;'}</small></div><div class="dead">${deadH(op)}</div></div>`;
   const meb=`<div class="meb ${!end&&ph!=='set'&&V.cur===ME?'cur':''}">${avH(M)}<div class="who"><b>${esc(meNm())}</b><small>${st(ME)||'&nbsp;'}</small></div><div class="dead">${deadH(ME)}</div></div>`;
   let ctl;
@@ -656,15 +675,14 @@ function render(){
   else if(ph==='set')ctl=`<div class="waitp">${watch?'관전 중':'상대가 배치하는 중…'}</div>`;
   else if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(myTurn&&ph==='rev'){const d=V.dead[ME];if(UI.rk==null||UI.rk>=d.length)UI.rk=0;
-    ctl=`<div class="rvl">${d.map((x,k)=>`<button class="${UI.rk===k?'on':''}" data-a="rk" data-v="${k}">${pcH(x,1,{noey:1})}</button>`).join('')}</div><div class="stat">되살릴 말을 고르고 <b>내 맨 끝 줄</b> 빈칸을 누르세요 · 숫자가 공개됩니다</div><div class="btnrow"><button class="sec" data-a="rvskip">되살리지 않기</button></div>`}
+    ctl=`<div class="stat">왼쪽 잡힌 말에서 되살릴 말을 고르고 <b>내 맨 끝 줄</b> 빈칸을 누르세요<br>되살린 말은 숫자가 공개됩니다</div><div class="btnrow"><button class="sec" data-a="rvskip">되살리지 않기</button></div>`}
   else if(myTurn)ctl=`<div class="stat">${sel!=null?'갈 곳을 누르세요':'<b>내 차례</b> · 움직일 말을 누르세요'}</div>${CFG.help?'<div class="help">맞닿으면 대결: 합이 10 이상이면 큰 수, 10 미만이면 작은 수가 이깁니다. <b style="color:#ff8a94">−</b> 표시를 사이에 두면 차로 대결해 작은 수가 이깁니다.</div>':''}`;
   else ctl=`<div class="waitp">${watch?'관전 중':esc(pname(V.cur))+(ph==='rev'?' 님이 말을 되살리는 중…':' 님 차례…')}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>숫자장기${ph==='set'?' · 배치':' · '+(V.ply+1)+'수째'}</b><small>왕을 잡거나, 왕이 상대 맨 끝 줄에 닿으면 승리</small></span>${hgHTML}</div>
-   ${opp}
-   <div class="bwrap"><div class="bd" style="--cs:${cs}px">${cells}${mns}</div></div>
-   <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
+   <div class="mid3">${sideH(ME)}<div class="bwrap"><div class="bd" style="--cs:${cs}px">${cells}${mns}</div></div>${sideH(op)}</div>
+   <div class="mine"><div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   hgTick();
 }
