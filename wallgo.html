@@ -145,6 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gc{width:var(--cs);height:var(--cs);box-sizing:border-box;border:1px solid #2c323c;position:relative;display:flex;align-items:center;justify-content:center;padding:0;background:transparent}
 .gc.wn{border-top:4px solid var(--wc,#e9e2cf)}.gc.ws{border-bottom:4px solid var(--wc,#e9e2cf)}.gc.ww{border-left:4px solid var(--wc,#e9e2cf)}.gc.we{border-right:4px solid var(--wc,#e9e2cf)}
 .gc.rg{background:var(--rg)}
+.wpv{position:absolute;box-sizing:border-box;border:2.5px dashed;border-radius:3px;background:transparent;z-index:2;pointer-events:none}
 .warr{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:0;background:rgba(0,0,0,.75);font-size:13px;font-weight:900;z-index:3;padding:0;box-shadow:0 0 0 1.5px var(--pc);color:var(--pc);display:flex;align-items:center;justify-content:center}
 .warr.on{background:var(--pc);color:#111;box-shadow:0 0 0 2px #fff}
 .gc.can::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(233,196,106,.8);position:absolute}
@@ -532,14 +533,15 @@ function render(){
   const regId=ph==='rend'||end?regions(V):null;const regOwn={};if(regId)V.pcs.forEach(pc=>regOwn[regId[pc.r*N+pc.c]]=pc.o);
   const wpc=myTurn&&ph==='wall'?V.pcs[V.mv]:null;const BS=['border-top','border-right','border-bottom','border-left'];
   const pend=wpc&&UI.wd!=null&&!hasW(V,wpc.r,wpc.c,UI.wd)?wkey(wpc.r,wpc.c,UI.wd):null;
-  let cells='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cl=[];let ws='';for(let d=0;d<4;d++){const nr=r+DR[d][0],nc=c+DR[d][1];if(!(nr>=0&&nr<N&&nc>=0&&nc<N))continue;const k=wkey(r,c,d),w=V.walls[k];if(w)ws+=`${BS[d]}:4px solid ${w.o!=null?col(w.o):'#e9e2cf'};`;else if(pend===k)ws+=`${BS[d]}:4px dashed ${col(ME)};`}
+  let cells='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cl=[];let ws='';for(let d=0;d<4;d++){const nr=r+DR[d][0],nc=c+DR[d][1];if(!(nr>=0&&nr<N&&nc>=0&&nc<N))continue;const k=wkey(r,c,d),w=V.walls[k];if(w)ws+=`${BS[d]}:4px solid ${w.o!=null?col(w.o):'#e9e2cf'};`;}
     const pc=V.pcs.findIndex(x=>x.r===r&&x.c===c);const can=ph==='place'&&myTurn&&pc<0||dst.some(x=>x.r===r&&x.c===c);
     const lastMv=ph==='wall'&&V.mv!=null&&V.pcs[V.mv].r===r&&V.pcs[V.mv].c===c;
     const rg=regId&&regOwn[regId[r*N+c]]!=null?`--rg:${col(regOwn[regId[r*N+c]])}33`:'';
     cells+=`<button class="gc ${cl.join(' ')} ${can?'can':''} ${lastMv?'dst':''} ${rg?'rg':''}" style="${rg};${ws}" data-a="cell" data-r="${r}" data-c="${c}">${pc>=0?`<span class="pc t-${V.pcs[pc].t} ${selI===pc?'sel':''}" style="background:${col(V.pcs[pc].o)}"></span>`:''}</button>`}
   const arH=ph==='rend'||end?`<div class="area">${V.pl.map(p=>`<span style="color:${col(p)}">${who(p)} ${V.ar?V.ar[p]:0}칸</span>`).join('')}</div>`:`<div class="area">${V.rnd}라운드 · ${MODE===1?'말 '+(V.rnd===1?2:4)+'개씩':V.rnd===1?'사각·원형 1개씩':'사각·원형 2개씩'}</div>`;
   const arr=wpc?[['▲',0],['▶',1],['▼',2],['◀',3]].filter(x=>!hasW(V,wpc.r,wpc.c,x[1])).map(([t,d])=>{const x=(wpc.c+.5+DR[d][1]*.92)*cs,y=(wpc.r+.5+DR[d][0]*.92)*cs;return `<button class="warr ${UI.wd===d?'on':''}" style="left:${x}px;top:${y}px;color:${col(ME)}" data-a="wsel" data-v="${d}">${t}</button>`}).join(''):'';
-  const board=`<div class="board">${arH}<div class="gb" style="--cs:${cs}px">${cells}${arr}</div></div>`;
+  const pv=pend?(()=>{const d=UI.wd,h=d===0||d===2;const x=h?wpc.c*cs:(wpc.c+(d===1?1:0))*cs-5,y=h?(wpc.r+(d===2?1:0))*cs-5:wpc.r*cs;return `<i class="wpv" style="left:${x}px;top:${y}px;width:${h?cs:10}px;height:${h?10:cs}px;border-color:${col(ME)}"></i>`})():'';
+  const board=`<div class="board">${arH}<div class="gb" style="--cs:${cs}px">${cells}${pv}${arr}</div></div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small><i class="sw" style="background:${col(ME)};display:inline-block;width:10px;height:10px;border-radius:3px"></i> 내 색 · ${V.pl.includes(ME)?V.rnd+'라운드':'이번 라운드는 관전'}</small></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
