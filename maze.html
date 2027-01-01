@@ -327,15 +327,24 @@ const ST=[N*(N-1),N*N-1],GL=[N-1,0];
 const defOpts=()=>({tl:0});
 const ek=(a,b)=>a<b?a+'-'+b:b+'-'+a;
 const nb4=c=>{const x=c%N,y=Math.floor(c/N),r=[];if(x>0)r.push(c-1);if(x<N-1)r.push(c+1);if(y>0)r.push(c-N);if(y<N-1)r.push(c+N);return r};
-function dist(walls,s,g){const d=new Array(N*N).fill(-1);d[s]=0;const q=[s];while(q.length){const c=q.shift();for(const n of nb4(c)){if(d[n]<0&&!walls.has(ek(c,n))){d[n]=d[c]+1;q.push(n)}}}return d[g]}
+function dmap(walls,s){const d=new Array(N*N).fill(-1);d[s]=0;const q=[s];while(q.length){const c=q.shift();for(const n of nb4(c)){if(d[n]<0&&!walls.has(ek(c,n))){d[n]=d[c]+1;q.push(n)}}}return d}
+function dist(walls,s,g){return dmap(walls,s)[g]}
+const CEN=new Set([16,17,18,23,24,25,30,31,32]); // 가운데 9칸
 function mkWalls(){const E=[];for(let c=0;c<N*N;c++)nb4(c).forEach(n=>{if(n>c)E.push(ek(c,n))});
-  // 진짜 미로처럼: 무작위 길파기(DFS)로 모든 칸이 이어진 미로를 만든 뒤 벽 몇 개를 더 터서 벽을 정확히 32개로 맞춤.
-  // 그래서 고립된 칸이나 갇힌 공간이 없음. 두 사람의 최단 거리는 같게(14칸 이상).
+  // 진짜 미로처럼: 무작위 길파기(DFS)로 모든 칸이 이어진 미로를 만든 뒤 벽 몇 개를 더 터서 벽을 정확히 32개로 맞춤 → 고립된 칸 없음.
+  // 균형: 두 사람의 최단 거리가 같고(14칸 이상), 두 사람의 최단 경로가 겹치는 칸은 모두 가운데 9칸 안에만 있게 함
+  // (한쪽 구석에서 길이 겹치지 않도록). 좌우 대칭 판도 섞어서 만듦.
   const mk=()=>{const open=new Set(),vis=new Set([0]),st=[0];
     while(st.length){const c=st[st.length-1],ns=shuffle(nb4(c).filter(n=>!vis.has(n)));if(!ns.length){st.pop();continue}const n=ns[0];vis.add(n);open.add(ek(c,n));st.push(n)}
     const w=E.filter(e=>!open.has(e));shuffle(w);return new Set(w.slice(0,32))};
-  let best=null;
-  for(let t=0;t<4000;t++){const w=mk();const a=dist(w,ST[0],GL[0]),b=dist(w,ST[1],GL[1]);if(a>0&&a===b&&a>=14)return [...w];if(!best&&a>0&&b>0)best=w}
+  const onSP=(w,s,g)=>{const a=dmap(w,s),b=dmap(w,g),D=a[g];const r=new Set();for(let c=0;c<N*N;c++)if(a[c]>=0&&a[c]+b[c]===D)r.add(c);return {D,r}};
+  let best=null,bs=-1;
+  for(let t=0;t<30000;t++){const w=mk();const A=onSP(w,ST[0],GL[0]),B=onSP(w,ST[1],GL[1]);
+    if(A.D<14||A.D!==B.D)continue;
+    const ov=[...A.r].filter(c=>B.r.has(c));if(!ov.length)continue;
+    const inC=ov.filter(c=>CEN.has(c)).length;
+    if(inC===ov.length)return [...w];
+    const sc=inC/ov.length;if(sc>bs){bs=sc;best=w}}
   return best?[...best]:[]}
 function newGame(names,ais,opts,lvs){
   const o=Object.assign({tl:0},opts||{});
