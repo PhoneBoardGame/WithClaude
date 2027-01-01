@@ -142,7 +142,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pl .sc3{display:flex;gap:3px;font-size:10px;font-weight:900;justify-content:center}
 .sc3 .r{color:#ff7b7b}.sc3 .b{color:#7fb3ff}.sc3 .g{color:#7fe08f}
 .pn{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:9.5px;font-weight:900;color:#111;box-shadow:0 0 0 1.5px #111;flex:0 0 auto}
-.board{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:4px}
+.board{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 4px 4px;overflow:hidden}
 .ring{position:relative;width:var(--rs);height:var(--rs)}
 .ring .ctr{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font-size:12px;font-weight:800;color:var(--mute);width:46%}
 .ring .ctr b{display:block;color:var(--gold);font-size:14px}
@@ -518,8 +518,8 @@ function render(){
   const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''} ${V.cur===i&&!end?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}"><span class="no">${pnH(i)}</span>${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${sc3(P.sc)}</div>`}).join('');
   // 미리보기
   let pv=null;if(myTurn&&ph==='move'&&UI.sd!=null){const src=V.dishes[UI.sd];UI.ord=UI.ord||[];pv={};let at=UI.sd;UI.ord.forEach(k=>{at=(at+1)%NS;(pv[at]=pv[at]||[]).push(src[k])})}
-  const W=Math.min(innerWidth,460)-16,H=innerHeight-330;const rs=Math.max(230,Math.min(W,H,400));const ds=Math.round(rs*.17);
-  const dishes=V.dishes.map((arr,d)=>{const ang=(d/NS)*2*Math.PI-Math.PI/2;const x=50+42*Math.cos(ang),y=50+42*Math.sin(ang);
+  const W=Math.min(innerWidth,460)-16,H=innerHeight-100-Math.ceil(V.n/4)*64-185;const rs=Math.max(220,Math.min(W,H,420));const ds=Math.max(40,Math.round(rs*.15));const rr=50-ds/rs*50-1.5;
+  const dishes=V.dishes.map((arr,d)=>{const ang=(d/NS)*2*Math.PI-Math.PI/2;const x=50+rr*Math.cos(ang),y=50+rr*Math.sin(ang);
     const can=myTurn&&(ph==='setup'?arr.length<2:ph==='move'&&UI.sd==null&&arr.includes(ME));
     let items=arr.map((o,k)=>pnH(o,UI.sd===d&&UI.ord&&UI.ord.includes(k)?'u':''));if(UI.sd===d&&pv)items=arr.map((o,k)=>UI.ord.includes(k)?'':pnH(o));
     if(pv&&pv[d])items=items.concat(pv[d].map(o=>pnH(o,'nw')));

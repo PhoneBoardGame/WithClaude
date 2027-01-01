@@ -162,6 +162,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bg .c{width:22px;height:22px;border-radius:4px;background:rgba(255,255,255,.06);display:flex;align-items:center;justify-content:center;opacity:.35}
 .bg .c.f{opacity:1;background:rgba(233,196,106,.25)}
 .bg .c svg{width:16px;height:16px}
+.bg.logo{grid-template-columns:repeat(3,44px);gap:5px;margin:0 auto;padding:8px;border-radius:12px;background:#1b1a24;box-shadow:0 4px 10px rgba(0,0,0,.35)}.bg.logo .c{width:44px;height:44px;border-radius:8px;background:#2a2935;opacity:1}.bg.logo .c svg{width:30px;height:30px}
 .bg.big{grid-template-columns:repeat(3,30px)}.bg.big .c{width:30px;height:30px}.bg.big .c svg{width:22px;height:22px}
 .mine .ctlw{min-height:132px;box-sizing:border-box}
 .pick{display:flex;gap:8px;margin-bottom:6px}
@@ -510,7 +511,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const logo=`${boardH([0,1,2,4,6],true)}`;
+  const logo=`<span class="bg logo">${LAY.map((t,i)=>`<span class="c f">${SVG[t]}</span>`).join('')}</span>`;
   const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
