@@ -1091,7 +1091,8 @@ function boot(){
       renderJoin(c);return;
     }
   }
-  if(G){setDeadline();render();schedule();if(G.phase==='end')openSheet('end')}else render();
+  // 예전 버전에서 저장된 판이 지금 규칙과 맞지 않으면 버리고 새로 시작
+  if(G){try{setDeadline();render();schedule();if(G.phase==='end')openSheet('end')}catch(er){console.error(er);G=null;try{localStorage.removeItem(SKEY)}catch(e){}render()}}else render();
 }
 
 /* 채팅·음성 채팅 연결 (공통 모듈 PX) */
