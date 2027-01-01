@@ -399,7 +399,7 @@ body.svon .list{opacity:.55}
   <div class="topl"><button class="betab" id="betaBtn" aria-label="테스트 중인 서바이벌 게임">beta</button><a class="betab" href="index.html" style="font-size:13.5px">‹ 보드게임</a></div>
 <script>/* beta: 테스트 중인 서바이벌 게임(주소로만 올린 게임) — 보드게임 beta와 따로 */
 (function(){
-  var BETA=[['중간 달리기','midrace.html']];
+  var BETA=[['중간 달리기','midrace.html'],['과일가게','fruitstore.html']];
   var STOP=[['관전자나 게스트가 필요한 게임','플레이어 외에 관전자나 게스트가 따로 있어야 해서 제외',['해 달 별','베팅 가위바위보','콰트로','하우머치']]];
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function open(){var d=document.createElement('div');d.className='dim';
@@ -607,8 +607,8 @@ body.svon .list{opacity:.55}
 <script>
 /* 비슷한 게임의 다른 버전: 한 카드로 묶고 이름 옆 전환 버튼으로 바꿈 (고른 버전은 휴대폰에 기억) */
 (function(){
-  var VG=window.PBG_VARIANTS=[['indianpoker','indianholdem'],['blackwhite','blackwhite2']];
-  var LAB={indianpoker:'포커',indianholdem:'홀덤',blackwhite:'I',blackwhite2:'II'};
+  var VG=window.PBG_VARIANTS=[['indianpoker','indianholdem'],['blackwhite','blackwhite2'],['minusauction','minusauction2']];
+  var LAB={indianpoker:'포커',indianholdem:'홀덤',blackwhite:'I',blackwhite2:'II',minusauction:'I',minusauction2:'II',fishstore:'생선',fruitstore:'과일'};
   var K='pbg-surv-var',S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
   function card(g){return document.querySelector('.game[data-game="'+g+'"]')}
   function show(grp,g){grp.forEach(function(x){var c=card(x);if(c)c.classList.toggle('valt',x!==g)})}
