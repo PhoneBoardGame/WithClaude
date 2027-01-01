@@ -169,6 +169,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cyl.spin{animation:cspin .8s cubic-bezier(.35,.05,.2,1) forwards}
 @keyframes aspin{from{transform:rotate(var(--a0))}to{transform:rotate(var(--a1))}}
 @keyframes cspin{from{transform:rotate(0deg)}to{transform:rotate(var(--cd))}}
+.bstr{display:inline-flex;gap:2px;vertical-align:middle}.bstr i{font-style:normal;width:16px;height:16px;border-radius:50%;background:#0d0e11;box-shadow:inset 0 0 0 1.5px #5c626c;font-size:9px;color:#889;display:inline-flex;align-items:center;justify-content:center}.bstr i.b{background:radial-gradient(circle,#ffd27a 30%,#a0742a 70%);color:#311}
+.frh{margin:10px 0 4px;font-weight:900;color:var(--gold);font-size:13px}
+.frw{display:flex;gap:8px;padding:5px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12.5px;line-height:1.5;align-items:center}.frw b{color:#ff8aa0}
+.frw .fn{display:flex;align-items:center;gap:4px;width:78px;flex:0 0 78px;font-weight:900}.frw .fn .sv-avw{width:20px;height:20px}
+.frw.sw{background:rgba(255,90,100,.08)}
 .hub{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#15171b;box-shadow:0 0 0 2px #5c626c}
 .evl{font-size:11.5px;font-weight:800;color:#dfe6ee;text-align:center;height:46px;overflow:hidden;line-height:1.35;max-width:420px}
 .myb{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;height:48px;box-sizing:border-box}
@@ -360,7 +365,7 @@ function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0,count:true},opts||{});
   const b=[0,0,0,0,0,0];const sh=shuffle([0,1,2,3,4,5]);b[sh[0]]=1;b[sh[1]]=1;
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,cr:CR,mp:0,kn:[],mem:null})),
-    bul:b,aim:Math.floor(Math.random()*n),round:0,lead:0,order:[],oi:0,cur:0,phase:'act',mcount:0,seq:0,log:[],startAt:Date.now()};
+    bul:b,bul0:b.slice(),full:[],aim:Math.floor(Math.random()*n),round:0,lead:0,order:[],oi:0,cur:0,phase:'act',mcount:0,seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start',aim:G.aim});newRound(G);return G;
 }
 function newRound(G){G.round++;G.lead=(G.round-1)%G.n;G.order=[];for(let k=0;k<G.n;k++)G.order.push((G.lead+k)%G.n);G.oi=-1;addLog(G,{k:'round',r:G.round,lead:G.lead});nextTurn(G)}
@@ -370,22 +375,23 @@ function nextTurn(G){
   G.cur=G.order[G.oi];G.phase='act';G.dl=G.players[G.cur].cr<=0?Date.now()+10000*FASTF():0;addLog(G,{k:'turn',p:G.cur})}
 function actorsOf(G){return G.phase==='act'||G.phase==='swap'?[G.cur]:[]}
 function act(G,p,a){
-  a=a||{};if(G.phase==='act'&&a.t==='_to'){if(!G.dl||Date.now()<G.dl-400)return '아직 시간이 남았습니다';addLog(G,{k:'private',p:G.cur});nextTurn(G);return true}
+  a=a||{};if(G.phase==='act'&&a.t==='_to'){if(!G.dl||Date.now()<G.dl-400)return '아직 시간이 남았습니다';fl(G,{p:G.cur,t:'pass',auto:1});addLog(G,{k:'private',p:G.cur});nextTurn(G);return true}
   const P=G.players[p];if(G.phase!=='act')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
   const t=a.t;
-  if(t==='pass'){if(P.cr>0)return '크레딧이 있으면 행동해야 합니다';addLog(G,{k:'private',p});nextTurn(G);return true}
+  if(t==='pass'){if(P.cr>0)return '크레딧이 있으면 행동해야 합니다';fl(G,{p,t:'pass'});addLog(G,{k:'private',p});nextTurn(G);return true}
   if(t==='pub'||t==='priv'){const j=+a.j;if(!(j>=0&&j<NC))return '조사할 약실을 고르세요';if(P.cr<COST[t])return '크레딧이 모자랍니다';P.cr-=COST[t];
-    const r=[G.bul[j],G.bul[(j+1)%NC]];P.kn.push({j,r,m:G.mcount});if(t==='pub'){G.players.forEach((Q,i)=>{if(i!==p)Q.kn.push({j,r,m:G.mcount})});addLog(G,{k:'pub',p,j,r})}else addLog(G,{k:'priv',p,j,r});
+    const r=[G.bul[j],G.bul[(j+1)%NC]];P.kn.push({j,r,m:G.mcount});if(t==='pub'){G.players.forEach((Q,i)=>{if(i!==p)Q.kn.push({j,r,m:G.mcount})});addLog(G,{k:'pub',p,j,r})}else addLog(G,{k:'priv',p,j,r});fl(G,{p,t,j,res:r});
     nextTurn(G);return true}
-  if(t==='r1'||t==='r2'){if(P.cr<COST[t])return '크레딧이 모자랍니다';P.cr-=COST[t];G.aim=(G.aim+(t==='r1'?1:2))%G.n;addLog(G,{k:'rot',p,by:t==='r1'?1:2,aim:G.aim});nextTurn(G);return true}
-  if(t==='mp'){const v=+a.v;if(!(v>=1&&v<=3))return '1~3개를 고르세요';if(P.cr<v)return '크레딧이 모자랍니다';P.cr-=v;P.mp+=v;
+  if(t==='r1'||t==='r2'){if(P.cr<COST[t])return '크레딧이 모자랍니다';P.cr-=COST[t];G.aim=(G.aim+(t==='r1'?1:2))%G.n;addLog(G,{k:'rot',p,by:t==='r1'?1:2,aim:G.aim});fl(G,{p,t:'rot',by:t==='r1'?1:2});nextTurn(G);return true}
+  if(t==='mp'){const v=+a.v;if(!(v>=1&&v<=3))return '1~3개를 고르세요';if(P.cr<v)return '크레딧이 모자랍니다';P.cr-=v;P.mp+=v;fl(G,{p,t:'mp',v,tot:Math.min(6,P.mp)});
     if(P.mp>=6){P.mp=0;G.phase='swap';addLog(G,{k:'private',p});addLog(G,{k:'mright',p});return true}
     addLog(G,{k:'private',p});nextTurn(G);return true}
   return '행동을 고르세요';
 }
 function act2(G,p,a){if(G.phase!=='swap'||p!==G.cur)return '지금은 할 수 없습니다';const j=+a.j;if(!(j>=0&&j<NC))return '바꿀 약실을 고르세요';
-  const k=(j+1)%NC;[G.bul[j],G.bul[k]]=[G.bul[k],G.bul[j]];G.mcount++;G.players[p].kn.push({j,sw:1,m:G.mcount});addLog(G,{k:'manip',mc:G.mcount});G.phase='act';nextTurn(G);return true}
+  const k=(j+1)%NC;const bf=G.bul.slice();[G.bul[j],G.bul[k]]=[G.bul[k],G.bul[j]];fl(G,{p,t:'swap',j,bf,af:G.bul.slice()});G.mcount++;G.players[p].kn.push({j,sw:1,m:G.mcount});addLog(G,{k:'manip',mc:G.mcount});G.phase='act';nextTurn(G);return true}
 const _act=act;act=function(G,p,a){if(G.phase==='swap')return act2(G,p,a||{});return _act(G,p,a)};
+function fl(G,x){G.full=G.full||[];x.r=G.round;G.full.push(x)}
 function fire(G){G.phase='fire';const dead=[];let seat=G.aim,shots=[];const alive=i=>!dead.includes(i);
   for(let j=0;j<NC&&dead.length<2;j++){let guard=0;while(!alive(seat)&&guard++<G.n)seat=(seat+1)%G.n;shots.push({j,p:seat,hit:G.bul[j]});if(G.bul[j])dead.push(seat);seat=(seat+1)%G.n}
   G.dead=dead;G.shots=shots;addLog(G,{k:'fire',shots,bul:G.bul.slice()});finish(G)}
@@ -549,21 +555,21 @@ function render(){
   const myTurn=!UI.view&&!watch&&(ph==='act'||ph==='swap')&&V.cur===ME;
   const n=V.n,W=Math.min(innerWidth*.92,360),R=W/2-34,cx=W/2,cy=W/2;
   const ang=i=>(-90+360*((i-ME+n)%n)/n)*Math.PI/180;
-  const dead=end?(V.deadL||[]):[];
-  const seats=V.players.map((P,i)=>{const a=ang(i);return `<div data-a="ph" data-v="${i}" class="seat ${V.cur===i&&!end?'cur':''} ${V.aim===i?'aim':''} ${dead.includes(i)?'dead shot':''}" data-cl="${i}" style="left:${cx+R*Math.cos(a)}px;top:${cy+R*Math.sin(a)}px">${avH(P)}<span class="hole">${HOLE}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="s">${dead.includes(i)?'💥 탈락':V.aim===i?'🎯 총구':'&nbsp;'}</span></div>`}).join('');
+  const dead=end?(V.deadL||V.dead||[]):[];const shotsE=end?(V.shotsE||V.shots||[]):[];const shotOf={};shotsE.forEach(x=>shotOf[x.p]=x);const firedJ=new Set(shotsE.map(x=>x.j));
+  const seats=V.players.map((P,i)=>{const a=ang(i);return `<div data-a="ph" data-v="${i}" class="seat ${V.cur===i&&!end?'cur':''} ${V.aim===i?'aim':''} ${dead.includes(i)?'dead shot':''}" data-cl="${i}" style="left:${cx+R*Math.cos(a)}px;top:${cy+R*Math.sin(a)}px">${avH(P)}<span class="hole">${HOLE}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="s">${dead.includes(i)?'💥 탈락':shotOf[i]?'철컥… 빈칸':V.aim===i&&!end?'🎯 총구':'&nbsp;'}</span></div>`}).join('');
   // 내가 아는 약실 정보
   const mc=V.mcount||0,kn=(M.kn||[]);const know={};const cnt=V.opts.count!==false;if(cnt)kn.forEach(k=>{if(k.sw)return;know[k.j]={v:k.r[0],old:k.m!==mc};know[(k.j+1)%6]={v:k.r[1],old:k.m!==mc}});
   if(UI.flash&&Date.now()<UI.flash.until){know[UI.flash.j]={v:UI.flash.r[0]};know[(UI.flash.j+1)%6]={v:UI.flash.r[1]}}
   if(UI.mkg!==G.startAt){UI.mkg=G.startAt;UI.mk={}}const mk=UI.mk;
-  const bulE=end&&V.bulE?V.bulE:null;
+  const bulE=end?(V.bulE||V.bul||null):null;
   const a0=ang(V.aim);const chs=[0,1,2,3,4,5].map(j=>{const a=a0+Math.PI/3*j;const kk=bulE?{v:bulE[j],old:false}:know[j];const cls=kk?(kk.v?'b':'e')+(kk.old?' old':''):mk[j]!=null?(mk[j]?'mb':'me'):'';
     const tgt=(V.aim+j)%n;const sel=UI.j===j||(UI.j!=null&&(UI.j+1)%6===j);
-    return `<button class="ch ${cls} ${sel?'sel':''}" style="left:${75+50*Math.cos(a)}px;top:${75+50*Math.sin(a)}px" data-a="jsel" data-v="${j}">${kk?(kk.v?'●':'○'):mk[j]!=null?(mk[j]?'●?':'○?'):j+1}</button>`}).join('');
+    return `<button class="ch ${cls} ${sel?'sel':''} ${end&&!firedJ.has(j)?'old':''} ${end&&firedJ.has(j)&&bulE&&bulE[j]?'fire':''}" style="left:${75+50*Math.cos(a)}px;top:${75+50*Math.sin(a)}px" data-a="jsel" data-v="${j}">${kk?(kk.v?'●':'○'):mk[j]!=null?(mk[j]?'●?':'○?'):j+1}</button>`}).join('');
   const aimA=ang(V.aim)*180/Math.PI-90;const rA=UI.rotA&&UI.rotA.aim===V.aim&&Date.now()<UI.rotA.until?UI.rotA:null;
   const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline ${rA?'spin':''}" style="transform:rotate(${aimA}deg);${rA?`--a0:${rA.a0}deg;--a1:${rA.a1}deg`:''}"></div><div class="cyl ${rA?'spin':''}" style="${rA?`--cd:${rA.d}deg`:''}">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V,cnt).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div></div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}라운드 · 조작 적립 ${M.mp||0}/6</small></div><span style="font-size:11px;color:var(--mute);font-weight:900">크레딧</span><span class="cr">${M.cr}</span></div>`;
   let ctl;
-  if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
+  if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div><div class="btnrow"><button class="sec" data-a="full">📋 내역 보기 (비공개 행동 포함)</button></div>`;
   else if(myTurn&&ph==='swap')ctl=`<div class="stat"><b>조작권!</b> 맞바꿀 약실을 누르세요 (누른 약실과 시계 방향 다음 약실)</div><div class="btnrow"><button class="pri" data-a="swp" ${UI.j!=null?'':'disabled'}>${UI.j!=null?(UI.j+1)+'번 ↔ '+((UI.j+1)%6+1)+'번 맞바꾸기':'약실을 고르세요'}</button></div>`;
   else if(myTurn&&M.cr<=0){ctl=`<div class="stat">크레딧을 다 썼습니다 · 넘기기만 할 수 있습니다<br><span id="cdn" style="font-size:11.5px"></span></div><div class="stat" style="font-size:11px">다른 사람에게는 '비공개 행동'으로 보입니다</div><div class="btnrow"><button class="pri" data-a="pass">넘기기</button></div>`}
   else if(myTurn){const c=M.cr,A=UI.act;const needJ=A==='pub'||A==='priv';
@@ -611,7 +617,12 @@ function drawSheet(keep){
       else if(e.k==='priv')t=p===ME&&e.j!=null?'비공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번':'비공개 행동';
       else if(e.k==='private')t='비공개 행동';else if(e.k==='rot')t=e.by+'칸 회전';else if(e.k==='skip')t='크레딧 없음 · 패스';
       if(t)rows.push(`<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><b style="color:var(--mute);width:46px">${r}R</b><span>${t}</span></div>`)});
-    h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${nm} 님의 행동</h2>${rows.length?rows.join(''):'<p class="sh-sub">아직 행동이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
+    h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${nm} 님의 행동</h2>${rows.length?rows.join(''):'<p class="sh-sub">아직 행동이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}  else if(k==='full'){const V=G;const strip=b=>`<span class="bstr">${b.map((x,k)=>`<i class="${x?'b':''}">${k+1}</i>`).join('')}</span>`;const nm=i=>i===ME?'나':esc(pname(i));
+    const txt=x=>x.t==='pub'?`공개 조사 ${x.j+1}·${(x.j+1)%6+1}번 → ${x.res.map(v=>v?'총알':'빈칸').join(', ')}`:x.t==='priv'?`<b>비공개</b> 조사 ${x.j+1}·${(x.j+1)%6+1}번 → ${x.res.map(v=>v?'총알':'빈칸').join(', ')}`:x.t==='rot'?`${x.by}칸 회전`:x.t==='mp'?`<b>비공개</b> 조작 적립 ${x.v}개 (합계 ${x.tot}/6)`:x.t==='pass'?`<b>비공개</b> 넘기기 (크레딧 없음${x.auto?' · 시간 초과':''})`:x.t==='swap'?`<b>조작</b> ${x.j+1}번 ↔ ${(x.j+1)%6+1}번<br>${strip(x.bf)} → ${strip(x.af)}`:'';
+    let rows='',lr=0;(V.full||[]).forEach(x=>{if(x.r!==lr){lr=x.r;rows+=`<div class="frh">${x.r}라운드</div>`}rows+=`<div class="frw ${x.t==='swap'?'sw':''}"><span class="fn">${avH(V.players[x.p])}${nm(x.p)}</span><span>${txt(x)}</span></div>`});
+    const sh=(V.shots||[]).map(x=>`${x.j+1}번 → ${nm(x.p)} ${x.hit?'💥':'철컥'}`).join(' · ');
+    h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📋 전체 내역</h2><div class="frw"><span class="fn">처음 총알</span><span>${V.bul0?strip(V.bul0):''}</span></div>${rows}<div class="frh">격발</div><div class="frw"><span class="fn">마지막 총알</span><span>${strip(V.bul)}</span></div><div class="frw"><span>${sh}</span></div><button class="sub" data-a="sheetx">닫기</button></div>`}
+
   
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
@@ -623,6 +634,7 @@ function drawSheet(keep){
 }
 function gameClick(a,b,myTurn){
   if(a==='ph'){openSheet('ph',{p:+b.dataset.v});return}
+  if(a==='full'){openSheet('full');return}
   if(recClick(a,b))return;
   if(!G||UI.view||(NET&&NET.watch))return;
   if(a==='act'){UI.act=b.dataset.v;if(UI.act!=='pub'&&UI.act!=='priv')UI.j=null;render();return}
@@ -656,7 +668,7 @@ function applyEv(V,e){
   else if(e.k==='rot'){V.aim=e.aim;ev(nm(e.p)+': '+e.by+'칸 회전')}
   else if(e.k==='mright'){V.phase='swap';V.cur=e.p}
   else if(e.k==='manip'){V.mcount=e.mc;ev('⚠️ 누군가 약실을 조작했습니다')}
-  else if(e.k==='fire'){V.bulE=e.bul;V.phase='fire'}
+  else if(e.k==='fire'){V.bulE=e.bul;V.shotsE=e.shots;V.phase='fire'}
   else if(e.k==='end'){V.phase='end';V.deadL=e.dead}
 }
 function animEv(e,V){
@@ -830,7 +842,7 @@ function hostResume(c){const h=lsGet('rr-host-'+c,null);if(h&&h.room&&h.room.pla
 /* ---------- 방장 ---------- */
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-400);c.gid=G.startAt;
-  if(G.phase!=='end')c.bul=null;
+  if(G.phase!=='end'){c.bul=null;c.full=[];c.bul0=null}
   c.players.forEach((P,i)=>{if(i!==seat){P.cr=null;P.mp=null;P.kn=[]}});if(seat!==G.cur)c.dl=0;
   c.log=c.log.map(e=>e.k==='priv'&&e.p!==seat?Object.assign({},e,{j:null,r:null}):e);
   return c;
