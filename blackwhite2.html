@@ -381,10 +381,14 @@ function botAction(G,p,lvOver){
   const P=G.players[p],O=G.players[1-p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   const left=G.last-G.round+1,need=(G.ext?Math.ceil(left/2):5-P.sc),pick=a=>a[Math.floor(Math.random()*a.length)];
   const per=P.pts/Math.max(1,need);
+  // 마지막 라운드에는 남은 포인트를 모두 씀(남겨 봐야 쓸 데가 없음)
+  if(left<=1&&P.pts>0&&lv>0)return {t:'bid',v:P.pts};
   if(p!==G.lead){const c=G.col[1-p];
     if(c==='k'){if(P.pts>=10&&(lv===0?Math.random()<.6:true))return {t:'bid',v:10};return {t:'bid',v:Math.min(P.pts,Math.floor(Math.random()*4))}}
     // 흰색: 상대 표시등으로 남은 포인트 상한 어림
     const ol=lampOf(O.pts),oMax=ol===5?99:ol*20-1;
+    // 상대도 20 미만이면 남은 포인트를 모두 걸어 볼 만함
+    if(ol===1&&P.pts>0&&lv>0)return {t:'bid',v:P.pts};
     const guess=Math.min(oMax,Math.max(10,Math.round(per*rnd(.7,1.3))));
     const bid=guess+Math.round(rnd(1,8));
     if(bid<=P.pts&&(bid<=per*1.6||5-O.sc<=1||lv===0&&Math.random()<.5))return {t:'bid',v:bid};
