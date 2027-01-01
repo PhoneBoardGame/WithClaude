@@ -611,7 +611,7 @@ function applyEv(V,e){
   else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.elim=e.rank[e.rank.length-1]}
 }
 function animEv(e,V){
-  if(e.k==='round'){sfx('dice');banner(e.r+'라운드','주사위를 굴렸습니다 · 점수를 예측하세요');return 1200}
+  if(e.k==='round'){sfx('chip');banner(e.r+'라운드','주사위를 굴렸습니다 · 점수를 예측하세요');return 1200}
   if(e.k==='subd'){sfx('chip');return e.p===ME?200:700}
   if(e.k==='subres'){sfx('flip');const w=e.rk.indexOf(1);banner(e.s+'번째 제출',(w===ME?'내가':pname(w)+' 님이')+' 1위 · '+kname(e.ks[w]));return 1500}
   if(e.k==='rres'){sfx('fanfare');return 1000}
