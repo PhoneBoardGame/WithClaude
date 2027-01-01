@@ -604,7 +604,7 @@ function render(){
   const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''} ${P.alive?'':'dead'}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span><span class="pk">${end&&P.role?esc(P.role):seen[i]?esc(seen[i])+'?':i===M.pred?'예측':''}</span>${!end&&P.alive&&done(i)?'<span class="ck">✔</span>':''}</div>`}).join('');
   const hg=HUNG[R]&&M.alive?` · <em>${M.starve?'배고픔 '+M.starve+'/'+HUNG[R]:'배부름'}</em>`:'';
   const ext=R==='까마귀'&&M.pred>=0?` · 예측: <em>${esc(pname(M.pred))}</em>`:R==='카멜레온'&&M.dis?` · 위장: <em>${esc(M.dis)}</em>`:'';
-  const mr=`<div class="myrole">${aniH(R)}<div class="tx"><b>나는 ${esc(R)}</b> · 계급 ${rankOf(R)} · 집 ${AREAS[HOME[R]]}${M.alive?'':' · <em>탈락</em>'}${hg}${ext}<br>승리: ${esc(WIN[R])}${NOTE[R]?'<br>'+esc(NOTE[R]):''}</div></div>`;
+  const mr=`<div class="myrole">${aniH(R)}<div class="tx"><b>나는 ${esc(R)}</b> · 계급 ${rankOf(R)} · 서식지 ${AREAS[HOME[R]]}${M.alive?'':' · <em>탈락</em>'}${hg}${ext}<br>승리: ${esc(WIN[R])}${NOTE[R]?'<br>'+esc(NOTE[R]):''}</div></div>`;
   let body='',ctl='',help='';
   if(ph==='setup'){
     const need=PEEK2.includes(R)?2:1;UI.pk=UI.pk||[];const myDone=V.done&&V.done[ME];
@@ -621,7 +621,7 @@ function render(){
     const myA=V.mv?V.mv[ME]:null,here=ph==='attack'||ph==='rend'?V.players.map((P,i)=>i).filter(i=>i!==ME&&V.mv&&V.mv[i]===myA&&(ph==='attack'?V.players[i].alive:true)):[];
     const canMv=mine&&ph==='move'&&M.alive&&G.mv&&G.mv[ME]==null;
     const areas=`<div class="areas">${AREAS.map((n,a)=>{const ban=(BAN[R]||[]).includes(a),must=M.away&&a!==HOME[R],lock=ban||must;const sel=UI.pick===a||(G.mv&&G.mv[ME]===a&&!UI.view);
-      const sub=ban?'갈 수 없음':must?'이번엔 집으로':a===HOME[R]?'내 집':'';
+      const sub=ban?'갈 수 없음':must?'이번엔 서식지로':a===HOME[R]?'내 서식지':'';
       return `<button class="ar a${a} ${sel?'sel':''} ${myA===a&&ph!=='move'?'here':''}" ${canMv&&!lock?`data-a="fgo" data-v="${a}"`:''} ${canMv&&lock?'disabled':''}><b>${n}</b><small>${sub}${myA===a&&ph!=='move'?' · 내가 있는 곳':''}</small></button>`}).join('')}</div>`;
     body=areas;
     if(ph==='attack'&&M.alive){const canA=mine&&G.atk&&G.atk[ME]==null,noA=R==='뱀';
@@ -629,7 +629,7 @@ function render(){
       ctl=canA?`<div class="btnrow"><button class="pri" data-a="fatk" ${UI.tg==null?'disabled':''}>${UI.tg==null?'공격할 동물을 고르세요':UI.tg===-1?'공격하지 않기':esc(pname(UI.tg))+' 공격하기'}</button></div>`:`<div class="waitp">다른 동물이 정하는 중…</div>`;
       help=CFG.help?`<div class="help">낮은 계급을 공격하면 잡아먹고, 높은 계급을 공격하면 거꾸로 잡아먹힙니다. 뱀을 공격하면 죽습니다.</div>`:''}
     else if(ph==='move'){ctl=canMv?`<div class="btnrow"><button class="pri" data-a="fok" ${UI.pick==null?'disabled':''}>${UI.pick==null?'갈 곳을 고르세요':esc(AREAS[UI.pick])+'(으)로 가기'}</button></div>`:`<div class="waitp">${M.alive?'':'탈락했습니다 · '}다른 동물이 이동하는 중…</div>`;
-      help=CFG.help&&M.alive?`<div class="help">집이 아닌 곳에서 라운드를 보내면 다음 라운드엔 집으로 돌아가야 합니다.</div>`:''}
+      help=CFG.help&&M.alive?`<div class="help">서식지가 아닌 곳에서 라운드를 보내면 다음 라운드엔 서식지로 돌아가야 합니다.</div>`:''}
     else if(ph==='attack')ctl=`<div class="waitp">탈락했습니다 · 다른 동물이 정하는 중…</div>`;
     if(ph==='rend'||end){const Rs=V.res;if(Rs){const mineEv=(Rs.ev||[]),txt=e=>{const a=esc(pname(e.a)),t=esc(pname(e.t));return e.r==='eat'?`${a} → ${t} 공격 · <span class="g">${t} 잡아먹힘</span>`:e.r==='back'?`${a} → ${t} 공격 · <span class="g">${a} 거꾸로 잡아먹힘</span>`:e.r==='snake'?`${a} → ${t} 공격 · <span class="g">${a} 죽음</span>`:e.r==='safe'?`${a} → ${t} 공격 · 아무 일 없음`:`${a} → ${t} 공격 · 아무 일 없음`};
       body+=`<div class="ev">${M.alive||Rs.died.includes(ME)?`<b>${AREAS[myA]!=null?AREAS[myA]:''}에서 본 일</b><br>${mineEv.length?mineEv.map(txt).join('<br>'):'공격이 없었습니다'}<br>`:''}<b>이번 라운드 사망</b><br>${Rs.died.length?Rs.died.map(i=>esc(pname(i))).join(', '):'아무도 죽지 않았습니다'}</div>`}
@@ -644,9 +644,9 @@ function render(){
 }
 function rulesHTML(){
   return `<h4>준비</h4>13명이 동물 13마리를 하나씩 받습니다. 내 동물은 나만 압니다. 시작 전에 다른 사람 1명(까마귀·악어새·쥐는 2명)의 동물을 엿봅니다. 까마귀는 이때 우승할 사람 1명을 예측합니다(나 자신은 안 됨).
-    <h4>라운드 (4라운드)</h4><ul><li>하늘·강·들·숲 중 한 곳으로 이동합니다. 집(주 거주지)이 아닌 곳에서 라운드를 보냈으면 다음 라운드엔 반드시 집으로 돌아가야 합니다.</li><li>같은 곳에 있는 동물 하나를 공격할 수 있습니다.</li><li>나보다 <b>낮은 계급</b>을 공격하면 잡아먹고, <b>같은 계급</b>이면 아무 일도 없고, <b>높은 계급</b>을 공격하면 거꾸로 잡아먹힙니다.</li><li>공격 상황은 같은 곳에 있던 사람만 압니다. 죽은 사람은 이름만 공개되고 동물은 공개되지 않습니다.</li></ul>
+    <h4>라운드 (4라운드)</h4><ul><li>하늘·강·들·숲 중 한 곳으로 이동합니다. 서식지가 아닌 곳에서 라운드를 보냈으면 다음 라운드엔 반드시 서식지로 돌아가야 합니다.</li><li>같은 곳에 있는 동물 하나를 공격할 수 있습니다.</li><li>나보다 <b>낮은 계급</b>을 공격하면 잡아먹고, <b>같은 계급</b>이면 아무 일도 없고, <b>높은 계급</b>을 공격하면 거꾸로 잡아먹힙니다.</li><li>공격 상황은 같은 곳에 있던 사람만 압니다. 죽은 사람은 이름만 공개되고 동물은 공개되지 않습니다.</li></ul>
     <h4>계급</h4>사자 1 › 악어 2 › 독수리 3 › 하이에나 4 › 나머지 5
-    <h4>동물</h4><ul>${ROLES.map(r=>`<li><b>${r}</b> (집 ${AREAS[HOME[r]]}${BAN[r]?', 하늘 못 감':''}): ${WIN[r]}${NOTE[r]?' · '+NOTE[r]:''}</li>`).join('')}</ul>
+    <h4>동물</h4><ul>${ROLES.map(r=>`<li><b>${r}</b> (서식지 ${AREAS[HOME[r]]}${BAN[r]?', 하늘 못 감':''}): ${WIN[r]}${NOTE[r]?' · '+NOTE[r]:''}</li>`).join('')}</ul>
     <h4>끝</h4>4라운드가 끝나면 승리 조건을 채운 사람이 모두 우승자입니다.`;
 }
 function endSub(){return '우승자 '+G.win.length+'명'}
@@ -666,7 +666,7 @@ function drawSheet(keep){
     if(tab==='chain'){const rows=[['사자'],['악어'],['독수리'],['하이에나'],ROLES.filter(r=>rankOf(r)===5)];
       body=`<div class="pyr">${rows.map((row,i)=>`<div class="pyrow" style="--i:${i}"><span class="pyn">${i+1}</span><div class="pyc">${row.map(cell).join('')}</div></div>`).join('')}</div>`}
     else body=`<div class="hab">${AREAS.map((n,a)=>`<div class="habr a${a}"><b>${n}</b><div class="pyc">${ROLES.filter(r=>HOME[r]===a).map(cell).join('')}</div></div>`).join('')}</div>`;
-    const det=sel?`<div class="fcd">${aniH(sel)}<div><b>${esc(sel)}</b> · 계급 ${rankOf(sel)}${rankOf(sel)<5?' (포식자)':' (피식자)'}<br>주 거주지: ${AREAS[HOME[sel]]}${BAN[sel]?' · 하늘에 못 감':' · 이동 제약 없음'}<br>승리 조건: ${esc(WIN[sel])}${NOTE[sel]?'<br>특이사항: '+esc(NOTE[sel]):''}</div></div>`:`<p class="sh-sub" style="text-align:center">동물을 누르면 설명이 나옵니다</p>`;
+    const det=sel?`<div class="fcd">${aniH(sel)}<div><b>${esc(sel)}</b> · 계급 ${rankOf(sel)}${rankOf(sel)<5?' (포식자)':' (피식자)'}<br>서식지: ${AREAS[HOME[sel]]}${BAN[sel]?' · 하늘에 못 감':' · 이동 제약 없음'}<br>승리 조건: ${esc(WIN[sel])}${NOTE[sel]?'<br>특이사항: '+esc(NOTE[sel]):''}</div></div>`:`<p class="sh-sub" style="text-align:center">동물을 누르면 설명이 나옵니다</p>`;
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>먹이사슬</h2><div class="fct"><button class="${tab==='chain'?'on':''}" data-a="fctab" data-v="chain">먹이사슬 보기</button><button class="${tab==='hab'?'on':''}" data-a="fctab" data-v="hab">서식지 보기</button></div>${body}${det}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
