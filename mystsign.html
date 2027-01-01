@@ -332,10 +332,11 @@ function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p})
    힌트가 나오면 1분 동안 먼저 버저를 누른 사람이 정답을 말함. 맞히면 +1점(라운드 끝), 틀리면 −1점이고 기회가 상대에게 넘어감.
    1분 안에 아무도 답하지 않으면 다음 힌트. 힌트 16개가 지나도 정답이 없으면 다음 문제.
    문제의 두 수는 힌트에 쓸 수 있지만 둘을 한꺼번에 쓸 수는 없음. 11라운드 뒤 점수가 높으면 승리(같으면 연장 라운드).
-   (결승전 아이템 DOUBLE·SECRET·무감점은 쓰지 않음. 숨은 규칙은 방송에 나온 것을 빼고 새로 만든 24가지 중에서 나옴) */
+   (결승전 아이템 DOUBLE·SECRET·무감점은 쓰지 않음. 숨은 규칙은 방송에 나온 것을 빼고 새로 만든 58가지 중에서 나옴) */
 const digs=n=>String(n).split('').map(Number);
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
 const isPr=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
+const gcdF=(a,b)=>b?gcdF(b,a%b):a,revN=n=>+String(n).split('').reverse().join('');
 const RULES=[
   {id:'sum2',f:(a,b)=>(a+b)*2,d:'두 수의 합 × 2'},
   {id:'axbma',f:(a,b)=>a*b-a,d:'두 수의 곱 − 앞의 수'},
@@ -360,7 +361,41 @@ const RULES=[
   {id:'mods',f:(a,b)=>a%b+b%a,d:'앞의 수를 뒤의 수로 나눈 나머지 + 뒤의 수를 앞의 수로 나눈 나머지'},
   {id:'mod7',f:(a,b)=>(a+b)%7,d:'두 수의 합을 7로 나눈 나머지(요일 계산)'},
   {id:'catmm',f:(a,b)=>+(String(Math.min(a,b))+String(Math.max(a,b))),d:'작은 수를 앞에, 큰 수를 뒤에 붙여 씀'},
-  {id:'bma',f:(a,b)=>b*b-a>=0?b*b-a:a-b*b,d:'뒤의 수의 제곱과 앞의 수의 차'}
+  {id:'bma',f:(a,b)=>b*b-a>=0?b*b-a:a-b*b,d:'뒤의 수의 제곱과 앞의 수의 차'},
+  {id:'gcd',f:(a,b)=>gcdF(a,b),d:'두 수의 최대공약수'},
+  {id:'lcm',f:(a,b)=>a*b/gcdF(a,b),d:'두 수의 최소공배수'},
+  {id:'revs',f:(a,b)=>revN(a)+revN(b),d:'두 수를 각각 거꾸로 읽은 수의 합(12 → 21)'},
+  {id:'dsum',f:(a,b)=>digs(a).concat(digs(b)).reduce((x,y)=>x+y,0),d:'두 수에 쓰인 모든 숫자의 합'},
+  {id:'ifgt',f:(a,b)=>a>b?a-b:a+b,d:'앞의 수가 크면 두 수의 차, 아니면 두 수의 합'},
+  {id:'sq2',f:(a,b)=>a*a+b*b,d:'두 수의 제곱의 합'},
+  {id:'abmb',f:(a,b)=>a*b-b,d:'두 수의 곱 − 뒤의 수'},
+  {id:'ab1',f:(a,b)=>a*b+1,d:'두 수의 곱 + 1'},
+  {id:'dprod',f:(a,b)=>digs(a).concat(digs(b)).reduce((x,y)=>x*y,1),d:'두 수에 쓰인 모든 숫자의 곱'},
+  {id:'a10b',f:(a,b)=>a*10+b,d:'앞의 수 × 10 + 뒤의 수'},
+  {id:'ptop',f:(a,b)=>Math.floor(a*b/10),d:'두 수의 곱에서 일의 자리를 뗀 수'},
+  {id:'pone',f:(a,b)=>(a*b)%10,d:'두 수의 곱의 일의 자리'},
+  {id:'sone',f:(a,b)=>(a+b)%10,d:'두 수의 합의 일의 자리'},
+  {id:'prm',f:(a,b)=>{let c=0;for(let n=2;n<=a+b;n++){let q=1;for(let d=2;d*d<=n;d++)if(n%d===0){q=0;break}c+=q}return c},d:'두 수의 합 이하인 소수의 개수'},
+  {id:'mn3',f:(a,b)=>Math.min(a,b)*3,d:'작은 수 × 3'},
+  {id:'mxm2',f:(a,b)=>Math.abs(Math.max(a,b)-2*Math.min(a,b)),d:'큰 수와 작은 수 × 2의 차'},
+  {id:'ab2x',f:(a,b)=>a*b*2,d:'두 수의 곱 × 2'},
+  {id:'trid',f:(a,b)=>{const d=Math.abs(a-b);return d*(d+1)/2},d:'1부터 두 수의 차까지 모두 더한 값'},
+  {id:'evod',f:(a,b)=>a%2===0?a*b:a+b,d:'앞의 수가 짝수면 두 수의 곱, 홀수면 두 수의 합'},
+  {id:'revc',f:(a,b)=>revN(+(String(a)+String(b))),d:'두 수를 이어 쓴 수를 거꾸로 읽음'},
+  {id:'rnd10',f:(a,b)=>Math.round((a+b)/10)*10,d:'두 수의 합을 일의 자리에서 반올림'},
+  {id:'a1b1',f:(a,b)=>(a-1)*(b-1),d:'(앞의 수 − 1) × (뒤의 수 − 1)'},
+  {id:'amodb',f:(a,b)=>a%b,d:'앞의 수를 뒤의 수로 나눈 나머지'},
+  {id:'bdiva',f:(a,b)=>Math.floor(b/a),d:'뒤의 수를 앞의 수로 나눈 몫'},
+  {id:'smx',f:(a,b)=>(a+b)*Math.max(a,b),d:'두 수의 합 × 큰 수'},
+  {id:'bigd',f:(a,b)=>Math.max(...digs(a).concat(digs(b))),d:'두 수에 쓰인 가장 큰 숫자'},
+  {id:'diffd',f:(a,b)=>new Set(digs(a).concat(digs(b))).size,d:'두 수에 쓰인 서로 다른 숫자의 개수'},
+  {id:'a3b',f:(a,b)=>3*a+b,d:'앞의 수 × 3 + 뒤의 수'},
+  {id:'sqp',f:(a,b)=>Math.floor(Math.sqrt(a*b)),d:'두 수의 곱의 제곱근(소수점 버림)'},
+  {id:'dpab',f:(a,b)=>Math.abs(a-b)+a*b,d:'두 수의 차 + 두 수의 곱'},
+  {id:'bsq',f:(a,b)=>b*b,d:'뒤의 수의 제곱(앞의 수는 상관없음)'},
+  {id:'odd',f:(a,b)=>(a%2)+(b%2),d:'두 수 중 홀수의 개수'},
+  {id:'sumx',f:(a,b)=>(a+b)*(a+b),d:'두 수의 합의 제곱'},
+  {id:'cat3',f:(a,b)=>+(String(a+b)+String(Math.abs(a-b))),d:'두 수의 합 뒤에 두 수의 차를 붙여 씀'}
 ];
 const RB={};RULES.forEach(r=>RB[r.id]=r);
 const NR=11,NH=16,BUZ=60000,ANS=30000;
@@ -579,7 +614,7 @@ function cdTick(){clearInterval(cdT);const f=()=>{const el=$('#cdn');if(!G||!G.d
   f();cdT=setInterval(f,300)}
 function rulesHTML(){
   return `<h4>목표</h4>숨은 규칙(미스터리 사인)을 알아내 문제의 답을 먼저 맞힙니다. <b>11라운드</b> 뒤 점수가 높으면 이깁니다. 같으면 연장 라운드를 합니다.
-    <p style="margin:6px 0 0;font-size:12.5px;color:var(--gold);font-weight:800">방송에 나온 규칙은 제외되었습니다. 이 게임만의 규칙 24가지 중에서 나옵니다.</p>
+    <p style="margin:6px 0 0;font-size:12.5px;color:var(--gold);font-weight:800">방송에 나온 규칙은 제외되었습니다. 이 게임만의 규칙 58가지 중에서 나옵니다.</p>
     <h4>힌트</h4><ul><li>두 사람이 번갈아 <b>0이 아닌 자연수</b>를 하나씩 말합니다. 먼저 말한 수가 앞, 나중에 말한 수가 뒤에 놓이고, 숨은 규칙을 적용한 값이 공개됩니다.</li><li>문제의 두 수는 힌트에 쓸 수 있지만, 둘을 한꺼번에 쓸 수는 없습니다.</li></ul>
     <h4>정답</h4><ul><li>힌트가 나오면 <b>1분</b> 동안 먼저 버저를 누른 사람이 답합니다(30초).</li><li>맞히면 <b>+1점</b>, 틀리면 <b>−1점</b>이고 기회가 상대에게 넘어갑니다.</li><li>아무도 답하지 않거나 둘 다 틀리면 다음 힌트를 만듭니다. 힌트 <b>16개</b>가 지나도 정답이 없으면 다음 문제로 넘어갑니다.</li></ul>
     <p style="font-size:12px;color:var(--mute)">결승전 아이템(DOUBLE·SECRET·무감점)은 쓰지 않습니다.</p>`;
