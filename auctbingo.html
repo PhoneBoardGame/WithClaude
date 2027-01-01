@@ -136,25 +136,32 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 경매 빙고 ===== */
 .pls{flex-wrap:wrap;justify-content:center;gap:4px;padding:2px 6px}
-.pls .pl{flex:0 0 calc(25% - 4px);min-width:0;height:62px;box-sizing:border-box;padding:2px}
+.pls .pl{flex:0 0 calc(25% - 4px);min-width:0;height:58px;box-sizing:border-box;padding:2px;position:relative}
+.pls .pl .ok{position:absolute;left:4px;top:2px;font-size:12px}
 .pls .pl .sv-avw{width:22px;height:22px}.pls .pl.me{border:1.5px solid rgba(255,255,255,.5)}
 .pl .s{font-size:10px}
 .pl .sp{position:absolute;right:3px;top:3px;width:14px;height:14px}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px 8px}
 .boxes{display:flex;gap:8px;width:100%;max-width:420px}
-.box{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px solid transparent;min-height:118px;box-sizing:border-box}
+.box{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px solid transparent;min-height:98px;box-sizing:border-box}
 .box.mine{border-color:var(--gold);background:rgba(233,196,106,.1)}
-.box .ic{width:38px;height:38px}
+.box .ic{width:30px;height:30px}
 .box .cnt{font-size:12px;font-weight:900;color:var(--mute)}
 .box .cnt b{color:#fff;font-size:15px}
 .box .who{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;min-height:18px}.box .who .sv-avw{width:18px;height:18px}
 .box .pr{font-size:12px;font-weight:900;color:var(--gold);min-height:16px;text-align:center}
 .box .pr.sec{color:#ff8aa0}.box .pr small{display:block;font-size:10px;color:var(--mute)}
-.hist{display:grid;grid-template-columns:34px repeat(3,1fr);gap:2px;width:100%;max-width:420px;font-size:11px;font-weight:800;text-align:center}
-.hist i{font-style:normal;color:var(--mute);padding:2px 0}
-.hist span{padding:3px 0;border-radius:5px;background:rgba(255,255,255,.04);color:#ddd;white-space:nowrap;overflow:hidden}
-.hist span.w{background:rgba(233,196,106,.22);color:var(--gold)}
-.hist span.sec{color:#ff8aa0}
+.hist{display:flex;width:100%;max-width:420px;gap:3px}
+.hhd{display:flex;flex-direction:column;gap:3px;flex:0 0 30px}
+.hhd i{height:16px}.hhd span{height:36px;display:flex;align-items:center;justify-content:center}.hhd svg{width:18px;height:18px}
+.hsc{flex:1;display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity}
+.hsc::-webkit-scrollbar{display:none}
+.hcolr{flex:0 0 66px;display:flex;flex-direction:column;gap:3px;scroll-snap-align:start}
+.hcolr i{font-style:normal;height:16px;font-size:11px;font-weight:900;color:var(--mute);text-align:center}
+.hcolr.cur i{color:var(--gold)}
+.hcolr span{height:36px;border-radius:6px;background:rgba(255,255,255,.04);color:#ddd;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2}
+.hcolr span.w{background:rgba(233,196,106,.22);color:var(--gold)}
+.hcolr span.sec{color:#ff8aa0}
 .myb{display:flex;align-items:center;gap:8px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;box-sizing:border-box}
 .myb.cur{border-color:var(--gold)}.myb .sv-avw{width:30px;height:30px}
 .myb .info{flex:1;min-width:0;font-weight:900;font-size:13.5px}.myb .info small{display:block;font-size:11px;color:var(--mute)}
@@ -545,8 +552,8 @@ function render(){
     const prH=r?(r.none?'<small>아무도 안 고름</small>':r.nob?'<small>입찰 없음</small>':r.sec?'비공개<small>가장 높은 낙찰가</small>':r.price+'원<small>낙찰가</small>'):ph==='bid'?`<small>${who.length}명 → 낙찰자가 ${who.length}개</small>`:'';
     const mine=M.pick===s&&ph!=='pick'&&!end;
     return `<div class="box ${mine?'mine':''}"><span class="ic">${SVG[s]}</span><span class="cnt">${SHN[s]} · 판에 ${CAP[s]}칸</span><div class="who">${who.map(i=>avH(V.players[i])).join('')}</div><div class="pr ${r&&r.sec?'sec':''}">${prH}</div></div>`}).join('');
-  const hist=`<div class="hist"><i></i>${SHN.map((n,s)=>`<i>${SVG[s].replace('<svg','<svg style="width:12px;height:12px;vertical-align:-2px"')}</i>`).join('')}${Array.from({length:NR},(_,r)=>{const pr=(V.past||[])[r];const mh=M.hist&&M.hist[r];
-    return `<i>${r+1}R</i>${[0,1,2].map(s=>{if(!pr)return '<span>&nbsp;</span>';const x=pr[s];const w=mh&&mh.s===s&&mh.w;return `<span class="${w?'w':''} ${x.sec?'sec':''}">${x.none?'–':x.nob?'입찰 없음':x.n+'명 · '+(x.sec?'?':x.price+'원')}${w?' ✓':''}</span>`}).join('')}`}).join('')}</div>`;
+  const hcol=r=>{const pr=(V.past||[])[r];const mh=M.hist&&M.hist[r];return `<div class="hcolr ${r===V.round-1&&!end?'cur':''}"><i>${r+1}R</i>${[0,1,2].map(s=>{if(!pr)return '<span>&nbsp;</span>';const x=pr[s];const w=mh&&mh.s===s&&mh.w;return `<span class="${w?'w':''} ${x.sec?'sec':''}">${x.none?'–':x.nob?'없음':x.n+'명<br>'+(x.sec?'?':x.price+'원')}${w?' ✓':''}</span>`}).join('')}</div>`};
+  const hist=`<div class="hist"><div class="hhd"><i>&nbsp;</i>${[0,1,2].map(s=>`<span>${SVG[s]}</span>`).join('')}</div><div class="hsc" id="hsc">${Array.from({length:NR},(_,r)=>hcol(r)).join('')}</div></div>`;
   const board=`<div class="board"><div class="boxes">${boxes}</div>${hist}</div>`;
   const cb=end?{cells:V.fb[ME].cells,ln:V.fb[ME].ln,fill:V.fb[ME].fill}:curBoard(M);
   const meb=`<div class="myb ${act_?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${NR}라운드 · 도형 ${SHN.map((n,s)=>n+' '+M.got[s]).join(' · ')}</small><small>코인 ${sum(M.coins)}원 · 지금 빙고 ${cb.ln}줄</small></div>${boardH(cb.cells)}</div>`;
@@ -562,6 +569,7 @@ function render(){
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>경매 빙고 · ${V.round}/${NR}라운드</b><small>도형을 경매로 모아 빙고 줄을 가장 많이</small></span>${hgHTML}</div>
    <div class="pls">${pls}</div>${board}
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
+  {const h=$('#hsc');if(h){const c=h.children[Math.max(0,(V.round||1)-2)];if(c)h.scrollLeft=c.offsetLeft-h.offsetLeft}}
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   hgTick();
 }
