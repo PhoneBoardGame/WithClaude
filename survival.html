@@ -158,6 +158,7 @@ footer{text-align:center;color:var(--mute);font-size:11.5px;margin-top:18px}
 .pop .bl .stop{background:#eee6e6;color:#5a3a3a}
 .pop .bl .rsn{display:none;margin:-2px 4px 4px;padding:8px 12px;border-radius:10px;background:#fff;border:1px dashed #d8c4c4;font-size:13px;color:#5a4a4a;line-height:1.5;min-height:18px}
 .pop .bl .rsn.on{display:block}
+.pop .bl .stopg{padding:10px 14px;border-radius:12px;background:#eee6e6;color:#5a3a3a;font-size:14px;font-weight:800;line-height:1.5}.pop .bl .stopg b{font-weight:900}.pop .bl .stopg .sn{font-size:13px;font-weight:700;color:#7a5a5a;margin-top:2px}
 .pop h3{margin:14px 0 2px;font-size:14px;color:#4b6178;text-align:left}
 /* 팝업 */
 .dim{position:fixed;inset:0;z-index:50;background:rgba(3,10,20,.72);display:flex;align-items:center;justify-content:center;padding:18px;animation:fade .15s}
@@ -390,12 +391,12 @@ body.svon .list{opacity:.55}
   <div class="topl"><button class="betab" id="betaBtn" aria-label="테스트 중인 서바이벌 게임">beta</button><a class="betab" href="index.html" style="font-size:13.5px">‹ 보드게임</a></div>
 <script>/* beta: 테스트 중인 서바이벌 게임(주소로만 올린 게임) — 보드게임 beta와 따로 */
 (function(){
-  var BETA=[['모노레일','monorail.html'],['숫자장기','numjanggi.html']];
-  var STOP=[['해 달 별','두 사람 말고도 결과를 정하는 다른 참가자가 필요한 게임이라 제외했습니다.'],['베팅 가위바위보','두 사람 말고도 베팅하는 다른 참가자가 필요한 게임이라 제외했습니다.'],['콰트로','두 사람 말고도 패를 정하는 다른 참가자가 필요한 게임이라 제외했습니다.']];
+  var BETA=[['모노레일','monorail.html'],['숫자장기','numjanggi.html'],['미스터리 사인','mystsign.html'],['블라인드 오목','blindomok.html'],['시드포커','seedpoker.html'],['마이너스 경매 II','minusauction2.html'],['생선가게','fishstore.html'],['수식 경매','formauc.html'],['하우머치','howmuch.html']];
+  var STOP=[['관전자가 필요한 게임','두 사람 외에 참가자가 더 필요해 제외',['해 달 별','베팅 가위바위보','콰트로']]];
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function open(){var d=document.createElement('div');d.className='dim';
     d.innerHTML='<div class="pop"><h2>🧪 beta</h2><p>'+(BETA.length?'지금 테스트 중인 서바이벌 게임입니다.':'지금 테스트 중인 서바이벌 게임이 없습니다.')+'</p>'+(BETA.length?'<div class="bl">'+BETA.map(function(g){return '<a href="'+g[1]+'">'+esc(g[0])+'</a>'}).join('')+'</div>':'')
-      +'<h3>⛔ 개발 중지</h3><div class="bl">'+STOP.map(function(g,i){return '<button class="stop" data-i="'+i+'">'+esc(g[0])+'</button><div class="rsn" id="rsn'+i+'">'+esc(g[1])+'</div>'}).join('')+'</div>'
+      +'<h3>⛔ 개발 중지</h3><div class="bl">'+STOP.map(function(g){return '<div class="stopg"><b>'+esc(g[0])+'</b>: '+esc(g[1])+'<div class="sn">('+g[2].map(esc).join(', ')+')</div></div>'}).join('')+'</div>'
       +'<div class="row"><button class="sec" data-x="1">닫기</button></div></div>';
     d.addEventListener('click',function(e){var t=e.target;if(t===d||t.getAttribute('data-x')){d.remove();return}
       var b=t.closest&&t.closest('.stop');if(b){var r=document.getElementById('rsn'+b.getAttribute('data-i'));if(r)r.classList.toggle('on')}});

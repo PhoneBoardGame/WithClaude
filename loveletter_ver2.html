@@ -912,14 +912,14 @@ function render(){
   const turn=ph==='rev'?'':ph==='play'||ph==='ch'?(cur===ME&&!watch?'<b class="hot">내 차례</b>':`<b>${NN(cur)}</b>의 차례`)+tm:ph==='roundend'?`<b>라운드 ${V.round} 끝</b>`:`<b>🏆 ${V.result.champs.map(NN).join(', ')} 승리</b>`;
   const lastE=V.log.filter(e=>logText(e)).slice(-1)[0];const last=lastE?`<div class="fd2" ${lastE.p!=null?`data-a="pview" data-i="${lastE.p}"`:''}>${logText(lastE)}</div>`:'';
   let revP='';if(ph==='rev'&&V.pend){const d=V.pend,k=V.startAt+':'+V.seq;if(UI.rvK!==k){UI.rvK=k;UI.rvT=Date.now()}const el=(Date.now()-UI.rvT)/1000,dl=x=>`style="animation-delay:${Math.max(0,x-el).toFixed(2)}s"`;
-    revP=`<div class="revp ${el>2?'still':''}"><div class="rvcard" ${dl(0)}>${cardHTML(d.c,'sm')}</div><div class="rvl1" ${dl(.1)}><b>${NN(d.p)}</b> ${TN(d.c)} 냄</div>
+    revP=`<div class="revp ${el>2?'still':''}"><div class="rvcard" data-a="cdesc" data-t="${d.c}" style="cursor:pointer" ${dl(0)}>${cardHTML(d.c,'sm')}</div><div class="rvl1" ${dl(.1)}><b>${NN(d.p)}</b> ${TN(d.c)} 냄</div>
       <div class="rvl2" ${dl(.9)}>→ <b>${d.tg===d.p?'자신':NN(d.tg)}</b>에게${d.c==='guard'?` · '<b>${TN(d.g)}</b>' 추측`:''}</div>
       <div class="rvl3" ${dl(1.6)}>${d.tg===ME&&!watch?`<b class="rvme">아래 버튼으로 결과를 공개하세요</b>`:`<small>${NN(d.tg)}의 결과 공개를 기다립니다…</small>`}</div></div>`}
   const center=`<div class="center"><div class="tbl" data-a="${V.opts.count!==false?'cnt':''}"><span id="deck">${deckStack(R.deck.length)}</span>${R.setAside?'<i class="aside" title="빼 둔 카드"></i>':''}</div><small class="dkc">덱 <b>${R.deck.length}</b></small>${R.faceUp.length?`<span class="fu">${R.faceUp.map(t=>mini(t,'xs')).join('')}</span>`:''}<div class="turn">${turn}</div></div>`;
   const status=`라운드 ${V.round} · 💌 ${V.target}개 먼저 모으면 승리`;
   // 아래: 내 손
   let hand='',ctl='',help='';const forced=isForced(h);
-  if(ph==='rev'){hand=h.map(t=>cardHTML(t,'hs',`data-a="cdesc" data-t="${t}"`)).join('');help=myT?`<b class="hot">${NN(V.pend.p)}</b>의 ${mini(V.pend.c)} → ${V.pend.p===ME?'자신':'나'}에게`:'';if(myT)ctl=`<div class="acts2"><button class="go" data-a="rev">🔓 결과 공개</button></div>`}
+  if(ph==='rev'){hand=h.map(t=>cardHTML(t,'hs',`data-a="cdesc" data-t="${t}"`)).join('');help=myT?`<b class="hot">${NN(V.pend.p)}</b>의 <span data-a="cdesc" data-t="${V.pend.c}" style="cursor:pointer">${mini(V.pend.c)}</span> → ${V.pend.p===ME?'자신':'나'}에게`:'';if(myT)ctl=`<div class="acts2"><button class="go" data-a="rev">🔓 결과 공개</button></div>`}
   else if(ph==='ch'&&myT){hand=h.map((t,i)=>cardHTML(t,`hs ${UI.keep===i?'on':UI.keep!=null?'dn2':''}`,`data-a="kp" data-i="${i}"`)).join('');
     const rest=h.map((_,i)=>i).filter(i=>i!==UI.keep);
     help=UI.keep==null?'남길 카드 1장을 고르세요':`나머지는 덱 맨 아래로`+(rest.length===2?` · 맨 아래: <b>${TN(h[UI.flip?rest[0]:rest[1]])}</b>`:'');
@@ -953,7 +953,7 @@ function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;const V=G;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 러브레터 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
-  else if(k==='cdesc'){center=true;const t=UI.sheet.d;h=`<div class="sheet" style="text-align:center">${cardHTML(t,'')}<p class="sh-sub" style="margin-top:10px">${DESC[t]}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
+  else if(k==='cdesc'){center=true;const t=UI.sheet.d;h=`<div class="sheet" style="text-align:center"><div style="display:flex;justify-content:center">${cardHTML(t,'')}</div><p class="sh-sub" style="margin-top:10px">${DESC[t]}</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='cnt'){const u=unseenCnt(),E=EDc(),R=V.R;
     h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📋 카운팅 · 예상과 제외</h2><p class="sh-sub">아직 안 나온 카드(버린 카드·공개된 카드·내 손 카드를 뺀 수, 빼 둔 1장 포함)</p>
       <div class="cnt">${Object.keys(E.values).sort((a2,b2)=>E.values[b2]-E.values[a2]).map(t=>`<div class="${u[t]?'':'z'}">${mini(t)}<b>${u[t]}</b><small>/ ${E.counts[t]}</small></div>`).join('')}</div>
