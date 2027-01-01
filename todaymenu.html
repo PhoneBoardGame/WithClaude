@@ -286,7 +286,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <!--PBGS-END-->
 <script src="js/surv.js?v=58353578"></script>
 <script src="js/pbg-net.js?v=23732d40"></script>
-<script src="js/pbg-bgm.js?v=e49529c6"></script>
+<script src="js/pbg-bgm.js?v=a7ddefb1"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -444,7 +444,7 @@ function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')retur
   else if(n==='win'){[72,76,79,84,88].forEach((m,k)=>tone(mf(m),t+.7+k*.1,.6,{vol:.1}))}
 }
 const BGM=[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52,55,59,64]];
-/*BGMX*/const BGMID='surv';
+/*BGMX*/const BGMID='surv';window.SVP={"int":0,"key":37,"ms":150,"mot":0,"prog":[[0,0],[0,0],[-4,1],[-2,1],[0,0],[0,0],[-7,0],[-5,1]]};
 /* ---------- 배경 음악: 게임마다 분위기에 맞는 짧은 반복곡 ----------
    ms: 8분음표 하나의 길이 · key: 으뜸음(MIDI) · sc: 음계 · pr: 마디별 화음 뿌리(음계 단계)
    b: 베이스 8칸(x 뿌리, o 다섯째, h 한 옥타브 위, . 쉼) · a: 펼침화음 8칸(0~5 화음음, . 쉼)
