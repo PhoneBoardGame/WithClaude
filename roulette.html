@@ -152,7 +152,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ch.old{opacity:.55}
 .ch.sel{box-shadow:inset 0 0 0 3px var(--gold)}
 .ch small{position:absolute;bottom:-14px;font-size:9px;color:var(--mute)}
-.aimline{position:absolute;left:50%;top:50%;width:4px;height:110px;margin-left:-2px;transform-origin:50% 0;background:linear-gradient(#ff8a94,rgba(255,138,148,0));border-radius:2px}
+.aimline{position:absolute;left:50%;top:50%;width:6px;height:118px;margin-left:-3px;transform-origin:50% 0;background:linear-gradient(#ff5a64 40%,rgba(255,90,100,0));border-radius:3px;box-shadow:0 0 8px rgba(255,90,100,.6)}
+.seat .hole{position:absolute;top:-4px;left:50%;width:38px;height:38px;margin-left:-19px;display:none;pointer-events:none}
+.seat.shot .hole{display:block;animation:holein .25s ease-out}
+.seat.dead.shot{opacity:1}.seat.shot .nm,.seat.shot .s{color:#ff8a94}
+.seat.shot .sv-avw{filter:grayscale(1) brightness(.55)}
+@keyframes holein{0%{transform:scale(1.8);opacity:0}100%{transform:scale(1);opacity:1}}
+.ch.mb,.ch.me{box-shadow:inset 0 0 0 2px #5c626c;outline:1.5px dashed rgba(255,255,255,.45);outline-offset:-5px;font-size:10px}
+.ch.mb{color:#ffd27a}.ch.me{color:#7fe0a0}
+.ch.fire{box-shadow:0 0 0 3px #ff5a64,inset 0 0 0 2px #ff5a64}
+.gflash{position:fixed;inset:0;background:radial-gradient(circle,#fff,#ffb0a0 40%,rgba(255,60,60,.5));pointer-events:none;z-index:60;animation:gflash .45s ease-out forwards}
+@keyframes gflash{0%{opacity:.95}100%{opacity:0}}
+.tbl.shake{animation:gshake .4s}
+@keyframes gshake{0%,100%{transform:translate(0,0)}20%{transform:translate(-7px,4px)}40%{transform:translate(6px,-5px)}60%{transform:translate(-4px,3px)}80%{transform:translate(3px,-2px)}}
 .hub{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#15171b;box-shadow:0 0 0 2px #5c626c}
 .evl{font-size:11.5px;font-weight:800;color:#dfe6ee;text-align:center;height:46px;overflow:hidden;line-height:1.35;max-width:420px}
 .myb{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;height:48px;box-sizing:border-box}
@@ -336,12 +348,12 @@ function iWon(){return G.rank&&rkTop().includes(ME)}
    공개 조사(1): 붙어 있는 약실 2개의 총알 여부를 모두에게 공개 / 비공개 조사(2): 나만 확인 /
    1칸 회전(3) / 2칸 회전(4): 총구가 시계 방향으로 돌아감 /
    조작(합계 6): 차례마다 1~3개씩 비공개로 적립, 먼저 6개를 채운 사람이 붙어 있는 약실 2개의 내용을 맞바꿈(넘친 크레딧은 사라짐).
-   크레딧이 없으면 자동 패스. 크레딧을 다 쓴 사람이 3명이 되면 끝 → 총구가 가리키는 사람부터 시계 방향으로 격발, 맞은 사람 탈락.
+   크레딧이 없으면 넘기기만 가능(10초 뒤 자동으로 넘어감), 남에게는 '비공개 행동'으로 보임. 크레딧을 다 쓴 사람이 3명이 되면 끝 → 총구가 가리키는 사람부터 시계 방향으로 격발, 맞은 사람 탈락.
    앱: 6명보다 적으면 맞은 사람은 건너뛰고 총알 2발을 다 쏠 때까지 돌아가며 격발. 비공개 행동(비공개 조사·조작 적립)은 '비공개 행동'으로만 보임. 조작이 일어나면 모두에게 알림(누가·어디를 바꿨는지는 비공개). */
 const NC=6,CR=16,COST={pub:1,priv:2,r1:3,r2:4};
-const defOpts=()=>({tl:CFG.tl||0});
+const defOpts=()=>({tl:CFG.tl||0,count:CFG.count!==false});
 function newGame(names,ais,opts,lvs){
-  const n=names.length,o=Object.assign({tl:0},opts||{});
+  const n=names.length,o=Object.assign({tl:0,count:true},opts||{});
   const b=[0,0,0,0,0,0];const sh=shuffle([0,1,2,3,4,5]);b[sh[0]]=1;b[sh[1]]=1;
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,cr:CR,mp:0,kn:[],mem:null})),
     bul:b,aim:Math.floor(Math.random()*n),round:0,lead:0,order:[],oi:0,cur:0,phase:'act',mcount:0,seq:0,log:[],startAt:Date.now()};
@@ -350,15 +362,16 @@ function newGame(names,ais,opts,lvs){
 function newRound(G){G.round++;G.lead=(G.round-1)%G.n;G.order=[];for(let k=0;k<G.n;k++)G.order.push((G.lead+k)%G.n);G.oi=-1;addLog(G,{k:'round',r:G.round,lead:G.lead});nextTurn(G)}
 function nextTurn(G){
   if(G.players.filter(P=>P.cr<=0).length>=3){fire(G);return}
-  G.oi++;while(G.oi<G.order.length&&G.players[G.order[G.oi]].cr<=0){addLog(G,{k:'skip',p:G.order[G.oi]});G.oi++}
-  if(G.oi>=G.order.length){newRound(G);return}
-  G.cur=G.order[G.oi];G.phase='act';addLog(G,{k:'turn',p:G.cur})}
+  G.oi++;if(G.oi>=G.order.length){newRound(G);return}
+  G.cur=G.order[G.oi];G.phase='act';G.dl=G.players[G.cur].cr<=0?Date.now()+10000*FASTF():0;addLog(G,{k:'turn',p:G.cur})}
 function actorsOf(G){return G.phase==='act'||G.phase==='swap'?[G.cur]:[]}
 function act(G,p,a){
-  a=a||{};const P=G.players[p];if(G.phase!=='act')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
+  a=a||{};if(G.phase==='act'&&a.t==='_to'){if(!G.dl||Date.now()<G.dl-400)return '아직 시간이 남았습니다';addLog(G,{k:'private',p:G.cur});nextTurn(G);return true}
+  const P=G.players[p];if(G.phase!=='act')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
   const t=a.t;
+  if(t==='pass'){if(P.cr>0)return '크레딧이 있으면 행동해야 합니다';addLog(G,{k:'private',p});nextTurn(G);return true}
   if(t==='pub'||t==='priv'){const j=+a.j;if(!(j>=0&&j<NC))return '조사할 약실을 고르세요';if(P.cr<COST[t])return '크레딧이 모자랍니다';P.cr-=COST[t];
-    const r=[G.bul[j],G.bul[(j+1)%NC]];P.kn.push({j,r,m:G.mcount});if(t==='pub'){G.players.forEach((Q,i)=>{if(i!==p)Q.kn.push({j,r,m:G.mcount})});addLog(G,{k:'pub',p,j,r})}else addLog(G,{k:'priv',p,j,pr:p});
+    const r=[G.bul[j],G.bul[(j+1)%NC]];P.kn.push({j,r,m:G.mcount});if(t==='pub'){G.players.forEach((Q,i)=>{if(i!==p)Q.kn.push({j,r,m:G.mcount})});addLog(G,{k:'pub',p,j,r})}else addLog(G,{k:'priv',p,j,r});
     nextTurn(G);return true}
   if(t==='r1'||t==='r2'){if(P.cr<COST[t])return '크레딧이 모자랍니다';P.cr-=COST[t];G.aim=(G.aim+(t==='r1'?1:2))%G.n;addLog(G,{k:'rot',p,by:t==='r1'?1:2,aim:G.aim});nextTurn(G);return true}
   if(t==='mp'){const v=+a.v;if(!(v>=1&&v<=3))return '1~3개를 고르세요';if(P.cr<v)return '크레딧이 모자랍니다';P.cr-=v;P.mp+=v;
@@ -389,7 +402,7 @@ function danger(G,p,aim,pr){return myChamber(G,p,aim).reduce((s,j)=>s+pr[j],0)}
 function botAction(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),pick=a=>a[Math.floor(Math.random()*a.length)];
   if(G.phase==='swap'){if(G.cur!==p)return null;const pr=probs(G,p);const js=myChamber(G,p,G.aim);const j0=js.sort((a,b)=>pr[b]-pr[a])[0];return {t:'swap',j:Math.random()<.5?j0:(j0+NC-1)%NC}}
-  if(G.phase!=='act'||G.cur!==p)return null;const pr=probs(G,p);const dg=danger(G,p,G.aim,pr);
+  if(G.phase!=='act'||G.cur!==p)return null;if(P.cr<=0)return {t:'pass'};const pr=probs(G,p);const dg=danger(G,p,G.aim,pr);
   if(lv===0&&Math.random()<.3){const opts=['pub','priv','r1','r2'].filter(t=>P.cr>=COST[t]);if(opts.length){const t=pick(opts);return t[0]==='r'?{t}:{t,j:Math.floor(Math.random()*NC)}}return {t:'mp',v:Math.min(3,P.cr)}}
   if(dg>=.4){const opt=[['r1',1],['r2',2]].filter(x=>P.cr>=COST[x[0]]).map(x=>({t:x[0],d:danger(G,p,(G.aim+x[1])%G.n,pr)})).sort((a,b)=>a.d-b.d);
     if(lv===2&&dg>=.9&&P.cr>=3&&(P.mp>0||P.cr>=7))return {t:'mp',v:Math.min(3,P.cr)};
@@ -475,9 +488,16 @@ function banner(t,s){const d=document.createElement('div');d.className='banner';
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
-function evText(V){const nm=i=>i===ME?'나':pname(i);const out=[];(V.log||[]).forEach(e=>{
+const HOLE='<svg viewBox="0 0 40 40"><path d="M20 4 22 14 31 7 25 16 36 18 25 22 33 31 22 25 20 36 17 25 7 32 14 22 3 19 14 16 8 7 18 14z" fill="#1a0000" opacity=".55"/><circle cx="20" cy="20" r="7" fill="#2a0000"/><circle cx="20" cy="20" r="4.2" fill="#000"/><circle cx="20" cy="20" r="8.5" fill="none" stroke="#c0303a" stroke-width="1.5"/></svg>';
+function gunS(k){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')return;const t=c.currentTime+.01;
+  if(k==='tick')noise(t,.015,6000,.3);
+  else if(k==='click'){noise(t,.02,5200,.7);noise(t+.05,.035,2000,.6);tone(700,t+.05,.04,{type:'square',vol:.06})}
+  else if(k==='cock'){noise(t,.03,3200,.5);noise(t+.14,.045,1700,.7);tone(420,t+.14,.06,{type:'square',vol:.06})}
+  else if(k==='bang'){noise(t,.6,380,1.4);noise(t,.07,4200,1.1);tone(55,t,.4,{type:'sine',vol:.55});tone(110,t,.18,{type:'triangle',vol:.35})}}
+function ipCnt(on,act,dis){return `<div class="opt"><div class="ol"><b>카운팅</b><span>켜면 확인한 약실 정보가 계속 보입니다. 끄면 확인한 직후에만 보이고 다시 번호로 돌아가서 직접 기억해야 합니다.</span></div><button class="tog ${on?'on':''}" ${dis?'disabled style="opacity:.6"':`data-a="${act}"`} aria-label="카운팅"><i></i></button></div>`}
+function evText(V,cnt){if(cnt===undefined)cnt=V.opts.count!==false;const nm=i=>i===ME?'나':pname(i);const out=[];(V.log||[]).forEach(e=>{
   if(e.k==='skip')out.push(nm(e.p)+': 크레딧 없음 · 패스');
-  else if(e.k==='pub')out.push(nm(e.p)+': 공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번 → '+e.r.map(x=>x?'총알':'빈칸').join(', '));
+  else if(e.k==='pub')out.push(nm(e.p)+': 공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번'+(cnt?' → '+e.r.map(x=>x?'총알':'빈칸').join(', '):''));
   else if(e.k==='priv')out.push(nm(e.p)+(e.p===ME&&e.j!=null?': 비공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번':': 비공개 행동'));
   else if(e.k==='private')out.push(nm(e.p)+': 비공개 행동');
   else if(e.k==='rot')out.push(nm(e.p)+': '+e.by+'칸 회전');
@@ -498,7 +518,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logo=`<span style="font-size:50px">🔫</span>`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}</div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}${ipCnt(CFG.count!==false,'cnt')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -526,23 +546,26 @@ function render(){
   const n=V.n,W=Math.min(innerWidth*.92,360),R=W/2-34,cx=W/2,cy=W/2;
   const ang=i=>(-90+360*((i-ME+n)%n)/n)*Math.PI/180;
   const dead=end?(V.deadL||[]):[];
-  const seats=V.players.map((P,i)=>{const a=ang(i);return `<div data-a="ph" data-v="${i}" class="seat ${V.cur===i&&!end?'cur':''} ${V.aim===i?'aim':''} ${dead.includes(i)?'dead':''} ${(P.z||P.cr===0)?'zero':''}" data-cl="${i}" style="left:${cx+R*Math.cos(a)}px;top:${cy+R*Math.sin(a)}px">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="s">${dead.includes(i)?'💥 탈락':(P.z||P.cr===0)?'크레딧 없음':V.aim===i?'🎯 총구':'&nbsp;'}</span></div>`}).join('');
+  const seats=V.players.map((P,i)=>{const a=ang(i);return `<div data-a="ph" data-v="${i}" class="seat ${V.cur===i&&!end?'cur':''} ${V.aim===i?'aim':''} ${dead.includes(i)?'dead shot':''}" data-cl="${i}" style="left:${cx+R*Math.cos(a)}px;top:${cy+R*Math.sin(a)}px">${avH(P)}<span class="hole">${HOLE}</span><span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="s">${dead.includes(i)?'💥 탈락':V.aim===i?'🎯 총구':'&nbsp;'}</span></div>`}).join('');
   // 내가 아는 약실 정보
-  const mc=V.mcount||0,kn=(M.kn||[]);const know={};kn.forEach(k=>{if(k.sw)return;know[k.j]={v:k.r[0],old:k.m!==mc};know[(k.j+1)%6]={v:k.r[1],old:k.m!==mc}});
+  const mc=V.mcount||0,kn=(M.kn||[]);const know={};const cnt=V.opts.count!==false;if(cnt)kn.forEach(k=>{if(k.sw)return;know[k.j]={v:k.r[0],old:k.m!==mc};know[(k.j+1)%6]={v:k.r[1],old:k.m!==mc}});
+  if(UI.flash&&Date.now()<UI.flash.until){know[UI.flash.j]={v:UI.flash.r[0]};know[(UI.flash.j+1)%6]={v:UI.flash.r[1]}}
+  if(UI.mkg!==G.startAt){UI.mkg=G.startAt;UI.mk={}}const mk=UI.mk;
   const bulE=end&&V.bulE?V.bulE:null;
-  const a0=ang(V.aim);const chs=[0,1,2,3,4,5].map(j=>{const a=a0+Math.PI/3*j;const kk=bulE?{v:bulE[j],old:false}:know[j];const cls=kk?(kk.v?'b':'e')+(kk.old?' old':''):'';
+  const a0=ang(V.aim);const chs=[0,1,2,3,4,5].map(j=>{const a=a0+Math.PI/3*j;const kk=bulE?{v:bulE[j],old:false}:know[j];const cls=kk?(kk.v?'b':'e')+(kk.old?' old':''):mk[j]!=null?(mk[j]?'mb':'me'):'';
     const tgt=(V.aim+j)%n;const sel=UI.j===j||(UI.j!=null&&(UI.j+1)%6===j);
-    return `<button class="ch ${cls} ${sel?'sel':''}" style="left:${75+50*Math.cos(a)}px;top:${75+50*Math.sin(a)}px" data-a="jsel" data-v="${j}">${kk?(kk.v?'●':'○'):j+1}</button>`}).join('');
+    return `<button class="ch ${cls} ${sel?'sel':''}" style="left:${75+50*Math.cos(a)}px;top:${75+50*Math.sin(a)}px" data-a="jsel" data-v="${j}">${kk?(kk.v?'●':'○'):mk[j]!=null?(mk[j]?'●?':'○?'):j+1}</button>`}).join('');
   const aimA=ang(V.aim)*180/Math.PI-90;
-  const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline" style="transform:rotate(${aimA}deg)"></div><div class="cyl">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div></div>`;
+  const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline" style="transform:rotate(${aimA}deg)"></div><div class="cyl">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V,cnt).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div></div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}라운드 · 조작 적립 ${M.mp||0}/6</small></div><span style="font-size:11px;color:var(--mute);font-weight:900">크레딧</span><span class="cr">${M.cr}</span></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(myTurn&&ph==='swap')ctl=`<div class="stat"><b>조작권!</b> 맞바꿀 약실을 누르세요 (누른 약실과 시계 방향 다음 약실)</div><div class="btnrow"><button class="pri" data-a="swp" ${UI.j!=null?'':'disabled'}>${UI.j!=null?(UI.j+1)+'번 ↔ '+((UI.j+1)%6+1)+'번 맞바꾸기':'약실을 고르세요'}</button></div>`;
+  else if(myTurn&&M.cr<=0){ctl=`<div class="stat">크레딧을 다 썼습니다 · 넘기기만 할 수 있습니다<br><span id="cdn" style="font-size:11.5px"></span></div><div class="stat" style="font-size:11px">다른 사람에게는 '비공개 행동'으로 보입니다</div><div class="btnrow"><button class="pri" data-a="pass">넘기기</button></div>`}
   else if(myTurn){const c=M.cr,A=UI.act;const needJ=A==='pub'||A==='priv';
     ctl=`<div class="acts5">${[['pub','공개 조사',1],['priv','비공개 조사',2],['r1','1칸 회전',3],['r2','2칸 회전',4],['mp','조작 적립','1~3']].map(x=>`<button class="${A===x[0]?'on':''}" data-a="act" data-v="${x[0]}" ${c>=(typeof x[2]==='number'?x[2]:1)?'':'disabled'}>${x[1]}<small>${x[2]}</small></button>`).join('')}</div>
       ${A==='mp'?`<div class="amt">${[1,2,3].map(v=>`<button class="${UI.mv===v?'on':''}" data-a="mv" data-v="${v}" ${c>=v?'':'disabled'}>${v}</button>`).join('')}</div>`:''}
-      <div class="stat">${needJ?'가운데 총에서 조사할 약실을 누르세요(누른 약실과 다음 약실)':A==='mp'?'먼저 6개를 채운 사람이 약실 2개를 맞바꿉니다':A?'':'행동을 고르세요 · 크레딧이 없으면 자동 패스'}</div>
+      <div class="stat">${needJ?'가운데 총에서 조사할 약실을 누르세요(누른 약실과 다음 약실)':A==='mp'?'먼저 6개를 채운 사람이 약실 2개를 맞바꿉니다':A?'':'행동을 고르세요 · 약실을 누르면 총알 예상 표시(●? ○?)를 할 수 있습니다'}</div>
       <div class="btnrow"><button class="pri" data-a="go" ${A&&(!needJ||UI.j!=null)&&(A!=='mp'||UI.mv)?'':'disabled'}>확인</button></div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='act'||ph==='swap'?esc(pname(V.cur))+' 님 차례…':''}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
@@ -551,8 +574,11 @@ function render(){
    ${board}
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
-  hgTick();
+  hgTick();cdTick();
 }
+let cdT=null;
+function cdTick(){clearInterval(cdT);const f=()=>{if(!G||G.phase!=='act'||!G.dl){return}const el=$('#cdn');const left=Math.max(0,(G.dl-Date.now())/1000);if(el&&G.cur===ME)el.textContent=Math.ceil(left)+'초 뒤 자동으로 넘어갑니다';
+  if(left<=0&&isHost()&&!ANIM&&!UI.view){clearInterval(cdT);doAct(ME,{t:'_to'})}};f();cdT=setInterval(f,250)}
 function rulesHTML(){
   return `<h4>준비</h4>약실 6개짜리 총에 <b>총알 2발</b>이 들어 있습니다(위치 비공개). 각자 <b>크레딧 16개</b>를 받고, 보유량은 본인만 압니다.
     <h4>약실과 총구</h4>약실 번호가 격발 순서입니다. 1번은 총구가 가리키는 사람, 2번부터 시계 방향 다음 사람을 향합니다.
@@ -560,8 +586,9 @@ function rulesHTML(){
     <li><b>공개 조사(1)</b>: 붙어 있는 약실 2개의 총알 여부를 모두에게 공개</li><li><b>비공개 조사(2)</b>: 붙어 있는 약실 2개를 나만 확인</li>
     <li><b>1칸 회전(3) · 2칸 회전(4)</b>: 총구가 시계 방향으로 돌아감</li>
     <li><b>조작(합계 6)</b>: 차례마다 1~3개씩 비공개로 적립하고, 먼저 6개를 채운 사람이 붙어 있는 약실 2개의 내용을 맞바꿉니다. 넘친 크레딧은 사라집니다.</li></ul>
+    <h4>크레딧이 없으면</h4>넘기기만 할 수 있고, 10초가 지나면 자동으로 넘어갑니다. 다른 사람에게는 '비공개 행동'으로 보여서 누가 크레딧을 다 썼는지 알 수 없습니다.
     <h4>끝</h4>크레딧을 다 쓴 사람이 <b>3명</b>이 되면, 총구가 가리키는 사람부터 시계 방향으로 격발해 총알을 맞은 사람이 탈락합니다.
-    <p style="font-size:12px;color:var(--mute)">방송은 6명이었습니다. 앱에서 6명보다 적으면 맞은 사람은 건너뛰며 총알 2발을 다 쏠 때까지 돌아가며 격발합니다. 비공개 조사와 조작 적립은 남에게 '비공개 행동'으로만 보이고, 조작이 일어나면 누가 어디를 바꿨는지 빼고 모두에게 알립니다. 아는 약실 정보는 조작 뒤에 흐리게 표시됩니다.</p>`;
+    <p style="font-size:12px;color:var(--mute)">방송은 6명이었습니다. 앱에서 6명보다 적으면 맞은 사람은 건너뛰며 총알 2발을 다 쏠 때까지 돌아가며 격발합니다. 비공개 조사와 조작 적립은 남에게 '비공개 행동'으로만 보이고, 조작이 일어나면 누가 어디를 바꿨는지 빼고 모두에게 알립니다. 아는 약실 정보는 조작 뒤에 흐리게 표시됩니다. 카운팅을 끄면 조사 결과가 잠깐만 보이고 다시 번호로 돌아가므로 직접 기억해야 합니다. 약실을 누르면 총알 예상(●?·○?)을 표시해 둘 수 있습니다.</p>`;
 }
 function endSub(){return (G.dead||[]).map(i=>i===ME?'나':esc(pname(i))).join('·')+' 탈락'}
 function edOf(p){return G.dead.includes(p)?'💥':'생존'}
@@ -576,7 +603,7 @@ function drawSheet(keep){
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='ph'){const V=UI.view||G,p=UI.sheet.d.p,P=V.players[p];const nm=p===ME?'나':esc(pname(p));
     const rows=[];let r=0;(V.log||G.log).forEach(e=>{if(e.k==='round')r=e.r;if(e.p!==p)return;let t=null;
-      if(e.k==='pub')t='공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번 → '+e.r.map(x=>x?'총알':'빈칸').join(', ');
+      if(e.k==='pub')t='공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번'+(V.opts.count!==false?' → '+e.r.map(x=>x?'총알':'빈칸').join(', '):'');
       else if(e.k==='priv')t=p===ME&&e.j!=null?'비공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번':'비공개 행동';
       else if(e.k==='private')t='비공개 행동';else if(e.k==='rot')t=e.by+'칸 회전';else if(e.k==='skip')t='크레딧 없음 · 패스';
       if(t)rows.push(`<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><b style="color:var(--mute);width:46px">${r}R</b><span>${t}</span></div>`)});
@@ -596,7 +623,9 @@ function gameClick(a,b,myTurn){
   if(!G||UI.view||(NET&&NET.watch))return;
   if(a==='act'){UI.act=b.dataset.v;if(UI.act!=='pub'&&UI.act!=='priv')UI.j=null;render();return}
   if(a==='mv'){UI.mv=+b.dataset.v;render();return}
-  if(a==='jsel'){if(!(G.phase==='swap'||UI.act==='pub'||UI.act==='priv'))return;UI.j=+b.dataset.v;render();return}
+  if(a==='jsel'){const j=+b.dataset.v;if(G.cur===ME&&(G.phase==='swap'||UI.act==='pub'||UI.act==='priv')){UI.j=j;render();return}
+    UI.mk=UI.mk||{};UI.mk[j]=UI.mk[j]==null?1:UI.mk[j]===1?0:null;if(UI.mk[j]==null)delete UI.mk[j];render();return}
+  if(a==='pass'){doAct(ME,{t:'pass'});return}
   if(a==='swp'){if(UI.j==null)return;const j=UI.j;UI.j=null;doAct(ME,{t:'swap',j});return}
   if(a==='go'){const A=UI.act;let o={t:A};if(A==='pub'||A==='priv'){if(UI.j==null)return;o.j=UI.j}if(A==='mp'){if(!UI.mv)return;o.v=UI.mv}UI.act=null;UI.j=null;UI.mv=null;doAct(ME,o);return}
 }
@@ -628,10 +657,22 @@ function applyEv(V,e){
 }
 function animEv(e,V){
   if(e.k==='round'){sfx('turn');return 500}
-  if(e.k==='pub'){sfx('flip');return 900}
-  if(e.k==='rot'){sfx('chip');return 800}
+  if(e.k==='pub'||(e.k==='priv'&&e.p===ME&&e.r)){sfx('flip');if(e.k==='pub'||V.opts.count===false){UI.flash={j:e.j,r:e.r,until:Date.now()+2300};render();if(e.k==='pub')banner('공개 조사',(e.j+1)+'번 '+(e.r[0]?'총알':'빈칸')+' · '+((e.j+1)%6+1)+'번 '+(e.r[1]?'총알':'빈칸'));return V.opts.count===false?2400:1300}return 900}
+  if(e.k==='rot'){const n=V.n,d=e.by*360/n;const a0=(-90+360*((V.aim-ME+n)%n)/n)-90;const al=$('.aimline'),cy=$('.cyl');
+    [al,cy].forEach(x=>{if(x)x.style.transition='transform .75s cubic-bezier(.35,.05,.2,1)'});requestAnimationFrame(()=>{if(al)al.style.transform=`rotate(${a0+d}deg)`;if(cy)cy.style.transform=`rotate(${d}deg)`});
+    for(let k=0;k<e.by*3;k++)setTimeout(()=>gunS('tick'),k*230/e.by);return 1050}
   if(e.k==='manip'){sfx('take');banner('조작!','누군가 약실 두 개를 맞바꿨습니다');return 1500}
-  if(e.k==='fire'){let t=0;e.shots.forEach((s,k)=>{setTimeout(()=>{sfx(s.hit?'take':'flip');banner(s.hit?'💥 탕!':'철컥',(s.p===ME?'나':pname(s.p))+' · '+(s.j+1)+'번 약실')},k*1100)});return e.shots.length*1100+600}
+  if(e.k==='fire'){const n=V.n;const al=$('.aimline'),tb=$('.tbl');let cur=(-90+360*((V.aim-ME+n)%n)/n)-90;const T0=1500,ST=2100;
+    gunS('cock');banner('격발','총구가 가리키는 사람부터');vib(60);
+    e.shots.forEach((s,k)=>{const at=T0+k*ST;
+      setTimeout(()=>{let tgt=(-90+360*((s.p-ME+n)%n)/n)-90;while(tgt<cur-1)tgt+=360;const steps=Math.round((tgt-cur)/(360/n));cur=tgt;
+        if(al){al.style.transition='transform .6s cubic-bezier(.35,.05,.2,1)';al.style.transform=`rotate(${tgt}deg)`}for(let q=0;q<Math.max(1,steps)*2;q++)setTimeout(()=>gunS('tick'),q*90);
+        document.querySelectorAll('.ch').forEach(x=>x.classList.remove('fire'));const ch=document.querySelector(`.ch[data-v="${s.j}"]`);if(ch)ch.classList.add('fire')},at);
+      setTimeout(()=>{gunS('click');const seat=document.querySelector(`.seat[data-v="${s.p}"]`);const ch=document.querySelector(`.ch[data-v="${s.j}"]`);
+        if(s.hit){setTimeout(()=>{gunS('bang');vib([80,40,160]);const f=document.createElement('div');f.className='gflash';document.body.appendChild(f);setTimeout(()=>f.remove(),500);
+          if(tb){tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake')}if(seat){seat.classList.add('shot','dead');const sm=seat.querySelector('.s');if(sm)sm.textContent='💥 탈락'}if(ch){ch.classList.add('b');ch.textContent='●'}},90)}
+        else{if(seat){const sm=seat.querySelector('.s');if(sm)sm.textContent='철컥… 빈칸'}if(ch){ch.classList.add('e');ch.textContent='○'}}},at+1100)});
+    return T0+e.shots.length*ST+900}
   return 0}
 function fxFrom(prevV){
   if(!prevV)return;
@@ -787,8 +828,8 @@ function hostResume(c){const h=lsGet('rr-host-'+c,null);if(h&&h.room&&h.room.pla
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-400);c.gid=G.startAt;
   if(G.phase!=='end')c.bul=null;
-  c.players.forEach((P,i)=>{if(i!==seat){P.z=P.cr<=0?1:0;P.cr=null;P.mp=null;P.kn=[]}});
-  c.log=c.log.map(e=>e.k==='priv'&&e.p!==seat?Object.assign({},e,{j:null}):e);
+  c.players.forEach((P,i)=>{if(i!==seat){P.cr=null;P.mp=null;P.kn=[]}});if(seat!==G.cur)c.dl=0;
+  c.log=c.log.map(e=>e.k==='priv'&&e.p!==seat?Object.assign({},e,{j:null,r:null}):e);
   return c;
 }
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('rr-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('rr-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
@@ -933,7 +974,7 @@ function renderRoom(){
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}</div>
+    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}${ipCnt(o.count!==false,'rcnt',!host)}</div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
