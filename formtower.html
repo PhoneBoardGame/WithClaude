@@ -373,7 +373,7 @@ function act(G,p,a){
   if(G.phase==='try'){if(p!==G.ch)return '도전자만 움직일 수 있습니다';
     if(a.t==='give'){tryEnd(G,false);return true}
     if(a.t!=='mv')return '블록을 옮기세요';const m={f:+a.f,k:+a.k,t:+a.t2,flip:a.flip?1:0};
-    if(!(m.f>=0&&m.f<4&&m.t>=0&&m.t<4&&m.k>=1&&m.k<=G.st[m.f].length))return '옮길 블록을 고르세요';if(m.f===m.t&&!(m.flip&&m.k>1))return '제자리에서는 2개 이상을 뒤집어야 합니다';
+    if(!(m.f>=0&&m.f<4&&m.t>=0&&m.t<4&&m.k>=1&&m.k<=G.st[m.f].length))return '옮길 블록을 고르세요';if(m.f===m.t){m.flip=1;if(m.k<2)return '제자리 뒤집기는 블록을 2개 이상 골라야 합니다'}
     G.st=applyMove(G.st,m);G.moves++;addLog(G,{k:'mv',p,m,st:G.st,mv:G.moves});
     const h=hit(G.st,G.T,G.F);if(h>=0){tryEnd(G,true,h);return true}
     if(G.moves>=G.best.v){tryEnd(G,false);return true}return true}
@@ -587,7 +587,7 @@ function gameClick(a,b,myTurn){
   if(a==='blk'){if(UI.sf!=null){const t=+b.dataset.c;doMove(t);return}UI.sf=+b.dataset.c;UI.sk=+b.dataset.k+1;render();return}
   if(a==='col'){if(UI.sf==null)return;doMove(+b.dataset.v);return}
 }
-function doMove(t){const f=UI.sf,k=UI.sk,flip=UI.flip?1:0;if(f===t&&!(flip&&k>1)){toast('제자리에서는 2개 이상을 뒤집어 놓아야 합니다');return}UI.sf=null;UI.sk=null;UI.flip=false;doAct(ME,{t:'mv',f,k,t2:t,flip})}
+function doMove(t){const f=UI.sf,k=UI.sk;const flip=f===t?1:(UI.flip?1:0);if(f===t&&k<2){toast('제자리 뒤집기는 블록을 2개 이상 골라야 합니다');return}UI.sf=null;UI.sk=null;UI.flip=false;doAct(ME,{t:'mv',f,k,t2:t,flip})}
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
