@@ -134,6 +134,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;padding:14px 26px;border-radius:18px;background:rgba(10,10,14,.92);border:1.5px solid var(--gold);font-size:22px;font-weight:900;color:var(--gold);text-align:center;animation:bnr 1.3s ease both;white-space:nowrap}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+.ctlw .stat{height:20px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* ===== 미스터리 사인 ===== */
 .opp,.meb{margin:4px 8px 0;padding:6px 10px;border-radius:16px;background:rgba(255,255,255,.05);display:flex;align-items:center;gap:10px;border:1.5px solid transparent;height:56px;box-sizing:border-box}
 .meb{margin:0 0 6px}
@@ -555,7 +556,7 @@ function render(){
   let ctl;UI.num=UI.num||'';
   const kp=(lbl,okA)=>`<div class="entry"><span class="lb">${lbl}</span><span class="num">${UI.num||'&nbsp;'}</span></div><div class="kp">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-a="kd" data-v="${d}">${d}</button>`).join('')}<button class="del" data-a="kdel">지우기</button><button class="ok" data-a="${okA}">확인</button></div>`;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=`<div class="stat">${pv&&pv.w>=0?(pv.w===ME?'<b>내가 맞혔습니다!</b>':esc(pname(pv.w))+' 님이 맞혔습니다'):'힌트 16개가 지나 다음 문제로 넘어갑니다'}</div>`+V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
+  else if(ph==='rend')ctl=`<div class="stat">${pv&&pv.w>=0?(pv.w===ME?'<b>내가 맞혔습니다!</b>':esc(pname(pv.w))+' 님이 맞혔습니다'):'힌트 16개가 지나 다음 문제로 넘어갑니다'}</div>`+(V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
   else if(act_&&ph==='pick')ctl=kp(V.fr==null?'앞에 올 수':`${V.fr} ? 뒤에 올 수`,'kpick');
   else if(act_&&ph==='ans')ctl=kp('정답','kans')+`<div class="stat"><span id="cdn"></span></div>`;
   else if(act_&&ph==='buzz')ctl=`<button class="buzz" data-a="buzz">버저!</button><div class="stat"><span id="cdn"></span> · 답을 알면 버저를 누르세요</div><div class="btnrow"><button class="sec" data-a="skip" ${(V.skip||{})[ME]?'disabled':''}>${(V.skip||{})[ME]?'다음 힌트 기다리는 중':'다음 힌트로'}</button></div>`;

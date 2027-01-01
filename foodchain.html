@@ -633,7 +633,7 @@ function render(){
     else if(ph==='attack')ctl=`<div class="waitp">탈락했습니다 · 다른 동물이 정하는 중…</div>`;
     if(ph==='rend'||end){const Rs=V.res;if(Rs){const mineEv=(Rs.ev||[]),txt=e=>{const a=esc(pname(e.a)),t=esc(pname(e.t));return e.r==='eat'?`${a} → ${t} 공격 · <span class="g">${t} 잡아먹힘</span>`:e.r==='back'?`${a} → ${t} 공격 · <span class="g">${a} 거꾸로 잡아먹힘</span>`:e.r==='snake'?`${a} → ${t} 공격 · <span class="g">${a} 죽음</span>`:e.r==='safe'?`${a} → ${t} 공격 · 아무 일 없음`:`${a} → ${t} 공격 · 아무 일 없음`};
       body+=`<div class="ev">${M.alive||Rs.died.includes(ME)?`<b>${AREAS[myA]!=null?AREAS[myA]:''}에서 본 일</b><br>${mineEv.length?mineEv.map(txt).join('<br>'):'공격이 없었습니다'}<br>`:''}<b>이번 라운드 사망</b><br>${Rs.died.length?Rs.died.map(i=>esc(pname(i))).join(', '):'아무도 죽지 않았습니다'}</div>`}
-      if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;else ctl=V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;}
+      if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;else ctl=(V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);}
   }
   const memo=Object.keys(seen).length&&ph!=='setup'?`<div class="memo">${Object.keys(seen).map(i=>`<span>${esc(pname(+i))}: ${esc(seen[i])}</span>`).join('')}</div>`:'';
   $('#app').innerHTML=`<div class="game">
