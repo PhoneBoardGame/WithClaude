@@ -406,11 +406,12 @@ function rkKey(G,p){const b=G.fb[p];return b.ln*1e4+b.fill*100+sum(G.players[p].
 function survNote(G){return G.rank.map(i=>G.players[i].name+' '+G.fb[i].ln+'줄').join(' · ')}
 /* ---------- AI ----------
    도형 선택: 아직 못 채운 칸이 남은 도형 중, (더 얻으면 늘어나는 빙고 줄 + 남은 칸 수)가 큰 것을 고름. 지니어스는 지난 라운드에 사람이 적게 몰린 도형을 조금 더 고름.
-   입찰: 그 상자에 몇 명이 넣었는지 보고 값어치를 정함(얻을 도형 수 × 필요도). 남은 돈을 남은 라운드로 나눈 금액을 기준으로 값어치만큼 올리고 내림.
+   입찰: 그 상자에 몇 명이 넣었는지 보고 값어치를 정함(얻을 도형 수 × 필요도). 남은 돈을 남은 라운드로 나눈 금액을 기준으로 값어치만큼 올리고 내리되, 그 기준의 1.7배를 넘지 않고 남은 라운드마다 1원 이상은 남겨 둠.
    혼자 넣은 상자면 1원만 냄. 낼 금액은 가진 코인 조합 중 그 금액 이상에서 가장 작은 조합으로 맞춤. 금액은 난이도별로 들쭉날쭉하게 섞음(같은 금액으로 몰리는 동률을 피함). 지니어스는 3명 이상 몰린 상자에 조금 더 냄. 새내기는 도형 선택도 거의 무작위. */
 function needOf(P,s){return Math.max(0,CAP[s]-P.got[s])}
 function gainOf(P,s,k){if(needOf(P,s)<=0)return 0;const g=P.got.slice();const b0=bestBoard(g).ln;g[s]+=k;return bestBoard(g).ln-b0+Math.min(k,needOf(P,s))*.35}
 function coinFor(coins,target){let best=null;const n=coins.length;for(let m=1;m<(1<<n);m++){let s=0,c=0;const pick=[];for(let i=0;i<n;i++)if(m>>i&1){s+=coins[i];c++;pick.push(coins[i])}if(s>=target&&(!best||s<best.s||(s===best.s&&c<best.c)))best={s,c,pick}}return best?best.pick:coins.slice()}
+function coinUnder(coins,cap){let best=null;const n=coins.length;for(let m=1;m<(1<<n);m++){let v=0;const pk=[];for(let i=0;i<n;i++)if(m>>i&1){v+=coins[i];pk.push(coins[i])}if(v>=1&&v<=cap&&(!best||v>best.v||(v===best.v&&pk.length<best.p.length)))best={v,p:pk}}return best?best.p:[Math.min(...coins)]}
 function botAction(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
@@ -419,9 +420,11 @@ function botAction(G,p,lvOver){
     return {t:'pick',s:sc.indexOf(Math.max(...sc))}}
   if(G.phase==='bid'){if(P.bid!=null||!P.coins.length)return null;const s=P.pick,k=G.picks.filter(x=>x===s).length,tot=sum(P.coins),left=NR-G.round+1;
     if(k===1)return {t:'bid',cs:coinFor(P.coins,1)};
-    const val=gainOf(P,s,k);let base=tot/left;let tgt=val<=0?1:base*(0.6+Math.min(2.2,val*.7))+(k-2)*.6;
-    if(left===1)tgt=val>0?tot:1;if(lv===0)tgt*=rnd(.4,1.8);else if(lv===1)tgt*=rnd(.75,1.35);else tgt*=rnd(.7,1.5)+(k>=3?.25:0);
-    tgt=Math.max(1,Math.min(tot,Math.round(tgt)));return {t:'bid',cs:coinFor(P.coins,tgt)}}
+    const val=gainOf(P,s,k);let base=tot/left;let tgt=val<=0?1:base*(0.45+Math.min(1.1,val*.35))+(k-2)*.3;
+    if(lv===0)tgt*=rnd(.5,1.5);else if(lv===1)tgt*=rnd(.75,1.25);else tgt*=rnd(.8,1.2)+(k>=3?.15:0);
+    tgt=Math.min(tgt,base*1.7);if(left===1)tgt=val>0?tot:1;
+    const keep=left-1;tgt=Math.max(1,Math.min(tot-keep,Math.round(tgt)));let cs=coinFor(P.coins,tgt);
+    if(left>1&&tot-cs.reduce((a,b)=>a+b,0)<keep)cs=coinUnder(P.coins,tot-keep);return {t:'bid',cs}}
   return null;
 }
 const BOTD=(G,p)=>900+Math.random()*1400;
