@@ -136,17 +136,19 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 중간 달리기 ===== */
 .pls{flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px}
-.pls .pl{flex:0 0 calc(20% - 4px);min-width:0;padding:3px 2px 4px}.pls .pl .sv-avw{width:22px;height:22px}
+.pls .pl.me{border:1.5px solid rgba(255,255,255,.55)}
+.pls .pl{flex:0 0 calc(16.66% - 4px);min-width:0;padding:3px 2px 4px}.pls .pl .sv-avw{width:22px;height:22px}
 .pl .nm{font-size:10px}.pl .s{font-size:9.5px}
-.pl .ch{font-size:10px;font-weight:900;padding:0 5px;border-radius:99px;color:#111;line-height:15px}
+.pl .ch{font-size:9.5px;font-weight:900;padding:0 4px;border-radius:99px;color:#111;line-height:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;box-sizing:border-box}
+.pls .pl{height:82px;box-sizing:border-box}
 .pl.fin{opacity:.55}
 .pl .rk{position:absolute;top:-4px;left:-2px;font-size:10px;font-weight:900;background:#fff;color:#111;border-radius:99px;padding:0 5px;line-height:15px}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 6px;gap:4px}
-.trk{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:3px;width:100%;max-width:470px}
-.tc{position:relative;height:60px;overflow:hidden;min-width:0;box-sizing:border-box;border-radius:7px;background:rgba(255,255,255,.06);display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:1px;padding:12px 1px 1px}
-.tc .n{position:absolute;top:1px;left:3px;font-size:8.5px;color:var(--mute);font-weight:800}
-.tc.st{background:rgba(127,224,160,.12)}.tc.gl{background:rgba(233,196,106,.2)}
-.tk{width:11px;height:11px;flex:0 0 auto;border-radius:50%;font-size:8px;font-weight:900;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.trk{display:flex;gap:3px;width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 2px 6px;box-sizing:border-box;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tc{position:relative;height:96px;flex:0 0 44px;overflow:hidden;min-width:0;padding-top:14px !important;box-sizing:border-box;border-radius:7px;background:rgba(255,255,255,.06);display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:center;gap:1px;padding:12px 1px 1px}
+.tc .n{position:absolute;top:2px;left:0;right:0;text-align:center;font-size:10px;color:var(--mute);font-weight:800}
+.tc.st{background:rgba(127,224,160,.12);flex-basis:64px}.tc.gl{background:rgba(233,196,106,.2)}
+.tk{width:17px;height:17px;flex:0 0 auto;border-radius:50%;font-size:10.5px;font-weight:900;color:#111;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
 .tk.me{box-shadow:0 0 0 2px #fff}
 .tk.mv{animation:tkp .4s ease-out 1}
 @keyframes tkp{from{transform:scale(1.8)}to{transform:none}}
@@ -167,7 +169,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mine .ctlw{min-height:190px;box-sizing:border-box}
 .stat{text-align:center;font-size:12.5px;font-weight:800;color:var(--mute);min-height:18px;margin-bottom:4px}
 .stat b{color:var(--gold)}
-.chl{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;max-height:190px;overflow:auto;margin-bottom:6px}
+.chl{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;margin-bottom:6px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.chl button{flex:0 0 148px;height:118px;overflow:hidden}
+.chl .tk{display:inline-flex;vertical-align:-3px;margin-right:4px}
+.rl .tk{display:inline-flex;vertical-align:-3px;margin-right:3px;width:18px;height:18px;font-size:11px}
 .chl button{text-align:left;padding:6px 8px;border-radius:10px;border:1.5px solid var(--line);background:rgba(255,255,255,.05);color:#fff;font-size:11px;font-weight:800;line-height:1.35}
 .chl button b{font-size:12.5px}
 .chl button.on{border-color:var(--gold)}
@@ -600,19 +605,19 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
   const act_=!UI.view&&!watch&&actorsOf(V).includes(ME);
-  const order=[];for(let k=1;k<V.n;k++)order.push((ME+k)%V.n);
-  const pls=order.map(i=>{const P=V.players[i];const C=CH[P.c];return `<div class="pl ${P.fin?'fin':''} ${(ph==='pick'&&V.cur===i)||(ph==='ask'&&V.ask&&V.ask.p===i)?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${P.fin?`<span class="rk">${P.fin}등</span>`:''}${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span>${C?`<span class="ch" style="background:${C.c}">${C.k} ${C.nm}</span>`:'<span class="s">고르는 중</span>'}<span class="s">${!P.c?'&nbsp;':P.fin?'골인':ph==='sub'?(P.sub||P.sd?'✓ 냄':'카드 '+(P.hn!=null?P.hn:P.hand.length)+'장'):'카드 '+(P.hn!=null?P.hn:P.hand.length)+'장'}${V.sil===i?' · 🔇':''}</span></div>`}).join('');
+  const order=[];for(let k=0;k<V.n;k++)order.push((ME+k)%V.n);
+  order.sort((a,b)=>(V.players[a].c||99)-(V.players[b].c||99));
+  const pls=order.map(i=>{const P=V.players[i];const C=CH[P.c];return `<div class="pl ${i===ME?'me':''} ${P.fin?'fin':''} ${(ph==='pick'&&V.cur===i)||(ph==='ask'&&V.ask&&V.ask.p===i)?'cur':''}" data-cl="${i}" data-a="chi" data-v="${i}">${P.fin?`<span class="rk">${P.fin}등</span>`:''}${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${C?`<span class="ch" style="background:${C.c}">${C.k} ${C.nm}</span>`:'<span class="s">고르는 중</span>'}<span class="s">${!P.c?'&nbsp;':P.fin?'골인':ph==='sub'?(P.sub||P.sd?'✓ 냄':'카드 '+(P.hn!=null?P.hn:P.hand.length)+'장'):'카드 '+(P.hn!=null?P.hn:P.hand.length)+'장'}${V.sil===i?' · 🔇':''}</span></div>`}).join('');
   // 트랙: 0(출발)~30(골인), 11칸씩 3줄 지그재그
   const cells=[];for(let x=0;x<=GOAL;x++)cells.push(x);
-  const rows=[cells.slice(0,11),cells.slice(11,22).reverse(),cells.slice(22,31)];
-  const trk=rows.map(r=>{const arr=r.slice();while(arr.length<11)arr.push(null);return arr.map(x=>x==null?'<div></div>':`<div class="tc ${x===0?'st':x===GOAL?'gl':''}"><span class="n">${x===0?'출발':x===GOAL?'골':x}</span>${V.players.map((P,i)=>i).filter(i=>V.players[i].c&&!V.players[i].fin&&V.players[i].pos===x).map(i=>tkH(V,i,i===ME?'me':'')).join('')}</div>`).join('')}).join('');
+  const trk=cells.map(x=>`<div class="tc ${x===0?'st':x===GOAL?'gl':''}" id="tc${x}"><span class="n">${x===0?'출발':x===GOAL?'골':x}</span>${V.players.map((P,i)=>i).filter(i=>V.players[i].c&&!V.players[i].fin&&V.players[i].pos===x).map(i=>tkH(V,i,i===ME?'me':'')).join('')}</div>`).join('');
   const board=`<div class="board"><div class="trk">${trk}</div><div class="ev">${(V.ev||[]).slice(-3).map(esc).join('<br>')||(ph==='pick'?'캐릭터를 고르는 중':'')}</div></div>`;
   const MC=CH[M.c];
   const meb=`<div class="myb ${act_?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}${MC?` <span class="ch" style="background:${MC.c};color:#111;border-radius:99px;padding:0 7px;font-size:11px">${M.c} ${MC.k} ${MC.nm}</span>`:''}<span style="margin-left:auto;font-size:12px;color:var(--mute)">${M.fin?M.fin+'등 골인':V.turn?'턴 '+V.turn:''}${V.sil===ME?' · 🔇 능력 없음':''}</span></div><div class="ab">${MC?MC.d:'캐릭터를 고르세요'}</div></div>`;
   let ctl;const nmOf=i=>esc(i===ME?'나':V.players[i].name);
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(act_&&ph==='pick'){const left=[1,2,3,4,5,6,7,8,9,10,11].filter(c=>!V.players.some(Q=>Q.c===c));UI.pc=left.includes(UI.pc)?UI.pc:null;
-    ctl=`<div class="chl">${[1,2,3,4,5,6,7,8,9,10,11].map(c=>`<button class="${UI.pc===c?'on':''}" data-a="pc" data-v="${c}" ${left.includes(c)?'':'disabled'}><b style="color:${CH[c].c}">${c} ${CH[c].nm}</b><br>${CH[c].d}</button>`).join('')}</div><div class="btnrow"><button class="pri" data-a="pok" ${UI.pc?'':'disabled'}>${UI.pc?CH[UI.pc].nm+' 고르기':'캐릭터를 고르세요'}</button></div>`}
+    ctl=`<div class="chl">${left.map(c=>`<button class="${UI.pc===c?'on':''}" data-a="pc" data-v="${c}"><b style="color:${CH[c].c}"><span class="tk" style="background:${CH[c].c}">${CH[c].k}</span>${c} ${CH[c].nm}</b><br>${CH[c].d}</button>`).join('')}</div><div class="btnrow"><button class="pri" data-a="pok" ${UI.pc?'':'disabled'}>${UI.pc?CH[UI.pc].nm+' 고르기':'캐릭터를 고르세요'}</button></div>`}
   else if(act_&&ph==='sub'){const h=M.hand.slice().sort((a,b)=>a-b);if(!h.includes(UI.cd))UI.cd=null;
     const tg=(key,lbl,c)=>{const ts=targetsFor(V,ME,c);return `<div class="opt2"><span class="lb">${lbl}</span><button class="${UI[key]==null?'on':''}" data-a="tg" data-k="${key}" data-v="-1">안 씀</button>${ts.map(i=>`<button class="${UI[key]===i?'on':''}" data-a="tg" data-k="${key}" data-v="${i}">${nmOf(i)}</button>`).join('')}</div>`};
     let extra='';const sl=V.sil===ME;
@@ -625,17 +630,21 @@ function render(){
     ctl=`<div class="stat"><b>${lbl}</b></div><div class="opt2">${A.opts.map(v=>`<button data-a="ans" data-v="${v}">${A.kind==='one'||A.kind==='push'?(v>0?'1칸 앞으로':'1칸 뒤로'):nmOf(v)}</button>`).join('')}</div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='pick'?esc(pname(V.cur))+' 님이 캐릭터를 고르는 중…':ph==='ask'?esc(pname(V.ask.p))+' 님이 능력을 쓰는 중…':M.fin?'골인했습니다 · 다른 사람을 기다리는 중…':'다른 사람을 기다리는 중…'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
+  const oT=$('.trk'),oC=$('.chl'),sT=oT?oT.scrollLeft:null,sC=oC?oC.scrollLeft:0;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>중간 달리기${V.turn?' · '+V.turn+'턴':''}</b><small>30칸 · 1등과 꼴찌는 탈락 후보</small></span>${hgHTML}</div>
    <div class="pls">${pls}</div>${board}
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
+  const nT=$('.trk');if(nT){const mp=M.c&&!M.fin?M.pos:null;
+    if(sT==null||(mp!=null&&UI.lastPos!==mp)){const el=$('#tc'+(mp||0));if(el)nT.scrollLeft=Math.max(0,el.offsetLeft-nT.clientWidth/2+22)}else nT.scrollLeft=sT;UI.lastPos=mp}
+  const nC=$('.chl');if(nC)nC.scrollLeft=sC;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   hgTick();
 }
 function rulesHTML(){
   return `<h4>목표</h4>30칸 트랙을 달려 <b>1등도 꼴찌도 아닌 중간 순위</b>로 골인합니다. 모든 플레이어가 골인하면 끝납니다.
     <h4>진행</h4><ul><li>각자 능력이 다른 캐릭터를 하나씩 고릅니다. 캐릭터 번호가 출발·이동 순서입니다.</li><li>이동 카드는 1~4 네 장입니다. 매 턴 모두 1장을 비공개로 내고, 캐릭터 번호순으로 그 숫자만큼 움직입니다. 쓴 카드는 회수되고, 4장을 다 쓰면 다시 받습니다.</li></ul>
-    <h4>캐릭터</h4>${[1,2,3,4,5,6,7,8,9,10,11].map(c=>`<b>${c} ${CH[c].nm}</b>: ${CH[c].d}`).join('<br>')}
+    <h4>캐릭터</h4><div class="rl">${[1,2,3,4,5,6,7,8,9,10,11].map(c=>`<span class="tk" style="background:${CH[c].c}">${CH[c].k}</span><b>${c} ${CH[c].nm}</b>: ${CH[c].d}`).join('<br>')}</div>
     <h4>공통</h4><ul><li>다른 플레이어를 지목하는 능력은 같은 사람을 연속으로 지목할 수 없습니다.</li><li>골인하면 능력이 사라지고 지목 대상이 될 수 없습니다.</li><li>여러 말이 움직이면 캐릭터 번호순으로, 연쇄 발동은 하나씩 해결합니다. 푸시·유니온은 출발선에서 발동하지 않고, 둘의 조건이 같이 맞으면 푸시가 먼저입니다.</li></ul>
     <h4>순위</h4>1등과 꼴찌는 탈락 후보입니다. 2등과 끝에서 두 번째는 보너스를 받습니다.
     <p style="font-size:12px;color:var(--mute)">앱에서는 캐릭터 선택 순서를 무작위로 정하고, 딜리트가 남기는 카드는 무작위이며, 40턴이 지나면 위치 순서로 끝냅니다.</p>`;
@@ -651,6 +660,8 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 중간 달리기 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
+  else if(k==='chi'){center=true;const V=UI.view||G,p=UI.sheet.d.p,P=V.players[p],C=CH[P.c];
+    h=`<div class="sheet" style="text-align:center"><div style="display:flex;justify-content:center;align-items:center;gap:8px;margin-bottom:6px">${avH(P)}<b>${p===ME?'나':esc(P.name)}</b></div><h2 style="justify-content:center;gap:8px"><span class="tk" style="background:${C.c};width:26px;height:26px;font-size:15px;display:inline-flex">${C.k}</span>${P.c} ${C.nm}</h2><p class="sh-sub" style="font-size:14px;line-height:1.5;color:#fff">${C.d}</p><p class="sh-sub">${P.c}번째로 움직입니다</p><button class="sub" data-a="sheetx">닫기</button></div>`}
   
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
@@ -661,6 +672,7 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
+  if(a==='chi'){const V=UI.view||G,P=V.players[+b.dataset.v];if(!P.c){toast('아직 캐릭터를 고르지 않았습니다');return}openSheet('chi',{p:+b.dataset.v});return}
   if(recClick(a,b))return;
   if(!myTurn)return;const v=b&&b.dataset?b.dataset.v:null;
   if(a==='pc'){UI.pc=+v;render();return}
