@@ -141,6 +141,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .oc.sym.bad{background:linear-gradient(165deg,#8a5a9c,#4e2d5e)}
 .oc.back{background:repeating-linear-gradient(135deg,#2b2a35 0 5px,#1c1b24 5px 10px);box-shadow:inset 0 0 0 2px var(--gold),0 3px 6px rgba(0,0,0,.45);color:var(--gold);font-size:calc(var(--w)*.45)}
 .oc.dead{opacity:.32;filter:grayscale(.6)}
+.oc.back.bk-r{background:repeating-linear-gradient(135deg,#8e1f2c 0 5px,#6a1420 5px 10px)}
+.oc.back.bk-u{background:repeating-linear-gradient(135deg,#1f4f9e 0 5px,#153a78 5px 10px)}
+.pack .bkc{display:inline-block;width:14px;height:19px;border-radius:3px;vertical-align:-4px;margin-right:4px;box-shadow:inset 0 0 0 1.5px var(--gold)}
+.pack .bkc.bk-k{background:#1c1b24}.pack .bkc.bk-r{background:#8e1f2c}.pack .bkc.bk-u{background:#1f4f9e}
 .oc.slot{background:transparent;box-shadow:none;border:2px dashed rgba(255,255,255,.16)}
 .oc.big{--w:70px}
 .eq{display:flex;gap:3px;justify-content:center;align-items:center;flex-wrap:nowrap}
@@ -352,6 +356,9 @@ const BASE={'0':1,'1':1,'2':1,'3':1,'4':1,'5':1,'6':1,'7':1,'8':1,'9':1,'+':4,'-
 const PACKS={A:{cost:1,name:'실버 팩',c:{'5':2,'6':2,'7':2,'8':2,'9':2,'+':6,'x':2,'-':2}},
   B:{cost:2,name:'골드 팩',c:{'7':3,'8':3,'9':4,'x':6,'+':4}},
   C:{cost:3,name:'블랙 팩',c:{'9':10,'x':10}}};
+/* 카드 뒷면 색: 기본 카드·실버 팩 검정, 골드 팩 빨강, 블랙 팩 파랑. 섞여도 뒷면 색으로 어느 팩 카드인지 알 수 있음 */
+const BKOF={b:'k',A:'k',B:'r',C:'u'},BKN={k:'검정',r:'빨강',u:'파랑'};
+const nbOf=P=>P.bk&&P.bk.length?P.bk[P.bk.length-1]:null;
 const SYM={'+':'+','-':'−','x':'×','/':'÷'};
 const lbl=c=>SYM[c]||c;
 const sumC=o=>Object.values(o).reduce((a,b)=>a+b,0);
@@ -372,7 +379,7 @@ const fmt=v=>Number.isInteger(v)?String(v):v.toFixed(2).replace(/0+$/,'').replac
 const defOpts=()=>({tl:CFG.tl,coins:CFG.coins!=null?CFG.coins:6});
 function newGame(names,ais,opts,lvs){
   const o=Object.assign({tl:0,coins:6},opts||{});
-  const G={n:names.length,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,coins:o.coins,spent:0,packs:[],pool:Object.assign({},BASE),sub:false,deck:[],board:[],pass:0,last:null})),
+  const G={n:names.length,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,coins:o.coins,spent:0,packs:[],pool:Object.assign({},BASE),src:Object.fromEntries(Object.entries(BASE).map(([c,n])=>[c,{b:n}])),sub:false,deck:[],bk:[],board:[],pass:0,last:null})),
     phase:'build',seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start'});return G;
 }
@@ -386,20 +393,21 @@ function act(G,p,a){
   if(G.phase==='build'){
     if(P.sub)return '이미 덱을 냈습니다';
     if(a.t==='buy'){const K=PACKS[a.pk];if(!K)return '알 수 없는 팩';if(P.coins<K.cost)return '화폐가 모자랍니다';
-      P.coins-=K.cost;P.spent+=K.cost;P.packs.push(a.pk);Object.entries(K.c).forEach(([c,n])=>{P.pool[c]=(P.pool[c]||0)+n});addLog(G,{k:'buy',p,pk:a.pk,coins:P.coins});return true}
+      P.coins-=K.cost;P.spent+=K.cost;P.packs.push(a.pk);Object.entries(K.c).forEach(([c,n])=>{P.pool[c]=(P.pool[c]||0)+n;P.src=P.src||{};P.src[c]=P.src[c]||{};P.src[c][a.pk]=(P.src[c][a.pk]||0)+n});addLog(G,{k:'buy',p,pk:a.pk,coins:P.coins});return true}
     if(a.t==='submit'){const pk=a.pick||{};let tot=0;
       for(const c of KINDS){const n=Math.floor(+pk[c]||0);if(n<0||n>(P.pool[c]||0))return '가진 카드보다 많이 고를 수 없습니다';tot+=n}
       if(tot!==20)return '정확히 20장을 골라야 합니다';
-      const d=[];KINDS.forEach(c=>{for(let k=0;k<(+pk[c]||0);k++)d.push(c)});P.deck=shuffle(d);P.picked=Object.assign({},pk);P.sub=true;addLog(G,{k:'sub',p});
-      if(G.players.every(Q=>Q.sub)){G.phase='play';addLog(G,{k:'play'})}
+      const d=[];KINDS.forEach(c=>{let n=+pk[c]||0;const s=(P.src&&P.src[c])||{};for(const k of ['C','B','A','b']){const t=Math.min(n,s[k]||0);for(let j=0;j<t;j++)d.push([c,BKOF[k]]);n-=t}for(;n>0;n--)d.push([c,'k'])});
+      shuffle(d);P.deck=d.map(x=>x[0]);P.bk=d.map(x=>x[1]);P.picked=Object.assign({},pk);P.sub=true;addLog(G,{k:'sub',p});
+      if(G.players.every(Q=>Q.sub)){G.phase='play';addLog(G,{k:'play',nb:G.players.map(Q=>nbOf(Q))})}
       return true}
     return '알 수 없는 행동'}
   if(G.phase!=='play')return '지금은 할 수 없습니다';
   if(done(P))return '수식을 다 만들었습니다';
-  if(a.t==='open'){const c=P.deck.pop();P.board.push(c);P.last={t:'open',c};addLog(G,{k:'open',p,c,pos:P.board.length-1,v:evalEq(P.board)});
+  if(a.t==='open'){const c=P.deck.pop();const bb=P.bk.pop();P.board.push(c);(P.bb=P.bb||[]).push(bb);P.last={t:'open',c};addLog(G,{k:'open',p,c,bb,pos:P.board.length-1,v:evalEq(P.board),nb:nbOf(P)});
     if(done(P)){P.val=evalEq(P.board);addLog(G,{k:'fin',p,v:P.val});if(G.players.every(done))finish(G)}
     return true}
-  if(a.t==='pass'){if(!canPass(P))return '더 패스할 수 없습니다';const c=P.deck.pop();(P.disc=P.disc||[]).push(c);P.pass++;P.last={t:'pass',c};addLog(G,{k:'pass',p,np:P.pass,c});return true}
+  if(a.t==='pass'){if(!canPass(P))return '더 패스할 수 없습니다';const c=P.deck.pop();const bb=P.bk.pop();(P.disc=P.disc||[]).push(c);P.pass++;P.last={t:'pass',c};addLog(G,{k:'pass',p,np:P.pass,c,nb:nbOf(P)});return true}
   return '알 수 없는 행동';
 }
 function finish(G){G.phase='end';G.players.forEach(P=>{P.val=evalEq(P.board)});
@@ -418,14 +426,17 @@ function bestPick(pool){
   let nn=0;for(let v=9;v>=1&&nn<10;v--){const c=String(v),k=Math.min(10-nn,pool[c]||0);take(c,k);nn+=k}
   take('x',7);take('+',20);for(let v=9;v>=1;v--)take(String(v),20);take('-',20);take('/',20);take('0',20);
   return pk}
+function remBk(P,b){const r={};KINDS.forEach(c=>r[c]=0);(P.deck||[]).forEach((c,i)=>{if(P.bk[i]===b)r[c]++});return r}
 function remOf(P){const r={};KINDS.forEach(c=>r[c]=0);(P.deck||[]).forEach(c=>r[c]++);return r}
 function needNum(P){const e=cleanEq(P.board);if(!P.board.length)return true;const last=P.board[P.board.length-1];return !isNum(last)}
 /* 가상 진행: 남은 카드 구성에서 무작위로 뽑으며 간단한 규칙(필요한 종류일 확률이 높으면 오픈)으로 끝까지 진행 */
 function quickOpen(board,rem,tot,slots){const wantN=!board.length||!isNum(board[board.length-1]);let good=0;
   KINDS.forEach(c=>{if(!rem[c])return;const ok=wantN?isNum(c)&&!(c==='0'&&board.length):(!isNum(c)&&(c==='x'||c==='+')&&slots>1);if(ok)good+=rem[c]});return good/tot>=.5}
-function rollout(board,rem,tot,first){
+function rollout(board,rem,tot,first,fr){
   const b=board.slice(),r=Object.assign({},rem);let n=tot,f=first;
-  while(b.length<10&&n>0){let k=Math.floor(Math.random()*n),c=null;for(const x of KINDS){k-=r[x]||0;if(k<0){c=x;break}}
+  while(b.length<10&&n>0){let c=null;
+    if(fr){const fn=KINDS.reduce((s,x)=>s+(fr[x]||0),0);let k=Math.floor(Math.random()*fn);for(const x of KINDS){k-=fr[x]||0;if(k<0){c=x;break}}fr=null}
+    if(c==null){let k=Math.floor(Math.random()*n);for(const x of KINDS){k-=r[x]||0;if(k<0){c=x;break}}}
     const slots=10-b.length,open=f!=null?f==='open':(n<=slots||quickOpen(b,r,n,slots));f=null;r[c]--;n--;if(open)b.push(c)}
   const v=evalEq(b);return v>=0?Math.log10(1+v):-Math.log10(1-v)}
 const SIMN=[10,40,90];
@@ -438,7 +449,8 @@ function botAction(G,p,lvOver){
   if(G.phase!=='play'||done(P))return null;
   if(!canPass(P))return {t:'open'};
   const r=remOf(P),tot=P.deck.length,N=SIMN[lv];let eo=0,ep=0;
-  for(let s=0;s<N;s++){eo+=rollout(P.board,r,tot,'open');ep+=rollout(P.board,r,tot,'pass')}
+  const fr=lv>=1&&P.bk&&P.bk.length?remBk(P,nbOf(P)):null; // 보통 이상: 다음 카드 뒷면 색으로 어느 팩 카드인지 따져 봄
+  for(let s=0;s<N;s++){eo+=rollout(P.board,r,tot,'open',fr);ep+=rollout(P.board,r,tot,'pass',fr)}
   eo/=N;ep/=N;const d=eo-ep+(Math.random()*2-1)*K.noise*3;
   return d>=0?{t:'open'}:{t:'pass'};
 }
@@ -539,7 +551,7 @@ function _renderSetup(){
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
-    :`<div class="card"><h3>참가자 <small>${n}명 · ${MINP}~${MAXP}명</small></h3>
+    :`<div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${n}명 · ${MINP}~${MAXP}명</small>`}</h3>
     <div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="내 이름"><span class="tag">나</span></div>
     ${CFG.ais.map((a,i)=>`<div class="prow"><span class="av">🤖</span><input data-ai="${i}" maxlength="8" value="${esc(a)}"><button class="xbtn" data-a="rmai" data-i="${i}" aria-label="AI 빼기">✕</button></div>`).join('')}
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button><button class="addai" data-a="recai" data-n="7" style="margin-top:6px" ${n===7?'disabled':''}>📺 방송 인원 7명으로 맞추기${n===7?' ✔':''}</button>${alvHTML(CFG.alv,'alv')}</div>`;
@@ -565,7 +577,7 @@ function render(){
   const rows=order.map(i=>{const P=V.players[i],v=evalEq(P.board);return `<div class="pr ${done(P)?'done':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}<br><small style="color:var(--mute)">패스 ${P.pass}</small></span><div class="eq">${eqH(P.board)}</div><span class="rv">${fmt(v)}</span></div>`}).join('');
   const mv=evalEq(M.board),dl=M.deckN!=null?M.deckN:(M.deck||[]).length,sl=10-M.board.length,pl=dl-sl;
   const nextH=done(M)?`<div class="nextc"><div class="info" style="text-align:center"><b>수식 완성!</b><br>${end?'':'다른 사람을 기다리는 중…'}</div></div>`
-    :`<div class="nextc">${ocH(null,{cls:'big',attr:'id="nc"'})}<div class="info">다음 카드 (뒷면)<br>남은 카드 <b>${dl}</b>장 · 빈칸 <b>${sl}</b><br>패스 <b>${Math.max(0,pl)}</b>번 더 가능</div></div>`;
+    :`<div class="nextc">${ocH(null,{cls:'big bk-'+((M.bk?nbOf(M):M.nb)||'k'),attr:'id="nc"'})}<div class="info">다음 카드 (뒷면 <b>${BKN[(M.bk?nbOf(M):M.nb)||'k']}</b>)<br>남은 카드 <b>${dl}</b>장 · 빈칸 <b>${sl}</b><br>패스 <b>${Math.max(0,pl)}</b>번 더 가능</div></div>`;
   const board=`<div class="board"><div class="prs">${rows}</div>
     <div class="mybd" data-cl="${ME}"><div class="eq" id="myeq">${eqH(M.board)}</div><div class="eqv">= ${fmt(mv)}</div>${nextH}<div class="disc" id="disc"><small>버린 카드</small>${(M.disc||[]).map(c=>ocH(c)).join('')||'<small>없음</small>'}</div></div></div>`;
   let ctl;
@@ -584,7 +596,7 @@ function render(){
 function renderBuild(V,M){
   if(!UI.pick||UI.pickFor!==V.startAt+':'+(M.packs||[]).length){UI.pick=bestPick(M.pool);UI.pickFor=V.startAt+':'+(M.packs||[]).length}
   const pk=UI.pick,tot=sumC(pk),sub=M.sub;
-  const packs=Object.entries(PACKS).map(([k,K])=>`<div class="pack"><b>${K.name}</b>${coinH(K.cost)}<div class="pc">${Object.entries(K.c).map(([c,n])=>`<span>${lbl(c)}×${n}</span>`).join('')}</div><button data-a="obuy" data-k="${k}" ${sub||M.coins<K.cost?'disabled':''}>사기</button></div>`).join('');
+  const packs=Object.entries(PACKS).map(([k,K])=>`<div class="pack"><b>${K.name}</b><small><span class="bkc bk-${BKOF[k]}"></span>뒷면 ${BKN[BKOF[k]]}</small>${coinH(K.cost)}<div class="pc">${Object.entries(K.c).map(([c,n])=>`<span>${lbl(c)}×${n}</span>`).join('')}</div><button data-a="obuy" data-k="${k}" ${sub||M.coins<K.cost?'disabled':''}>사기</button></div>`).join('');
   const pick=KINDS.map(c=>`<div>${ocH(c)}<span class="cnt">${pk[c]||0}</span><span class="own">가짐 ${M.pool[c]||0}</span>${sub?'':`<span class="pm"><button data-a="pdn" data-c="${c}" ${(pk[c]||0)<=0?'disabled':''}>−</button><button data-a="pup" data-c="${c}" ${(pk[c]||0)>=(M.pool[c]||0)||tot>=20?'disabled':''}>＋</button></span>`}</div>`).join('');
   const others=V.players.map((P,i)=>i).filter(i=>i!==ME).map(i=>{const P=V.players[i];return `<div class="pl" data-cl="${i}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span><span class="s">${P.sub?'✔ 덱 완성':'고르는 중'}${(P.packs||[]).length?' · 팩 '+P.packs.length:''}</span></div>`}).join('');
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
@@ -601,7 +613,7 @@ function renderBuild(V,M){
 }
 function rulesHTML(){
   return `<h4>목표</h4>10칸짜리 수식판에 카드를 놓아 <b>값이 가장 큰 수식</b>을 만들면 1위입니다.
-    <h4>덱 만들기</h4><ul><li>모두 기본 카드 20장(숫자 0~9 한 장씩, + 4장, − 3장, × 2장, ÷ 1장)을 받습니다.</li><li>게임 화폐로 카드 팩(20장)을 더 살 수 있습니다: 실버 팩 1개 · 골드 팩 2개 · 블랙 팩 3개.</li><li>가진 카드 중에서 <b>20장</b>을 골라 냅니다. 낸 카드는 섞여서 뒷면으로 나옵니다.</li></ul>
+    <h4>덱 만들기</h4><ul><li>모두 기본 카드 20장(숫자 0~9 한 장씩, + 4장, − 3장, × 2장, ÷ 1장)을 받습니다.</li><li>게임 화폐로 카드 팩(20장)을 더 살 수 있습니다: 실버 팩 1개 · 골드 팩 2개 · 블랙 팩 3개.</li><li>카드 <b>뒷면 색</b>은 어디서 온 카드인지에 따라 다릅니다: 기본 카드·실버 팩 <b>검정</b>, 골드 팩 <b>빨강</b>, 블랙 팩 <b>파랑</b>. 같은 숫자를 여러 곳에서 가졌으면 비싼 팩 카드부터 덱에 들어갑니다.</li><li>가진 카드 중에서 <b>20장</b>을 골라 냅니다. 낸 카드는 섞여서 뒷면으로 나옵니다.</li></ul>
     <h4>오픈, 패스</h4><ul><li>뒷면 카드가 한 장씩 나오면 <b>오픈</b>(앞면을 공개해 수식판 왼쪽부터 놓기) 또는 <b>패스</b>(앞면을 보여 주고 버린 뒤 다음 카드)를 고릅니다. 남은 카드를 세어 보며 고르세요.</li><li>패스는 최대 10번입니다. 오픈한 카드는 되돌릴 수 없습니다.</li><li>10칸이 다 차면 수식이 완성됩니다. 각자 자기 속도로 진행합니다.</li></ul>
     <h4>계산</h4><ul><li>숫자나 기호가 연달아 놓이면 <b>가장 왼쪽 카드만</b> 유효합니다(숫자를 이어 붙이지 않습니다).</li><li>맨 끝 칸이 기호면 그 기호는 없어집니다. 맨 앞이 기호면 그 앞에 0이 있는 것으로 봅니다.</li><li>×와 ÷를 먼저 계산합니다. 0으로 나누면 0입니다.</li></ul>
     <h4>순위</h4>값이 큰 순서. 같으면 화폐를 적게 쓴 사람이 앞섭니다.`;
@@ -658,9 +670,9 @@ function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
   if(e.k==='buy'){P.coins=e.coins;(P.packs=P.packs||[]).push(e.pk)}
   else if(e.k==='sub'){P.sub=true}
-  else if(e.k==='play'){V.phase='play'}
-  else if(e.k==='open'){P.board=P.board.concat([e.c]);if(P.deckN!=null)P.deckN--;else if(P.deck)P.deck.pop();if(P.rem&&P.rem[e.c])P.rem[e.c]--}
-  else if(e.k==='pass'){P.pass=e.np;(P.disc=P.disc||[]).push(e.c);if(P.deckN!=null)P.deckN--;else if(P.deck)P.deck.pop();if(P.rem&&P.rem[e.c])P.rem[e.c]--}
+  else if(e.k==='play'){V.phase='play';if(e.nb)V.players.forEach((P,i)=>{P.nb=e.nb[i]})}
+  else if(e.k==='open'){if(P.bk)P.bk.pop();P.nb=e.nb;P.board=P.board.concat([e.c]);if(P.deckN!=null)P.deckN--;else if(P.deck)P.deck.pop();if(P.rem&&P.rem[e.c])P.rem[e.c]--}
+  else if(e.k==='pass'){if(P.bk)P.bk.pop();P.nb=e.nb;P.pass=e.np;(P.disc=P.disc||[]).push(e.c);if(P.deckN!=null)P.deckN--;else if(P.deck)P.deck.pop();if(P.rem&&P.rem[e.c])P.rem[e.c]--}
   else if(e.k==='fin'){P.val=e.v}
   else if(e.k==='end'){V.phase='end';V.rank=e.rank}
 }
@@ -823,7 +835,7 @@ function hostResume(c){const h=lsGet('op-host-'+c,null);if(h&&h.room&&h.room.pla
 /* ---------- 방장 ---------- */
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-80);c.gid=G.startAt;
-  c.players.forEach((P,i)=>{P.deckN=P.deck.length;if(i===seat)P.rem=remOf(G.players[i]);P.deck=null;if(i!==seat){P.pool=null;P.picked=null}});
+  c.players.forEach((P,i)=>{P.deckN=P.deck.length;P.nb=nbOf(G.players[i]);if(i===seat)P.rem=remOf(G.players[i]);P.deck=null;P.bk=null;if(i!==seat){P.pool=null;P.picked=null;P.src=null}});
   return c;
 }
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('op-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('op-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
@@ -966,7 +978,7 @@ function renderRoom(){
       ${qrSvg(link)}<p style="color:var(--mute);font-size:12px;margin:8px 0 4px;word-break:break-all">${esc(link)}</p>
       <button class="sub" data-a="copy" style="margin-top:4px">🔗 링크 복사</button></div>`:
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
-    <div class="card"><h3>참가자 <small>${ps.length}명 · ${MINP}~${MAXP}명</small></h3>${rows}
+    <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
     <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}${segRow('시작 화폐','카드 팩을 살 때 씁니다 (생존 모드는 내 화폐)','rcoins',[[0,'0'],[3,'3'],[6,'6'],[10,'10']],o.coins!=null?o.coins:6,!host)}</div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
