@@ -553,7 +553,7 @@ function render(){
   const arena=`<div class="arena"><div style="display:flex;flex-direction:column;gap:3px">${left}</div><div><div class="slot">${sl(o)}</div><div class="nm2">${o===ME?'나':esc(O.name)}</div></div><div><div class="score">${O.pt||0} : ${Mi.pt||0}</div><div class="vs" style="text-align:center;font-size:11px">${ph==='setup'?'배치 중':ph==='play'?V.rd+'/7 라운드':'대결 끝'}</div></div><div><div class="slot">${sl(me)}</div><div class="nm2">${me===ME?'나':esc(Mi.name)}</div></div></div>`;
   const hc=[];for(let r=1;r<=7;r++){const h=rh.find(x=>x.rd===r);
     if(!h){hc.push(`<div class="hc ${r===V.rd&&ph==='play'?'cur':''}"><span>${r}R</span><i class="gh"></i><i class="gh"></i><span class="mk">&nbsp;</span></div>`);continue}
-    const ob=h.b[o],mb=h.b[me];const ov=end||ph==='dend'?h.v[o]:null,mv=(inDuel||end)?h.v[me]:null;
+    const ob=h.b[o],mb=h.b[me];const ov=end||(ph==='dend'&&V.last)?h.v[o]:null,mv=(inDuel||end)?h.v[me]:null;
     hc.push(`<div class="hc"><span>${r}R</span>${binH(ob,ov,{cls:'mini '+(h.w===o?'won':''),attr:'disabled'})}${binH(mb,mv,{cls:'mini '+(h.w===me?'won':''),attr:'disabled'})}<span class="mk ${h.w===me?'me':h.w===o?'op':''}">${h.w===me?(inDuel?'승':esc(Mi.name)):h.w===o?(inDuel?'패':esc(O.name)):'무'}</span></div>`)}
   const hist=`<div class="hist7">${hc.join('')}</div>`;
   const board=`<div class="board"><div class="lbl"><span>${o===ME?'나':esc(O.name)}</span><span>${V.duel}번째 대결</span></div>${arena}${hist}<div class="row7">${mRow}</div><div class="lbl"><span>${me===ME?'나':esc(Mi.name)}${inDuel?'':' (관전)'}</span><span>합 ${myLay&&inDuel?myLay.reduce((a,b)=>a+b,0):'?'}</span></div></div>`;
@@ -580,7 +580,7 @@ function render(){
 function rulesHTML(){
   return `<h4>통과 큐브</h4>각자 통 7개를 받습니다. 양끝에서 가운데로 갈수록 밝아지는 색입니다(가장 어두운 색·중간·밝은 회색이 2개씩, 가장 밝은 색이 1개). 숫자 큐브는 <b>0~9 각 2개</b>입니다.
     <h4>배치</h4>대결 전에 비공개로 통마다 큐브를 1개씩 넣습니다. <b>합은 30 이하</b>, 왼쪽에서 오른쪽으로 <b>오름차순</b>이어야 합니다(같은 수는 괜찮습니다).
-    <h4>라운드</h4><ul><li>선이 통 하나를 내고, 상대도 통 하나를 냅니다. 통의 원래 위치는 안 보이고 <b>색만</b> 보입니다(같은 색 두 통 중 어느 쪽인지 모름).</li><li>숫자를 비교해 큰 쪽이 1점을 얻고(상대 숫자는 공개되지 않고 승패만 알 수 있습니다. 대결이 끝나면 상대 통의 숫자가 공개됩니다), 다음 라운드의 선이 됩니다. 비기면 점수와 선이 그대로입니다.</li></ul>
+    <h4>라운드</h4><ul><li>선이 통 하나를 내고, 상대도 통 하나를 냅니다. 통의 원래 위치는 안 보이고 <b>색만</b> 보입니다(같은 색 두 통 중 어느 쪽인지 모름).</li><li>숫자를 비교해 큰 쪽이 1점을 얻고(상대 숫자는 공개되지 않고 승패만 알 수 있습니다. 누군가 2연승해 게임이 끝나면 상대 통의 숫자가 공개됩니다), 다음 라운드의 선이 됩니다. 비기면 점수와 선이 그대로입니다.</li></ul>
     <h4>대결</h4>7라운드 뒤 점수가 높은 쪽이 대결 1승입니다. 동점이면 다시 배치해 재대결합니다. 대결 승자는 기다리던 사람과 새 대결을 하고, 첫 라운드의 선이 됩니다.
     <h4>승리</h4>대결을 <b>2연승</b>한 사람이 우승합니다.
     <p style="font-size:12px;color:var(--mute)">방송은 3명이었습니다. 앱에서 2명이면 같은 두 사람이 계속 대결하고, 먼저 2연승한 사람이 이깁니다.</p>`;
@@ -800,7 +800,7 @@ function hostResume(c){const h=lsGet('gd-host-'+c,null);if(h&&h.room&&h.room.pla
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-60);c.gid=G.startAt;
   if(G.phase!=='dend'&&G.phase!=='end')c.players.forEach((P,i)=>{if(i!==seat)P.lay=null});
-  const hide=i=>i!==seat&&G.phase!=='end'&&G.phase!=='dend';c.players.forEach((P,i)=>{if(hide(i)){P.used=(P.used||[]).map(b=>COL[b]);if(P.sub!=null)P.sub=COL[P.sub]}});
+  const hide=i=>i!==seat&&G.phase!=='end'&&!(G.phase==='dend'&&G.last);c.players.forEach((P,i)=>{if(hide(i)){P.used=(P.used||[]).map(b=>COL[b]);if(P.sub!=null)P.sub=COL[P.sub]}});
   const sr=r=>{const r2=JSON.parse(JSON.stringify(r));for(const k in r2.b)if(hide(+k)){r2.b[k]=COL[r2.b[k]];r2.v[k]=null}return r2};
   if(G.phase!=='end'){c.lastLay=null;c.hist=c.hist.map(h=>({pair:h.pair,w:h.w,pt:h.pt}));c.players.forEach((P,i)=>{if(hide(i))P.lay=null})}
   c.rh=(c.rh||[]).map(sr);
