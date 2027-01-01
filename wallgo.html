@@ -394,7 +394,8 @@ function rkKey(G,p){return G.players.length-G.rank.indexOf(p)}
 function survNote(G){return G.players[G.rank[G.rank.length-1]].name+' 탈락'}
 /* ---------- AI ----------
    옮길 곳·벽 세울 곳의 모든 조합을 따져, 벽을 세운 뒤 '각 칸에 가장 먼저 닿는 사람'으로 땅을 나눠 (내 땅 − 가장 넓은 상대 땅)이 큰 수를 고름.
-   이미 갈라진 영역이면 그 영역 크기를 그대로 씀. 지니어스는 최선, 도전자는 상위 2개 중, 새내기는 상위 5개 중 무작위. 벽 부수기는 쓰지 않음.
+   이미 갈라진 영역이면 그 영역 크기를 그대로 씀. 지니어스는 최선, 도전자는 상위 2개 중, 새내기는 상위 5개 중 무작위.
+   벽 부수기(1라운드): 벽을 부수고 가는 수도 함께 따지되, 한 번뿐이라 점수에서 난이도별로 빼고(새내기 4·도전자 3·지니어스 2) 그래도 가장 좋으면 씀.
    배치: 판 가운데에 가까우면서 다른 말과 떨어진 칸. */
 function terr(G){const dist=Array(N*N).fill(99),own=Array(N*N).fill(-1),q=[];G.pcs.forEach(pc=>{const s=pc.r*N+pc.c;if(dist[s]===0&&own[s]!==pc.o)own[s]=-2;else{dist[s]=0;own[s]=pc.o;q.push(s)}});
   for(let h=0;h<q.length;h++){const x=q[h],r=Math.floor(x/N),c=x%N;for(let d=0;d<4;d++){if(hasW(G,r,c,d))continue;const y=(r+DR[d][0])*N+c+DR[d][1];if(dist[y]>dist[x]+1){dist[y]=dist[x]+1;own[y]=own[x];q.push(y)}else if(dist[y]===dist[x]+1&&own[y]!==own[x])own[y]=-2}}
@@ -404,10 +405,11 @@ function botAction(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),pick=a=>a[Math.floor(Math.random()*a.length)];
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};if(G.cur!==p)return null;
   if(G.phase==='place'){const t=placeLeft(G,p)[0];let best=null,bs=-1e9;for(let r=0;r<N;r++)for(let c=0;c<N;c++){if(pcAt(G,r,c))continue;const dc=Math.abs(r-3)+Math.abs(c-3);const dm=Math.min(9,...G.pcs.map(x=>Math.abs(x.r-r)+Math.abs(x.c-c)));const v=-dc*1.2+Math.min(dm,3)*1.5+Math.random()*(lv===0?4:1);if(v>bs){bs=v;best={t:'place',pt:t,r,c}}}return best}
-  if(G.phase==='move'){const cands=[];G.pcs.forEach((pc,i)=>{if(pc.o!==p)return;for(const d of dests(G,pc,false)){const fr={r:pc.r,c:pc.c};pc.r=d.r;pc.c=d.c;
-      for(let k=0;k<4;k++){if(hasW(G,d.r,d.c,k))continue;const key=wkey(d.r,d.c,k);G.walls[key]={o:p};const v=separated(G)?((areas(G)[p]||0)-Math.max(...G.pl.filter(q=>q!==p).map(q=>areas(G)[q]||0)))*1.5:evalFor(G,p);delete G.walls[key];cands.push({v:v+Math.random()*.3,i,r:d.r,c:d.c,k})}
-      pc.r=fr.r;pc.c=fr.c}});
-    cands.sort((a,b)=>b.v-a.v);const top=cands.slice(0,lv===2?1:lv===1?2:5);const ch=pick(top);P.plan=ch;return {t:'move',i:ch.i,r:ch.r,c:ch.c}}
+  if(G.phase==='move'){const cands=[];const canBr=P.br&&G.rnd===1;const brCost=[4,3,2][lv];
+    G.pcs.forEach((pc,i)=>{if(pc.o!==p)return;for(const brk of canBr?[false,true]:[false])for(const d of dests(G,pc,brk)){if(brk&&!d.br)continue;const fr={r:pc.r,c:pc.c};pc.r=d.r;pc.c=d.c;let old=null;if(d.br){old=G.walls[d.br];delete G.walls[d.br]}
+      for(let k=0;k<4;k++){if(hasW(G,d.r,d.c,k))continue;const key=wkey(d.r,d.c,k);G.walls[key]={o:p};const v=separated(G)?((areas(G)[p]||0)-Math.max(...G.pl.filter(q=>q!==p).map(q=>areas(G)[q]||0)))*1.5:evalFor(G,p);delete G.walls[key];cands.push({v:v+Math.random()*.3-(d.br?brCost:0),i,r:d.r,c:d.c,k,brk:!!d.br})}
+      if(d.br)G.walls[d.br]=old;pc.r=fr.r;pc.c=fr.c}});
+    cands.sort((a,b)=>b.v-a.v);const top=cands.slice(0,lv===2?1:lv===1?2:5);const ch=pick(top);P.plan=ch;return {t:'move',i:ch.i,r:ch.r,c:ch.c,brk:ch.brk}}
   if(G.phase==='wall'){const pc=G.pcs[G.mv];let k=P.plan&&P.plan.r===pc.r&&P.plan.c===pc.c?P.plan.k:-1;if(k<0||hasW(G,pc.r,pc.c,k))k=[0,1,2,3].find(x=>!hasW(G,pc.r,pc.c,x));return {t:'wall',d:k}}
   return null;
 }
