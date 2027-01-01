@@ -135,11 +135,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 균형의 만칼라 ===== */
-.pls{flex-wrap:wrap;justify-content:center;gap:4px;padding:2px 6px}
-.pls .pl{flex:0 0 calc(25% - 4px);min-width:0;height:60px;box-sizing:border-box;padding:2px}
+.pls{flex-wrap:nowrap;justify-content:center;gap:3px;padding:2px 4px}
+.pls .pl{flex:1 1 0;max-width:25%;min-width:0;height:60px;box-sizing:border-box;padding:2px 1px;position:relative}
+.pls .pl .nm{font-size:10.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pls .pl .sv-avw{width:22px;height:22px}.pls .pl.me{border:1.5px solid rgba(255,255,255,.5)}
-.pl .no{position:absolute;left:3px;top:3px}
-.pl .sc3{display:flex;gap:3px;font-size:10px;font-weight:900;justify-content:center}
+.pl .no{position:absolute;left:2px;top:2px}.pl .no .pn{width:13px;height:13px;font-size:8.5px}
+.pl .sc3{display:flex;gap:2px;font-size:9.5px;font-weight:900;justify-content:center}
 .sc3 .r{color:#ff7b7b}.sc3 .b{color:#7fb3ff}.sc3 .g{color:#7fe08f}
 .pn{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;border-radius:50%;font-size:9.5px;font-weight:900;color:#111;box-shadow:0 0 0 1.5px #111;flex:0 0 auto}
 .board{flex:1 1 0;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 4px 4px;overflow:hidden}
@@ -153,7 +154,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .dish.can{box-shadow:0 0 0 3px var(--gold)}
 .dish.sel{box-shadow:0 0 0 3px #fff}
 .dish.last{box-shadow:0 0 0 3px #ff8aa0}
-.dish .pn{width:13px;height:13px;font-size:8.5px}
+.dish .pn{width:14px;height:14px;font-size:9px}
+.dish{align-content:center;gap:1px 1px}
 .dish .k{position:absolute;bottom:-8px;right:-4px;font-size:10px;font-weight:900;background:#000;color:#fff;border-radius:7px;padding:0 4px}
 .dish.pv .pn.nw{outline:2px solid #fff}
 .osl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-wrap:wrap;gap:2px;justify-content:center;max-width:48px;z-index:3}
@@ -527,7 +529,7 @@ function render(){
   const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''} ${V.cur===i&&!end?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}"><span class="no">${pnH(i)}</span>${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${sc3(P.sc)}</div>`}).join('');
   // 미리보기
   let pv=null;if(myTurn&&ph==='move'&&UI.sd!=null){const src=V.dishes[UI.sd];UI.ord=UI.ord||[];pv={};let at=UI.sd;UI.ord.forEach(k=>{at=(at+1)%NS;(pv[at]=pv[at]||[]).push(src[k])})}
-  const W=Math.min(innerWidth,460)-16,H=innerHeight-100-Math.ceil(V.n/4)*64-185;const rs=Math.max(220,Math.min(W,H,420));const ds=Math.max(36,Math.round(rs*.125));const rr=50-ds/rs*50-11;const ro=rr+ds/rs*50+6;UI.geo={rr,ro};
+  const W=Math.min(innerWidth,460)-16,H=innerHeight-100-66-180;const rs=Math.max(220,Math.min(W,H,420));const ds=Math.max(44,Math.round(rs*.165));const rr=50-ds/rs*50-8.5;const ro=rr+ds/rs*50+4.5;UI.geo={rr,ro};
   const dishes=V.dishes.map((arr,d)=>{const ang=(d/NS)*2*Math.PI-Math.PI/2;const x=50+rr*Math.cos(ang),y=50+rr*Math.sin(ang);
     const can=myTurn&&(ph==='setup'?arr.length<2:ph==='move'&&UI.sd==null&&arr.includes(ME));
     const items=UI.sd===d&&pv?[]:arr.map(o=>pnH(o));
