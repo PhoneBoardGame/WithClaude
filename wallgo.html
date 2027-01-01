@@ -145,6 +145,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gc{width:var(--cs);height:var(--cs);box-sizing:border-box;border:1px solid #2c323c;position:relative;display:flex;align-items:center;justify-content:center;padding:0;background:transparent}
 .gc.wn{border-top:4px solid var(--wc,#e9e2cf)}.gc.ws{border-bottom:4px solid var(--wc,#e9e2cf)}.gc.ww{border-left:4px solid var(--wc,#e9e2cf)}.gc.we{border-right:4px solid var(--wc,#e9e2cf)}
 .gc.rg{background:var(--rg)}
+.warr{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;border:0;background:rgba(0,0,0,.75);font-size:13px;font-weight:900;z-index:3;padding:0;box-shadow:0 0 0 1.5px var(--pc);color:var(--pc);display:flex;align-items:center;justify-content:center}
+.warr.on{background:var(--pc);color:#111;box-shadow:0 0 0 2px #fff}
 .gc.can::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(233,196,106,.8);position:absolute}
 .gc.dst{box-shadow:inset 0 0 0 3px var(--gold)}
 .pc{width:72%;height:72%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#111;box-shadow:0 2px 4px rgba(0,0,0,.5)}
@@ -527,20 +529,23 @@ function render(){
   const cs=Math.max(34,Math.min(54,Math.floor((Math.min(innerWidth,460)-30)/7),Math.floor((innerHeight-350)/7)));
   const selI=myTurn&&ph==='move'?UI.si:null;const dst=selI!=null&&V.pcs[selI]?dests(V,V.pcs[selI],!!UI.brk&&M.br&&V.rnd===1):[];
   const regId=ph==='rend'||end?regions(V):null;const regOwn={};if(regId)V.pcs.forEach(pc=>regOwn[regId[pc.r*N+pc.c]]=pc.o);
-  let cells='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cl=[];for(let d=0;d<4;d++){const nr=r+DR[d][0],nc=c+DR[d][1];if(nr>=0&&nr<N&&nc>=0&&nc<N&&V.walls[wkey(r,c,d)])cl.push('w'+DK[d])}
+  const wpc=myTurn&&ph==='wall'?V.pcs[V.mv]:null;const BS=['border-top','border-right','border-bottom','border-left'];
+  const pend=wpc&&UI.wd!=null&&!hasW(V,wpc.r,wpc.c,UI.wd)?wkey(wpc.r,wpc.c,UI.wd):null;
+  let cells='';for(let r=0;r<N;r++)for(let c=0;c<N;c++){const cl=[];let ws='';for(let d=0;d<4;d++){const nr=r+DR[d][0],nc=c+DR[d][1];if(!(nr>=0&&nr<N&&nc>=0&&nc<N))continue;const k=wkey(r,c,d),w=V.walls[k];if(w)ws+=`${BS[d]}:4px solid ${w.o!=null?col(w.o):'#e9e2cf'};`;else if(pend===k)ws+=`${BS[d]}:4px dashed ${col(ME)};`}
     const pc=V.pcs.findIndex(x=>x.r===r&&x.c===c);const can=ph==='place'&&myTurn&&pc<0||dst.some(x=>x.r===r&&x.c===c);
     const lastMv=ph==='wall'&&V.mv!=null&&V.pcs[V.mv].r===r&&V.pcs[V.mv].c===c;
     const rg=regId&&regOwn[regId[r*N+c]]!=null?`--rg:${col(regOwn[regId[r*N+c]])}33`:'';
-    cells+=`<button class="gc ${cl.join(' ')} ${can?'can':''} ${lastMv?'dst':''} ${rg?'rg':''}" style="${rg}" data-a="cell" data-r="${r}" data-c="${c}">${pc>=0?`<span class="pc ${V.pcs[pc].t} ${selI===pc?'sel':''}" style="background:${col(V.pcs[pc].o)}"></span>`:''}</button>`}
+    cells+=`<button class="gc ${cl.join(' ')} ${can?'can':''} ${lastMv?'dst':''} ${rg?'rg':''}" style="${rg};${ws}" data-a="cell" data-r="${r}" data-c="${c}">${pc>=0?`<span class="pc ${V.pcs[pc].t} ${selI===pc?'sel':''}" style="background:${col(V.pcs[pc].o)}"></span>`:''}</button>`}
   const arH=ph==='rend'||end?`<div class="area">${V.pl.map(p=>`<span style="color:${col(p)}">${who(p)} ${V.ar?V.ar[p]:0}칸</span>`).join('')}</div>`:`<div class="area">${V.rnd}라운드 · ${MODE===1?'말 '+(V.rnd===1?2:4)+'개씩':V.rnd===1?'사각·원형 1개씩':'사각·원형 2개씩'}</div>`;
-  const board=`<div class="board">${arH}<div class="gb" style="--cs:${cs}px">${cells}</div></div>`;
+  const arr=wpc?[['▲',0],['▶',1],['▼',2],['◀',3]].filter(x=>!hasW(V,wpc.r,wpc.c,x[1])).map(([t,d])=>{const x=(wpc.c+.5+DR[d][1]*.92)*cs,y=(wpc.r+.5+DR[d][0]*.92)*cs;return `<button class="warr ${UI.wd===d?'on':''}" style="left:${x}px;top:${y}px;color:${col(ME)}" data-a="wsel" data-v="${d}">${t}</button>`}).join(''):'';
+  const board=`<div class="board">${arH}<div class="gb" style="--cs:${cs}px">${cells}${arr}</div></div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small><i class="sw" style="background:${col(ME)};display:inline-block;width:10px;height:10px;border-radius:3px"></i> 내 색 · ${V.pl.includes(ME)?V.rnd+'라운드':'이번 라운드는 관전'}</small></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend')ctl=`<div class="stat">${who(V.rw)} 님이 가장 넓은 영역(${V.ar[V.rw]}칸)${V.rnd===1?' · 생존 확정':''}</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'2라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
   else if(myTurn&&ph==='place'){const left=placeLeft(V,ME);if(!left.includes(UI.pt))UI.pt=left[0];ctl=MODE===1?`<div class="stat"><b>배치</b> · 말을 놓을 빈칸을 누르세요</div>`:`<div class="stat"><b>배치</b> · 놓을 말을 고르고 빈칸을 누르세요</div><div class="tgl">${left.map(t=>`<button class="${UI.pt===t?'on':''}" data-a="pt" data-v="${t}" style="${UI.pt===t?'border-color:var(--gold);color:var(--gold)':''}">${t==='sq'?'■ 사각 말':'● 원형 말'}</button>`).join('')}</div>`}
   else if(myTurn&&ph==='move')ctl=`<div class="stat"><b>내 차례</b> · ${selI==null?'옮길 내 말을 누르세요':'갈 칸을 누르세요'}</div>${V.rnd===1&&M.br?`<div class="tgl"><button class="${UI.brk?'on':''}" data-a="brk">🔨 벽 부수기 ${UI.brk?'켬':'끔'} (한 번)</button></div>`:''}<div class="stat" style="font-size:11px">${MODE===1?'상하좌우 1~2칸 (한 번 꺾어도 됨)':'사각: 한 방향 1~2칸 · 원형: 1칸 뒤 왼쪽/오른쪽으로 꺾어 1칸 더'}</div>`;
-  else if(myTurn&&ph==='wall'){const pc=V.pcs[V.mv];ctl=`<div class="stat"><b>벽 세우기</b> · 옮긴 말이 있는 칸의 한 면</div><div class="dirs">${[['↑',0],['→',1],['↓',2],['←',3]].map(x=>`<button data-a="wall" data-v="${x[1]}" ${hasW(V,pc.r,pc.c,x[1])?'disabled':''}>${x[0]}</button>`).join('')}</div>`}
+  else if(myTurn&&ph==='wall'){ctl=UI.wd!=null&&pend?`<div class="stat"><b>이 자리에 벽을 세우시겠습니까?</b></div><div class="btnrow"><button class="sec" data-a="wcx">취소</button><button class="pri" data-a="wall" data-v="${UI.wd}">세우기</button></div>`:`<div class="stat"><b>벽 세우기</b> · 말 주변 화살표나 옆 칸을 눌러 벽 자리를 고르세요</div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':V.pl.includes(ME)?who(V.cur)+' 님 차례…':'이번 라운드는 관전 중'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
@@ -588,8 +593,11 @@ function gameClick(a,b,myTurn){
   if(a==='next'){doAct(ME,{t:'next'});return}
   if(a==='pt'){UI.pt=b.dataset.v;render();return}
   if(a==='brk'){UI.brk=!UI.brk;render();return}
-  if(a==='wall'){doAct(ME,{t:'wall',d:+b.dataset.v});return}
+  if(a==='wall'){UI.wd=null;doAct(ME,{t:'wall',d:+b.dataset.v});return}
+  if(a==='wsel'){UI.wd=+b.dataset.v;render();return}
+  if(a==='wcx'){UI.wd=null;render();return}
   if(a==='cell'){const r=+b.dataset.r,c=+b.dataset.c;
+    if(G.phase==='wall'&&G.cur===ME){const pc=G.pcs[G.mv];const d=[0,1,2,3].find(k=>pc.r+DR[k][0]===r&&pc.c+DR[k][1]===c);if(d!=null&&!hasW(G,pc.r,pc.c,d)){UI.wd=d;render()}return}
     if(G.phase==='place'&&G.cur===ME){doAct(ME,{t:'place',pt:UI.pt||placeLeft(G,ME)[0],r,c});return}
     if(G.phase==='move'&&G.cur===ME){const i=G.pcs.findIndex(x=>x.r===r&&x.c===c);if(i>=0&&G.pcs[i].o===ME&&UI.si!==i){UI.si=i;render();return}
       if(UI.si==null)return;const si=UI.si,brk=!!UI.brk;UI.si=null;UI.brk=false;doAct(ME,{t:'move',i:si,r,c,brk});return}}
