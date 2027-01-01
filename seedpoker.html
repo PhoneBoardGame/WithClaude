@@ -157,6 +157,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .felt{width:100%;max-width:440px;border-radius:22px;padding:12px 10px;background:radial-gradient(ellipse at 50% 40%,#1f6b45,#0f3d26);box-shadow:inset 0 0 0 3px #3c8a5f,0 10px 24px rgba(0,0,0,.45);display:flex;flex-direction:column;align-items:center;gap:8px}
 .felt .lb{font-size:11.5px;font-weight:900;color:rgba(255,255,255,.75)}
 .seeds{display:flex;gap:8px;min-height:70px;align-items:center}
+.sxw{flex:0 0 auto;display:grid;grid-template-rows:repeat(2,auto);grid-auto-flow:column;gap:3px;padding-left:6px;margin-left:2px;border-left:1.5px dashed rgba(255,255,255,.3)}
+.cd.sxc{--w:22px;opacity:.6}
+.seeds{min-width:0}
+.cd.flipin{animation:flipin .6s ease-out}
+@keyframes flipin{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
 .cd{--w:40px;width:var(--w);height:calc(var(--w)*1.4);border-radius:7px;background:#f4f1ea;color:#1b2a22;font-family:Georgia,serif;font-weight:900;font-size:calc(var(--w)*.5);display:inline-flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(0,0,0,.4);position:relative;flex:0 0 auto}
 .cd.sd{background:linear-gradient(160deg,#ffe8a0,#e3b54a)}
 .cd.bk{background:repeating-linear-gradient(45deg,#8a1f2c 0 5px,#6e1622 5px 10px);color:transparent;box-shadow:inset 0 0 0 2px #e9c46a,0 2px 5px rgba(0,0,0,.4)}
@@ -356,7 +361,7 @@ function newGame(names,ais,opts,lvs){
 const alive=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].out);
 const seatFrom=(G,s)=>{const a=[];for(let k=0;k<G.n;k++){const i=(s+k)%G.n;if(!G.players[i].out)a.push(i)}return a};
 function newRound(G){G.players.forEach(P=>{if(P.chips<=0)P.out=true});if(G.round>0)addLog(G,{k:'collect',dn:NC});G.round++;G.lead=(G.first+G.round-1)%G.n;while(G.players[G.lead].out)G.lead=(G.lead+1)%G.n;
-  const d=shuffle(Array.from({length:NC},(_,i)=>i+1));G.deck=d;G.disc=[];G.res=null;G.k=0;
+  const d=shuffle(Array.from({length:NC},(_,i)=>i+1));G.deck=d;G.disc=[];G.sx=[];G.res=null;G.k=0;
   G.players.forEach(P=>{P.card=null;P.alt=null;P.ch=null;P.bet=null});
   alive(G).forEach(i=>{const P=G.players[i];P.card=d.pop();P.chips--;G.pot++});
   G.seeds=[d.pop()];G.order=seatFrom(G,G.lead);G.oi=0;G.cur=G.order[0];G.phase='choose';
@@ -369,7 +374,7 @@ function act(G,p,a){
   if(p!==G.cur)return '내 차례가 아닙니다';
   if(G.phase==='choose'){
     if(a.t==='draw'){if(!G.deck.length)return '더미가 없습니다';P.alt=G.deck.pop();P.ch='draw';G.phase='keep';addLog(G,{k:'draw',p,dn:G.deck.length});return true}
-    if(a.t==='seed'){if(!G.deck.length)return '더미가 없습니다';const c=G.deck.pop();G.seeds.push(c);G.seeds.sort((x,y)=>y-x);const cut=G.seeds.splice(3);P.ch='seed';addLog(G,{k:'seed',p,c,seeds:G.seeds.slice(),cut,dn:G.deck.length});afterChoose(G);return true}
+    if(a.t==='seed'){if(!G.deck.length)return '더미가 없습니다';const c=G.deck.pop();G.seeds.push(c);G.seeds.sort((x,y)=>y-x);const cut=G.seeds.splice(3);G.sx=(G.sx||[]).concat(cut).sort((x,y)=>y-x);P.ch='seed';addLog(G,{k:'seed',p,c,seeds:G.seeds.slice(),cut,dn:G.deck.length});afterChoose(G);return true}
     return '카드 받기나 시드 추가하기를 고르세요'}
   if(G.phase==='keep'){if(a.t!=='keep')return '남길 카드를 고르세요';const keepNew=!!a.nw;const drop=keepNew?P.card:P.alt;if(keepNew)P.card=P.alt;P.alt=null;G.disc.push(drop);
     addLog(G,{k:'keep',p,drop});G.phase='choose';afterChoose(G);return true}
@@ -553,17 +558,17 @@ function render(){
     const lab=P.out?'탈락':P.ch==='draw'?'카드 받음':P.ch==='seed'?'시드 추가':'';const b=P.bet==null?'':P.bet>0?'참가 '+P.bet:'포기';
     const isW=shown&&shown.w===i;
     return `<div class="pl ${!end&&V.cur===i&&ph!=='rend'?'cur':''} ${isW?'win':''} ${P.out?'out':''} ${P.bet===0?'fold':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${i===V.lead?'<span class="bd">선</span>':''}${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}</span><span class="v">${P.chips}</span><span class="s">${b||lab||'&nbsp;'}</span>${cdH(r?r.c:null,{hide:ph==='deal',cls:'sm',plus:r&&r.s?r.s:0})}${isW?'<span class="wb">승리</span>':''}</div>`}).join('');
-  const seeds=(V.seeds||[]).map(s=>cdH(s,{cls:'sd'})).join('');
+  const seeds=(V.seeds||[]).map(s=>cdH(s,{cls:'sd'})).join('')+((V.sx||[]).length?`<span class="sxw">${V.sx.map(s=>cdH(s,{cls:'sd sxc'})).join('')}</span>`:'');
   const disc=(V.disc||[]).map(c=>cdH(c,{cls:'sm'})).join('');
   let resH='<div class="wline"></div>';if(shown){if(shown.carry)resH='<div class="wline" style="font-size:12px;color:rgba(255,255,255,.8)">아무도 참가하지 않아 판돈은 다음 라운드로 넘어갑니다</div>';else{const w=shown.js.find(x=>x.p===shown.w);resH=`<div class="wline">🏆 ${esc(shown.w===ME?'내가':pname(shown.w)+' 님이')} 판돈 ${shown.pot}개를 가져갑니다<br><small style="font-size:12px;color:#fff">${w.c}${w.s?' + 시드 '+w.s:''} = ${w.t}</small></div>`}}
   const dn=V.deckN!=null?V.deckN:(V.deck||[]).length,potN=UI.potShow!=null?UI.potShow:(V.pot||0);
   const dkH=`<div class="dk" id="deck">${Array.from({length:Math.min(dn,8)},(_,k)=>`<i style="left:${k*.6}px;top:${-k*1.4}px"></i>`).join('')}<b>더미 ${dn}</b></div>`;
   const potH=`<div class="potc" id="pot">${Array.from({length:Math.min(potN,14)},()=>'<i></i>').join('')}<b>판돈 ${potN}</b></div>`;
-  const board=`<div class="board"><div class="felt"><div class="lb">시드 카드 (높은 3장)</div><div class="mid">${dkH}<div class="seeds" id="seeds">${seeds}</div>${potH}</div>
+  const board=`<div class="board"><div class="felt"><div class="lb">시드 카드 (높은 3장만 씀)</div><div class="mid">${dkH}<div class="seeds" id="seeds">${seeds}</div>${potH}</div>
     <div class="row2" style="margin-top:10px">${V.k?`<span>베팅 ${V.k}개</span>`:'<span>&nbsp;</span>'}</div>
     <div class="lb">버린 카드</div><div class="disc" id="disc">${disc||'<span class="lb" style="opacity:.6">없음</span>'}</div>${resH}</div></div>`;
   const myR=recOf(ME);
-  const meb=`<div class="myb ${myTurn?'cur':''} ${shown&&shown.w===ME?'win':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${V.n}라운드${ME===V.lead?' · 선':''}${M.bet!=null?' · '+(M.bet>0?'참가 '+M.bet:'포기'):''}</small><span class="ch">칩 ${M.chips}</span></div>${ph==='keep'&&myTurn?'':cdH(M.card,{hide:ph==='deal',cls:'big',plus:myR&&myR.s?myR.s:0})}</div>`;
+  const meb=`<div class="myb ${myTurn?'cur':''} ${shown&&shown.w===ME?'win':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${V.n}라운드${ME===V.lead?' · 선':''}${M.bet!=null?' · '+(M.bet>0?'참가 '+M.bet:'포기'):''}</small><span class="ch">칩 ${M.chips}</span></div>${ph==='keep'&&myTurn?'':cdH(M.card,{hide:ph==='deal'&&!UI.myBk,cls:'big '+(UI.flipOnce&&ph!=='deal'?(UI.flipOnce=0,'flipin'):''),plus:myR&&myR.s?myR.s:0})}</div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend')ctl=`<div class="stat">${V.last?'마지막 라운드가 끝났습니다':'라운드 결과'}</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
@@ -624,22 +629,23 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
   if(e.dn!=null)V.deckN=e.dn;
-  if(e.k==='round'){V.round=e.r;V.lead=e.lead;V.seeds=[e.seed];V.disc=[];V.res=null;V.k=0;V.pot=e.pot;V.phase='choose';V.cur=e.lead;V.rdy=null;V.rv=null;V.tk=null;V.players.forEach(Q=>{Q.ch=null;Q.bet=null})}
-  else if(e.k==='collect'){V.seeds=[];V.disc=[];V.rv=null;V.tk=null;V.res=null;V.k=0;V.phase='deal';V.players.forEach(Q=>{Q.bet=null;Q.ch=null});if(V.players[ME])V.players[ME].card=null}
+  if(e.k==='round'){V.round=e.r;V.lead=e.lead;V.seeds=[e.seed];V.sx=[];V.disc=[];if(V.players[ME]&&G.players[ME])V.players[ME].card=G.players[ME].card;UI.flipOnce=1;UI.myBk=0;V.res=null;V.k=0;V.pot=e.pot;V.phase='choose';V.cur=e.lead;V.rdy=null;V.rv=null;V.tk=null;V.players.forEach(Q=>{Q.ch=null;Q.bet=null})}
+  else if(e.k==='collect'){V.seeds=[];V.sx=[];V.disc=[];V.rv=null;V.tk=null;V.res=null;V.k=0;V.phase='deal';V.players.forEach(Q=>{Q.bet=null;Q.ch=null});if(V.players[ME])V.players[ME].card=null}
   else if(e.k==='reveal'){V.rv={};e.js.forEach(x=>V.rv[x.p]=x.c)}
   else if(e.k==='take'){V.tk=V.tk||{};V.tk[e.p]=e.s;const j=(V.seeds||[]).indexOf(e.s);if(j>=0)V.seeds.splice(j,1)}
   else if(e.k==='pay'){V.players[e.p].chips+=e.v;V.pot=0;V.paid=1}
   else if(e.k==='draw'){P.ch='draw';if(e.p===ME)V.phase='keep'}
-  else if(e.k==='seed'){P.ch='seed';V.seeds=e.seeds}
+  else if(e.k==='seed'){P.ch='seed';V.seeds=e.seeds;V.sx=(V.sx||[]).concat(e.cut||[]).sort((x,y)=>y-x)}
   else if(e.k==='keep'){V.disc=(V.disc||[]).concat([e.drop]);V.phase='choose'}
   else if(e.k==='turn'){V.cur=e.p;V.phase=e.ph}
   else if(e.k==='bet'){V.phase='bet';V.cur=e.p}
@@ -659,7 +665,7 @@ function animEv(e,V){const F=window.BOT_FAST?.08:1;const T=(f,ms)=>setTimeout(f,
     src.forEach(([h,r],k)=>T(()=>fly(h,r,at('#deck'),420),k*60));
     return 500+src.length*60}
   if(e.k==='round'){sfx('turn');const al=e.alive||[],n=al.length;UI.potShow=Math.max(0,e.pot-n);
-    al.forEach((i,k)=>T(()=>{fly(BK,at('#deck'),seatR(i),380);sfx('flip')},k*160));
+    UI.myBk=0;al.forEach((i,k)=>T(()=>{fly(BK,at('#deck'),seatR(i),380);sfx('flip');if(i===ME)T(()=>{const c=$('.myb .cd');if(c){c.style.visibility='visible';c.classList.add('bk');c.textContent=''}},380)},k*160));
     const c0=n*160+350;
     al.forEach((i,k)=>T(()=>{fly('<span class="chipf"></span>',seatR(i),at('#pot'),420);T(()=>{UI.potShow++;const pe=$('#pot b');if(pe)pe.textContent='판돈 '+UI.potShow},400)},c0+k*140));
     const s0=c0+n*140+500;
