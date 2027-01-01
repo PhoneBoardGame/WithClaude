@@ -401,21 +401,42 @@ function finish(G,w){G.phase='end';const sc=G.players.map((P,i)=>{const b=bestOf
 function rkKey(G,p){if(p===G.win)return 1e9;const s=G.sc[p];return s?-Math.abs(s.v-10)*1000+s.v/1000:-1e8}
 function survNote(G){return G.win>=0?G.players[G.win].name+' 우승':'우승자 없음'}
 /* ---------- AI ----------
-   얻은 타일 + 지금 타일로 10을 만들 수 있으면 그 타일을 꼭 사려 하고(큰 큐브도 씀), 남은 경매에서 필요한 종류(숫자↔기호 개수 맞추기)면 중간 큐브로 응찰.
-   필요 없는 타일은 가끔 작은 큐브로 남을 견제. 10을 만들 수 있게 되면 바로 수식을 완성(쉬움은 가끔 늦게 알아챔). 11 큐브 가넷 경매: 가넷이 있으면 1~2개. */
-function needVal(P,lot){const t=P.tiles.concat(lot);const b=bestOf(t);const nums=t.filter(x=>!isOp(x)).length,ops=t.filter(isOp).length;
-  if(b&&b.d<1e-9)return 100;const bal=-Math.abs(nums-ops-1);return 10+bal*3+(b?Math.max(0,8-b.d):0)}
+   · 내 가치: 얻은 타일 + 지금 타일로 10을 바로 만들 수 있으면 최우선(어떤 큐브든 씀). 아니면 숫자↔기호 균형과 10과의 거리로 가치를 매김.
+   · 큐브 아끼기: 초반(1~8회)에는 작은 큐브(1~3)만, 중반에는 5까지, 후반에는 7까지 씀. 가장 큰 큐브 2개는 '10 완성'이나 '견제'용으로 남겨 둠.
+   · 견제: 지금 가장 높게 낸 사람이 이 타일로 10을 만들 수 있으면 반드시 막음. 같은 큐브가 있으면 같은 수로 내서 유찰시키고, 없으면 더 큰 큐브로 가져감.
+     아직 아무도 안 냈어도 이 타일로 10을 만들 수 있는 사람이 있으면 작은 큐브로 먼저 응찰해 둠. 10에 가까워진 사람(차이 1 이하)에게도 싼 큐브로 견제.
+   · 난이도: 새내기는 견제를 절반만 하고 아끼기 기준이 흐림, 지니어스는 견제를 빠짐없이 함. 11 큐브 가넷 경매: 가넷이 있으면 1~2개. */
+function needVal(P,lot,ai){const t=P.tiles.concat(lot);const b=bestOf(t);const nums=t.filter(x=>!isOp(x)).length,ops=t.filter(isOp).length;
+  if(b&&b.d<1e-9)return 100;const bal=-Math.abs(nums-ops-1);
+  if(ai>=16){const b0=bestOf(P.tiles),d0=b0?b0.d:99,d1=b?b.d:99;if(b)return d1<d0?10+Math.min(12,(d0-d1)*3):2;if(b0)return 0;return 6+bal*3}
+  return 10+bal*3+(b?Math.max(0,8-b.d):0)}
+function thrOf(G,q,lot){const Q=G.players[q];if(!Q)return 0;const t=Q.tiles.concat(lot);const b=bestOf(t);if(!b)return 0;if(b.d<1e-9)return 100;if(t.length>=3&&b.d<=1)return 20;return 0}
 function botAction(G,p,lvOver){
   if(G.phase!=='auc')return null;const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   const bb=bestOf(P.tiles);if(bb&&bb.d<1e-9&&(lv>0||Math.random()<.5)){const idx=[];const used=new Set();bb.ts.forEach(t=>{for(let i=0;i<P.tiles.length;i++)if(!used.has(i)&&P.tiles[i]===t){used.add(i);idx.push(i);break}});return {t:'form',ex:idx}}
   if(G.top&&G.top.p===p)return null;const lot=SEQ[G.ai];
   if(lot[0]==='C11'){const cur=G.top?G.top.v:0;if(P.coins>cur&&cur<2&&Math.random()<(lv===2?.7:.4))return {t:'bid',v:cur+1};return null}
-  const val=needVal(P,lot),cur=G.top?G.top.v:0;
-  const have=P.cubes.filter(c=>c>cur);if(!have.length)return null;
-  let cap=val>=100?11:val>=10?(lv===2?7:6):val>=4?4:2;if(lv===0)cap=Math.min(11,cap+Math.floor(Math.random()*3)-1);
-  const cand=have.filter(c=>c<=cap);if(!cand.length)return null;
-  if(val<4&&Math.random()<(lv===2?.75:.5))return null;
-  const v=val>=100?cand[cand.length-1]:cand[0];return {t:'bid',v};
+  const cur=G.top?G.top.v:0,topP=G.top?G.top.p:-1,cs=P.cubes.slice().sort((a,b)=>a-b);
+  const above=cs.filter(c=>c>cur);const same=cs.includes(cur)&&cur>0;
+  const own=needVal(P,lot,G.ai);
+  const blockP=lv===2?1:lv===1?.85:.5;
+  // 1) 내가 이걸로 10을 완성
+  if(own>=100){if(above.length)return {t:'bid',v:above[0]};if(same)return {t:'bid',v:cur};return null}
+  // 2) 지금 1등이 이걸로 10을 완성 → 반드시 막기
+  const tt=topP>=0?thrOf(G,topP,lot):0;
+  if(tt>=100&&Math.random()<blockP){if(own>=10&&above.length)return {t:'bid',v:above[0]};if(same)return {t:'bid',v:cur};if(above.length)return {t:'bid',v:above[0]};return null}
+  // 3) 아직 아무도 안 냈는데 이걸로 10을 만들 수 있는 사람이 있음 → 작은 큐브로 먼저
+  if(topP<0&&lv>0){let mx=0;G.players.forEach((Q,q)=>{if(q!==p)mx=Math.max(mx,thrOf(G,q,lot))});if(mx>=100&&above.length&&above[0]<=2)return {t:'bid',v:above[0]}}
+  // 4) 내 필요에 따라, 큐브 아끼며
+  const reserve=cs.length>4&&G.ai<18?cs.slice(-2):[];const usable=above.filter(c=>!reserve.includes(c));
+  const stage=G.ai<8?0:G.ai<16?1:G.ai<20?2:3;let cap=[3,5,7,11][stage];
+  if(own<10)cap=own>=4?Math.min(cap,2):0;
+  if(lv===0)cap=Math.max(0,cap+Math.floor(Math.random()*3)-1);
+  // 10에 가까운 1등은 싼 큐브로 견제
+  if(tt>=20&&lv>0)cap=Math.max(cap,Math.min(cur+1,4));
+  const cand=usable.filter(c=>c<=cap);if(!cand.length)return null;
+  if(own<10&&tt<20&&Math.random()<(lv===2?.45:.6))return null;
+  return {t:'bid',v:cand[0]};
 }
 const BOTD=(G,p)=>{const lv=G.players[p].lv;return 1200+Math.random()*(lv===0?3500:2500)};
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,bestOf,checkForm,SEQ};
