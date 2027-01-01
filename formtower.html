@@ -373,14 +373,17 @@ function act(G,p,a){
     P.ud=1;P.dec=v;G.best={p,v,first:0};addLog(G,{k:'dec',p,v,first:0});if(!actorsOf(G).length)startTry(G);return true}
   if(G.phase==='try'){if(p!==G.ch)return '도전자만 움직일 수 있습니다';
     if(a.t==='give'){tryEnd(G,false);return true}
+    if(a.t==='undo'){if(!G.moves||!G.mvh||!G.mvh.length)return '되돌릴 이동이 없습니다';G.st=G.mvh.pop();G.moves--;addLog(G,{k:'undo',p,st:G.st,mv:G.moves});return true}
+    if(a.t==='reset'){if(!G.moves)return '아직 움직이지 않았습니다';G.st=G.st0.map(x=>x.slice());G.moves=0;G.mvh=[];addLog(G,{k:'undo',p,st:G.st,mv:0,all:1});return true}
+    if(G.moves>=G.best.v)return '이동 횟수를 다 썼습니다. 되돌리거나 처음으로 돌아가세요';
     if(a.t!=='mv')return '블록을 옮기세요';const m={f:+a.f,k:+a.k,t:+a.t2,flip:a.flip?1:0};
     if(!(m.f>=0&&m.f<4&&m.t>=0&&m.t<4&&m.k>=1&&m.k<=G.st[m.f].length))return '옮길 블록을 고르세요';if(m.f===m.t){m.flip=1;if(m.k<2)return '제자리 뒤집기는 블록을 2개 이상 골라야 합니다'}
-    G.st=applyMove(G.st,m);G.moves++;addLog(G,{k:'mv',p,m,st:G.st,mv:G.moves});
+    G.mvh=G.mvh||[];G.mvh.push(G.st.map(x=>x.slice()));G.st=applyMove(G.st,m);G.moves++;addLog(G,{k:'mv',p,m,st:G.st,mv:G.moves});
     const h=hit(G.st,G.T,G.F);if(h>=0){tryEnd(G,true,h);return true}
-    if(G.moves>=G.best.v){tryEnd(G,false);return true}return true}
+    if(G.moves>=G.best.v&&G.players[p].ai){tryEnd(G,false);return true}return true}
   return '지금은 할 수 없습니다';
 }
-function startTry(G){G.phase='try';G.ch=G.best.p;G.moves=0;G.dl=Date.now()+T3*FASTF();G.st0=G.st.map(a=>a.slice());addLog(G,{k:'try',p:G.ch,v:G.best.v})}
+function startTry(G){G.phase='try';G.ch=G.best.p;G.moves=0;G.dl=Date.now()+T3*FASTF();G.st0=G.st.map(a=>a.slice());G.mvh=[];addLog(G,{k:'try',p:G.ch,v:G.best.v})}
 function tryEnd(G,ok,col){const P=G.players[G.ch],d=G.best.first?1:2;P.sc+=ok?d:-d;addLog(G,{k:'tres',p:G.ch,ok,d,col,sc:G.players.map(Q=>Q.sc)});
   if(G.players.some(Q=>Q.sc>=WIN)){const mn=Math.min(...G.players.map(Q=>Q.sc));if(G.players.filter(Q=>Q.sc===mn).length===1||G.round>=60){finish(G);return}}
   newRound(G)}
@@ -537,7 +540,7 @@ function render(){
   else if(actG&&ph==='buzz'){ctl=`<div class="stat">몇 번 이동하면 만들 수 있나요? 먼저 선언하세요 <span id="cdn"></span></div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="${UI.dv===v?'on':''}" data-a="dv" data-v="${v}">${v}</button>`).join('')}</div><div class="btnrow"><button class="pri" data-a="dec" ${UI.dv?'':'disabled'}>🔔 ${UI.dv?UI.dv+'회로 선언':'횟수를 고르세요'}</button></div>`}
   else if(actG&&ph==='under'){ctl=`<div class="stat">${who(V.best.p)} 님이 <b>${V.best.v}회</b>를 선언했습니다. 더 적게 선언할까요? (한 번만, 성공 +2 · 실패 −2) <span id="cdn"></span></div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="${UI.dv===v?'on':''}" data-a="dv" data-v="${v}" ${v<V.best.v?'':'disabled'}>${v}</button>`).join('')}</div><div class="btnrow"><button class="sec" data-a="pass">넘기기</button><button class="pri" data-a="dec" ${UI.dv&&UI.dv<V.best.v?'':'disabled'}>${UI.dv&&UI.dv<V.best.v?UI.dv+'회로 선언':'횟수를 고르세요'}</button></div>`}
   else if(myTry&&UI.pend){const p=UI.pend,L='ABCD';ctl=`<div class="stat"><b>${p.f===p.t?`${L[p.f]}의 위 ${p.k}개를 제자리에서 뒤집으시겠습니까?`:`${L[p.f]}의 위 ${p.k}개를 ${L[p.t]}로 ${p.flip?'뒤집어서 ':''}옮기시겠습니까?`}</b><br>이동 ${V.moves+1}/${V.best.v}회째 <span id="cdn"></span></div><div class="btnrow"><button class="sec" data-a="mvno">취소</button><button class="pri" data-a="mvok">${p.f===p.t?'뒤집기':'옮기기'}</button></div>`}
-  else if(myTry){ctl=`<div class="stat"><b>도전!</b> ${V.best.v}회 안에 만드세요 · ${UI.sf==null?'옮길 블록(그 위 블록까지 함께)을 누르세요':'놓을 자리를 누르세요 (같은 자리를 누르면 제자리 뒤집기)'} <span id="cdn"></span></div><div class="tgl"><button class="${UI.flip?'on':''}" data-a="flip">⇅ 뒤집어서 놓기 ${UI.flip?'켬':'끔'}</button><button data-a="cancel" ${UI.sf!=null?'':'disabled'}>선택 취소</button></div><div class="btnrow"><button class="sec" data-a="give">포기</button></div>`}
+  else if(myTry){ctl=`<div class="stat"><b>도전!</b> ${V.best.v}회 안에 만드세요 · ${UI.sf==null?'옮길 블록(그 위 블록까지 함께)을 누르세요':'놓을 자리를 누르세요 (같은 자리를 누르면 제자리 뒤집기)'} <span id="cdn"></span></div><div class="tgl"><button class="${UI.flip?'on':''}" data-a="flip">⇅ 뒤집어서 놓기 ${UI.flip?'켬':'끔'}</button><button data-a="cancel" ${UI.sf!=null?'':'disabled'}>선택 취소</button></div><div class="tgl"><button data-a="undo" ${V.moves?'':'disabled'}>↶ 되돌리기</button><button data-a="reset" ${V.moves?'':'disabled'}>⟲ 처음으로</button></div>${V.moves>=V.best.v?'<div class="stat" style="color:#ff8a94">이동 횟수를 다 썼습니다 · 되돌리거나 처음으로 돌아가세요</div>':''}<div class="btnrow"><button class="sec" data-a="give">포기</button></div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='buzz'?'선언을 기다리는 중…':ph==='under'?'더 적게 선언할 사람을 기다리는 중…':ph==='try'?who(V.ch)+' 님이 도전하는 중…':''} <span id="cdn"></span></div>`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>수식의 탑</b><small>적은 이동으로 타깃 넘버 만들기 · ${WIN}점이면 끝</small></span></div>
@@ -555,6 +558,7 @@ function rulesHTML(){
     <h4>수식 탑</h4>맨 위가 숫자 블록이고, 그 아래로 기호 블록이 이어져야 합니다. <b>위에서 아래로 차례대로</b> 계산합니다(곱셈 먼저가 아님). 예: 3, −7, +7, ×2, ×7 → 42 (5층)
     <h4>이동</h4>이동 1회는 한 자리에 쌓인 블록을 위에서부터 원하는 만큼 들어 다른 자리에 얹는 것입니다. 들면서 위아래를 뒤집어도 1회이고, 제자리에서 뒤집기만 해도 1회입니다.
     <h4>라운드</h4><ol><li>타깃 넘버와 목표 층수가 공개됩니다.</li><li>버저로 필요한 이동 횟수를 먼저 선언합니다.</li><li>다른 사람은 더 적은 횟수를 한 번씩 선언할 수 있습니다.</li><li>가장 적게 선언한 사람만 도전해, 선언한 횟수 안에 어느 자리든 목표 층수의 수식 탑이 타깃 넘버가 되면 성공입니다.</li></ol>
+    <p style="font-size:12px;color:var(--mute)">도전 시간 안에는 <b>되돌리기</b>(한 번 취소)와 <b>처음으로</b>(도전 시작 상태로)를 쓸 수 있고, 되돌린 만큼 이동 횟수도 돌아옵니다. 선언한 횟수를 다 써도 시간 안에는 되돌려서 다시 할 수 있습니다.</p>
     <h4>점수</h4>첫 선언자는 성공 +1·실패 −1, 나중에 더 적게 선언한 사람은 성공 +2·실패 −2. 탑 상태는 라운드가 끝나도 그대로입니다. 누군가 <b>${WIN}점</b>이 되면 끝나고 최하위가 탈락합니다.
     <p style="font-size:12px;color:var(--mute)">방송은 3명이었습니다. 앱에서는 첫 선언 3분, 더 적게 선언 1분, 도전 2분이고, 타깃은 지금 탑에서 2~5회 이동으로 만들 수 있는 것 중에서 나옵니다. 아무도 선언하지 않으면 새 문제로 넘어갑니다.</p>`;
 }
@@ -587,6 +591,7 @@ function gameClick(a,b,myTurn){
   if(a==='flip'){UI.flip=!UI.flip;render();return}
   if(a==='cancel'){UI.sf=null;UI.sk=null;UI.pend=null;render();return}
   if(a==='mvok'){doConfirm();return}
+  if(a==='undo'||a==='reset'){UI.sf=null;UI.sk=null;UI.pend=null;doAct(ME,{t:a});return}
   if(a==='mvno'){UI.pend=null;render();return}
   if(UI.pend&&(a==='blk'||a==='col'))return;
   if(a==='blk'){if(UI.sf!=null){const t=+b.dataset.c;doMove(t);return}UI.sf=+b.dataset.c;UI.sk=+b.dataset.k+1;render();return}
@@ -612,6 +617,7 @@ function applyEv(V,e){
   else if(e.k==='dec'){V.players[e.p].dec=e.v;if(!e.first)V.players[e.p].ud=1;V.best={p:e.p,v:e.v,first:e.first};V.phase='under'}
   else if(e.k==='try'){V.phase='try';V.ch=e.p;V.moves=0}
   else if(e.k==='mv'){V.st=e.st;V.moves=e.mv}
+  else if(e.k==='undo'){V.st=e.st;V.moves=e.mv}
   else if(e.k==='tres'){e.sc.forEach((s,i)=>V.players[i].sc=s)}
   else if(e.k==='end'){V.phase='end';e.sc.forEach((s,i)=>V.players[i].sc=s)}
 }
@@ -625,6 +631,7 @@ function animEv(e,V){const who=i=>i===ME?'나':pname(i);
     bs.forEach((el,j)=>{const r=el.getBoundingClientRect();const q=m.flip?m.k-1-j:j;const fy=top-(m.k-q)*h;const dx=cr.left+cr.width/2-(r.left+r.width/2),dy=fy-r.top;const lift=m.f===m.t?-(m.k*h*.5+20):-40;
       el.style.position='relative';el.style.zIndex=5;el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${Math.min(0,dy)+lift}px)${m.flip?' rotateX(90deg)':''}`,offset:.5},{transform:`translate(${dx}px,${dy}px)${m.flip?' rotateX(0deg)':''}`}],{duration:620,easing:'cubic-bezier(.4,.1,.3,1)',fill:'forwards'})});
     sfx('flip');setTimeout(()=>sfx('chip'),560);return 700}
+  if(e.k==='undo'){sfx('tap');if(e.p!==ME)banner(e.all?'처음으로':'되돌리기',(e.p===ME?'나':pname(e.p))+' · 이동 '+e.mv+'회');return e.p===ME?150:700}
   if(e.k==='tres'){sfx(e.ok?'fanfare':'take');banner(e.ok?'성공!':'실패',who(e.p)+(e.ok?' +':' −')+e.d);return 1500}
   if(e.k==='void'){banner('무효','아무도 선언하지 않았습니다');return 1000}
   return 0}
