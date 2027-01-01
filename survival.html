@@ -735,23 +735,31 @@ body.svon .list{opacity:.55}
     var g=ctx.createGain();g.gain.value=o.vol||.2;s.connect(f);f.connect(g);g.connect(o.dest||master);s.start(t);
   }
   function mallet(f,t,d,v,dest){tone(f,t,d,{vol:v,dest:dest});tone(f*4,t,d*.25,{vol:v*.18,dest:dest});tone(f*2,t,d*.5,{type:'triangle',vol:v*.12,dest:dest})}
-  /* 직접 작곡한 8마디 선율 (8분음표 단위) */
-  var MEL=[[72,1],[76,1],[79,2],[76,1],[79,1],[81,2],[79,1],[76,1],[74,1],[72,1],[74,4],[76,1],[79,1],[84,2],[83,1],[81,1],[79,2],[77,1],[76,1],[74,1],[76,1],[72,4],
-           [72,1],[76,1],[79,2],[81,1],[79,1],[76,2],[77,1],[79,1],[81,1],[83,1],[84,4],[83,1],[81,1],[79,2],[77,1],[76,1],[74,2],[76,1],[74,1],[71,1],[74,1],[72,4]];
-  var BASS=[48,45,41,43,48,41,43,48],EV={},LEN=0;MEL.forEach(function(x){(EV[LEN]=EV[LEN]||[]).push(x);LEN+=x[1]});
-  var E8=.27;
+  /* 서바이벌 예능 로비 음악: 단조 16분음표 베이스 오스티나토, 시계 초침, 금관 찌르기, 반음 긴장 가락, 8마디마다 상승음 */
+  var ST=.13,KEY=38,PROG=[0,0,-4,-5,0,0,1,-5];
   function startBGM(){
     if(!ctx||timer||!S.bgm||document.hidden||ctx.state!=='running')return;
     next=ctx.currentTime+.1;pos=0;
     timer=setInterval(function(){
       while(next<ctx.currentTime+.5){
-        var p=pos,t=next;
-        (EV[p]||[]).forEach(function(x){mallet(mf(x[0]),t,Math.min(1,x[1]*E8*1.8),.42,bgmG)});
-        var r=BASS[Math.floor(p/8)%BASS.length];
-        if(p%8===0){mallet(mf(r-12),t,E8*4,.5,bgmG);mallet(mf(r-5),t,E8*3,.18,bgmG)}
-        if(p%8===4){mallet(mf(r-12),t,E8*2.5,.3,bgmG);mallet(mf(r-8+(r%2?0:1)),t+.01,E8*2,.12,bgmG)}
-        if(p%2===1)noise(t,.05,{f:7000,type:'highpass',vol:.05,dest:bgmG});
-        pos=(p+1)%LEN;next+=E8;
+        var t=next,i=pos%16,bar=Math.floor(pos/16),ph=bar%8,off=PROG[ph],R=KEY+off,acc=[0,3,6,8,11,14].indexOf(i)>=0,D=bgmG;
+        var bn=(i===6||i===14)?R+12:(i===10?R+7:R);
+        tone(mf(bn),t,ST*.9,{type:'sawtooth',vol:acc?.2:.11,att:.004,dest:D});
+        if(acc)tone(mf(R-12),t,ST*1.6,{type:'triangle',vol:.16,dest:D});
+        if(i===0||i===6||i===8||(i===11&&ph%2))tone(i===8?95:70,t,.22,{type:'sine',vol:.45,to:38,dest:D});
+        if(ph===7&&i>=12)tone(180-(i-12)*25,t,.14,{type:'sine',vol:.25,to:70,dest:D});
+        if(i%4===0)tone(i%8===0?2100:1650,t,.025,{type:'square',vol:.12,dest:D});
+        noise(t,.02,{f:8500,type:'highpass',vol:i%2?.04:.07,dest:D});
+        if(i===4||i===12)noise(t,.1,{f:1600,vol:.2,dest:D});
+        var m3=(off===1||off===-4)?4:3,ch=[R+24,R+24+m3,R+31];
+        if(i===0)ch.forEach(function(m){tone(mf(m),t,ST*16,{type:'triangle',vol:.04,att:ST*3,dest:D})});
+        if(i===0&&ph%2===0)ch.forEach(function(m){tone(mf(m+12),t,.32,{type:'sawtooth',vol:.08,att:.01,dest:D})});
+        if(i===10&&ph%2===1)ch.forEach(function(m){tone(mf(m+12),t,.18,{type:'sawtooth',vol:.065,att:.01,dest:D})});
+        var MOT=null;if(ph===2||ph===6)MOT={0:R+36,4:R+37,8:R+36,12:R+35};if(ph===3||ph===7)MOT={0:R+41,3:R+39,6:R+38,8:R+37,12:R+36};
+        if(MOT&&MOT[i]!=null)tone(mf(MOT[i]),t,ST*3,{type:ph%4===2?'triangle':'square',vol:ph%4===2?.1:.07,att:.015,dest:D});
+        if(ph===7&&i===0)tone(mf(R+24),t,ST*16,{type:'sawtooth',vol:.05,to:mf(R+36),att:ST*8,dest:D});
+        if(ph===7&&i>=8)noise(t,ST,{f:1200+(i-8)*700,vol:.02+(i-8)*.012,dest:D});
+        pos++;next+=ST;
       }
     },110);
   }

@@ -55,12 +55,40 @@ window.BGMS={
  loveletter:{ms:330,key:62,sc:'maj',pr:[0,5,3,4],b:'x.....o.',bt:'triangle',a:'.12.12.1',at:'sine',ad:.3,md:.35,mt:'triangle',mdur:.5,pad:.5,p:{}},
  kraken:{ms:250,key:50,sc:'dor',pr:[0,6,3,4],b:'x..o..x.',bt:'triangle',a:'0.1.2.1.',at:'triangle',ad:.2,md:.4,mt:'square',mv:.45,mdur:.25,sw:.15,p:{k:'x.....x.',kf:80,w:'...x...x',wf:700}},
  celestia:{ms:270,key:60,sc:'lyd',pr:[0,4,5,1],b:'x...o...',bt:'sine',a:'01234321',at:'sine',av:.6,ad:.25,ao:1,md:.3,mt:'triangle',mdur:.4,pad:.6,p:{h:'..x...x.',hf:9000}},
+ surv:{ms:125,key:38,sc:'hm',pr:[0],b:'',a:'',surv:1},
  ciao:{ms:200,key:60,sc:'pM',pr:[0,3,1,2],b:'x.x.o.o.',bt:'square',bd:.1,a:'0.2.1.2.',at:'square',av:.35,md:.4,mt:'square',mv:.45,mdur:.12,p:{k:'x...x...',h:'..x...x.'}},
 };
 window.bgmRng=1;
 window.bR=function bR(){bgmRng=(bgmRng*16807)%2147483647;return bgmRng/2147483647};
 window.bDeg=function bDeg(d){const s=BS._sc,n=s.length,o=Math.floor(d/n);return BS.key+s[((d%n)+n)%n]+12*o};
+/* 서바이벌 예능풍: 16분음표로 몰아치는 베이스, 시계 초침, 단조 반음 긴장, 마디 끝 금관 찌르기, 8마디마다 상승음 */
+window.survTick=function survTick(c){const i=bgmStep%16,bar=Math.floor(bgmStep/16),sp=BS.ms/1000,t=c.currentTime+.05;
+  const PROG=[0,0,-4,-5,0,0,1,-5],off=PROG[bar%8],R=BS.key+off,ph=bar%8;
+  const acc=[0,3,6,8,11,14].includes(i);
+  // 베이스 오스티나토
+  const bn=(i===6||i===14)?R+12:(i===10?R+7:R);tone(mf(bn),t,sp*.9,{vol:acc?.05:.028,type:'sawtooth',att:.004});
+  if(acc)tone(mf(R-12),t,sp*1.6,{vol:.035,type:'triangle'});
+  // 큰북·탐
+  if(i===0||i===6||i===8||(i===11&&ph%2))tone(i===8?95:70,t,.22,{vol:.09,type:'sine',to:38,tt:.16});
+  if(ph===7&&i>=12)tone(180-(i-12)*25,t,.14,{vol:.05,type:'sine',to:70,tt:.12});
+  // 초침(틱·톡)과 하이햇
+  if(i%4===0)tone(i%8===0?2100:1650,t,.025,{vol:.03,type:'square'});
+  noise(t,.02,8500,i%2?.012:.02);
+  if(i===4||i===12)noise(t,.1,1600,.045);
+  // 화음 패드(단조)와 금관 찌르기
+  const m3=off===1||off===-4?4:3,ch=[R+24,R+24+m3,R+31];
+  if(i===0)ch.forEach(m=>tone(mf(m),t,sp*16,{vol:.009,type:'triangle',att:sp*3}));
+  if(i===0&&(ph%2===0))ch.forEach(m=>tone(mf(m+12),t,.32,{vol:.02,type:'sawtooth',att:.01}));
+  if(i===10&&ph%2===1)ch.forEach(m=>tone(mf(m+12),t,.18,{vol:.016,type:'sawtooth',att:.01}));
+  // 반음 긴장 가락: 4마디마다
+  if(ph===2||ph===6){const MOT={0:R+36,4:R+37,8:R+36,12:R+35};if(MOT[i]!=null)tone(mf(MOT[i]),t,sp*3.6,{vol:.022,type:'triangle',att:.02})}
+  if(ph===3||ph===7){const MOT={0:R+41,3:R+39,6:R+38,8:R+37,12:R+36};if(MOT[i]!=null)tone(mf(MOT[i]),t,sp*2.6,{vol:.02,type:'square',att:.01})}
+  // 8마디 끝 상승음
+  if(ph===7&&i===0)tone(mf(R+24),t,sp*16,{vol:.012,type:'sawtooth',to:mf(R+36),tt:sp*15,att:sp*8});
+  if(ph===7&&i>=8)noise(t,sp,1200+(i-8)*700,.006+(i-8)*.003);
+};
 window.bgmTick=function bgmTick(){const c=ac();if(!c||c.state!=='running'||!CFG.bgm)return;
+  if(BS.surv){try{survTick(c)}catch(e){}bgmStep++;return}
   const i=bgmStep%8,bar=Math.floor(bgmStep/8),sp=BS.ms/1000,t=c.currentTime+.05+(i%2?(BS.sw||0)*sp:0);
   const root=BS.pr[bar%BS.pr.length],ch=[root,root+2,root+4].map(bDeg);
   try{
