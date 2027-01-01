@@ -210,6 +210,11 @@ table.ref .cname{font-weight:700;white-space:nowrap}
 .deck .stack.few i{box-shadow:-2px 2px 4px rgba(0,0,0,.5)}
 .deck .stack.empty{width:38px;height:53px;border:2px dashed rgba(212,173,85,.5);border-radius:6px}
 .seat{position:absolute;transform:translate(-50%,-50%);width:86px;text-align:center;font-size:12px;color:#f3e2cf}
+.seat.prot .sbacks{position:relative;border-radius:12px;box-shadow:0 0 0 2.5px #ff9ec4,0 0 14px 3px rgba(255,140,190,.55);animation:protg 1.8s ease-in-out infinite}
+.seat.prot .sbacks::before{content:"";position:absolute;inset:-7px;border-radius:15px;border:2px dashed rgba(255,190,220,.75);animation:protr 1.8s ease-in-out infinite;pointer-events:none}
+.seat.prot .sname{color:#ffc2dc;text-shadow:0 0 8px rgba(255,140,190,.8)}
+@keyframes protg{0%,100%{box-shadow:0 0 0 2.5px #ff9ec4,0 0 10px 2px rgba(255,140,190,.4)}50%{box-shadow:0 0 0 2.5px #ffd1e5,0 0 20px 6px rgba(255,140,190,.75)}}
+@keyframes protr{0%,100%{opacity:.45}50%{opacity:1}}
 .sname{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:2px 6px;border-radius:999px;background:rgba(0,0,0,.5)}
 .seat.cur .sname{background:var(--gold);color:#2b1a0c}
 .seat.out{opacity:.45}
@@ -2974,7 +2979,7 @@ function renderTable(){
     const backs=out?'<em>탈락</em>':!dealt(j)?'<i class="mb ghost"></i>':R.hands[j].map(()=>'<i class="mb"></i>').join('');
     const memo=(m.guess?`<span>예상 ${TYPES[m.guess].name}</span>`:'')+(m.ex.length?`<span class="x">제외 ${m.ex.length}</span>`:'');
     const spy=hasSpy(j),pick=pickable.includes(j),aim=aimAt===j;
-    seats+=`<div class="seat ${j===G.cur?'cur':''} ${out?'out':''} ${spy?'spy':''} ${pick?'pick':''} ${aim?'aim':''}" style="left:${x}%;top:${y}%">
+    seats+=`<div class="seat ${j===G.cur?'cur':''} ${out?'out':''} ${R.prot[j]&&!out?'prot':''} ${spy?'spy':''} ${pick?'pick':''} ${aim?'aim':''}" style="left:${x}%;top:${y}%">
       <div class="sname" data-px="${esc(p.pid||'')}">${isOn(j)?'':'📴 '}${dispName(p.name,p.bot)}${R.prot[j]?' 🌸':''}</div>
       ${spy?`<button class="spyb" data-a="spyinfo" aria-label="스파이 정보">🕵️</button>`:''}
       <div class="sbacks" data-a="${pick?'tgt':'omemo'}" data-v="${j}">${backs}<em class="stk">♥${p.tokens}</em>${pick?'<span class="pickl">선택</span>':''}</div>

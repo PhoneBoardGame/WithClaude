@@ -353,6 +353,11 @@ html{background:#16070c!important}body{background:#1c0a10 radial-gradient(130% 7
 .ss-lv button.on,.ss-lv span{background:var(--ss-acc,#ffd166);border-color:var(--ss-acc,#ffd166);color:#1b1b1b;opacity:1}
 .ss-lv span{cursor:default;border-radius:9px}
 .prow:has(.ss-lv) input{padding-left:8px!important;padding-right:4px!important;min-width:0}
+.pl.prot{border-radius:14px;box-shadow:0 0 0 2.5px #ff9ec4,0 0 14px 3px rgba(255,140,190,.55);animation:protg 1.8s ease-in-out infinite}
+.pl.prot::before{content:"";position:absolute;inset:-7px;border-radius:17px;border:2px dashed rgba(255,190,220,.8);animation:protr 1.8s ease-in-out infinite;pointer-events:none}
+.pl.prot .nm{color:#ffc2dc;text-shadow:0 0 8px rgba(255,140,190,.8)}
+@keyframes protg{0%,100%{box-shadow:0 0 0 2.5px #ff9ec4,0 0 10px 2px rgba(255,140,190,.4)}50%{box-shadow:0 0 0 2.5px #ffd1e5,0 0 22px 7px rgba(255,140,190,.75)}}
+@keyframes protr{0%,100%{opacity:.45}50%{opacity:1}}
 </style>
 <style id="topx">.sndb{display:none!important}.ss-top .sndb,.sndbar .sndb{display:flex!important}
 .top .tst{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;line-height:1.25;padding:0 4px;overflow:hidden;text-align:left;align-items:flex-start}
@@ -901,7 +906,7 @@ function render(){
     const tg=UI.tgOK&&UI.tgOK.includes(j),spy=isSpy(j)&&!dead;
     const hn=(R.hands[j]||[]).length;
     const backs=dead?'<em>탈락</em>':rv&&L&&L.hands[j]&&L.alive.includes(j)?(rvEl<rvAt[j]?L.hands[j].map(()=>'<i class="mb"></i>').join(''):L.hands[j].map(t=>`<span class="rvc ${rvLead.includes(j)?'w':''} ${rvEl-rvAt[j]<.6?'anim':''}" style="animation-delay:-${Math.max(0,rvEl-rvAt[j]).toFixed(2)}s">${mini(t,'xs')}</span>`).join('')):j===ME?'':Array(hn).fill('<i class="mb"></i>').join('');
-    return `<div class="pl ${cur===j?'cur':''} ${dead?'dead':''} ${tg?'tgok':''} ${UI.tg===j?'tgon':''} ${j===ME?'me':''} ${spy?'spy':''}" style="left:${x}%;top:${y}%" data-pl="${j}" data-a="${tg?'tg':'pview'}" data-i="${j}">
+    return `<div class="pl ${cur===j?'cur':''} ${dead?'dead':''} ${tg?'tgok':''} ${UI.tg===j?'tgon':''} ${j===ME?'me':''} ${spy?'spy':''} ${R.prot[j]&&!dead?'prot':''}" style="left:${x}%;top:${y}%" data-pl="${j}" data-a="${tg?'tg':'pview'}" data-i="${j}">
       ${spy?'<span class="spyb" title="스파이 보너스 후보">🕵️</span>':''}<span class="nm">${j===ME?meNm():esc(P.name)}${R.prot[j]?'🛡️':''}</span>${hearts(P.tokens-(rv&&L&&!UI.rvDone?(L.winners.includes(j)?1:0)+(L.spy===j?1:0):0),V.target)}
       ${backs?`<span class="bks" data-bk="${j}">${backs}</span>`:`<span class="bks" data-bk="${j}"></span>`}${j!==ME&&R.alive[j]&&!rv?`<span class="mms">${memoOf(j).g?`<span class="mm g" style="--c:${TYPES[memoOf(j).g].color}">예상 ${TN(memoOf(j).g)}</span>`:''}</span>`:''}</div>`};
   const pile=k=>{const j=(ME+k)%N,ds=R.discards[j],ang=base+2*Math.PI*k/N,x=50+Math.cos(ang)*(j===ME?19:25),y=50+Math.sin(ang)*(j===ME?21:25);
