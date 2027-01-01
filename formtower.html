@@ -387,13 +387,13 @@ function finish(G){G.phase='end';G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.pl
 function rkKey(G,p){return G.players[p].sc}
 function survNote(G){return G.rank.map(i=>G.players[i].name+' '+G.players[i].sc+'점').join(' · ')}
 /* ---------- AI ----------
-   문제가 나오면 해법을 찾음: 지니어스는 3회까지 모든 이동을 다 따져 보고 안 되면 무작위 탐색 4000번, 도전자는 무작위 탐색 2500번, 새내기는 600번.
+   문제가 나오면 해법을 찾음: 지니어스는 2회까지 모든 이동을 다 따져 보고 안 되면 무작위 탐색 1500번, 도전자는 무작위 탐색 600번, 새내기는 150번. 라운드마다 아예 못 찾을 때도 있음(새내기 40%·도전자 20%·지니어스 8%).
    찾은 해법의 이동 횟수로 선언(새내기는 가끔 1회 적게 욕심냄). 남이 먼저 선언했으면 내 해법이 더 짧을 때만 더 적게 선언.
-   도전할 때는 찾아 둔 해법대로 움직임(새내기가 욕심낸 경우엔 모자라서 실패할 수 있음). 선언까지 걸리는 시간은 해법을 찾는 데 든 어림 시간. */
+   도전할 때는 찾아 둔 해법대로 움직임(새내기가 욕심낸 경우엔 모자라서 실패할 수 있음). 선언까지 걸리는 시간: (10초 + 이동 횟수 × 8초) × 난이도 배수(지니어스 0.9·도전자 1.2·새내기 1.6) + 0~15초. */
 function solve(S,T,F,lv){let best=null;
   if(lv===2){const dfs=(S0,path,d)=>{if(hit(S0,T,F)>=0){if(!best||path.length<best.length)best=path.slice();return}if(d===0)return;for(const m of legalMoves(S0)){path.push(m);dfs(applyMove(S0,m),path,d-1);path.pop();if(best&&best.length<=path.length+1)return}};
-    for(let d=1;d<=3&&!best;d++)dfs(S,[],d)}
-  const N=[600,2500,4000][lv];for(let t=0;t<N;t++){const L=1+Math.floor(Math.random()*(best?best.length-1:6));let S0=S;const path=[];
+    for(let d=1;d<=2&&!best;d++)dfs(S,[],d)}
+  const N=[150,600,1500][lv];for(let t=0;t<N;t++){const L=1+Math.floor(Math.random()*(best?best.length-1:6));let S0=S;const path=[];
     for(let j=0;j<L;j++){const ms=legalMoves(S0);const m=ms[Math.floor(Math.random()*ms.length)];path.push(m);S0=applyMove(S0,m);if(hit(S0,T,F)>=0){if(!best||path.length<best.length)best=path.slice();break}}}
   return best}
 function botAction(G,p,lvOver){
@@ -407,8 +407,8 @@ function botAction(G,p,lvOver){
     let S=G.st0;let i=0;for(;i<G.moves;i++)S=applyMove(S,s[i]);const m=s[G.moves];if(!m)return {t:'give'};return {t:'mv',f:m.f,k:m.k,t2:m.t,flip:m.flip}}
   return null;
 }
-function prep(G,p,lv){const P=G.players[p];if(P.solR!==G.round){P.solR=G.round;P.sol=solve(G.st,G.T,G.F,lv);P.greed=lv===0&&Math.random()<.25?1:0}}
-const BOTD=(G,p)=>{if(G.phase==='buzz'){const P=G.players[p],lv=P.lv==null?1:P.lv;prep(G,p,lv);return P.sol?(3000+P.sol.length*2500)*(lv===2?.6:lv===1?1:1.5):4000}return G.phase==='try'?1400:900};
+function prep(G,p,lv){const P=G.players[p];if(P.solR!==G.round){P.solR=G.round;P.sol=Math.random()<[.4,.2,.08][lv]?null:solve(G.st,G.T,G.F,lv);P.greed=lv===0&&Math.random()<.25?1:0;P.thk=Math.random()*15000}}
+const BOTD=(G,p)=>{if(G.phase==='buzz'){const P=G.players[p],lv=P.lv==null?1:P.lv;prep(G,p,lv);return P.sol?Math.min(150000,(10000+P.sol.length*8000)*(lv===2?.9:lv===1?1.2:1.6)+P.thk):4000}return G.phase==='try'?1400:900};
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,evalStack,solve,legalMoves,applyMove,hit};
 
 /* ===================== 화면 ===================== */
