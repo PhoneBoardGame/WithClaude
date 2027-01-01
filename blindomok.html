@@ -325,10 +325,10 @@ function iWon(){return G.rank&&rkTop().includes(ME)}
    누구든 자기 돌 5개 이상을 한 줄로 이으면 바로 승리하고, 그때 모든 돌의 흑백이 공개됨.
    방송에서 상대(NPC)는 직전 플레이어가 놓은 색과 같은 색으로 둠 → AI도 같은 색으로 둠. */
 const N=15;
-const COLS=[['빨강','#e0444e'],['주황','#f08a24'],['노랑','#f2cf2e'],['초록','#35b262'],['파랑','#3a7fe0'],['보라','#8d5be0'],['분홍','#f07cb8']];
-const defOpts=()=>({tl:CFG.tl||0});
+const COLS=[['빨강','#e0444e'],['주황','#f08a24'],['노랑','#f2cf2e'],['초록','#35b262'],['파랑','#3a7fe0'],['보라','#8d5be0'],['분홍','#f07cb8'],['회색','#9aa4b0']];const MONO=7,NCOL=7;
+const defOpts=()=>({tl:CFG.tl||0,mono:CFG.mono||0});
 function newGame(names,ais,opts,lvs){
-  const o=Object.assign({tl:0},opts||{});
+  const o=Object.assign({tl:0,mono:0},opts||{});
   const G={n:2,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,mem:null})),
     b:Array(N*N).fill(null),black:Math.floor(Math.random()*2),cur:0,ply:0,last:-1,lastC:-1,phase:'play',seq:0,log:[],startAt:Date.now()};
   G.cur=G.black;addLog(G,{k:'start',p:G.cur});return G;
@@ -340,7 +340,7 @@ function lineAt(b,i,o){const r=Math.floor(i/N),c=i%N;for(const [dr,dc] of DIRS){
   if(cells.length>=5)return cells}return null}
 function act(G,p,a){
   a=a||{};if(G.phase!=='play')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
-  const i=+a.i,c=+a.c;if(!(i>=0&&i<N*N)||G.b[i])return '빈칸에 놓으세요';if(!(c>=0&&c<COLS.length))return '색을 고르세요';
+  const i=+a.i;let c=+a.c;if(!(i>=0&&i<N*N)||G.b[i])return '빈칸에 놓으세요';if(G.opts.mono)c=MONO;else if(!(c>=0&&c<NCOL))return '색을 고르세요';
   G.b[i]={o:p,c};G.ply++;G.last=i;G.lastC=c;addLog(G,{k:'put',p,i,c});
   const ln=lineAt(G.b,i,p);if(ln){finish(G,p,ln);return true}
   if(G.ply>=N*N){finish(G,-1,null);return true}
@@ -364,7 +364,7 @@ function lineScore(b,i,o){let tot=0;const r=Math.floor(i/N),c=i%N;
   return tot}
 function botAction(G,p,lvOver){
   if(G.phase!=='play'||G.cur!==p)return null;const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
-  const bb=belief(G,p,lv);const col=G.lastC>=0?G.lastC:Math.floor(Math.random()*COLS.length);
+  const bb=belief(G,p,lv);const col=G.opts.mono?MONO:G.lastC>=0?G.lastC:Math.floor(Math.random()*NCOL);
   if(G.ply===0)return {t:'put',i:7*N+7,c:col};
   let best=-1,bv=-1e9;
   for(let i=0;i<N*N;i++){if(G.b[i])continue;const r=Math.floor(i/N),c=i%N;let near=false;
@@ -465,7 +465,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logo=`<span style="display:inline-flex;gap:6px">${[0,2,4,5].map(c=>`<span style="width:34px;height:34px;border-radius:50%;display:inline-block;background:${COLS[c][1]};box-shadow:inset -3px -4px 6px rgba(0,0,0,.35)"></span>`).join('')}</span>`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}</div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${segRow('돌 색','한 색이면 모든 돌이 같은 회색입니다','cmono',[[0,'7가지 색'],[1,'한 색']],CFG.mono||0)}${tlRow(CFG.tl,'tl')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -501,11 +501,12 @@ function render(){
   const meb=`<div class="meb ${ph==='play'&&V.cur===ME?'cur':''}" data-cl="${ME}">${avH(M)}<div class="who"><b>${esc(meNm())}</b><small>${st(ME)||'&nbsp;'}</small></div>${side(ME)}</div>`;
   let ctl;
   if(end)ctl=`<div class="stat">${V.win<0?'판이 가득 차 무승부입니다':'모든 돌의 흑백을 공개했습니다'}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(myTurn)ctl=`<div class="pal">${COLS.map((c,k)=>`<button class="${UI.col===k?'on':''}" data-a="col" data-v="${k}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div><div class="stat"><b>내 차례</b> · 색을 고르고 빈 곳을 누르세요${V.lastC>=0?' · 직전 돌: '+COLS[V.lastC][0]:''}</div>`;
+  else if(myTurn&&V.opts.mono)ctl=`<div class="pal" style="visibility:hidden"><button><i></i></button></div><div class="stat"><b>내 차례</b> · 빈 곳을 누르세요 · 모든 돌이 같은 색입니다</div>`;
+  else if(myTurn)ctl=`<div class="pal">${COLS.slice(0,NCOL).map((c,k)=>`<button class="${UI.col===k?'on':''}" data-a="col" data-v="${k}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div><div class="stat"><b>내 차례</b> · 색을 고르고 빈 곳을 누르세요${V.lastC>=0?' · 직전 돌: '+COLS[V.lastC][0]:''}</div>`;
   else ctl=`<div class="waitp">${watch?'관전 중':esc(pname(V.cur))+' 님이 두는 중…'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>블라인드 오목 · ${V.ply+1}수째</b><small>내 돌 5개를 먼저 이으면 승리 · 금수 없음</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>블라인드 오목 · ${V.ply+1}수째</b><small>내 돌 5개를 먼저 이으면 승리 · 금수 없음${V.opts.mono?' · 한 색':''}</small></span>${hgHTML}</div>
    ${opp}<div class="bwrap"><div class="bd" style="--cs:${cs}px">${cells}</div></div>
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
@@ -514,6 +515,7 @@ function render(){
 function rulesHTML(){
   return `<h4>판과 돌</h4>15×15 판에서 두는 오목입니다. 돌은 흑·백 대신 <b>7가지 색</b>(빨강·주황·노랑·초록·파랑·보라·분홍)만 보이고, <b>누구 돌인지는 보이지 않습니다.</b> 어느 돌이 내 것인지 기억해야 합니다.
     <h4>진행</h4>선(흑)부터 번갈아 색을 하나 골라 돌을 놓습니다. 같은 색을 계속 써도 됩니다.
+    <h4>한 색 모드</h4>설정에서 <b>돌 색: 한 색</b>을 고르면 색을 고르지 않고, 모든 돌이 같은 회색으로 놓입니다. 색 단서가 없어 더 어렵습니다.
     <h4>승리</h4><ul><li>자기 돌 <b>5개 이상</b>을 가로·세로·대각선으로 이으면 바로 이깁니다. 그 순간 모든 돌의 흑백이 공개됩니다.</li><li>자유 고모쿠 규칙입니다. 33·44 같은 금수가 없고, 6목 이상도 승리입니다.</li><li>판이 가득 차면 무승부입니다.</li></ul>
     <p style="font-size:12px;color:var(--mute)">AI는 방송처럼 상대가 직전에 놓은 색과 같은 색으로 둡니다.</p>`;
 }
@@ -538,6 +540,7 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
+  if(segClick(a,b,{cmono:'mono'},{rmono:'mono'}))return;
   if(a==='col'){UI.col=+b.dataset.v;render();return}
   if(!myTurn)return;
   if(a==='cell'){const i=+b.dataset.i;if(G.b[i])return;doAct(ME,{t:'put',i,c:UI.col})}
@@ -864,7 +867,7 @@ function renderRoom(){
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${tlRow(o.tl,'rtl',!host)}</div>
+    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${segRow('돌 색','한 색이면 모든 돌이 같은 회색입니다','rmono',[[0,'7가지 색'],[1,'한 색']],o.mono||0,!host)}${tlRow(o.tl,'rtl',!host)}</div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
