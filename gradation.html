@@ -149,6 +149,13 @@ button{font:inherit;color:inherit;cursor:pointer}
 .bin.used{opacity:.28}.bin.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,196,106,.35)}
 .bin .tg{position:absolute;bottom:1px;left:0;right:0;text-align:center;font-size:8.5px;font-family:inherit;font-weight:800;opacity:.7}
 .bin.hid{font-size:15px;opacity:.9}
+.hist7{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:100%;max-width:420px;padding:6px;border-radius:12px;background:rgba(0,0,0,.25);box-sizing:border-box}
+.hist7 .hc{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:900;color:var(--mute)}
+.hist7 .hc.cur{color:var(--gold)}
+.hist7 .bin.mini,.hist7 .gh{width:30px;height:30px;font-size:15px;border-radius:6px}
+.hist7 .gh{display:block;border:1.5px dashed rgba(255,255,255,.15);box-sizing:border-box}
+.hist7 .bin.won{box-shadow:0 0 0 2px var(--gold)}
+.hist7 .mk{height:12px;font-size:10px;line-height:12px;max-width:100%;overflow:hidden;white-space:nowrap}.hist7 .mk.me{color:var(--ok)}.hist7 .mk.op{color:var(--bad)}
 .lbl{font-size:11.5px;font-weight:900;color:var(--mute);width:100%;max-width:420px;display:flex;justify-content:space-between}
 .arena{display:flex;align-items:center;justify-content:center;gap:16px;height:96px}
 .arena .slot{width:62px;height:80px;border-radius:12px;border:2px dashed rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
@@ -544,7 +551,12 @@ function render(){
   const usedC=(V.players[o].used||[]).map(x=>typeof x==='string'?x:COL[x]);const tot={B:2,S:2,G:2,W:1};
   const left=['B','S','G','W'].map(c=>`<span style="display:flex;align-items:center;gap:3px;font-size:12px;font-weight:900"><i class="bin ${c}" style="width:14px;height:16px;border-radius:3px;display:inline-block"></i>×${tot[c]-usedC.filter(x=>x===c).length}</span>`).join('');
   const arena=`<div class="arena"><div style="display:flex;flex-direction:column;gap:3px">${left}</div><div><div class="slot">${sl(o)}</div><div class="nm2">${o===ME?'나':esc(O.name)}</div></div><div><div class="score">${O.pt||0} : ${Mi.pt||0}</div><div class="vs" style="text-align:center;font-size:11px">${ph==='setup'?'배치 중':ph==='play'?V.rd+'/7 라운드':'대결 끝'}</div></div><div><div class="slot">${sl(me)}</div><div class="nm2">${me===ME?'나':esc(Mi.name)}</div></div></div>`;
-  const board=`<div class="board"><div class="lbl"><span>${o===ME?'나':esc(O.name)}</span><span>${V.duel}번째 대결</span></div>${arena}<div class="row7">${mRow}</div><div class="lbl"><span>${me===ME?'나':esc(Mi.name)}${inDuel?'':' (관전)'}</span><span>합 ${myLay&&inDuel?myLay.reduce((a,b)=>a+b,0):'?'}</span></div></div>`;
+  const hc=[];for(let r=1;r<=7;r++){const h=rh.find(x=>x.rd===r);
+    if(!h){hc.push(`<div class="hc ${r===V.rd&&ph==='play'?'cur':''}"><span>${r}R</span><i class="gh"></i><i class="gh"></i><span class="mk">&nbsp;</span></div>`);continue}
+    const ob=h.b[o],mb=h.b[me];const ov=end?h.v[o]:null,mv=(inDuel||end)?h.v[me]:null;
+    hc.push(`<div class="hc"><span>${r}R</span>${binH(ob,ov,{cls:'mini '+(h.w===o?'won':''),attr:'disabled'})}${binH(mb,mv,{cls:'mini '+(h.w===me?'won':''),attr:'disabled'})}<span class="mk ${h.w===me?'me':h.w===o?'op':''}">${h.w===me?(inDuel?'승':esc(Mi.name)):h.w===o?(inDuel?'패':esc(O.name)):'무'}</span></div>`)}
+  const hist=`<div class="hist7">${hc.join('')}</div>`;
+  const board=`<div class="board"><div class="lbl"><span>${o===ME?'나':esc(O.name)}</span><span>${V.duel}번째 대결</span></div>${arena}${hist}<div class="row7">${mRow}</div><div class="lbl"><span>${me===ME?'나':esc(Mi.name)}${inDuel?'':' (관전)'}</span><span>합 ${myLay&&inDuel?myLay.reduce((a,b)=>a+b,0):'?'}</span></div></div>`;
   const meb=`<div class="myb ${actG?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${M.dw}승${V.streak&&V.streak.p===ME?' · '+V.streak.n+'연승 중':''}${inDuel?'':' · 다음 대결을 기다리는 중'}</small></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
@@ -788,9 +800,9 @@ function hostResume(c){const h=lsGet('gd-host-'+c,null);if(h&&h.room&&h.room.pla
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-60);c.gid=G.startAt;
   if(G.phase!=='dend'&&G.phase!=='end')c.players.forEach((P,i)=>{if(i!==seat)P.lay=null});
-  const hide=i=>i!==seat;c.players.forEach((P,i)=>{if(hide(i)){P.used=(P.used||[]).map(b=>COL[b]);if(P.sub!=null)P.sub=COL[P.sub]}});
+  const hide=i=>i!==seat&&G.phase!=='end';c.players.forEach((P,i)=>{if(hide(i)){P.used=(P.used||[]).map(b=>COL[b]);if(P.sub!=null)P.sub=COL[P.sub]}});
   const sr=r=>{const r2=JSON.parse(JSON.stringify(r));for(const k in r2.b)if(hide(+k)){r2.b[k]=COL[r2.b[k]];r2.v[k]=null}return r2};
-  c.lastLay=null;c.hist=c.hist.map(h=>({pair:h.pair,w:h.w,pt:h.pt}));c.players.forEach((P,i)=>{if(hide(i))P.lay=null});
+  if(G.phase!=='end'){c.lastLay=null;c.hist=c.hist.map(h=>({pair:h.pair,w:h.w,pt:h.pt}));c.players.forEach((P,i)=>{if(hide(i))P.lay=null})}
   c.rh=(c.rh||[]).map(sr);
   c.log=c.log.map(e=>e.k==='bin'&&hide(e.p)?Object.assign({},e,{b:COL[e.b]}):e.k==='res'?Object.assign({},e,{r:sr(e.r)}):e.k==='dend'?Object.assign({},e,{lay:{}}):e);
   if(G.phase==='dend'&&G.hist.length){const h=G.hist[G.hist.length-1];c.dwin=h.w;c.dw=h.w}
