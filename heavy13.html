@@ -154,8 +154,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ped .sum{font-family:Georgia,serif;font-size:22px;font-weight:900}
 .ped .sum small{font-size:12px;color:var(--mute);font-family:inherit}
 .ped .lbl{position:absolute;top:4px;left:8px;font-size:11px;font-weight:900;color:var(--pc)}
-.ordr{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:44px;max-width:420px;align-content:flex-start}
-.ordr span{display:flex;align-items:center;gap:3px;padding:2px 6px;border-radius:99px;background:rgba(255,255,255,.06);font-size:11px;font-weight:900;height:20px}
+.ordr{display:flex;flex-direction:column;gap:5px;align-items:center;min-height:50px;max-width:420px;width:100%}
+.orow{display:flex;gap:3px;align-items:center;justify-content:center;flex-wrap:nowrap}
+.oar{font-style:normal;color:var(--mute);font-size:12px;font-weight:900}
+.ordr span{display:flex;align-items:center;gap:3px;padding:2px 5px;white-space:nowrap;border-radius:99px;background:rgba(255,255,255,.06);font-size:11px;font-weight:900;height:20px}
 .ordr span.cur{background:rgba(233,196,106,.25);color:var(--gold)}
 .ordr span.dn{opacity:.35}
 .c13{display:inline-flex;align-items:center;justify-content:center;width:14px;height:17px;border-radius:3px;background:linear-gradient(160deg,#8a7a66,#4d4033);color:#fff;font-family:Georgia,serif;font-weight:900;font-size:11px}
@@ -488,7 +490,7 @@ function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
 const chpH=ch=>ch===3?'<span class="chp w"></span>':`<span class="chp" style="background:${CC[ch]}"></span>`;
-const cdH=v=>`<span class="c13">${v}</span>`;
+const cdH=(v,ch)=>`<span class="c13" style="${ch==null?'':ch===3?'background:linear-gradient(135deg,#e5484d,#3fae5a,#3d7be0)':'background:'+CC[ch]}">${v}</span>`;
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -537,7 +539,8 @@ function render(){
   const lastPl=(V.lastEv&&V.lastEv.k==='place')?V.lastEv:null;
   const peds=[0,1,2].map(c=>{const a=V.ped[c]||[],s=a.reduce((x,y)=>x+y,0);const nw=lastPl&&lastPl.col===c;
     return `<div class="ped ${s>=9?'hot':''}" style="--pc:${CC[c]}" id="ped${c}"><span class="lbl">${CL[c]} · ${a.length}개</span><div class="cubes">${a.map((v,k)=>`<i class="${nw&&k===a.length-1?'nw':''}">${v}</i>`).join('')}</div><div class="sum">${s}<small> / 13</small></div></div>`}).join('');
-  const ordr=rev&&V.order?V.order.map((i,k)=>{const P=V.players[i];const dn=!!P.pl;const cur=ph==='place'&&V.cur===i;return `<span class="${cur?'cur':''} ${dn?'dn':''}">${k+1}. ${i===ME?'나':esc(P.name)} ${cdH(P.sub.c)}</span>`}).join(''):'';
+  const ordr=rev&&V.order?(()=>{const it=V.order.map((i,k)=>{const P=V.players[i];const dn=!!P.pl;const cur=ph==='place'&&V.cur===i;return `<span class="${cur?'cur':''} ${dn?'dn':''}">${k+1}. ${i===ME?'나':esc(P.name)} ${cdH(P.sub.c,P.sub.ch)}</span>`});
+    const L=it.length,cut=L>4?Math.ceil(L/2):L;const row=a=>`<div class="orow">${a.join('<i class="oar">→</i>')}</div>`;return row(it.slice(0,cut)).replace(/<\/div>$/,cut<L?'<i class="oar">→</i></div>':'</div>')+(cut<L?row(it.slice(cut)):'')})():'';
   const board=`<div class="board"><div class="peds">${peds}</div><div class="ordr">${ordr||(ph==='sub'?'<span>카드와 칩을 고르는 중</span>':'')}</div></div>`;
   const meb=`<div class="myb ${(actG&&ph==='sub')||myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${NR}라운드${ME===V.lead?' · 선':''}</small></div><span style="font-size:11px;color:var(--mute);font-weight:900">벌점</span><span class="pen">${M.pen}</span></div>`;
   let ctl;
