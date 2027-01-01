@@ -331,28 +331,35 @@ function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p})
    힌트가 나오면 1분 동안 먼저 버저를 누른 사람이 정답을 말함. 맞히면 +1점(라운드 끝), 틀리면 −1점이고 기회가 상대에게 넘어감.
    1분 안에 아무도 답하지 않으면 다음 힌트. 힌트 16개가 지나도 정답이 없으면 다음 문제.
    문제의 두 수는 힌트에 쓸 수 있지만 둘을 한꺼번에 쓸 수는 없음. 11라운드 뒤 점수가 높으면 승리(같으면 연장 라운드).
-   (결승전 아이템 DOUBLE·SECRET·무감점은 쓰지 않음) */
+   (결승전 아이템 DOUBLE·SECRET·무감점은 쓰지 않음. 숨은 규칙은 방송에 나온 것을 빼고 새로 만든 24가지 중에서 나옴) */
 const digs=n=>String(n).split('').map(Number);
 const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
 const isPr=n=>{if(n<2)return false;for(let d=2;d*d<=n;d++)if(n%d===0)return false;return true};
-const HOLE={0:1,6:1,9:1,8:2};
 const RULES=[
-  {id:'maxd',f:(a,b)=>Math.max(a,b)+Math.abs(a-b),d:'큰 수 + 두 수의 차'},
-  {id:'sumdiff',f:(a,b)=>+(String(a+b)+String(Math.abs(a-b))),d:'두 수의 합과 차를 나란히 붙여 씀'},
-  {id:'mod',f:(a,b)=>Math.max(a,b)%Math.min(a,b),d:'큰 수를 작은 수로 나눈 나머지'},
-  {id:'look',f:(a,b)=>{const s=String(a)+String(b);let o='';for(let i=0;i<s.length;){let j=i;while(j<s.length&&s[j]===s[i])j++;o+=s[i]+(j-i);i=j}return +o},d:'두 수를 붙여 쓴 뒤 같은 숫자가 이어진 개수를 "숫자·개수"로 적음'},
-  {id:'dsum',f:(a,b)=>digs(a).concat(digs(b)).reduce((x,y)=>x+y,0),d:'두 수의 모든 자릿수를 더함'},
-  {id:'clock',f:(a,b)=>(a+b)%12,d:'두 수의 합을 12로 나눈 나머지(시계 계산)'},
-  {id:'hole',f:(a,b)=>digs(a).concat(digs(b)).reduce((x,y)=>x+(HOLE[y]||0),0),d:'두 수에 있는 동그라미 개수(0·6·9는 1개, 8은 2개)'},
-  {id:'sumxb',f:(a,b)=>(a+b)*b,d:'(두 수의 합) × 뒤의 수'},
-  {id:'gcd',f:(a,b)=>gcd(a,b),d:'두 수의 최대공약수'},
-  {id:'prime',f:(a,b)=>{let c=0;for(let x=Math.min(a,b)+1;x<Math.max(a,b);x++)if(isPr(x))c++;return c},d:'두 수 사이에 있는 소수의 개수'},
-  {id:'lcm',f:(a,b)=>a*b/gcd(a,b),d:'두 수의 최소공배수'},
-  {id:'prodd',f:(a,b)=>digs(a).concat(digs(b)).reduce((x,y)=>x*y,1),d:'두 수의 모든 자릿수를 곱함'},
-  {id:'sq',f:(a,b)=>(a-b)*(a-b),d:'두 수의 차를 제곱'},
-  {id:'rev',f:(a,b)=>+(String(a).split('').reverse().join(''))+ +(String(b).split('').reverse().join('')),d:'두 수를 각각 거꾸로 읽어 더함'},
-  {id:'axbpa',f:(a,b)=>a*b+a,d:'두 수의 곱 + 앞의 수'},
-  {id:'dcnt',f:(a,b)=>String(a).length*String(b).length+a%10+b%10,d:'(자릿수끼리 곱) + 두 수의 일의 자리 합'}
+  {id:'sum2',f:(a,b)=>(a+b)*2,d:'두 수의 합 × 2'},
+  {id:'axbma',f:(a,b)=>a*b-a,d:'두 수의 곱 − 앞의 수'},
+  {id:'d3',f:(a,b)=>Math.abs(a-b)*3,d:'두 수의 차 × 3'},
+  {id:'cat',f:(a,b)=>+(String(b)+String(a)),d:'뒤의 수를 앞에, 앞의 수를 뒤에 붙여 씀'},
+  {id:'dsprod',f:(a,b)=>digs(a).reduce((x,y)=>x+y,0)*digs(b).reduce((x,y)=>x+y,0),d:'앞의 수 자릿수 합 × 뒤의 수 자릿수 합'},
+  {id:'mx2',f:(a,b)=>Math.max(a,b)*2+Math.min(a,b),d:'큰 수 × 2 + 작은 수'},
+  {id:'a2b',f:(a,b)=>a*a+b,d:'앞의 수의 제곱 + 뒤의 수'},
+  {id:'div',f:(a,b)=>Math.floor(Math.max(a,b)/Math.min(a,b)),d:'큰 수 ÷ 작은 수의 몫'},
+  {id:'last',f:(a,b)=>(a%10)*(b%10),d:'두 수의 일의 자리끼리 곱'},
+  {id:'tri',f:(a,b)=>a+b+a*b,d:'두 수의 합 + 곱'},
+  {id:'half',f:(a,b)=>Math.floor((a+b)/2),d:'두 수의 평균(소수점 버림)'},
+  {id:'pdig',f:(a,b)=>String(a*b).length,d:'두 수의 곱이 몇 자리 수인지'},
+  {id:'even',f:(a,b)=>digs(a).concat(digs(b)).filter(x=>x%2===0).length,d:'두 수에 있는 짝수 숫자의 개수'},
+  {id:'mxmn',f:(a,b)=>{const d=digs(a).concat(digs(b));return Math.max(...d)*10+Math.min(...d)},d:'두 수에 쓰인 가장 큰 숫자와 가장 작은 숫자를 나란히 씀'},
+  {id:'root',f:(a,b)=>(a*b)%9||9,d:'두 수의 곱의 자릿수를 한 자리가 될 때까지 더함'},
+  {id:'sqd',f:(a,b)=>Math.abs(a*a-b*b),d:'두 수의 제곱의 차'},
+  {id:'dsq',f:(a,b)=>digs(a).concat(digs(b)).reduce((x,y)=>x+y*y,0),d:'두 수의 모든 자릿수를 제곱해서 더함'},
+  {id:'a2bb',f:(a,b)=>a+2*b,d:'앞의 수 + 뒤의 수 × 2'},
+  {id:'ab2',f:(a,b)=>Math.abs(a*2-b),d:'앞의 수 × 2와 뒤의 수의 차'},
+  {id:'divs',f:(a,b)=>{const n=a+b;let c=0;for(let d=1;d<=n;d++)if(n%d===0)c++;return c},d:'두 수의 합의 약수 개수'},
+  {id:'mods',f:(a,b)=>a%b+b%a,d:'앞의 수를 뒤의 수로 나눈 나머지 + 뒤의 수를 앞의 수로 나눈 나머지'},
+  {id:'mod7',f:(a,b)=>(a+b)%7,d:'두 수의 합을 7로 나눈 나머지(요일 계산)'},
+  {id:'catmm',f:(a,b)=>+(String(Math.min(a,b))+String(Math.max(a,b))),d:'작은 수를 앞에, 큰 수를 뒤에 붙여 씀'},
+  {id:'bma',f:(a,b)=>b*b-a>=0?b*b-a:a-b*b,d:'뒤의 수의 제곱과 앞의 수의 차'}
 ];
 const RB={};RULES.forEach(r=>RB[r.id]=r);
 const NR=11,NH=16,BUZ=60000,ANS=30000;
@@ -548,7 +555,7 @@ function render(){
   let ctl;UI.num=UI.num||'';
   const kp=(lbl,okA)=>`<div class="entry"><span class="lb">${lbl}</span><span class="num">${UI.num||'&nbsp;'}</span></div><div class="kp">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-a="kd" data-v="${d}">${d}</button>`).join('')}<button class="del" data-a="kdel">지우기</button><button class="ok" data-a="${okA}">확인</button></div>`;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=`<div class="stat">${pv&&pv.w>=0?(pv.w===ME?'<b>내가 맞혔습니다!</b>':esc(pname(pv.w))+' 님이 맞혔습니다'):'힌트 16개가 지나 다음 문제로 넘어갑니다'}</div>`+V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?V.last:'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
+  else if(ph==='rend')ctl=`<div class="stat">${pv&&pv.w>=0?(pv.w===ME?'<b>내가 맞혔습니다!</b>':esc(pname(pv.w))+' 님이 맞혔습니다'):'힌트 16개가 지나 다음 문제로 넘어갑니다'}</div>`+V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
   else if(act_&&ph==='pick')ctl=kp(V.fr==null?'앞에 올 수':`${V.fr} ? 뒤에 올 수`,'kpick');
   else if(act_&&ph==='ans')ctl=kp('정답','kans')+`<div class="stat"><span id="cdn"></span></div>`;
   else if(act_&&ph==='buzz')ctl=`<button class="buzz" data-a="buzz">버저!</button><div class="stat"><span id="cdn"></span> · 답을 알면 버저를 누르세요</div><div class="btnrow"><button class="sec" data-a="skip" ${(V.skip||{})[ME]?'disabled':''}>${(V.skip||{})[ME]?'다음 힌트 기다리는 중':'다음 힌트로'}</button></div>`;

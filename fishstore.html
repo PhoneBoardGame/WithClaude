@@ -523,7 +523,7 @@ function render(){
   const meb=`<div class="myb ${act_?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${NR}라운드${M.chk!=null?' · 확인한 수입 '+M.chk.toLocaleString()+'원':''}${end?' · 수입 '+M.inc.toLocaleString()+'원':''}</small></div>${tkH}</div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend'){const canChk=!M.item&&!UI.view&&!watch;ctl=`<div class="items"><button data-a="chk" ${canChk?'':'disabled'}>${M.item==='chk'?'확인 사용함':M.item==='sec'?'비밀 사용함':'확인: 내 총수입 보기'}</button></div>`+V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?V.last:'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`}
+  else if(ph==='rend'){const canChk=!M.item&&!UI.view&&!watch;ctl=`<div class="items"><button data-a="chk" ${canChk?'':'disabled'}>${M.item==='chk'?'확인 사용함':M.item==='sec'?'비밀 사용함':'확인: 내 총수입 보기'}</button></div>`+V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`}
   else if(act_&&ph==='sell'){UI.al=UI.al||[0,0,0];const used=UI.al.reduce((x,y)=>x+y,0);
     ctl=`<div class="alloc">${FISH.map((nm,f)=>`<div><span class="lb">${nm}</span><div class="ct"><button data-a="al" data-f="${f}" data-v="-1">−</button><b>${UI.al[f]}</b><button data-a="al" data-f="${f}" data-v="1">+</button></div></div>`).join('')}</div><div class="stat">남은 판매권 <b>${M.tk-used}</b>장 · 0장이면 이번 라운드는 쉽니다</div><div class="btnrow"><button class="pri" data-a="sell">판매권 제출</button></div>`}
   else if(act_&&ph==='price'){UI.pr=UI.pr||[0,0,0];

@@ -519,7 +519,7 @@ function render(){
   const seats=[];for(let k=1;k<V.n;k++)seats.push((ME+k)%V.n);
   const rows=seats.map(i=>{const P=V.players[i],cur=ph==='bid'&&V.cur===i,ps=(V.passes||[]).filter(x=>x===i).length;
     return `<div class="pr ${cur?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}${ps?`<br><span class="pass">거부 ${ps}</span>`:''}</span>${P.cubes.length?runsH(P.cubes):'<div class="runs" style="font-size:11px;color:var(--mute)">큐브 없음</div>'}
-      <span class="rt"><span class="ch"><i class="chipi"></i> ${chipN(P)}</span>${coinH(P.coins)}<span class="cb">${cubeSum(P.cubes)}</span></span></div>`}).join('');
+      <span class="rt"><span class="ch" style="display:flex;align-items:center;gap:6px"><span><i class="chipi"></i> ${chipN(P)}</span>${coinH(P.coins)}</span><span class="cb">${cubeSum(P.cubes)}</span></span></div>`}).join('');
   const gph=ph==='gbid'||ph==='gdec';
   const ctr=gph?`<div class="ctr"><div id="card">${cubeH(ph==='gdec'&&V.gw===ME?(V.hid2v!=null?V.hid2v:(!NET||NET.role==='host')&&G.hid?G.hid[1]:null):null,{cls:'big q'})}</div><div class="info"><b>히든 큐브 경매</b><span>${ph==='gbid'?SURV.coinName(CNK())+'을 비공개로 냅니다':esc(V.gw===ME?'내가':pname(V.gw)+' 님이')+' 낙찰 · 넣을지 뺄지 정하는 중'}</span><span>가장 많이 낸 사람이 숫자를 보고 정합니다</span></div></div>`
     :ph==='end'?`<div class="ctr"><div class="info"><b>경매 끝</b>히든 큐브<div class="runs">${(V.hid||[]).map(v=>cubeH(v)).join('')}</div></div></div>`
@@ -537,7 +537,7 @@ function render(){
   const help=CFG.help&&myTurn?`<div class="help"><b>이어지는 숫자</b>는 절댓값이 가장 작은 것 하나만 계산됩니다.</div>`:'';
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>마이너스 경매</b><small>큐브 합 + 남은 칩 · 점수가 높으면 승리</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>마이너스 경매 II</b><small>큐브 합 + 남은 칩 · 점수가 높으면 승리</small></span>${hgHTML}</div>
    <div class="prs">${rows}</div>${ctr}
    <div class="mine"><div class="myb ${ph==='bid'&&V.cur===ME?'cur':''}" data-cl="${ME}">${avH(M)}${M.cubes.length?runsH(M.cubes):'<div class="runs" style="font-size:12px;color:var(--mute)">아직 낙찰한 큐브가 없습니다</div>'}
      <div class="rt"><div><i class="chipi"></i> ${M.chips}${' '+coinH(M.coins)}</div><div class="tot">${scoreOf(M)}점</div></div></div>
