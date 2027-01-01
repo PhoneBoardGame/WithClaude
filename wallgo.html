@@ -148,7 +148,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gc.can::after{content:"";width:28%;height:28%;border-radius:50%;background:rgba(233,196,106,.8);position:absolute}
 .gc.dst{box-shadow:inset 0 0 0 3px var(--gold)}
 .pc{width:72%;height:72%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#111;box-shadow:0 2px 4px rgba(0,0,0,.5)}
-.pc.sq{border-radius:4px}.pc.ci{border-radius:50%}
+.pc.sq{border-radius:4px}.pc.ci{border-radius:50%}.pc.pc{border-radius:9px;width:68%;height:68%}
 .pc.sel{outline:3px solid #fff;outline-offset:1px}
 .area{display:flex;gap:10px;justify-content:center;font-size:12px;font-weight:900;color:var(--mute);min-height:18px}
 .myb{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;height:48px;box-sizing:border-box}
@@ -323,16 +323,17 @@ function rkNo(p){let n=1;for(const g of rkGroups(G)){if(g.includes(p))return n;n
 function iWon(){return G.rank&&rkTop().includes(ME)}
 function rdyInit(G){G.rdy={};G.players.forEach((P,i)=>{if(P.ai)G.rdy[i]=1})}
 function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p});if(G.players.every((Q,i)=>G.rdy[i]))go();return true}
-/* ===================== 벽바둑 Ⅱ (방송 규칙) =====================
+/* ===================== ${TT} (방송 규칙) =====================
    7×7 판. 목적: 벽을 세워 내 말이 속한 영역을 가장 넓게 만들기.
    말: 사각 말(상하좌우 한 방향으로 1~2칸) · 원형 말(상하좌우 1칸, 그 뒤 왼쪽이나 오른쪽으로 꺾어 1칸 더 갈 수 있음). 다른 말이 있는 칸·벽은 지날 수 없음.
    배치: 선부터 차례로 사각/원형 중 하나를 빈칸에 놓고, 두 번째 말은 역순으로 놓음.
-   차례: 말 하나를 옮긴 뒤(제자리도 가능), 옮긴 말이 있는 칸의 네 면 중 벽이 없는 곳 하나에 반드시 벽을 세움.
+   차례: 말 하나를 옮긴 뒤(제자리 불가), 옮긴 말이 있는 칸의 네 면 중 벽이 없는 곳 하나에 반드시 벽을 세움.
    벽 부수기(1라운드만, 게임 중 한 번): 이동할 때 벽 하나를 부수고 지나감.
    끝: 서로 다른 사람의 말이 같은 영역에 없게 벽으로 모두 갈리면 즉시 끝 → 각자 말이 있는 영역의 칸 수를 셈.
    1라운드(3명): 가장 넓은 영역을 만든 사람 생존 확정. 2라운드(나머지 2명): 사각 2개·원형 2개(원형 시작 위치는 정해져 있음), 1라운드에서 더 넓었던 사람이 선. 지면 탈락.
-   앱: 2명이면 바로 2라운드 방식. 원형 말 시작 위치는 B2·F6 / F2·B6. 제자리 이동 허용. 영역이 같으면 벽을 늦게 세운 쪽이 아래(대략). */
-const N=7,DR=[[-1,0],[0,1],[1,0],[0,-1]],DK='nesw',PC=['#e9c46a','#7fb3ff','#ff8aa0'];
+   앱: 2명이면 바로 2라운드 방식. 원형 말 시작 위치는 B2·F6 / F2·B6. 영역이 같으면 가장 넓은 단일 영역이 큰 쪽이 위.
+   벽바둑 Ⅰ(MODE 1): 모든 말이 상하좌우 1~2칸(두 칸째 꺾기 가능), 1라운드 말 2개, 2라운드 말 4개(2개 위치 고정). */
+const MODE=2,TT=MODE===1?'벽바둑 Ⅰ':'벽바둑 Ⅱ';const N=7,DR=[[-1,0],[0,1],[1,0],[0,-1]],DK='nesw',PC=['#e9c46a','#7fb3ff','#ff8aa0'];
 const defOpts=()=>({tl:CFG.tl||0});
 function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0},opts||{});
@@ -342,18 +343,19 @@ function newGame(names,ais,opts,lvs){
 }
 function startRound(G,pl,lead){G.pl=pl.slice();G.walls={};G.pcs=[];G.wcnt=0;G.phase='place';G.lead=pl.includes(lead)?lead:pl[0];
   const ord=[];for(let k=0;k<pl.length;k++)ord.push(pl[(pl.indexOf(G.lead)+k)%pl.length]);
-  if(G.rnd===1){G.porder=ord.concat(ord.slice().reverse());G.need=[{sq:1,ci:1}]}
-  else{const [a,b]=ord;G.pcs.push({o:a,t:'ci',r:1,c:1},{o:a,t:'ci',r:5,c:5},{o:b,t:'ci',r:1,c:5},{o:b,t:'ci',r:5,c:1});G.porder=[a,b,b,a]}
+  if(G.rnd===1){G.porder=ord.concat(ord.slice().reverse())}
+  else{const [a,b]=ord,T=MODE===1?'pc':'ci';G.pcs.push({o:a,t:T,r:1,c:1},{o:a,t:T,r:5,c:5},{o:b,t:T,r:1,c:5},{o:b,t:T,r:5,c:1});G.porder=[a,b,b,a]}
   G.pi=0;G.cur=G.porder[0];G.order=ord;addLog(G,{k:'round',rnd:G.rnd,pl:G.pl,lead:G.lead,pcs:G.pcs})}
 const wkey=(r,c,d)=>{if(d===0)return (r-1)+','+c+',s';if(d===3)return r+','+(c-1)+',e';return r+','+c+','+(d===1?'e':'s')};
 const hasW=(G,r,c,d)=>{const nr=r+DR[d][0],nc=c+DR[d][1];if(nr<0||nr>=N||nc<0||nc>=N)return true;return !!G.walls[wkey(r,c,d)]};
 const pcAt=(G,r,c)=>G.pcs.find(p=>p.r===r&&p.c===c);
 function actorsOf(G){if(G.phase==='place'||G.phase==='move'||G.phase==='wall')return [G.cur];if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
-function placeLeft(G,p){const mine=G.pcs.filter(x=>x.o===p);if(G.rnd===1)return ['sq','ci'].filter(t=>!mine.some(x=>x.t===t));return mine.filter(x=>x.t==='sq').length<2?['sq']:[]}
-function dests(G,pc,brk){const out=[{r:pc.r,c:pc.c,br:null}];const free=(r,c)=>r>=0&&r<N&&c>=0&&c<N&&!pcAt(G,r,c);
+function placeLeft(G,p){const mine=G.pcs.filter(x=>x.o===p);if(MODE===1)return mine.length<(G.rnd===1?2:4)?['pc']:[];if(G.rnd===1)return ['sq','ci'].filter(t=>!mine.some(x=>x.t===t));return mine.filter(x=>x.t==='sq').length<2?['sq']:[]}
+function dests(G,pc,brk){const out=[];const free=(r,c)=>r>=0&&r<N&&c>=0&&c<N&&!pcAt(G,r,c);
   const step=(r,c,d,used)=>{const nr=r+DR[d][0],nc=c+DR[d][1];if(!free(nr,nc))return null;if(hasW(G,r,c,d)){if(!brk||used||nr<0||nr>=N||nc<0||nc>=N)return null;return {r:nr,c:nc,br:wkey(r,c,d)}}return {r:nr,c:nc,br:used}};
   for(let d=0;d<4;d++){const a=step(pc.r,pc.c,d,null);if(!a)continue;out.push(a);
     if(pc.t==='sq'){const b=step(a.r,a.c,d,a.br);if(b)out.push(b)}
+    else if(pc.t==='pc'){for(const t of [d,(d+1)%4,(d+3)%4]){const b=step(a.r,a.c,t,a.br);if(b)out.push(b)}}
     else for(const t of [(d+1)%4,(d+3)%4]){const b=step(a.r,a.c,t,a.br);if(b)out.push(b)}}
   const seen={};return out.filter(x=>{const k=x.r+','+x.c;if(seen[k]&&(seen[k].br==null||x.br!=null))return false;seen[k]=x;return true})}
 function act(G,p,a){
@@ -377,8 +379,9 @@ function canMove(G,i){return dests(G,G.pcs[i],false).some(d=>[0,1,2,3].some(k=>!
 function regions(G){const id=Array(N*N).fill(-1);let n=0;for(let s=0;s<N*N;s++){if(id[s]>=0)continue;const q=[s];id[s]=n;while(q.length){const x=q.pop(),r=Math.floor(x/N),c=x%N;for(let d=0;d<4;d++){if(hasW(G,r,c,d))continue;const y=(r+DR[d][0])*N+c+DR[d][1];if(id[y]<0){id[y]=n;q.push(y)}}}n++}return id}
 function separated(G){const id=regions(G),own={};for(const pc of G.pcs){const k=id[pc.r*N+pc.c];if(own[k]!=null&&own[k]!==pc.o)return false;own[k]=pc.o}return true}
 function areas(G){const id=regions(G),sz={};id.forEach(k=>sz[k]=(sz[k]||0)+1);const res={};G.pl.forEach(p=>{const ks=new Set(G.pcs.filter(x=>x.o===p).map(x=>id[x.r*N+x.c]));res[p]=[...ks].reduce((s,k)=>s+sz[k],0)});return res}
+function bigReg(G,p){const id=regions(G),sz={};id.forEach(k=>sz[k]=(sz[k]||0)+1);return Math.max(0,...G.pcs.filter(x=>x.o===p).map(x=>sz[id[x.r*N+x.c]]))}
 function endRound(G){const ar=areas(G);G.ar=ar;G.phase='rend';rdyInit(G);
-  const srt=G.pl.slice().sort((a,b)=>ar[b]-ar[a]);G.rw=srt[0];
+  const srt=G.pl.slice().sort((a,b)=>ar[b]-ar[a]||bigReg(G,b)-bigReg(G,a)||Math.random()-.5);G.rw=srt[0];
   if(G.rnd===1){G.fin.push(srt[0]);G.last=false}else{G.fin.push(srt[0],srt[1]);G.last=true}
   G.players.forEach((P,i)=>{if(ar[i]!=null)P.area[G.rnd-1]=ar[i]});addLog(G,{k:'rend',ar,rnd:G.rnd,w:srt[0],last:G.last})}
 function nextRound(G){if(G.last){finish(G);return}const rest=G.pl.filter(p=>p!==G.rw);const lead=rest.slice().sort((a,b)=>G.ar[b]-G.ar[a])[0];G.rnd=2;startRound(G,rest,lead)}
@@ -529,33 +532,35 @@ function render(){
     const lastMv=ph==='wall'&&V.mv!=null&&V.pcs[V.mv].r===r&&V.pcs[V.mv].c===c;
     const rg=regId&&regOwn[regId[r*N+c]]!=null?`--rg:${col(regOwn[regId[r*N+c]])}33`:'';
     cells+=`<button class="gc ${cl.join(' ')} ${can?'can':''} ${lastMv?'dst':''} ${rg?'rg':''}" style="${rg}" data-a="cell" data-r="${r}" data-c="${c}">${pc>=0?`<span class="pc ${V.pcs[pc].t} ${selI===pc?'sel':''}" style="background:${col(V.pcs[pc].o)}"></span>`:''}</button>`}
-  const arH=ph==='rend'||end?`<div class="area">${V.pl.map(p=>`<span style="color:${col(p)}">${who(p)} ${V.ar?V.ar[p]:0}칸</span>`).join('')}</div>`:`<div class="area">${V.rnd}라운드 · ${V.rnd===1?'사각·원형 1개씩':'사각·원형 2개씩'}</div>`;
+  const arH=ph==='rend'||end?`<div class="area">${V.pl.map(p=>`<span style="color:${col(p)}">${who(p)} ${V.ar?V.ar[p]:0}칸</span>`).join('')}</div>`:`<div class="area">${V.rnd}라운드 · ${MODE===1?'말 '+(V.rnd===1?2:4)+'개씩':V.rnd===1?'사각·원형 1개씩':'사각·원형 2개씩'}</div>`;
   const board=`<div class="board">${arH}<div class="gb" style="--cs:${cs}px">${cells}</div></div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small><i class="sw" style="background:${col(ME)};display:inline-block;width:10px;height:10px;border-radius:3px"></i> 내 색 · ${V.pl.includes(ME)?V.rnd+'라운드':'이번 라운드는 관전'}</small></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend')ctl=`<div class="stat">${who(V.rw)} 님이 가장 넓은 영역(${V.ar[V.rw]}칸)${V.rnd===1?' · 생존 확정':''}</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'2라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
-  else if(myTurn&&ph==='place'){const left=placeLeft(V,ME);if(!left.includes(UI.pt))UI.pt=left[0];ctl=`<div class="stat"><b>배치</b> · 놓을 말을 고르고 빈칸을 누르세요</div><div class="tgl">${left.map(t=>`<button class="${UI.pt===t?'on':''}" data-a="pt" data-v="${t}" style="${UI.pt===t?'border-color:var(--gold);color:var(--gold)':''}">${t==='sq'?'■ 사각 말':'● 원형 말'}</button>`).join('')}</div>`}
-  else if(myTurn&&ph==='move')ctl=`<div class="stat"><b>내 차례</b> · ${selI==null?'옮길 내 말을 누르세요':'갈 칸을 누르세요 (제자리도 가능)'}</div>${V.rnd===1&&M.br?`<div class="tgl"><button class="${UI.brk?'on':''}" data-a="brk">🔨 벽 부수기 ${UI.brk?'켬':'끔'} (한 번)</button></div>`:''}<div class="stat" style="font-size:11px">사각: 한 방향 1~2칸 · 원형: 1칸 뒤 왼쪽/오른쪽으로 꺾어 1칸 더</div>`;
+  else if(myTurn&&ph==='place'){const left=placeLeft(V,ME);if(!left.includes(UI.pt))UI.pt=left[0];ctl=MODE===1?`<div class="stat"><b>배치</b> · 말을 놓을 빈칸을 누르세요</div>`:`<div class="stat"><b>배치</b> · 놓을 말을 고르고 빈칸을 누르세요</div><div class="tgl">${left.map(t=>`<button class="${UI.pt===t?'on':''}" data-a="pt" data-v="${t}" style="${UI.pt===t?'border-color:var(--gold);color:var(--gold)':''}">${t==='sq'?'■ 사각 말':'● 원형 말'}</button>`).join('')}</div>`}
+  else if(myTurn&&ph==='move')ctl=`<div class="stat"><b>내 차례</b> · ${selI==null?'옮길 내 말을 누르세요':'갈 칸을 누르세요'}</div>${V.rnd===1&&M.br?`<div class="tgl"><button class="${UI.brk?'on':''}" data-a="brk">🔨 벽 부수기 ${UI.brk?'켬':'끔'} (한 번)</button></div>`:''}<div class="stat" style="font-size:11px">${MODE===1?'상하좌우 1~2칸 (한 번 꺾어도 됨)':'사각: 한 방향 1~2칸 · 원형: 1칸 뒤 왼쪽/오른쪽으로 꺾어 1칸 더'}</div>`;
   else if(myTurn&&ph==='wall'){const pc=V.pcs[V.mv];ctl=`<div class="stat"><b>벽 세우기</b> · 옮긴 말이 있는 칸의 한 면</div><div class="dirs">${[['↑',0],['→',1],['↓',2],['←',3]].map(x=>`<button data-a="wall" data-v="${x[1]}" ${hasW(V,pc.r,pc.c,x[1])?'disabled':''}>${x[0]}</button>`).join('')}</div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':V.pl.includes(ME)?who(V.cur)+' 님 차례…':'이번 라운드는 관전 중'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>벽바둑 Ⅱ · ${V.rnd}라운드</b><small>말을 옮기고 벽을 세워 내 영역을 넓게</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>${TT} · ${V.rnd}라운드</b><small>말을 옮기고 벽을 세워 내 영역을 넓게</small></span>${hgHTML}</div>
    <div class="pls">${pls}</div>${board}
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   hgTick();
 }
 function rulesHTML(){
-  return `<h4>목표</h4>7×7 판에 벽을 세워 <b>내 말이 속한 영역</b>을 가장 넓게 만듭니다.
-    <h4>말</h4><b>사각 말</b>: 상하좌우 한 방향으로 1~2칸. <b>원형 말</b>: 상하좌우 1칸, 그 뒤 왼쪽이나 오른쪽으로 꺾어 1칸 더 갈 수 있습니다. 다른 말이 있는 칸과 벽은 지날 수 없습니다.
-    <h4>배치</h4>선부터 차례로 사각·원형 중 하나를 빈칸에 놓고, 두 번째 말은 역순으로 놓습니다.
-    <h4>차례</h4>말 하나를 옮긴 뒤(제자리도 가능), 옮긴 말이 있는 칸의 네 면 중 벽이 없는 곳 하나에 <b>반드시 벽</b>을 세웁니다.
+  const mv=MODE===1?`<h4>말</h4>모든 말이 같습니다. 상하좌우로 1~2칸 움직이며, 두 칸째에 한 번 꺾어도 됩니다(되돌아오기 불가). 다른 말이 있는 칸과 벽은 지날 수 없습니다.
+    <h4>배치</h4>1라운드는 각자 말 2개를 1-2-3-3-2-1 순서로 빈칸에 놓습니다.`
+    :`<h4>말</h4><b>사각 말</b>: 상하좌우 한 방향으로 1~2칸. <b>원형 말</b>: 상하좌우 1칸, 그 뒤 왼쪽이나 오른쪽으로 꺾어 1칸 더 갈 수 있습니다. 다른 말이 있는 칸과 벽은 지날 수 없습니다.
+    <h4>배치</h4>선부터 차례로 사각·원형 중 하나를 빈칸에 놓고, 두 번째 말은 역순으로 놓습니다.`;
+  return `<h4>목표</h4>7×7 판에 벽을 세워 <b>내 말이 속한 영역</b>을 가장 넓게 만듭니다.${mv}
+    <h4>차례</h4>말 하나를 옮긴 뒤(제자리는 안 됨), 옮긴 말이 있는 칸의 네 면 중 벽이 없는 곳 하나에 <b>반드시 벽</b>을 세웁니다.
     <h4>벽 부수기</h4>1라운드에서만, 게임 중 한 번 이동할 때 벽 하나를 부수고 지나갈 수 있습니다.
-    <h4>끝</h4>서로 다른 사람의 말이 같은 영역에 없도록 모두 갈리면 바로 끝나고, 각자 말이 있는 영역의 칸 수를 셉니다.
-    <h4>라운드</h4>1라운드(3명): 가장 넓은 영역을 만든 사람이 생존 확정. 2라운드(나머지 2명): 각자 사각 2개·원형 2개, 원형 시작 위치는 정해져 있고 1라운드에서 더 넓었던 사람이 선. 지면 탈락.
-    <p style="font-size:12px;color:var(--mute)">앱: 2명이면 바로 2라운드 방식으로 합니다. 원형 말 시작 위치는 B2·F6 / F2·B6입니다.</p>`;
+    <h4>끝</h4>서로 다른 사람의 말이 같은 영역에 없도록 모두 갈리면 바로 끝나고, 각자 말이 있는 영역의 칸 수를 셉니다. 같으면 가장 넓은 영역 하나의 크기로 정합니다.
+    <h4>라운드</h4>1라운드(3명): 가장 넓은 영역을 만든 사람이 생존 확정. 2라운드(나머지 2명): 각자 ${MODE===1?'말 4개, 그중 2개는':'사각 2개·원형 2개, 원형 2개는'} 시작 위치가 정해져 있고 1라운드에서 더 넓었던 사람이 선. 지면 탈락.
+    <p style="font-size:12px;color:var(--mute)">앱: 2명이면 바로 2라운드 방식으로 합니다. 정해진 시작 위치는 B2·F6 / F2·B6입니다. 움직일 말이 없는 사람은 차례를 넘깁니다.</p>`;
 }
 function endSub(){return G.players[G.rank[G.rank.length-1]].name+' 탈락'}
 function edOf(p){const a=G.players[p].area;return a.filter(x=>x).map(x=>x+'칸').join(' · ')}
