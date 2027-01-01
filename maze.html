@@ -135,6 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 기억의 미로 ===== */
+.ctlw{min-height:calc(112px + env(safe-area-inset-bottom))}
 .seats{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 8px 0}
 .seat{padding:8px;border-radius:16px;background:rgba(255,255,255,.05);display:flex;align-items:center;gap:8px;border:1.5px solid transparent;height:58px;min-width:0}
 .seat.op{flex-direction:row-reverse;text-align:right}
@@ -143,19 +144,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .seat .who{flex:1;min-width:0}.seat .who b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .seat .who small{display:block;min-height:16px;font-size:11px;color:var(--mute);font-weight:800}
 .board{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:10px 8px;gap:8px}
-.mg{display:grid;grid-template-columns:repeat(5,var(--w));gap:5px;--w:min(16vw,62px);padding:8px;border-radius:16px;background:rgba(0,0,0,.3)}
-.mc{width:var(--w);height:var(--w);border-radius:10px;background:#263049;position:relative;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25)}
-.mc.path{background:#3f8f5f}
-.mc.st{background:#2f6fb0}.mc.gl{background:#b08a2f}
-.mc.x{background:#5a2430}
-.mc.x::after{content:"✕";color:#ff9aa2;font-weight:900;font-size:20px}
-.mc.ok{cursor:pointer;box-shadow:inset 0 0 0 3px rgba(233,196,106,.8)}
-.mc.flash{background:#7fe0a0}.mc.bad{background:#ff7a7a}
-.mc .lb{position:absolute;bottom:2px;font-size:9px;font-weight:900;color:rgba(255,255,255,.8)}
-.tk{position:absolute;width:62%;height:62%;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.5);border:2px solid #fff}
+.mgw{position:relative;padding:6px;border-radius:14px;background:#1a2236;box-shadow:inset 0 0 0 3px #3a4a6a}
+.mg{display:grid;grid-template-columns:repeat(7,var(--w));gap:3px;--w:min(12vw,48px)}
+.mc{width:var(--w);height:var(--w);border-radius:7px;background:#2a3550;position:relative;display:flex;align-items:center;justify-content:center}
+.mc.s0{background:#5a4a1a}.mc.s1{background:#5a1a24}.mc.g0{background:#3a5a2a}.mc.g1{background:#2a4a5a}
+.mc .lb{position:absolute;bottom:1px;font-size:8.5px;font-weight:900;color:rgba(255,255,255,.85)}
+.mc.ok{cursor:pointer;box-shadow:inset 0 0 0 2px rgba(233,196,106,.85)}
+.mc.pl{background:#6a5a2a}.mc .no{position:absolute;top:1px;left:3px;font-size:10px;font-weight:900;color:#ffe08a}
+.tk{position:absolute;width:58%;height:58%;border-radius:50%;box-shadow:0 2px 4px rgba(0,0,0,.6);border:2px solid #fff;z-index:2;transition:none}
 .tk.t0{background:#e9c46a}.tk.t1{background:#d8434f}
-.tk.both0{transform:translate(-18%,-18%)}.tk.both1{transform:translate(18%,18%)}
-.cdn{font-size:13px;font-weight:900;color:var(--gold);min-height:20px}
+.tk.both0{transform:translate(-20%,-20%)}.tk.both1{transform:translate(20%,20%)}
+.wl{position:absolute;background:#ff4a4a;border-radius:3px;box-shadow:0 0 10px #ff4a4a;z-index:3}
+.dbl{display:flex;gap:6px;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:var(--mute)}
+.dbl button{padding:6px 12px;border-radius:99px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-weight:900;font-size:12.5px}
+.dbl button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.dbl button[disabled]{opacity:.35}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
 .ss-top{display:flex;align-items:center;gap:6px;margin-bottom:4px}
@@ -314,69 +317,76 @@ function survRank(G){return rkGroups(G)}
 function rkTop(){return rkGroups(G)[0]}
 function rkNo(p){let n=1;for(const g of rkGroups(G)){if(g.includes(p))return n;n+=g.length}return n}
 function iWon(){return G.rank&&rkTop().includes(ME)}
-/* ===================== 기억의 미로 규칙 =====================
-   5×6 판에 출발(아래쪽)에서 도착(위쪽)까지 이어진 길이 있음. 시작 전 길을 잠깐 보여 줌(둘 다 '준비'를 누를 때까지).
-   번갈아 진행: 내 말에서 위아래·양옆 한 칸을 고름. 길의 다음 칸이면 그대로 계속, 아니면 ✕ 표시가 남고
-   내 말은 출발점으로 돌아가며 차례가 넘어감. 먼저 도착하면 승리. */
-const W=5,H=6;
+/* ===================== 기억의 미로 (방송 규칙) =====================
+   가로 7칸 · 세로 7칸 미로판에 보이지 않는 벽 32개. 두 사람은 아래쪽 양 모서리에서 출발해 대각선 맞은편 위쪽 모서리가 도착점.
+   두 도착점까지의 가장 짧은 거리는 같음. 번갈아 정확히 3칸씩 이동(가로·세로만, 3칸보다 적게는 안 됨).
+   이동 중 벽을 지나가면 그 즉시 출발점으로 돌아가고 다음 차례는 출발점에서 다시 시작.
+   한 번에 6칸을 가는 더블찬스가 각자 2번. 먼저 도착점에 닿으면 승리. 벽은 끝날 때까지 공개되지 않음. */
+const N=7,STEPS=3;
+const ST=[N*(N-1),N*N-1],GL=[N-1,0];
 const defOpts=()=>({tl:0});
-function mkPath(){
-  for(let t=0;t<500;t++){let x=Math.floor(Math.random()*W),y=H-1;const p=[y*W+x],used=new Set(p);let lastDir=0,side=0;
-    while(y>0&&p.length<40){const opts=[];
-      if(side<2){if(x>0&&lastDir!==1)opts.push([-1,0,-1]);if(x<W-1&&lastDir!==-1)opts.push([1,0,1])}
-      opts.push([0,-1,0]);if(Math.random()<.3)opts.push([0,-1,0]);
-      const o=opts[Math.floor(Math.random()*opts.length)];const nx=x+o[0],ny=y+o[1],k=ny*W+nx;if(used.has(k))continue;
-      // 이미 지난 칸과 옆으로 붙지 않게(지름길 방지)
-      const adj=[[1,0],[-1,0],[0,1],[0,-1]].map(([dx,dy])=>[nx+dx,ny+dy]).filter(([a,b])=>a>=0&&a<W&&b>=0&&b<H).map(([a,b])=>b*W+a).filter(c=>used.has(c)&&c!==p[p.length-1]);
-      if(adj.length)continue;
-      x=nx;y=ny;p.push(k);used.add(k);if(o[2]){side++;lastDir=o[2]}else{side=0;lastDir=0}}
-    if(y===0&&p.length>=10&&p.length<=15)return p}
-  return [25,20,15,16,11,6,7,2]}
+const ek=(a,b)=>a<b?a+'-'+b:b+'-'+a;
+const nb4=c=>{const x=c%N,y=Math.floor(c/N),r=[];if(x>0)r.push(c-1);if(x<N-1)r.push(c+1);if(y>0)r.push(c-N);if(y<N-1)r.push(c+N);return r};
+function dist(walls,s,g){const d=new Array(N*N).fill(-1);d[s]=0;const q=[s];while(q.length){const c=q.shift();for(const n of nb4(c)){if(d[n]<0&&!walls.has(ek(c,n))){d[n]=d[c]+1;q.push(n)}}}return d[g]}
+function mkWalls(){const E=[];for(let c=0;c<N*N;c++)nb4(c).forEach(n=>{if(n>c)E.push(ek(c,n))});
+  for(let t=0;t<3000;t++){const w=new Set(shuffle(E.slice()).slice(0,32));const a=dist(w,ST[0],GL[0]),b=dist(w,ST[1],GL[1]);if(a>0&&a===b&&a>=14)return [...w]}
+  return []}
 function newGame(names,ais,opts,lvs){
   const o=Object.assign({tl:0},opts||{});
-  const G={n:2,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,pos:0,miss:0,know:{}})),
-    path:mkPath(),x:[],cur:Math.floor(Math.random()*2),rdy:{},phase:'look',seq:0,log:[],startAt:Date.now()};
-  G.players.forEach((P,i)=>{if(P.ai){G.rdy[i]=1;P.know=Object.fromEntries(G.path.map((c,k)=>[k,Math.random()<[.55,.78,.95][P.lv]?c:-1]))}});
-  addLog(G,{k:'look'});return G;
+  const G={n:2,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,at:ST[i],dbl:2,fail:0,mem:{}})),
+    walls:mkWalls(),kn:{},cur:Math.floor(Math.random()*2),turn:0,phase:'play',seq:0,log:[],startAt:Date.now()};
+  addLog(G,{k:'go',p:G.cur});return G;
 }
-function actorsOf(G){if(G.phase==='look')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);if(G.phase==='play')return [G.cur];return []}
-const nb4=c=>{const x=c%W,y=Math.floor(c/W),r=[];if(x>0)r.push(c-1);if(x<W-1)r.push(c+1);if(y>0)r.push(c-W);if(y<H-1)r.push(c+W);return r};
+function actorsOf(G){return G.phase==='play'?[G.cur]:[]}
+function learn(G,a,b,open){G.kn=G.kn||{};G.kn[ek(a,b)]=open?1:-1}
 function act(G,p,a){
-  a=a||{};
-  if(G.phase==='look'){if(a.t!=='ready')return '지금은 할 수 없습니다';if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p});
-    if(G.players.every((P,i)=>G.rdy[i])){G.phase='play';addLog(G,{k:'go',p:G.cur})}return true}
-  if(G.phase!=='play')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
-  const P=G.players[p],at=G.path[P.pos],c=+a.c;
-  if(a.t!=='step'||!nb4(at).includes(c))return '내 말 옆 칸만 고를 수 있습니다';
-  if(G.path[P.pos+1]===c){P.pos++;G.players.forEach(Q=>{if(Q.ai)Q.know[P.pos]=c});
-    addLog(G,{k:'step',p,c,ok:1,pos:P.pos});
-    if(P.pos===G.path.length-1){G.phase='end';G.win=p;G.rank=[p,1-p];addLog(G,{k:'end',w:p,path:G.path});}
-    return true}
-  P.miss++;if(!G.x.includes(c))G.x.push(c);P.pos=0;addLog(G,{k:'step',p,c,ok:0,pos:0});G.cur=1-p;addLog(G,{k:'turn',p:G.cur});return true;
+  a=a||{};if(G.phase!=='play')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
+  const P=G.players[p],path=Array.isArray(a.path)?a.path.map(Number):[],dbl=!!a.dbl,need=dbl?STEPS*2:STEPS;
+  if(a.t!=='move')return '알 수 없는 행동';if(dbl&&P.dbl<=0)return '더블찬스를 다 썼습니다';
+  let c=P.at;for(let i=0;i<path.length;i++){if(!nb4(c).includes(path[i]))return '옆 칸으로만 갈 수 있습니다';c=path[i];if(c===GL[p]&&i<path.length-1)return '도착점에 닿으면 멈춥니다'}
+  if(path.length!==need&&c!==GL[p])return need+'칸을 정확히 움직여야 합니다';
+  if(dbl)P.dbl--;
+  const W=new Set(G.walls);let at=P.at,fail=null,done=[];
+  for(const n of path){if(W.has(ek(at,n))){fail=[at,n];learn(G,at,n,0);break}learn(G,at,n,1);at=n;done.push(n);if(at===GL[p])break}
+  G.turn++;
+  if(fail){P.at=ST[p];P.fail++;addLog(G,{k:'move',p,from:path.length?null:null,done,fail,dbl:dbl?1:0});G.cur=1-p;addLog(G,{k:'turn',p:G.cur});return true}
+  P.at=at;addLog(G,{k:'move',p,done,fail:null,dbl:dbl?1:0});
+  if(at===GL[p]){G.phase='end';G.win=p;G.rank=[p,1-p];addLog(G,{k:'end',w:p,walls:G.walls});return true}
+  G.cur=1-p;addLog(G,{k:'turn',p:G.cur});return true;
 }
 function rkKey(G,p){return p===G.win?1:0}
-function survNote(G){return G.players[G.win].name+' 도착 · 실수 '+G.players[G.win].miss+'번'}
+function survNote(G){return G.players[G.win].name+' 도착 · 벽에 막힌 횟수 '+G.players[G.win].fail}
 /* ---------- AI ----------
-   처음 본 길을 칸마다 기억할 확률이 있음(쉬움 55% · 보통 78% · 어려움 95%). 상대가 걸은 길과 ✕ 칸은 모두 기억.
-   기억한 칸이 옆에 있으면 그리로, 아니면 ✕와 지나온 칸을 빼고 위쪽을 조금 더 좋아하며 고름. */
+   지나가 본 길과 부딪힌 벽(내 것·상대 것 모두)을 기억함. 기억을 떠올릴 확률: 쉬움 60% · 보통 82% · 어려움 97%.
+   아는 벽은 피하고, 모르는 칸은 열려 있다고 보되 조금 비싸게 쳐서 가장 짧은 길을 찾고 그 앞 3칸을 감.
+   앞 6칸이 모두 아는 길이면(보통·어려움) 더블찬스를 씀. */
+const REC=[.6,.82,.97];
+function plan(G,p,lv){const P=G.players[p],m={};Object.entries(G.kn||{}).forEach(([k,v])=>{if(Math.random()<REC[lv])m[k]=v});
+  const cost=(a,b)=>{const v=m[ek(a,b)];return v===-1?1e6:v===1?1:2.2};
+  const d=new Array(N*N).fill(1e9),pv=new Array(N*N).fill(-1);d[P.at]=0;const done=new Set();
+  for(let k=0;k<N*N;k++){let u=-1;for(let i=0;i<N*N;i++)if(!done.has(i)&&(u<0||d[i]<d[u]))u=i;if(u<0||d[u]>=1e9)break;done.add(u);for(const n of nb4(u)){const w=d[u]+cost(u,n);if(w<d[n]){d[n]=w;pv[n]=u}}}
+  const path=[];let c=GL[p];while(c!==P.at&&c>=0){path.unshift(c);c=pv[c]}
+  return {path,m}}
 function botAction(G,p,lvOver){
-  if(G.phase==='look')return G.rdy[p]?null:{t:'ready'};
   if(G.phase!=='play'||G.cur!==p)return null;
-  const P=G.players[p],at=G.path[P.pos],nx=P.know&&P.know[P.pos+1];
-  const cand=nb4(at);
-  if(nx!=null&&nx>=0&&cand.includes(nx))return {t:'step',c:nx};
-  const back=new Set(G.path.slice(0,P.pos+1)),ok=cand.filter(c=>!G.x.includes(c)&&!back.has(c));
-  const pool=ok.length?ok:cand;const up=pool.filter(c=>c<at-1);
-  const pp=up.length&&Math.random()<.55?up:pool;return {t:'step',c:pp[Math.floor(Math.random()*pp.length)]};
+  const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
+  let {path,m}=plan(G,p,lv);
+  const known=k=>{let c=P.at;for(let i=0;i<k&&i<path.length;i++){if(m[ek(c,path[i])]!==1)return false;c=path[i]}return true};
+  let dbl=false;if(P.dbl>0&&lv>0&&path.length>=6&&known(6))dbl=true;
+  if(P.dbl>0&&lv>0&&path.length<=6&&path.length>3&&known(path.length))dbl=true;
+  const need=dbl?6:3;let out=path.slice(0,need);
+  // 3칸이 안 되면(도착점이 아닌데) 아무 옆 칸으로 채움
+  let c=out.length?out[out.length-1]:P.at;while(out.length<need&&c!==GL[p]){const o=nb4(c).filter(n=>m[ek(c,n)]!==-1);c=o.length?o[Math.floor(Math.random()*o.length)]:nb4(c)[0];out.push(c)}
+  return {t:'move',path:out,dbl};
 }
-const BOTD=(G,p)=>G.phase==='look'?800:900;
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,mkPath};
+const BOTD=(G,p)=>1300;
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,mkWalls};
 
 /* ===================== 화면 ===================== */
 const SKEY='mz-solo-v1',CKEY='mz-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라','루시','벤','에바','노아'];
 let ME=0;
-let CFG={name:'나',ais:['잭'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',look:8};
+let CFG={name:'나',ais:['잭'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai'};
 let G=null,UI={sheet:null,view:null};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 // 소리·진동은 모든 게임과 로비가 같이 쓰는 설정(js/pbg-sound.js)을 따름
@@ -457,8 +467,8 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const logo=`<span style="font-size:46px">🧠</span>`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3><p style="margin:0;font-size:12px;color:var(--mute)">2명이 하는 게임입니다.</p></div>`;
+  const logo=`<span style="font-size:46px">🧱</span>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3><p style="margin:0;font-size:12px;color:var(--mute)">2명이 하는 게임입니다. 7×7 미로에 보이지 않는 벽이 32개 있습니다.</p></div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -468,7 +478,7 @@ function _renderSetup(){
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>${alvHTML(CFG.alv,'alv')}</div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
-  <div class="logo"><div class="fan">${logo}</div><h1>기억의 미로</h1><p>잠깐 보인 길을 기억해서 먼저 도착하라</p></div>
+  <div class="logo"><div class="fan">${logo}</div><h1>기억의 미로</h1><p>보이지 않는 벽을 기억해 먼저 도착하라</p></div>
   <div class="card"><h3>게임 방식</h3><div class="ss-modes">
     <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
     <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
@@ -483,39 +493,45 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],op=1-ME,watch=NET&&NET.watch,end=ph==='end';
   const myTurn=!UI.view&&!watch&&ph==='play'&&V.cur===ME;
-  const path=V.path||[],st=path[0]!=null?path[0]:V.st,gl=path.length?path[path.length-1]:V.gl;
-  const cellOf=p=>{const P=V.players[p];return V.path?V.path[P.pos]:(P.at!=null?P.at:st)};
-  const at=cellOf(ME),opAt=cellOf(op);
-  const show=ph==='look'||end;
-  const nbs=myTurn?nb4(at):[];
-  const stat=p=>{if(ph==='look')return V.rdy&&V.rdy[p]?'준비 완료':'길을 외우는 중…';if(ph==='play')return V.cur===p?'움직이는 중…':'실수 '+V.players[p].miss+'번';return ''};
-  const seat=(p,isOp)=>{const P=V.players[p];return `<div class="seat ${isOp?'op':''} ${ph==='play'&&V.cur===p?'cur':''}" data-cl="${p}">${avH(P)}<div class="who"><b>${P.ai?'🤖 ':''}${p===ME?esc(meNm()):esc(pname(p))} <span class="tk t${p===ME?0:1}" style="position:relative;display:inline-block;width:12px;height:12px;vertical-align:-1px"></span></b><small>${stat(p)}</small></div></div>`};
-  const cells=[];for(let c=0;c<W*H;c++){let cls='mc';if(show&&path.includes(c))cls+=' path';if(c===st)cls+=' st';if(c===gl)cls+=' gl';if((V.x||[]).includes(c))cls+=' x';if(UI.fl&&UI.fl[c])cls+=' '+UI.fl[c];
-    const ok=nbs.includes(c);if(ok)cls+=' ok';
-    const t0=c===at,t1=c===opAt;
-    cells.push(`<div class="${cls}" id="mc${c}" ${ok?`data-a="mstep" data-c="${c}"`:''}>${c===st?'<span class="lb">출발</span>':c===gl?'<span class="lb">도착</span>':''}${ph!=='look'&&t1?`<span class="tk t1 ${t0?'both1':''}"></span>`:''}${ph!=='look'&&t0?`<span class="tk t0 ${t1?'both0':''}"></span>`:''}</div>`)}
-  const board=`<div class="board"><div class="mg">${cells.join('')}</div></div>`;
+  UI.pp=UI.pp||[];if(!myTurn)UI.pp=[];
+  const need=UI.dbl?6:3,last=UI.pp.length?UI.pp[UI.pp.length-1]:M.at,reached=last===GL[ME];
+  const nbs=myTurn&&UI.pp.length<need&&!reached?nb4(last):[];
+  const at0=UI.anim&&UI.anim[0]!=null?UI.anim[0]:V.players[0].at,at1=UI.anim&&UI.anim[1]!=null?UI.anim[1]:V.players[1].at;
+  const atOf=p=>p===0?at0:at1;
+  const stat=p=>{const P=V.players[p];return ph==='play'?(V.cur===p?'움직이는 중…':`더블찬스 ${P.dbl}번 · 벽 ${P.fail}번`):`벽 ${P.fail}번`};
+  const seat=(p,isOp)=>{const P=V.players[p];return `<div class="seat ${isOp?'op':''} ${ph==='play'&&V.cur===p?'cur':''}" data-cl="${p}">${avH(P)}<div class="who"><b>${P.ai?'🤖 ':''}${p===ME?esc(meNm()):esc(pname(p))} <span class="tk t${p}" style="position:relative;display:inline-block;width:12px;height:12px;vertical-align:-1px"></span></b><small>${stat(p)}</small></div></div>`};
+  const cells=[];for(let c=0;c<N*N;c++){let cls='mc';if(c===ST[0])cls+=' s0';if(c===ST[1])cls+=' s1';if(c===GL[0])cls+=' g0';if(c===GL[1])cls+=' g1';
+    const pi=UI.pp.indexOf(c);if(pi>=0)cls+=' pl';const ok=nbs.includes(c);if(ok)cls+=' ok';
+    const lab=c===ST[0]||c===ST[1]?'출발':c===GL[0]||c===GL[1]?'도착':'';const t0=at0===c,t1=at1===c;
+    cells.push(`<div class="${cls}" id="mc${c}" ${ok?`data-a="mstep" data-c="${c}"`:''}>${lab?`<span class="lb">${lab}</span>`:''}${pi>=0?`<span class="no">${pi+1}</span>`:''}${t1?`<span class="tk t1 ${t0?'both1':''}"></span>`:''}${t0?`<span class="tk t0 ${t1?'both0':''}"></span>`:''}</div>`)}
+  const walls=(end&&V.walls?V.walls:[]).concat(UI.wf?[UI.wf]:[]);
+  const board=`<div class="board"><div class="mgw" id="mgw"><div class="mg">${cells.join('')}</div><div id="wls"></div></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='look')ctl=V.rdy&&V.rdy[ME]||UI.view||watch?`<div class="waitp">상대가 외우는 중…</div>`:`<div class="btnrow"><button class="pri" data-a="mready">다 외웠어요</button></div>`;
-  else if(myTurn)ctl=`<div class="waitp" style="color:var(--gold);font-weight:900">내 차례 · 테두리가 빛나는 칸 중 다음 길을 고르세요</div>`;
-  else ctl=`<div class="waitp">${V.cur===ME?'내':esc(pname(V.cur))} 차례…</div>`;
-  const help=CFG.help&&!end?`<div class="help">${ph==='look'?'초록 길을 외우세요. <b>다 외웠어요</b>를 누르면 길이 사라집니다.':'맞는 칸이면 계속, 틀리면 <b>✕</b>가 남고 출발점으로 돌아가며 차례가 넘어갑니다.'}</div>`:'';
+  else if(myTurn)ctl=`<div class="dbl"><button class="${UI.dbl?'on':''}" data-a="mdbl" ${M.dbl>0&&!UI.pp.length?'':'disabled'}>더블찬스 ${M.dbl}번 남음</button>${UI.pp.length}/${need}칸</div>
+     <div class="btnrow" style="margin-top:6px"><button class="sec" data-a="mdel" style="flex:.6">⌫</button><button class="pri" data-a="mgo" ${UI.pp.length===need||reached?'':'disabled'}>${reached?'도착점으로 이동':UI.pp.length===need?'이동':`${need}칸을 고르세요`}</button></div>`;
+  else ctl=`<div class="waitp">${UI.view?'이동하는 중…':esc(pname(V.cur))+' 차례…'}</div>`;
+  const help=CFG.help&&!end?`<div class="help">내 말(<b style="color:${ME?'#ff8a8a':'#e9c46a'}">●</b>)에서 테두리가 빛나는 칸을 차례로 눌러 <b>${need}칸</b> 길을 정하세요. 벽을 지나가면 출발점으로 돌아갑니다.</div>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>기억의 미로</b><small>길을 기억해서 먼저 도착하면 승리</small></span></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>기억의 미로</b><small>보이지 않는 벽 32개 · 3칸씩 이동</small></span></div>
    <div class="seats">${seat(ME,0)}${seat(op,1)}</div>${board}
    <div class="mine"><div class="ctlw">${ctl}${help}</div></div></div>`;
+  drawWalls(walls);
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
 }
+function drawWalls(ws){const box=$('#wls'),g=$('#mgw');if(!box||!g)return;const gr=g.getBoundingClientRect();
+  box.innerHTML=ws.map(k=>{const [a,b]=String(k).split('-').map(Number);const A=$('#mc'+a),B=$('#mc'+b);if(!A||!B)return '';const ra=A.getBoundingClientRect(),rb=B.getBoundingClientRect();
+    if(Math.abs(a-b)===1){const x=(Math.max(ra.left,rb.left)-gr.left)-3;return `<span class="wl" style="left:${x}px;top:${ra.top-gr.top}px;width:3px;height:${ra.height}px"></span>`}
+    const y=(Math.max(ra.top,rb.top)-gr.top)-3;return `<span class="wl" style="left:${ra.left-gr.left}px;top:${y}px;width:${ra.width}px;height:3px"></span>`}).join('')}
 function rulesHTML(){
-  return `<h4>목표</h4>출발에서 도착까지 이어진 길을 따라 먼저 도착하면 이깁니다.
-    <h4>길 외우기</h4>시작 전에 길을 보여 줍니다. 두 사람이 모두 <b>다 외웠어요</b>를 누르면 길이 사라집니다.
-    <h4>차례</h4><ul><li>내 말 옆(위아래·양옆) 칸을 하나 고릅니다.</li><li>길의 다음 칸이면 그대로 계속 갑니다.</li><li>틀리면 그 칸에 <b>✕</b>가 남고, 내 말은 <b>출발점</b>으로 돌아가며 차례가 넘어갑니다.</li></ul>
-    상대가 움직이는 것도 잘 보고 기억하세요.`;
+  return `<h4>목표</h4>보이지 않는 벽을 기억해서 먼저 도착점에 닿으면 이깁니다.
+    <h4>판</h4>가로 7칸 · 세로 7칸 미로에 <b>보이지 않는 벽 32개</b>가 있습니다. 두 사람은 아래쪽 양 모서리에서 출발하고, 대각선 맞은편 위쪽 모서리가 도착점입니다. 두 도착점까지의 가장 짧은 거리는 같습니다.
+    <h4>이동</h4><ul><li>번갈아 정확히 <b>3칸</b>씩 움직입니다. 3칸보다 적게 움직일 수 없습니다.</li><li>가로·세로로만 움직이고 대각선으로는 못 갑니다.</li><li>이동 중 벽을 지나가면 그 즉시 <b>출발점</b>으로 돌아가고, 다음 차례는 출발점에서 다시 시작합니다.</li><li>한 번에 6칸을 가는 <b>더블찬스</b>가 각자 2번 있습니다.</li></ul>
+    벽은 게임이 끝날 때까지 공개되지 않습니다. 상대가 움직이는 것도 잘 보고 기억하세요.`;
 }
-function endSub(){return '길 '+(G.path.length)+'칸'}
-function edOf(p){return '실수 '+G.players[p].miss+'번'}
-function mOf(p){return p===G.win?'도착':(G.players[p].pos+1)+'칸'}
+function endSub(){return '벽 32개 공개'}
+function edOf(p){return '벽 '+G.players[p].fail+'번'}
+function mOf(p){return p===G.win?'도착':'패배'}
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
@@ -529,13 +545,16 @@ function drawSheet(keep){
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}`;
     const ttl=top.length>1&&me?'공동 1위입니다!':me?(G.n===2?'승리했습니다!':'1위입니다!'):(G.n===2?esc(pname(top[0]))+' 승리!':esc(pname(top[0]))+' 1위!');
-    h=`<div class="sheet endbox"><div class="crown">${me?'🏆':'🧠'}</div><h2 style="justify-content:center">${ttl}</h2><p class="sh-sub">${endSub()}</p>
+    h=`<div class="sheet endbox"><div class="crown">${me?'🏆':'🧱'}</div><h2 style="justify-content:center">${ttl}</h2><p class="sh-sub">${endSub()}</p>
       <div class="rank2" style="max-height:46vh;overflow:auto">${rk.map((p,i)=>{const P=G.players[p];return `<div class="${top.includes(p)?'w':''}">${G.n>2?`<span>${rkNo(p)}위</span>`:''}${avH(P)}<span class="en">${esc(pname(p))}</span><span class="ed">${edOf(p)}</span><span class="m">${mOf(p)}</span></div>`}).join('')}</div>${endBtns(std)}</div>`}
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
-  if(a==='mready'){doAct(ME,{t:'ready'});return}
-  if(a==='mstep'&&myTurn){doAct(ME,{t:'step',c:+b.dataset.c})}
+  if(!G||UI.view)return;UI.pp=UI.pp||[];
+  if(a==='mstep'&&myTurn){UI.pp.push(+b.dataset.c);render()}
+  else if(a==='mdel'){UI.pp.pop();render()}
+  else if(a==='mdbl'){UI.dbl=!UI.dbl;render()}
+  else if(a==='mgo'&&myTurn){const path=UI.pp.slice(),dbl=!!UI.dbl;UI.pp=[];UI.dbl=false;doAct(ME,{t:'move',path,dbl})}
 }
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
@@ -551,17 +570,20 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
   setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
-  if(e.k==='rdy'){V.rdy=V.rdy||{};V.rdy[e.p]=1}
-  else if(e.k==='go'){V.phase='play';V.cur=e.p;if(!G.path)V.path=null}
-  else if(e.k==='step'){const P=V.players[e.p];P.pos=e.pos;P.at=e.ok?e.c:null;if(!e.ok){P.miss++;V.x=(V.x||[]).concat([e.c])}}
-  else if(e.k==='turn'){V.cur=e.p}
-  else if(e.k==='end'){V.phase='end';V.win=e.w;V.path=e.path}
+  if(e.k==='move'){const P=V.players[e.p];if(e.fail){P.at=ST[e.p];P.fail++}else P.at=e.done.length?e.done[e.done.length-1]:P.at;if(e.dbl)P.dbl--}
+  else if(e.k==='turn'||e.k==='go'){V.cur=e.p}
+  else if(e.k==='end'){V.phase='end';V.win=e.w;V.walls=e.walls}
 }
 function animEv(e,V){
   if(e.k==='go'){banner('출발!',`${e.p===ME?'내가':esc(pname(e.p))+'님이'} 먼저 갑니다`);return 1200}
-  if(e.k==='step'){UI.fl={};UI.fl[e.c]=e.ok?'flash':'bad';render();sfx(e.ok?'flip':'chip');if(!e.ok){banner('틀렸다!',`${e.p===ME?'나':esc(pname(e.p))} · 출발점으로`);if(e.p===ME)vib([200])}
-    setTimeout(()=>{UI.fl=null},e.ok?450:1100);return e.ok?480:1150}
-  if(e.k==='end'){sfx('fanfare');return 400}
+  if(e.k==='move'){const P=V.players[e.p],st=280*(window.BOT_FAST?.05:1);UI.anim={};UI.anim[e.p]=P.at;
+    if(e.dbl)banner('더블찬스!',`${e.p===ME?'나':esc(pname(e.p))} · 6칸`);
+    e.done.forEach((c,i)=>setTimeout(()=>{UI.anim={};UI.anim[e.p]=c;sfx('flip');render()},st*(i+1)));
+    const t=st*(e.done.length+1);
+    if(e.fail)setTimeout(()=>{UI.wf=ek(e.fail[0],e.fail[1]);sfx('chip');banner('벽!',`${e.p===ME?'나':esc(pname(e.p))} · 출발점으로`);if(e.p===ME)vib([200]);render()},t);
+    setTimeout(()=>{UI.anim=null;UI.wf=null},t+(e.fail?1300:100));
+    return t+(e.fail?1350:150)}
+  if(e.k==='end'){sfx('fanfare');return 300}
   return 0}
 function fxFrom(prevV){
   if(!prevV)return;
@@ -681,7 +703,7 @@ function pxMenu(){
   if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 갑니다',confirm:'방 설정으로 돌아갈까요?',confirmSub:'지금 게임은 사라집니다.',yes:'돌아가기',fn:quit})}
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
-  PXM.open({info:`2명 · 길을 기억해서 먼저 도착`,
+  PXM.open({info:`2명 · 보이지 않는 벽 32개 · 3칸씩`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'화면 아래에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
@@ -716,9 +738,7 @@ function hostResume(c){const h=lsGet('mz-host-'+c,null);if(h&&h.room&&h.room.pla
 /* ---------- 방장 ---------- */
 function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-60);c.gid=G.startAt;
-  c.players.forEach((P,i)=>{P.know={};P.at=G.path[G.players[i].pos]});
-  if(G.phase==='play'){c.st=G.path[0];c.gl=G.path[G.path.length-1];c.path=null}
-  return c;
+  c.players.forEach(P=>{P.mem={}});if(G.phase!=='end')c.walls=null;return c;
 }
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('mz-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('mz-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
 async function hostOpen(code,name,resume){

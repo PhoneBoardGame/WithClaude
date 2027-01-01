@@ -135,6 +135,21 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 먹이사슬 ===== */
+.fct{display:flex;gap:6px;margin:4px 0 10px}.fct button{flex:1;padding:9px;border-radius:12px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-weight:900;font-size:13.5px}
+.fct button.on{background:var(--gold);color:#2a1d00;border-color:var(--gold)}
+.pyr{display:flex;flex-direction:column;align-items:center;gap:4px}
+.pyrow{display:flex;align-items:center;gap:6px;width:calc(30% + var(--i)*17.5%);min-width:90px;box-sizing:border-box;justify-content:center;padding:5px 6px;border-radius:12px;background:linear-gradient(90deg,rgba(233,196,106,.08),rgba(233,196,106,.2),rgba(233,196,106,.08))}
+.pyn{font-size:11px;font-weight:900;color:var(--gold);width:12px}
+.pyc{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.fca{border:0;background:none;padding:2px;border-radius:12px}.fca.on{background:rgba(233,196,106,.25)}
+.fca .ani{width:38px;height:38px}.fca .anl{font-size:10px}
+.hab{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.habr{border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:4px;align-items:center}
+.habr b{font-size:14px;color:#fff}
+.habr.a0{background:linear-gradient(160deg,#2f6fb0,#12305a)}.habr.a1{background:linear-gradient(160deg,#5a8fc8,#24466e)}.habr.a2{background:linear-gradient(160deg,#a8862f,#4a3a10)}.habr.a3{background:linear-gradient(160deg,#2f7a3f,#143a1d)}
+.fcd{display:flex;gap:10px;align-items:center;margin-top:10px;padding:10px;border-radius:14px;background:rgba(0,0,0,.3);font-size:12.5px;line-height:1.55;color:#e8e8e8;min-height:96px}
+.fcd b{font-size:15px;color:#fff}
+
 .pls{flex-wrap:wrap;overflow:visible;gap:4px}
 .pls .pl{flex:0 0 calc(14.28% - 4px);min-width:0;padding:4px 2px}.pls .pl .sv-avw{width:24px;height:24px}
 .pls .pl .nm{font-size:10px}
@@ -145,8 +160,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .myrole{min-height:86px;display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:rgba(0,0,0,.28);border:1px solid var(--line)}
 .myrole .tx{flex:1;font-size:11.5px;color:var(--mute);line-height:1.45}.myrole .tx b{color:#fff;font-size:15px}
 .myrole .tx em{font-style:normal;color:#ffd27a;font-weight:800}
-.ani{width:46px;height:46px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;flex:0 0 auto;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.15)}
+.ani{width:52px;height:52px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;color:#fff;flex:0 0 auto;box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 0 0 2px rgba(255,255,255,.15)}
 .ani.s{width:24px;height:24px;font-size:11px}
+.ani{overflow:hidden}.ani svg{width:88%;height:88%}
+.aniw{display:inline-flex;flex-direction:column;align-items:center;gap:2px;flex:0 0 auto}
+.anl{font-size:11px;font-weight:900;color:#fff;white-space:nowrap}
 .areas{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 .ar{border-radius:15px;padding:9px;min-height:70px;border:2px solid transparent;color:#fff;text-align:left;display:flex;flex-direction:column;gap:4px}
 .ar b{font-size:15px}.ar small{font-size:10.5px;opacity:.9;font-weight:800}
@@ -523,7 +541,24 @@ function banner(t,s){const d=document.createElement('div');d.className='banner';
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
-const aniH=(r,s)=>r?`<span class="ani ${s?'s':''}" style="background:${RCOL[r]||'#555'}">${r.slice(0,s?1:2)}</span>`:`<span class="ani ${s?'s':''}" style="background:#444">?</span>`;
+const ASVG={
+사자:`<circle cx="50" cy="52" r="40" fill="#b5651d"/>${[...Array(14)].map((_,i)=>{const a=i/14*Math.PI*2;return `<circle cx="${50+36*Math.cos(a)}" cy="${52+36*Math.sin(a)}" r="11" fill="#8a4a12"/>`}).join('')}<circle cx="50" cy="54" r="27" fill="#f2b04a"/><circle cx="31" cy="34" r="7" fill="#f2b04a"/><circle cx="69" cy="34" r="7" fill="#f2b04a"/><circle cx="40" cy="50" r="4" fill="#2a1a0a"/><circle cx="60" cy="50" r="4" fill="#2a1a0a"/><ellipse cx="50" cy="64" rx="11" ry="8" fill="#fbe0b0"/><path d="M45 60h10l-5 5z" fill="#5a2a10"/><path d="M50 65v4M44 70q6 4 12 0" stroke="#5a2a10" stroke-width="2" fill="none" stroke-linecap="round"/>`,
+악어:`<rect x="10" y="40" width="80" height="32" rx="14" fill="#4f8a3a"/><rect x="10" y="58" width="80" height="14" rx="7" fill="#7ab55a"/><circle cx="32" cy="36" r="11" fill="#4f8a3a"/><circle cx="62" cy="36" r="11" fill="#4f8a3a"/><circle cx="32" cy="35" r="6" fill="#fff"/><circle cx="62" cy="35" r="6" fill="#fff"/><circle cx="33" cy="36" r="3" fill="#1a2a10"/><circle cx="63" cy="36" r="3" fill="#1a2a10"/>${[18,28,38,48,58,68,78].map(x=>`<path d="M${x} 58l4 6 4-6z" fill="#fff"/>`).join('')}<circle cx="82" cy="46" r="2" fill="#2a4a1a"/><circle cx="74" cy="46" r="2" fill="#2a4a1a"/>`,
+독수리:`<path d="M20 30q30-22 60 0v30q-30 30-60 0z" fill="#6a4426"/><path d="M28 22q22-14 44 0v22q-22 14-44 0z" fill="#fff"/><circle cx="40" cy="36" r="4" fill="#2a1a0a"/><circle cx="60" cy="36" r="4" fill="#2a1a0a"/><path d="M36 30l8 3M64 30l-8 3" stroke="#2a1a0a" stroke-width="2.5" stroke-linecap="round"/><path d="M42 44q8-4 16 0l-4 16q-4 4-8 0z" fill="#f2b630"/><path d="M50 56q-2 4-4 2" stroke="#8a6010" stroke-width="2" fill="none"/>`,
+하이에나:`<path d="M22 22l10 18M78 22l-10 18" stroke="#8a7550" stroke-width="10" stroke-linecap="round"/><ellipse cx="50" cy="52" rx="30" ry="28" fill="#b49a6a"/>${[[34,36],[60,32],[42,70],[66,60],[30,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#6a5432"/>`).join('')}<ellipse cx="50" cy="64" rx="14" ry="11" fill="#d9c49a"/><circle cx="40" cy="48" r="4" fill="#1a1208"/><circle cx="60" cy="48" r="4" fill="#1a1208"/><ellipse cx="50" cy="60" rx="5" ry="4" fill="#1a1208"/><path d="M42 68q8 6 16 0" stroke="#1a1208" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+뱀:`<path d="M18 78q10-20 30-14t30-10q10-10-2-20" stroke="#4f9a3a" stroke-width="14" fill="none" stroke-linecap="round"/><ellipse cx="70" cy="30" rx="16" ry="12" fill="#5fb04a"/><circle cx="66" cy="26" r="3.5" fill="#fff"/><circle cx="76" cy="26" r="3.5" fill="#fff"/><circle cx="66.5" cy="26" r="2" fill="#111"/><circle cx="76.5" cy="26" r="2" fill="#111"/><path d="M71 40v8l-3 4M71 48l3 4" stroke="#d8434f" stroke-width="2" fill="none" stroke-linecap="round"/>${[[30,68],[46,64],[60,56]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#2f6a22"/>`).join('')}`,
+카멜레온:`<path d="M18 62q0-30 34-32q30 0 32 26q0 18-22 20h-30q-14 0-14-14z" fill="#45b585"/><path d="M52 30q-6-14 8-16" stroke="#2f8a5f" stroke-width="5" fill="none" stroke-linecap="round"/><circle cx="66" cy="48" r="11" fill="#7adbb0" stroke="#2f8a5f" stroke-width="3"/><circle cx="68" cy="48" r="4" fill="#123"/><path d="M26 68q20 6 46 0" stroke="#2f8a5f" stroke-width="3" fill="none"/>${[[36,44],[44,56],[30,54]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3" fill="#f2d24a" opacity=".8"/>`).join('')}`,
+사슴:`<path d="M34 30l-10-16m4 8l-8 0m28 8l10-16m-4 8l8 0" stroke="#7a4a20" stroke-width="4" stroke-linecap="round"/><ellipse cx="28" cy="38" rx="9" ry="5" fill="#b0743a" transform="rotate(-25 28 38)"/><ellipse cx="72" cy="38" rx="9" ry="5" fill="#b0743a" transform="rotate(25 72 38)"/><ellipse cx="50" cy="54" rx="22" ry="27" fill="#c0844a"/><ellipse cx="50" cy="70" rx="12" ry="9" fill="#efd2aa"/><circle cx="41" cy="50" r="4" fill="#1a1208"/><circle cx="59" cy="50" r="4" fill="#1a1208"/><ellipse cx="50" cy="66" rx="4" ry="3" fill="#1a1208"/>${[[36,62],[64,62],[50,40]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.5" fill="#f3e2c8"/>`).join('')}`,
+수달:`<circle cx="26" cy="36" r="8" fill="#6a4a30"/><circle cx="74" cy="36" r="8" fill="#6a4a30"/><ellipse cx="50" cy="54" rx="30" ry="27" fill="#7a5638"/><ellipse cx="50" cy="64" rx="18" ry="13" fill="#e8d2b4"/><circle cx="40" cy="50" r="4" fill="#111"/><circle cx="60" cy="50" r="4" fill="#111"/><ellipse cx="50" cy="59" rx="6" ry="4" fill="#2a1a10"/><path d="M36 62l-10-2M36 66l-10 2M64 62l10-2M64 66l10 2" stroke="#3a2a1a" stroke-width="1.5"/>`,
+토끼:`<ellipse cx="38" cy="24" rx="7" ry="20" fill="#f2f0f0"/><ellipse cx="62" cy="24" rx="7" ry="20" fill="#f2f0f0"/><ellipse cx="38" cy="24" rx="3.5" ry="14" fill="#f2b8c6"/><ellipse cx="62" cy="24" rx="3.5" ry="14" fill="#f2b8c6"/><circle cx="50" cy="60" r="26" fill="#f7f5f5"/><circle cx="41" cy="56" r="4" fill="#222"/><circle cx="59" cy="56" r="4" fill="#222"/><ellipse cx="50" cy="65" rx="4" ry="3" fill="#e87a90"/><path d="M50 68v4M44 73q6 3 12 0" stroke="#999" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="34" cy="66" r="4" fill="#f9c8d2"/><circle cx="66" cy="66" r="4" fill="#f9c8d2"/>`,
+청둥오리:`<ellipse cx="50" cy="66" rx="30" ry="18" fill="#c8b89a"/><circle cx="46" cy="40" r="20" fill="#2f8a5a"/><rect x="30" y="56" width="32" height="5" fill="#fff"/><circle cx="52" cy="36" r="4" fill="#111"/><path d="M62 40q14-2 18 4q-6 6-18 2z" fill="#f2c230"/><path d="M70 64q10-8 8-18" stroke="#8a7a5a" stroke-width="4" fill="none"/>`,
+까마귀:`<ellipse cx="46" cy="58" rx="28" ry="24" fill="#1f1f26"/><circle cx="50" cy="38" r="20" fill="#2a2a33"/><circle cx="56" cy="34" r="5" fill="#fff"/><circle cx="57" cy="34" r="2.5" fill="#111"/><path d="M66 38l20 4-20 6z" fill="#4a4a55"/><path d="M26 60q-10 6-8 18q10-2 16-10" fill="#15151a"/>`,
+악어새:`<ellipse cx="50" cy="64" rx="26" ry="18" fill="#d9dde2"/><path d="M28 60q22-10 44 0" stroke="#2a2a33" stroke-width="5" fill="none"/><circle cx="48" cy="40" r="17" fill="#e9ecef"/><path d="M34 34h30" stroke="#2a2a33" stroke-width="6" stroke-linecap="round"/><circle cx="54" cy="38" r="3.5" fill="#111"/><path d="M62 42l16 2-16 5z" fill="#2a2a33"/><path d="M44 80v8M56 80v8" stroke="#b0b8c0" stroke-width="3"/>`,
+쥐:`<circle cx="28" cy="34" r="14" fill="#9a9aa8"/><circle cx="72" cy="34" r="14" fill="#9a9aa8"/><circle cx="28" cy="34" r="8" fill="#f2b8c6"/><circle cx="72" cy="34" r="8" fill="#f2b8c6"/><ellipse cx="50" cy="60" rx="24" ry="22" fill="#a8a8b6"/><circle cx="41" cy="56" r="3.5" fill="#111"/><circle cx="59" cy="56" r="3.5" fill="#111"/><circle cx="50" cy="70" r="4" fill="#e87a90"/><path d="M44 70l-14-3M44 73l-14 3M56 70l14-3M56 73l14 3" stroke="#555" stroke-width="1.4"/>`};
+
+const aniH=(r,s)=>{const svg=r&&ASVG[r]?`<svg viewBox="0 0 100 100">${ASVG[r]}</svg>`:'<b>?</b>';
+  const c=`<span class="ani ${s?'s':''}" style="background:${r?'radial-gradient(circle at 50% 40%,#fff8e8,'+(RCOL[r]||'#555')+')':'#444'}">${svg}</span>`;
+  return s?c:`<span class="aniw">${c}<span class="anl">${r?esc(r):'?'}</span></span>`};
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -602,7 +637,7 @@ function render(){
   }
   const memo=Object.keys(seen).length&&ph!=='setup'?`<div class="memo">${Object.keys(seen).map(i=>`<span>${esc(pname(+i))}: ${esc(seen[i])}</span>`).join('')}</div>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>먹이사슬 · ${ph==='setup'?'준비':V.round+'/4라운드'}</b><small>승리 조건은 동물마다 다릅니다</small></span></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>먹이사슬 · ${ph==='setup'?'준비':V.round+'/4라운드'}</b><small>승리 조건은 동물마다 다릅니다</small></span><button class="ib cnt fcb" data-a="fcinfo" aria-label="먹이사슬 보기"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 3l9 16H3z" fill="none" stroke="#e9c46a" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 11h9M5 15h14" stroke="#e9c46a" stroke-width="1.6"/></svg></button></div>
    <div class="pls">${pls}</div><div class="board">${mr}${body}${memo}</div>
    <div class="mine"><div class="ctlw">${ctl}${help}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
@@ -625,7 +660,14 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 먹이사슬 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
-  
+  else if(k==='fc'){const tab=UI.fct||'chain',sel=UI.fcs;
+    const cell=r=>`<button class="fca ${sel===r?'on':''}" data-a="fcsel" data-v="${r}">${aniH(r)}</button>`;
+    let body;
+    if(tab==='chain'){const rows=[['사자'],['악어'],['독수리'],['하이에나'],ROLES.filter(r=>rankOf(r)===5)];
+      body=`<div class="pyr">${rows.map((row,i)=>`<div class="pyrow" style="--i:${i}"><span class="pyn">${i+1}</span><div class="pyc">${row.map(cell).join('')}</div></div>`).join('')}</div>`}
+    else body=`<div class="hab">${AREAS.map((n,a)=>`<div class="habr a${a}"><b>${n}</b><div class="pyc">${ROLES.filter(r=>HOME[r]===a).map(cell).join('')}</div></div>`).join('')}</div>`;
+    const det=sel?`<div class="fcd">${aniH(sel)}<div><b>${esc(sel)}</b> · 계급 ${rankOf(sel)}${rankOf(sel)<5?' (포식자)':' (피식자)'}<br>주 거주지: ${AREAS[HOME[sel]]}${BAN[sel]?' · 하늘에 못 감':' · 이동 제약 없음'}<br>승리 조건: ${esc(WIN[sel])}${NOTE[sel]?'<br>특이사항: '+esc(NOTE[sel]):''}</div></div>`:`<p class="sh-sub" style="text-align:center">동물을 누르면 설명이 나옵니다</p>`;
+    h=`<div class="sheet"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>먹이사슬</h2><div class="fct"><button class="${tab==='chain'?'on':''}" data-a="fctab" data-v="chain">먹이사슬 보기</button><button class="${tab==='hab'?'on':''}" data-a="fctab" data-v="hab">서식지 보기</button></div>${body}${det}<button class="sub" data-a="sheetx">닫기</button></div>`}
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}`;
@@ -635,6 +677,9 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
+  if(a==='fcinfo'){openSheet('fc');return}
+  if(a==='fctab'){UI.fct=b.dataset.v;drawSheet(true);return}
+  if(a==='fcsel'){UI.fcs=b.dataset.v;drawSheet(true);return}
   if(a==='next'){doAct(ME,{t:'next'});return}
   if(!G||UI.view)return;const v=b&&b.dataset?b.dataset.v:null;
   if(a==='fpk'){const i=+v,need=PEEK2.includes(G.players[ME].role)?2:1;UI.pk=UI.pk||[];if(UI.pk.includes(i))UI.pk=UI.pk.filter(x=>x!==i);else{UI.pk.push(i);if(UI.pk.length>need)UI.pk.shift()}render()}
