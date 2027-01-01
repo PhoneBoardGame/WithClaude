@@ -514,13 +514,13 @@ function render(){
   const myTurn=!UI.view&&!watch&&ph==='bid'&&V.cur===ME;
   const lamp=V.lamp||[lampOf(V.players[0].pts),lampOf(V.players[1].pts)];
   const H0=V.hist||[],lastH=H0.length?H0[H0.length-1]:null,curD=V.drop||[0,0];
-  const showD=p=>{if((V.col||[])[p]!=null)return curD[p]||0;if(ph==='bid'&&(V.col||[null,null]).every(x=>x==null)&&lastH&&lastH.d)return lastH.d[p]||0;return 0};
+  const showD=p=>{if((V.col||[])[p]!=null)return curD[p]||0;return 0};
   const bidsOf=p=>end?((V.bidsAll&&V.bidsAll[p])||V.players[p].bids||[]):p===ME?(M.bids||[]):[];
   const st=p=>ph!=='bid'?'':V.cur===p?(V.lead===p?'선 · 고르는 중…':'고르는 중…'):V.lead===p?'선':'';
   const opp=`<div class="opp ${ph==='bid'&&V.cur===op?'cur':''}" data-cl="${op}" data-px="${esc(O.pid||'')}">${avH(O)}<div class="who"><b>${O.ai?'🤖 ':''}${esc(pname(op))}</b><small>${st(op)||'&nbsp;'}</small>${lampH(lamp[op],showD(op))}</div><span class="bigsc">${O.sc}</span></div>`;
   const last=V.hist&&V.hist.length?V.hist[V.hist.length-1]:null;
   const cur=V.col||[null,null];
-  const showLast=ph==='bid'&&cur[0]==null&&cur[1]==null&&last;
+  const showLast=false; // 새 라운드는 빈 칸으로 시작(지난 라운드 결과는 아래 기록에)
   const dH=p=>{const d=showD(p);return `<span class="drop">${d?'표시등 '+d+'칸 꺼짐':''}</span>`};
   const sc=p=>`<span style="display:inline-flex;flex-direction:column;align-items:center">${showLast?chipC(last.c[p],{cls:last.w===p?'win':''}):chipC(cur[p])}${dH(p)}</span>`;
   const slots=`<div class="slots"><div class="slot"><span class="lb">${esc(pname(op))}</span>${sc(op)}</div><span class="vs">${showLast?(last.w<0?'무승부':last.w===ME?'내가 이김':'상대가 이김'):'VS'}</span><div class="slot"><span class="lb">나</span>${sc(ME)}</div></div>`;

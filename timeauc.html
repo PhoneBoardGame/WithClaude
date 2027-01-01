@@ -153,6 +153,14 @@ button{font:inherit;color:inherit;cursor:pointer}
 .rres div{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.05);font-weight:800;font-size:13px}
 .rres div.w{background:rgba(233,196,106,.18);border:1px solid var(--gold)}
 .rres .sv-avw{width:24px;height:24px}.rres .t{margin-left:auto;font-family:Georgia,serif;color:var(--gold)}
+.rtab{width:100%;max-height:calc(100dvh - 330px);overflow:auto;border-radius:12px;background:rgba(0,0,0,.25)}
+.rtab table{border-collapse:collapse;width:100%;font-size:11.5px}
+.rtab th{position:sticky;top:0;background:#1c1830;padding:5px 3px;font-weight:900;color:var(--mute);z-index:1}
+.rtab th .sv-avw{width:20px;height:20px;display:block;margin:0 auto 2px}.rtab th span{display:block;max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 auto}
+.rtab td{text-align:center;padding:4px 2px;border-top:1px solid rgba(255,255,255,.06)}
+.rtab td b{display:block;font-family:Georgia,serif;color:#fff;font-size:12.5px}.rtab td small{display:block;font-size:9.5px;color:var(--mute);font-weight:800}
+.rtab td.w{background:rgba(233,196,106,.16)}.rtab td.w b{color:var(--gold)}
+.rtab td:first-child{color:var(--gold);font-weight:900}
 .cdn{font-size:15px;font-weight:900;color:var(--gold);min-height:22px;text-align:center}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -319,11 +327,14 @@ function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p})
    라운드마다 모두 버튼을 누르고 있으면 5초 카운트다운 뒤 시간이 빠지기 시작. 카운트다운 중에 떼면 이번 경매 포기.
    가장 늦게 손을 뗀 사람이 토큰 1개. 0.1초까지 같은 시간으로 가장 오래 버틴 사람이 둘 이상이면 그 토큰은 없어짐.
    남은 시간은 나를 포함해 아무에게도 보이지 않음. 경매 시계(가장 오래 버틴 시간)와 낙찰자만 공개, 누가 참가했는지는 비공개.
-   시간을 다 쓰면 자동으로 손이 떨어짐. 토큰이 많은 순서, 같으면 남은 시간이 많은 순서. */
+   시간을 다 쓰면 자동으로 손이 떨어짐. 토큰이 많은 순서, 같으면 남은 시간이 많은 순서.
+   인원수 규칙(임의): 방송 7명·10분을 기준으로, 인원이 줄거나 늘면 가진 시간도 인원에 비례해 바뀜. */
 const CD=5000;
-const defOpts=()=>({tl:0,rounds:CFG.rounds||19,bank:CFG.bank||600});
+/* 인원수에 따른 시간(방송 7명 · 10분 기준, 인원에 비례): 2명 170초 … 7명 600초 … 8명 690초 */
+const bankFor=n=>Math.round(600*n/7/10)*10;
+const defOpts=()=>({tl:0,rounds:CFG.rounds||19});
 function newGame(names,ais,opts,lvs){
-  const o=Object.assign({tl:0,rounds:19,bank:600},opts||{});o.tl=0;
+  const o=Object.assign({tl:0,rounds:19},opts||{});o.tl=0;o.bank=bankFor(names.length);
   const G={n:names.length,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,bank:o.bank*1000,tok:0,hist:[]})),
     round:0,st:{},sp:{},t0:0,plan:{},wins:[],rres:null,rdy:null,phase:'wait',seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start'});newRound(G);return G;
@@ -357,7 +368,7 @@ function endRound(G){
   const ids=G.players.map((P,i)=>i).filter(i=>G.st[i]==='rel');const best=ids.length?Math.max(...ids.map(i=>G.sp[i])):-1;
   const top=ids.filter(i=>G.sp[i]===best),tie=top.length>1?1:0,w=top.length===1?top[0]:-1;
   if(w>=0)G.players[w].tok++;G.wins.push(best);
-  G.players.forEach((P,i)=>P.hist.push(G.sp[i]!=null?G.sp[i]:null));
+  G.players.forEach((P,i)=>P.hist.push({s:G.st[i]||'fold',v:G.st[i]==='rel'?G.sp[i]:0,left:P.bank}));
   G.phase='rend';rdyInit(G);G.last=G.round>=G.opts.rounds?1:0;
   G.rres={w,tie,clock:best,sp:G.players.map((P,i)=>G.st[i]==='rel'?G.sp[i]:G.st[i]==='out'?-2:-1)};
   addLog(G,{k:'rres',r:G.round,w,tie,clock:best,sp:G.rres.sp,tok:G.players.map(P=>P.tok),bank:G.players.map(P=>P.bank),last:G.last});
@@ -369,6 +380,7 @@ function survNote(G){return G.rank.map(i=>G.players[i].name+' 토큰'+G.players[
    다른 사람의 남은 시간은 모르므로, 내 남은 시간·남은 경매 수와 지금까지 공개된 경매 시계(낙찰 시간)만 보고 정함.
    쉬움: 들쭉날쭉. 보통: 평균 몫 근처. 어려움: 지난 낙찰 시간보다 조금 더 버틸 여유가 있으면 길게, 아니면 일찍 포기해 시간을 아낌. */
 function planOf(G,p){let pl=G.plan[p];if(pl)return pl;const P=G.players[p],lv=P.lv==null?1:P.lv,left=G.opts.rounds-G.round+1,per=P.bank/left;
+  if(left<=1){pl=G.plan[p]={ms:P.bank};return pl} // 마지막 경매: 남은 시간을 모두 씀
   let ms;const W=G.wins.filter(x=>x>=0),avg=W.length?W.reduce((a,b)=>a+b,0)/W.length:per*1.2,mx=W.length?Math.max(...W.slice(-5)):avg;
   if(lv===0)ms=per*rnd(.2,2.2);
   else if(lv===1)ms=per*rnd(.5,1.6);
@@ -393,7 +405,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAc
 const SKEY='ta-solo-v1',CKEY='ta-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라','루시','벤','에바','노아'];
 let ME=0;
-let CFG={name:'나',ais:['잭','몰리','토비','루나','빌','코코'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',rounds:19,bank:600};
+let CFG={name:'나',ais:['잭','몰리','토비','루나','빌','코코'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',rounds:19};
 let G=null,UI={sheet:null,view:null};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 // 소리·진동은 모든 게임과 로비가 같이 쓰는 설정(js/pbg-sound.js)을 따름
@@ -476,7 +488,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logo=`<svg viewBox="0 0 64 64" width="64" height="64"><circle cx="32" cy="36" r="22" fill="#1c1830" stroke="#e9c46a" stroke-width="4"/><rect x="27" y="6" width="10" height="7" rx="2" fill="#e9c46a"/><path d="M32 36V22M32 36l9 6" stroke="#fff" stroke-width="4" stroke-linecap="round"/></svg>`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${segRow('경매 수','방송은 19번','crounds',[[19,'19번'],[9,'9번'],[5,'5번']],CFG.rounds||19)}${segRow('가진 시간','방송은 10분','cbank',[[600,'10분'],[300,'5분'],[120,'2분']],CFG.bank||600)}</div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${segRow('경매 수','방송은 19번','crounds',[[19,'19번'],[9,'9번'],[5,'5번']],CFG.rounds||19)}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">가진 시간은 인원에 따라 정해집니다: 7명 10분(방송 기준), 인원이 적을수록 짧아집니다.</p></div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -507,13 +519,16 @@ function render(){
   const pls=order.map(i=>{const P=V.players[i];const s=st[i];const lab=ph==='wait'?(s==='hold'?'✋':''):'';return `<div class="pl ${i===ME?'me':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span><span class="s">토큰 ${P.tok}</span>${lab?`<span class="hd">${lab}</span>`:''}</div>`}).join('');
   const mySt=G.st?G.st[ME]:null,holding=UI.hold&&!UI.view;
   let center='';
-  if(ph==='rend'||end){const R=V.rres;if(R){const my=R.my!=null?R.my:(R.sp?R.sp[ME]:null);
+  if(end){const ps=V.players.map((P,i)=>i),H=ps.map(i=>V.players[i].hist||[]);
+    center=`<div class="rtab"><table><thead><tr><th>경매</th>${ps.map(i=>`<th>${avH(V.players[i])}<span>${esc(i===ME?'나':pname(i))}</span></th>`).join('')}</tr></thead><tbody>${Array.from({length:V.round},(_,r)=>{const vals=ps.map(i=>H[i][r]),mx=Math.max(...vals.map(h=>h&&h.s==='rel'?h.v:-1)),n=vals.filter(h=>h&&h.s==='rel'&&h.v===mx).length;
+      return `<tr><td>${r+1}</td>${vals.map(h=>!h?'<td>–</td>':`<td class="${h.s==='rel'&&h.v===mx&&n===1?'w':''}"><b>${h.s==='rel'?sec(h.v):h.s==='out'?'없음':'포기'}</b><small>남음 ${sec(h.left)}</small></td>`).join('')}</tr>`}).join('')}</tbody></table></div>`}
+  else if(ph==='rend'){const R=V.rres;if(R){const my=R.my!=null?R.my:(R.sp?R.sp[ME]:null);
     center=`<div class="rres"><div class="w">${R.w>=0?avH(V.players[R.w])+esc(R.w===ME?'나':pname(R.w))+' · 토큰 +1':R.tie?'동점! 토큰이 없어졌습니다':'낙찰자 없음'}<span class="t">${R.clock>=0?sec(R.clock)+'초':'–'}</span></div><div>내 입찰<span class="t">${my==null?'–':my>=0?sec(my)+'초':my===-2?'시간 없음':'포기'}</span></div><div class="ws">지난 낙찰 시간 ${(V.wins||[]).map(x=>x>=0?sec(x):'–').join(' · ')}</div></div>`}}
   else{const run=ph==='run'&&T0&&Date.now()>=T0,cd=ph==='run'&&T0&&Date.now()<T0;
     const my=run?Date.now()-T0:0;
     const lab=mySt==='out'?'시간을 다 썼습니다':ph==='wait'?(holding?'모두 누를 때까지 기다리는 중…':'버튼을 누르고 계세요'):cd?(mySt==='hold'?Math.ceil((T0-Date.now())/1000)+'초 뒤 시작':'이번 라운드 포기'):run?(mySt==='hold'?'경매 중! 떼면 멈춥니다':'손을 뗐습니다'):'';
     center=`<div class="cdn" id="tacd">${lab}</div><button class="hold ${holding&&(mySt==='hold'||ph==='wait')?'on':''} ${mySt==='out'||mySt==='rel'||mySt==='fold'||watch?'off':''}" id="holdb"><span class="bn" id="tamy">${sec(my)}</span><small>${ph==='wait'?'누르고 있기':run&&mySt==='hold'?'떼면 멈춤':'경매 시계'}</small></button>`}
-  const board=`<div class="board"><div class="bank"><div><small>경매</small><b>${V.round}/${V.opts.rounds}</b></div><div><small>내 토큰</small><b>${M.tok}</b></div><div><small>남은 시간</small><b class="sm">비공개</b></div></div>${center}</div>`;
+  const board=`<div class="board"><div class="bank"><div><small>경매</small><b>${V.round}/${V.opts.rounds}</b></div><div><small>내 토큰</small><b>${M.tok}</b></div><div><small>남은 시간</small><b class="sm">${end?sec(M.bank)+'초':'비공개'}</b></div></div>${center}</div>`;
   let ctl='';
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend')ctl=V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
@@ -542,11 +557,11 @@ function taTick(){clearInterval(UI.taT);if(!G||(G.phase!=='run'&&G.phase!=='wait
   },100)}
 function rulesHTML(){
   return `<h4>목표</h4>경매 19번이 끝났을 때 토큰을 가장 많이 모으면 이깁니다. 같으면 남은 시간이 많은 사람이 앞섭니다. 토큰이 가장 적은 사람이 꼴찌입니다.
-    <h4>시간</h4>모두 <b>10분(600초)</b>을 가지고 시작합니다. 시간은 0.1초 단위로 잽니다. <b>남은 시간은 나를 포함해 아무에게도 보이지 않습니다.</b>
+    <h4>시간</h4>방송(7명)처럼 7명이면 모두 <b>10분(600초)</b>을 가지고 시작합니다. 인원이 다르면 그만큼 시간도 바뀝니다(2명 170초 · 4명 340초 · 8명 690초). 시간은 0.1초 단위로 잽니다. <b>남은 시간은 나를 포함해 아무에게도 보이지 않습니다.</b>
     <h4>경매</h4><ul><li>모두 가운데 버튼을 <b>누르고 있으면</b> 5초 카운트다운 뒤 시간이 빠지기 시작합니다.</li><li>카운트다운 중에 손을 떼면 이번 경매를 포기하고, 시간은 빠지지 않습니다.</li><li>원하는 만큼 버틴 뒤 손을 떼면, 그만큼 내 시간이 빠집니다.</li><li>가장 <b>늦게</b> 손을 뗀 사람이 토큰 1개를 얻습니다. 가장 오래 버틴 사람이 0.1초까지 같으면 토큰은 없어집니다.</li><li>시간을 다 쓰면 손이 저절로 떨어집니다.</li></ul>
     경매가 끝나면 <b>낙찰자와 경매 시계(가장 오래 버틴 시간)</b>만 공개됩니다. 누가 참가했는지는 알려 주지 않습니다.`;
 }
-function endSub(){return G.opts.rounds+'라운드'}
+function endSub(){return '경매 '+G.opts.rounds+'번 · 판 보기에서 라운드별 기록을 볼 수 있습니다'}
 function edOf(p){return '남은 시간 '+sec(G.players[p].bank)+'초'}
 function mOf(p){return '토큰 '+G.players[p].tok}
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
@@ -567,7 +582,7 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
-  if(segClick(a,b,{crounds:'rounds',cbank:'bank'},{rrounds:'rounds',rbank:'bank'}))return;
+  if(segClick(a,b,{crounds:'rounds'},{rrounds:'rounds'}))return;
   if(a==='next'){doAct(ME,{t:'next'});return}
 }
 
@@ -712,7 +727,7 @@ function pxMenu(){
   if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 갑니다',confirm:'방 설정으로 돌아갈까요?',confirmSub:'지금 게임은 사라집니다.',yes:'돌아가기',fn:quit})}
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
-  PXM.open({info:`${G.n}명 · 경매 ${G.opts.rounds}번 · 시간 ${Math.round(G.opts.bank/60)}분`,
+  PXM.open({info:`${G.n}명 · 경매 ${G.opts.rounds}번 · 시간 ${G.opts.bank}초`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'화면 아래에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
@@ -896,7 +911,7 @@ function renderRoom(){
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${segRow('경매 수','방송은 19번','rrounds',[[19,'19번'],[9,'9번'],[5,'5번']],o.rounds||19,!host)}${segRow('가진 시간','방송은 10분','rbank',[[600,'10분'],[300,'5분'],[120,'2분']],o.bank||600,!host)}</div>
+    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${segRow('경매 수','방송은 19번','rrounds',[[19,'19번'],[9,'9번'],[5,'5번']],o.rounds||19,!host)}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">가진 시간은 인원에 따라: 지금 ${NET&&NET.room?NET.room.players.length:2}명이면 ${bankFor(NET&&NET.room?NET.room.players.length:2)}초</p></div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
