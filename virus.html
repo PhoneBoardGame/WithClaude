@@ -631,7 +631,7 @@ function render(){
     else if(an)body+=`<div class="note"><b>${V.round}라운드 공지</b><br>바이러스 사망: ${an.vd.length?an.vd.map(d=>`<span class="r">${esc(pname(d.p))}(${RN[d.role]})</span>`).join(', '):'없음'}</div>`;
     if(M.msg&&M.msg.length)body+=`<div class="note">${M.msg.join('<br>')}</div>`;
     if(end)body+=`<div class="note"><b>${survNote(V)}</b><br>항체 보유자: <span class="g">${abI>=0?esc(pname(abI)):'?'}</span></div>`;
-    if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;else ctl=(V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
+    if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;else ctl=((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
   }
   const kt=M.know?Object.keys(M.know).filter(i=>+i!==ME):[];
   const memo=kt.length?`<div class="note">취재 기록: ${kt.map(i=>`${esc(pname(+i))} <span class="y">${RN[M.know[i]]}</span>`).join(' · ')}</div>`:'';

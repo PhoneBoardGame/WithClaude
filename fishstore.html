@@ -151,6 +151,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .fish .res{font-size:12px;font-weight:900;color:var(--gold);text-align:center;line-height:1.3;height:31px}
 .fish .res small{display:block;color:var(--mute);font-size:10.5px}
 .fish .mine2{font-size:11px;color:#9fe0ff;font-weight:900;min-height:15px}
+.hcard{text-align:left;margin:8px 0;padding:8px;border-radius:12px;background:rgba(255,255,255,.05)}
+.hcard .hh{display:flex;justify-content:flex-start;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px}.hcard .hh .sv-avw{width:24px;height:24px}.hcard .hh span{margin-left:auto;color:var(--gold);font-weight:900}
+.htb{display:grid;grid-template-columns:44px repeat(3,1fr) 64px;gap:2px;font-size:12px;font-weight:800;text-align:center}
+.htb i{font-style:normal;color:var(--mute);font-size:11px}.htb em{font-style:normal;color:var(--mute)}
+.htb span{background:rgba(255,255,255,.04);border-radius:5px;padding:2px 0}.htb .hw{color:var(--gold);background:rgba(233,196,106,.14)}.htb .hn{color:#555}
+.htb strong{text-align:right}
 .rhist{font-size:11.5px;color:var(--mute);font-weight:800;text-align:center;min-height:16px}
 .myb{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;height:48px;box-sizing:border-box}
 .myb.cur{border-color:var(--gold)}
@@ -370,11 +376,11 @@ function act(G,p,a){
 function reveal(G){G.sellers=[0,1,2].map(f=>G.players.map((P,i)=>i).filter(i=>G.players[i].al[f]>0));
   G.players.forEach(P=>{P.tk-=P.al.reduce((x,y)=>x+y,0)});G.phase='price';addLog(G,{k:'reveal',sellers:G.sellers});
   if(G.players.every(Q=>!Q.al.some(x=>x>0)))settle(G)}
-function settle(G){const res=[0,1,2].map(f=>{const ss=G.sellers[f];if(!ss.length)return {f,none:1};
+function settle(G){const inc0=G.players.map(P=>P.inc);const res=[0,1,2].map(f=>{const ss=G.sellers[f];if(!ss.length)return {f,none:1};
     const units=ss.reduce((s,i)=>s+G.players[i].al[f],0),mn=Math.min(...ss.map(i=>G.players[i].pr[f])),ws=ss.filter(i=>G.players[i].pr[f]===mn);
     const tot=mn*1000*units,each=Math.floor(tot/ws.length/10)*10;ws.forEach(i=>{G.players[i].inc+=each});
     const hidden=G.players.some(P=>P.sec===f);return {f,price:mn*1000,units,tot,hidden:hidden?1:0,ws,each}});
-  G.players.forEach((P,i)=>{P.hist.push({al:P.al.slice(),pr:P.pr?P.pr.slice():[0,0,0]})});
+  G.players.forEach((P,i)=>{P.hist.push({al:P.al.slice(),pr:P.pr?P.pr.slice():[0,0,0],w:res.map(r=>!r.none&&r.ws.includes(i)?1:0),inc:P.inc-inc0[i]})});
   G.res=res;G.past.push(res);G.phase='rend';rdyInit(G);G.last=G.round>=NR;
   addLog(G,{k:'settle',res:res.map(r=>r.none?r:r.hidden?{f:r.f,hidden:1}:{f:r.f,price:r.price,units:r.units,tot:r.tot}),last:G.last})}
 function finish(G){G.phase='end';G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.players[b].inc-G.players[a].inc);addLog(G,{k:'end',inc:G.players.map(P=>P.inc)})}
@@ -511,7 +517,7 @@ function _renderSetup(){
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
-  const act_=!UI.view&&!watch&&actorsOf(V).includes(ME);
+  const act_=!watch&&actorsOf(G).includes(ME)&&(!UI.view||UI.view.phase===G.phase);const MG=G.players[ME];
   const order=[];for(let k=0;k<V.n;k++)order.push((ME+k)%V.n);
   const done=i=>{const P=V.players[i];return ph==='sell'?!!(P.al||P.sd):ph==='price'?!!(P.pr||P.pd):false};
   const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${done(i)?'<span class="ok">✓</span>':''}${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span>${end?`<span class="v">${(P.inc/1000).toFixed(1)}천</span>`:`<span class="s">판매권 ${P.tk}</span>`}</div>`}).join('');
@@ -524,11 +530,11 @@ function render(){
   const tkH=`<span class="tk">${Array.from({length:TKN},(_,k)=>`<i class="${k<M.tk?'':'u'}"></i>`).join('')}</span>`;
   const meb=`<div class="myb ${act_?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}/${NR}라운드${M.chk!=null?' · 확인한 수입 '+M.chk.toLocaleString()+'원':''}${end?' · 수입 '+M.inc.toLocaleString()+'원':''}</small></div>${tkH}</div>`;
   let ctl;
-  if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend'){const canChk=!M.item&&!UI.view&&!watch;ctl=`<div class="items"><button data-a="chk" ${canChk?'':'disabled'}>${M.item==='chk'?'확인 사용함':M.item==='sec'?'비밀 사용함':'확인: 내 총수입 보기'}</button></div>`+(V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`)}
-  else if(act_&&ph==='sell'){UI.al=UI.al||[0,0,0];const used=UI.al.reduce((x,y)=>x+y,0);
+  if(end)ctl=`<div class="btnrow"><button class="sec" data-a="hist">📋 라운드별 내역</button><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
+  else if(ph==='rend'){const canChk=!MG.item&&!watch&&G.phase==='rend';ctl=`<div class="items"><button data-a="chk" ${canChk?'':'disabled'}>${M.item==='chk'?'확인 사용함':M.item==='sec'?'비밀 사용함':'확인: 내 총수입 보기'}</button></div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`)}
+  else if(act_&&ph==='sell'){const M=MG;UI.al=UI.al||[0,0,0];const used=UI.al.reduce((x,y)=>x+y,0);
     ctl=`<div class="alloc">${FISH.map((nm,f)=>`<div><span class="lb">${nm}</span><div class="ct"><button data-a="al" data-f="${f}" data-v="-1">−</button><b>${UI.al[f]}</b><button data-a="al" data-f="${f}" data-v="1">+</button></div></div>`).join('')}</div><div class="stat">남은 판매권 <b>${M.tk-used}</b>장 · 0장이면 이번 라운드는 쉽니다</div><div class="btnrow"><button class="pri" data-a="sell">판매권 제출</button></div>`}
-  else if(act_&&ph==='price'){UI.pr=UI.pr||[0,0,0];
+  else if(act_&&ph==='price'){const M=MG;UI.pr=UI.pr||[0,0,0];
     ctl=`<div class="alloc">${FISH.map((nm,f)=>M.al[f]?`<div><span class="lb">${nm} · ${V.sellers[f].length}명</span><div class="pr">${[1,2,3,4,5].map(v=>`<button class="${UI.pr[f]===v?'on':''}" data-a="pr" data-f="${f}" data-v="${v}">${v}</button>`).join('')}</div><span class="no" style="font-size:10px;padding:0">단위: 천 원</span></div>`:`<div><span class="lb">${nm}</span><span class="no">판매 안 함</span></div>`).join('')}</div>
       <div class="items"><button class="${UI.sec!=null?'on':''}" data-a="sec" ${M.item?'disabled':''}>${M.item?'아이템 사용함':UI.sec!=null?'비밀: '+FISH[UI.sec]+' (다시 누르면 바꿈)':'비밀: 상품 하나의 결과 숨기기'}</button></div><div class="btnrow"><button class="pri" data-a="price">희망가 제출</button></div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='price'&&M.al&&!M.al.some(x=>x>0)?'이번 라운드는 판매하지 않습니다 · 다른 사람을 기다리는 중…':'다른 사람을 기다리는 중…'}</div>`;
@@ -559,6 +565,12 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 생선가게 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
+  else if(k==='hist'){const ord=G.rank||G.players.map((P,i)=>i);
+    const cell=(h,f)=>h.al[f]?`<span class="${h.w[f]?'hw':''}">${h.al[f]}장·${h.pr[f]}천</span>`:'<span class="hn">–</span>';
+    h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📋 라운드별 판매 내역</h2><p class="sh-sub" style="margin-top:-4px">칸마다 판매권 수·희망가 · <b style="color:var(--gold)">금색</b>은 최저가로 수입을 받은 상품</p>
+      ${ord.map(p=>{const P=G.players[p];return `<div class="hcard"><div class="hh">${avH(P)}<b>${p===ME?'나':esc(P.name)}</b><span>총 ${P.inc.toLocaleString()}원</span></div>
+        <div class="htb"><i>라운드</i>${FISH.map(n=>`<i>${n}</i>`).join('')}<i>수입</i>${(P.hist||[]).map((h,r)=>`<em>${r+1}</em>${[0,1,2].map(f=>cell(h,f)).join('')}<strong>${(h.inc||0).toLocaleString()}</strong>`).join('')}</div></div>`}).join('')}
+      <button class="sub" data-a="sheetx">닫기</button></div>`}
   
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
@@ -569,6 +581,7 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
+  if(a==='hist'){openSheet('hist');return}
   if(recClick(a,b))return;
   if(!G||UI.view||(NET&&NET.watch))return;
   if(a==='next'){doAct(ME,{t:'next'});return}

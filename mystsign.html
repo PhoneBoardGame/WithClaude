@@ -595,7 +595,7 @@ function render(){
   let ctl;UI.num=UI.num||'';
   const kp=(lbl,okA)=>`<div class="entry"><span class="lb">${lbl}</span><span class="num">${UI.num||'&nbsp;'}</span></div><div class="kp">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-a="kd" data-v="${d}">${d}</button>`).join('')}<button class="del" data-a="kdel">지우기</button><button class="ok" data-a="${okA}">확인</button></div>`;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=`<div class="stat">${pv&&pv.w>=0?(pv.w===ME?'<b>내가 맞혔습니다!</b>':esc(pname(pv.w))+' 님이 맞혔습니다'):'힌트 16개가 지나 다음 문제로 넘어갑니다'}</div>`+(V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
+  else if(ph==='rend')ctl=`<div class="stat">${pv&&pv.w>=0?(pv.w===ME?'<b>내가 맞혔습니다!</b>':esc(pname(pv.w))+' 님이 맞혔습니다'):'힌트 16개가 지나 다음 문제로 넘어갑니다'}</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
   else if(act_&&ph==='pick')ctl=kp(V.fr==null?'앞에 올 수':`${V.fr} ? 뒤에 올 수`,'kpick');
   else if(act_&&ph==='ans')ctl=kp('정답','kans')+`<div class="stat"><span id="cdn"></span></div>`;
   else if(act_&&ph==='buzz')ctl=`<button class="buzz" data-a="buzz">버저!</button><div class="stat"><span id="cdn"></span> · 답을 알면 버저를 누르세요</div><div class="btnrow"><button class="sec" data-a="skip" ${(V.skip||{})[ME]?'disabled':''}>${(V.skip||{})[ME]?'다음 힌트 기다리는 중':'다음 힌트로'}</button></div>`;
