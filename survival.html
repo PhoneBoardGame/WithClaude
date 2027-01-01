@@ -547,7 +547,7 @@ body.svon .list{opacity:.55}
 })();
 </script>
 <script src="js/vendor/qrcode.js?v=e5b887d3"></script>
-<script>window.GMETA={"minusauction":{"min":3,"max":8,"t1":15,"t2":25,"d":1},"todaymenu":{"min":3,"max":12,"t1":10,"t2":15,"d":0},"blackwhite":{"min":2,"max":2,"t1":10,"t2":15,"d":1},"janggi12":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"virus":{"min":6,"max":12,"t1":15,"t2":25,"d":1},"openpass":{"min":2,"max":8,"t1":15,"t2":25,"d":2},"gyulhap":{"min":2,"max":6,"t1":10,"t2":15,"d":1},"indianpoker":{"min":2,"max":2,"t1":10,"t2":20,"d":0},"laserjanggi":{"min":2,"max":2,"t1":15,"t2":25,"d":2}};
+<script>window.GMETA={"minusauction":{"min":3,"max":8,"t1":15,"t2":25,"d":1},"todaymenu":{"min":3,"max":12,"t1":10,"t2":15,"d":0},"blackwhite":{"min":2,"max":2,"t1":10,"t2":15,"d":1},"janggi12":{"min":2,"max":2,"t1":10,"t2":20,"d":2},"virus":{"min":12,"max":12,"t1":15,"t2":25,"d":1},"openpass":{"min":2,"max":8,"t1":15,"t2":25,"d":2},"gyulhap":{"min":2,"max":6,"t1":10,"t2":15,"d":1},"indianpoker":{"min":2,"max":2,"t1":10,"t2":20,"d":0},"laserjanggi":{"min":2,"max":2,"t1":15,"t2":25,"d":2}};
 window.LVN=['very easy','easy','medium','hard','very hard'];
 window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t2)/2;n=Math.max(m.min,Math.min(m.max,n));return m.max>m.min?m.t1+(m.t2-m.t1)*(n-m.min)/(m.max-m.min):m.t1};
 </script>
@@ -564,8 +564,8 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
       rule:'-3~-35 숫자 큐브 중 1개를 몰래 빼 두고(히든 큐브) 나머지를 차례로 경매합니다. 칩 1개를 내고 거부하거나, 쌓인 칩과 함께 낙찰합니다. 이어지는 숫자는 절댓값이 가장 작은 것만 계산하고, 남은 칩은 1개당 +1점. 점수가 높을수록 순위가 높습니다.'},
     todaymenu:{file:'todaymenu.html',name:'오늘의 메뉴',min:3,max:12,dm:false,
       rule:'짜장면·짬뽕·볶음밥 중 하나를 몰래 고르고, 나와 같은 메뉴를 고른 사람이 몇 명일지 예측합니다. 맞히면 칸에 적힌 점수(1명 5점, 2~3명 3점 …). 4라운드 합계로 순위를 정합니다.'},
-    virus:{file:'virus.html',name:'바이러스 게임',min:6,max:12,dm:false,
-      rule:'시민 팀(경찰·기자·연구원·시민)과 테러리스트의 대결. 밤마다 총과 바이러스로 사람이 죽고, 시민 팀은 테러리스트를 모두 찾아내거나 치료제를 완성하면 승리. 테러리스트는 정해진 밤까지 살아남으면 승리. 이긴 팀이 높은 순위를 얻습니다.'},
+    virus:{file:'virus.html',name:'바이러스 게임',min:12,max:12,dm:false,
+      rule:'12명이 고유번호와 역할을 받습니다. 테러리스트가 퍼뜨린 바이러스는 번호 양쪽으로 번지고, 감염자는 2라운드 뒤 죽습니다. 투표 없이 능력으로만 사람이 사라집니다. 시민 팀은 테러리스트를 모두 없애거나 항체 보유자를 찾아 치료제를 완성하면 승리.'},
     openpass:{file:'openpass.html',name:'오픈, 패스',min:2,max:8,dm:false,
       rule:'카드 팩으로 덱을 꾸린 뒤, 뒷면 색으로 팩을 알 수 있는 카드를 오픈(수식판에 놓기)하거나 패스(버리기)합니다. 10칸 수식의 값이 클수록 순위가 높습니다.'},
     blackwhite:{file:'blackwhite.html',name:'흑과 백',min:2,max:2,dm:true,
