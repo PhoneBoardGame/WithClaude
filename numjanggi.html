@@ -340,8 +340,8 @@ const rowOf=i=>Math.floor(i/BW),colOf=i=>i%BW;
 const fwd=o=>o===0?-1:1,ownBack=o=>o===0?BH-1:0,enBack=o=>o===0?0:BH-1;
 const camp=o=>{const a=[];for(let i=0;i<NC;i++){const r=rowOf(i);if(o===0?r>=BH-3:r<3)a.push(i)}return a};
 const inCamp=(o,i)=>{const r=rowOf(i);return o===0?r>=BH-3:r<3};
-/* 마이너스 표시: 두 칸 사이 18곳. 가운데 4줄에만 있고 양쪽 끝 줄에는 없음(판을 180도 돌려도 같은 배치) */
-const MV=[[0,2],[7,3],[1,1],[6,4],[2,3],[5,2],[3,1],[4,4],[3,4],[4,1]],MH=[[1,2],[7,2],[2,1],[6,3],[3,3],[5,1],[4,1],[4,3]];
+/* 마이너스 표시 18곳(방송 판): 2번째·3번째 세로줄 사이, 4번째·5번째 세로줄 사이의 모든 칸 경계(9줄 × 2) */
+const MV=[],MH=[];for(let r=0;r<BH;r++){MH.push([r,1]);MH.push([r,3])}
 const MINUS=new Set();MV.forEach(([r,c])=>MINUS.add((r*BW+c)+'-'+((r+1)*BW+c)));MH.forEach(([r,c])=>MINUS.add((r*BW+c)+'-'+(r*BW+c+1)));
 const isMinus=(a,b)=>MINUS.has(Math.min(a,b)+'-'+Math.max(a,b));
 const orth=i=>{const r=rowOf(i),c=colOf(i),o=[];if(r>0)o.push(i-BW);if(r<BH-1)o.push(i+BW);if(c>0)o.push(i-1);if(c<BW-1)o.push(i+1);return o};
