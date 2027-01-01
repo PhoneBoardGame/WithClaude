@@ -135,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 레이저 장기 ===== */
-.lzb{position:relative;display:grid;grid-template-columns:repeat(6,var(--c));grid-template-rows:repeat(8,var(--c));gap:2px;padding:6px;border-radius:16px;background:#0d0d12;border:1px solid var(--line);--c:min(14vw,56px);margin:0 auto}
+.lzb{position:relative;display:grid;grid-template-columns:repeat(8,var(--c));grid-template-rows:repeat(10,var(--c));gap:2px;padding:5px;border-radius:14px;background:#0d0d12;border:1px solid var(--line);--c:min(10.6vw,calc((100dvh - 330px)/10.6),48px);margin:0 auto}
 .lzc{width:var(--c);height:var(--c);border-radius:7px;background:#23222c;position:relative;display:flex;align-items:center;justify-content:center}
 .lzc:nth-child(odd){background:#262530}
 .lzc svg{width:88%;height:88%;display:block;transition:transform .2s}
@@ -146,7 +146,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .lzc.hit{animation:lzhit .8s ease}
 @keyframes lzhit{0%,100%{background:#23222c}30%{background:#ff3b3b}}
 .lzc.ok{cursor:pointer}
-.beam{position:absolute;inset:6px;pointer-events:none;z-index:3}
+.beam{position:absolute;inset:5px;pointer-events:none;z-index:3}
 .beam polyline{fill:none;stroke-linecap:round;stroke-linejoin:round}
 .board{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:6px 8px}
 .side{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:14px;background:rgba(255,255,255,.05);border:1.5px solid transparent}
@@ -308,65 +308,72 @@ function survDone(){if(!SM||!G||G.phase!=='end'||!NET||NET.role!=='host'||SM.don
   survDone.t=setInterval(()=>{const left=Math.ceil((at-Date.now())/1000),el=$('#svcd');if(el)el.textContent=left>0?left+'초 뒤 자동으로 돌아갑니다':'돌아가는 중…';if(left<=0){clearInterval(survDone.t);svBack()}},500)}
 function svBack(){clearInterval(survDone.t);if(NET&&NET.role==='host')pbgHubGo(()=>location.replace('survival.html'));else location.replace('survival.html')}
 
-/* ===================== 레이저 장기 규칙 =====================
-   6×8 판. 각자 왕 1 · 거울 4 · 방패 2 · 레이저 발사대 1(움직이지 않음).
-   내 차례에 한 가지: 말 1개를 옆 빈칸(8방향)으로 1칸 옮기기 / 거울·방패를 90도 돌리기 / 발사대 방향 바꾸기(2방향).
-   그다음 내 레이저가 자동으로 발사됨. 거울의 반사면에 맞으면 꺾이고, 거울 뒷면·방패 옆이나 뒤에 맞으면 그 말이 없어짐.
-   방패 앞면에 맞으면 막힘. 왕이 맞으면(내 왕이라도) 그 왕의 주인이 짐.
-   80수가 지나면 남은 말이 많은 사람이 이기고, 같으면 무승부.
-   방향: 0=위 1=오른쪽 2=아래 3=왼쪽. 거울 o: 반사면 o와 o+1. */
+/* ===================== 레이저 장기 규칙 (방송 기준) =====================
+   8×10 판. 각자 레이저 1 · 스플리터 1 · 왕 1 · 세모기사 5 · 네모기사 2.
+   내 차례에 한 가지: 말 1개를 옆 빈칸(8방향)으로 1칸 옮기기 / 말 1개를 90도 돌리기(레이저는 돌리기만, 판 밖을 볼 수 없음).
+   그다음 내 레이저가 자동 발사. 세모기사: 거울 빗면에 맞으면 90도 꺾이고 다른 면에 맞으면 없어짐.
+   네모기사: 거울 앞면에 맞으면 레이저를 되돌려 막고, 다른 면에 맞으면 없어짐. 스플리터: 레이저가 그대로 지나가면서 동시에 꺾여 둘로 나뉨(없어지지 않음).
+   레이저는 없어지지 않음. 왕은 어느 면이든 맞으면 없어지고, 왕이 없어진 사람이 짐(내 레이저로 내 왕을 맞혀도 짐).
+   수 제한·무승부 규칙 없음(방송 기준). 방향: 0=위 1=오른쪽 2=아래 3=왼쪽. 세모 d: 거울면 d와 d+1. */
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>300)G.log.splice(0,G.log.length-300)}
-const W=6,H=8,DR=[[-1,0],[0,1],[1,0],[0,-1]];
+const W=8,H=10,DR=[[-1,0],[0,1],[1,0],[0,-1]];
 const ix=(r,c)=>r*W+c,rc=i=>[Math.floor(i/W),i%W];
-const defOpts=()=>({tl:CFG.tl,maxp:80});
+const defOpts=()=>({tl:CFG.tl,maxp:CFG.maxp||0});
 function setup(){const b=Array(W*H).fill(null);
-  const P0=[[7,0,'E',0],[7,3,'K',0],[6,2,'S',0],[6,3,'S',0],[5,0,'M',1],[5,3,'M',2],[6,5,'M',3],[6,1,'M',0]];
+  const P0=[[9,0,'E',0],[9,3,'Q',0],[9,4,'K',0],[9,5,'Q',0],[9,6,'Z',0],[8,2,'M',0],[7,0,'M',1],[6,3,'M',1],[6,5,'M',0],[5,7,'M',3]];
   P0.forEach(([r,c,t,d])=>{b[ix(r,c)]={o:0,t,d};b[ix(H-1-r,W-1-c)]={o:1,t,d:(d+2)%4}});return b}
 function newGame(names,ais,opts,lvs){
-  const o=Object.assign({tl:0,maxp:80},opts||{});
+  const o=Object.assign({tl:0,maxp:0},opts||{});
   const G={n:2,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1})),
     bd:setup(),cur:Math.floor(Math.random()*2),ply:0,last:null,win:null,phase:'play',seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start',p:G.cur});return G;
 }
 const emitOf=(b,p)=>b.findIndex(x=>x&&x.o===p&&x.t==='E');
-const EDIR=[[0,1],[2,3]]; // 발사대가 볼 수 있는 방향 (0번: 위·오른쪽, 1번: 아래·왼쪽)
+const inB=(r,c)=>r>=0&&r<H&&c>=0&&c<W;
+const aimOk=(i,d)=>{const [r,c]=rc(i);return inB(r+DR[d][0],c+DR[d][1])};
+/* 레이저 쏘기: 스플리터에서 둘로 나뉘므로 여러 갈래. paths: 갈래마다 [[r,c],...], hits: 맞은 말 목록 */
 function fire(b,p){
-  const e=emitOf(b,p);if(e<0)return {path:[],hit:null};
-  let [r,c]=rc(e),d=b[e].d;const path=[[r,c]];
-  for(let s=0;s<120;s++){r+=DR[d][0];c+=DR[d][1];
-    if(r<0||r>=H||c<0||c>=W){path.push([r,c]);return {path,hit:null}}
-    path.push([r,c]);const x=b[ix(r,c)];if(!x)continue;
-    const ent=(d+2)%4;
-    if(x.t==='E')return {path,hit:{i:ix(r,c),k:'block'}};
-    if(x.t==='K')return {path,hit:{i:ix(r,c),k:'king',o:x.o}};
-    if(x.t==='S'){if(ent===x.d)return {path,hit:{i:ix(r,c),k:'block'}};return {path,hit:{i:ix(r,c),k:'kill',o:x.o,t:'S'}}}
-    if(x.t==='M'){const f1=x.d,f2=(x.d+1)%4;if(ent===f1){d=f2;continue}if(ent===f2){d=f1;continue}return {path,hit:{i:ix(r,c),k:'kill',o:x.o,t:'M'}}}
-  }
-  return {path,hit:null};
+  const e=emitOf(b,p);if(e<0)return {paths:[],hits:[]};
+  const paths=[],hits=[],seen=new Set(),hitSet=new Set();
+  const q=[[...rc(e),b[e].d,[rc(e)]]];
+  while(q.length&&paths.length<12){let [r,c,d,path]=q.shift();
+    for(let s=0;s<200;s++){r+=DR[d][0];c+=DR[d][1];path.push([r,c]);
+      if(!inB(r,c))break;
+      const key=r*100+c*4+d;if(seen.has(key))break;seen.add(key);
+      const i=ix(r,c),x=b[i];if(!x)continue;const ent=(d+2)%4;
+      if(x.t==='E')break;
+      if(x.t==='K'){if(!hitSet.has(i)){hitSet.add(i);hits.push({i,k:'king',o:x.o,t:'K'})}break}
+      if(x.t==='Q'){if(ent===x.d)break;if(!hitSet.has(i)){hitSet.add(i);hits.push({i,k:'kill',o:x.o,t:'Q'})}break}
+      if(x.t==='M'){const f1=x.d,f2=(x.d+1)%4;if(ent===f1){d=f2;continue}if(ent===f2){d=f1;continue}if(!hitSet.has(i)){hitSet.add(i);hits.push({i,k:'kill',o:x.o,t:'M'})}break}
+      if(x.t==='Z'){const a=x.d%2,pr=(ent-a+4)%4; // 빗면 양쪽 모두 거울: (a,a+1) · (a+2,a+3)
+        const out=pr===0?(a+1)%4:pr===1?a:pr===2?(a+3)%4:(a+2)%4;
+        q.push([r,c,out,[[r,c]]]);continue}
+    }
+    paths.push(path)}
+  return {paths,hits};
 }
 function movesOf(b,p){const r=[];
   b.forEach((x,i)=>{if(!x||x.o!==p)return;const [R,C]=rc(i);
-    if(x.t==='E'){EDIR[p].forEach(d=>{if(d!==x.d)r.push({t:'aim',i,d})});return}
-    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=R+dr,cc=C+dc;if(rr<0||rr>=H||cc<0||cc>=W)continue;if(!b[ix(rr,cc)])r.push({t:'mv',i,to:ix(rr,cc)})}
-    if(x.t==='M'||x.t==='S'){r.push({t:'rot',i,v:1});r.push({t:'rot',i,v:-1})}});
+    if(x.t==='E'){[1,-1].forEach(v=>{const d=(x.d+(v>0?1:3))%4;if(aimOk(i,d))r.push({t:'rot',i,v})});return}
+    for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;const rr=R+dr,cc=C+dc;if(!inB(rr,cc))continue;if(!b[ix(rr,cc)])r.push({t:'mv',i,to:ix(rr,cc)})}
+    if(x.t!=='K'){r.push({t:'rot',i,v:1});if(x.t!=='Z')r.push({t:'rot',i,v:-1})}});
   return r}
 function applyMove(b,p,a){const x=b[a.i];if(!x||x.o!==p)return '내 말이 아닙니다';
-  if(a.t==='mv'){if(x.t==='E')return '발사대는 움직일 수 없습니다';const [R,C]=rc(a.i),[r2,c2]=rc(a.to);if(Math.max(Math.abs(R-r2),Math.abs(C-c2))!==1)return '옆 칸으로만 옮길 수 있습니다';if(b[a.to])return '빈칸으로만 옮길 수 있습니다';b[a.to]=x;b[a.i]=null;return true}
-  if(a.t==='rot'){if(x.t!=='M'&&x.t!=='S')return '돌릴 수 없는 말입니다';x.d=(x.d+(a.v>0?1:3))%4;return true}
-  if(a.t==='aim'){if(x.t!=='E'||!EDIR[p].includes(a.d))return '그 방향으로는 돌릴 수 없습니다';x.d=a.d;return true}
+  if(a.t==='mv'){if(x.t==='E')return '레이저는 움직일 수 없습니다';const [R,C]=rc(a.i),[r2,c2]=rc(a.to);if(Math.max(Math.abs(R-r2),Math.abs(C-c2))!==1)return '옆 칸으로만 옮길 수 있습니다';if(b[a.to])return '빈칸으로만 옮길 수 있습니다';b[a.to]=x;b[a.i]=null;return true}
+  if(a.t==='rot'){if(x.t==='K')return '왕은 돌릴 필요가 없습니다';const d=(x.d+(a.v>0?1:3))%4;if(x.t==='E'&&!aimOk(a.i,d))return '레이저는 판 밖을 볼 수 없습니다';x.d=d;return true}
   return '알 수 없는 행동'}
 function actorsOf(G){return G.phase==='play'?[G.cur]:[]}
-const pieceN=(b,p)=>b.filter(x=>x&&x.o===p&&x.t!=='E').length;
+const pieceN=(b,p)=>b.filter(x=>x&&x.o===p&&x.t!=='E'&&x.t!=='Z').length;
 function act(G,p,a){
   a=a||{};if(G.phase!=='play')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
   const r=applyMove(G.bd,p,a);if(r!==true)return r;
   G.ply++;G.last={i:a.i,to:a.to!=null?a.to:a.i,t:a.t};
-  addLog(G,{k:'act',p,a:{t:a.t,i:a.i,to:a.to,v:a.v,d:a.d},bd:JSON.parse(JSON.stringify(G.bd))});
-  const F=fire(G.bd,p);const h=F.hit;
-  if(h&&h.k==='kill')G.bd[h.i]=null;
-  addLog(G,{k:'fire',p,path:F.path,hit:h});
-  if(h&&h.k==='king'){G.win=1-h.o;finish(G,h.o===p?'self':'king');return true}
-  if(G.ply>=G.opts.maxp){const a0=pieceN(G.bd,0),a1=pieceN(G.bd,1);G.win=a0===a1?-1:a0>a1?0:1;finish(G,'turns');return true}
+  addLog(G,{k:'act',p,a:{t:a.t,i:a.i,to:a.to,v:a.v},bd:JSON.parse(JSON.stringify(G.bd))});
+  const F=fire(G.bd,p);F.hits.forEach(h=>{G.bd[h.i]=null});
+  addLog(G,{k:'fire',p,paths:F.paths,hits:F.hits});
+  const kh=F.hits.filter(h=>h.k==='king');
+  if(kh.length){const opp=kh.some(h=>h.o!==p);G.win=opp?p:1-p;finish(G,opp?'king':'self');return true}
+  if(G.opts.maxp&&G.ply>=G.opts.maxp){const a0=pieceN(G.bd,0),a1=pieceN(G.bd,1);G.win=a0===a1?-1:a0>a1?0:1;finish(G,'turns');return true}
   G.cur=1-p;addLog(G,{k:'turn',p:G.cur});return true;
 }
 function finish(G,why){G.phase='end';G.why=why;addLog(G,{k:'end',w:G.win,why})}
@@ -374,28 +381,29 @@ function survRank(G){return G.win<0?[[0,1]]:[[G.win],[1-G.win]]}
 function survNote(G){return G.win<0?'무승부':G.players[G.win].name+' 승리'}
 /* ---------- AI ----------
    할 수 있는 모든 수를 해 보고 레이저 결과로 점수를 매김(상대 왕 맞히기 > 상대 말 없애기 > 내 말 지키기).
-   보통 이상은 그 뒤 상대의 모든 수까지 확인해서, 다음 차례에 내 왕이 맞을 수 있는 수는 피함(어려움은 말 손실까지 계산). */
+   보통 이상은 그 뒤 상대의 모든 수까지 확인해서, 다음 차례에 내 왕이 맞을 수 있는 수는 피함(어려움은 말 손실까지 계산).
+   교착을 피하려고 상대 왕 쪽으로 다가가는 수에 작은 점수. */
 const BOTP=[{noise:60,deep:0},{noise:15,deep:1},{noise:4,deep:2}];
-function evalAfter(b,p,a){const c=b.map(x=>x&&Object.assign({},x));applyMove(c,p,a);const F=fire(c,p),h=F.hit;let s=0;
-  if(h&&h.k==='king')s+=h.o===p?-100000:100000;
-  if(h&&h.k==='kill'){c[h.i]=null;s+=h.o===p?-160:120}
-  return {b:c,s,end:h&&h.k==='king'}}
-function threat(b,q){ // 상대 q가 다음 수로 낼 수 있는 가장 좋은 결과(왕 맞히기·말 없애기)
-  let best=0;for(const a of movesOf(b,q)){const r=evalAfter(b,q,a);if(r.s>best)best=r.s;if(best>=100000)break}return best}
+function evalAfter(b,p,a){const c=b.map(x=>x&&Object.assign({},x));applyMove(c,p,a);const F=fire(c,p);let s=0,end=false;
+  F.hits.forEach(h=>{c[h.i]=null;if(h.k==='king'){end=true;s+=h.o===p?-300000:100000}else s+=h.o===p?-160:120});
+  return {b:c,s,end}}
+function threat(b,q){let best=0;for(const a of movesOf(b,q)){const r=evalAfter(b,q,a);if(r.s>best)best=r.s;if(best>=100000)break}return best}
+function kingD(b,p){const k=b.findIndex(x=>x&&x.o===1-p&&x.t==='K');if(k<0)return 0;const [kr,kc]=rc(k);let s=0;
+  b.forEach((x,i)=>{if(x&&x.o===p&&(x.t==='M'||x.t==='Z')){const [r,c]=rc(i);s+=Math.max(Math.abs(r-kr),Math.abs(c-kc))}});return s}
 function botAction(G,p,lvOver){
   if(G.phase!=='play'||G.cur!==p)return null;
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv],ms=movesOf(G.bd,p);
-  let best=null,bv=-1e12;
+  let best=null,bv=-1e12;const d0=kingD(G.bd,p);
   for(const a of ms){const r=evalAfter(G.bd,p,a);let v=r.s;
     if(!r.end&&K.deep){const t=threat(r.b,1-p);v-=K.deep>=2?t:(t>=100000?t:0)}
-    // 왕 주변 방패 유지, 거울 개수 등 작은 점수
+    if(!r.end)v+=(d0-kingD(r.b,p))*6;
     v+=(Math.random()*2-1)*K.noise;
     if(v>bv){bv=v;best=a}}
   return best;
 }
 const BOTD=(G,p)=>900;
 function iWon(){return G.win===ME}
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,fire};
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,fire,setup,movesOf};
 
 /* ===================== 화면 ===================== */
 const SKEY='lz-solo-v1',CKEY='lz-cfg-v1';
@@ -477,10 +485,11 @@ const vDir=d=>FL()?(d+2)%4:d;
 function pieceSVG(x){const col=PCOL[x.o],dk=PDARK[x.o],rot=vDir(x.d)*90;
   if(x.t==='K')return `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="38" fill="${col}" stroke="#fff" stroke-width="4"/><path d="M28 62 L32 36 L42 50 L50 30 L58 50 L68 36 L72 62 Z" fill="#ffd24a" stroke="${dk}" stroke-width="3" stroke-linejoin="round"/></svg>`;
   if(x.t==='E')return `<svg viewBox="0 0 100 100" style="transform:rotate(${rot}deg)"><rect x="18" y="40" width="64" height="50" rx="10" fill="${dk}" stroke="${col}" stroke-width="5"/><rect x="40" y="8" width="20" height="44" rx="4" fill="${col}"/><circle cx="50" cy="12" r="7" fill="#ff5a5a"/></svg>`;
-  if(x.t==='S')return `<svg viewBox="0 0 100 100" style="transform:rotate(${rot}deg)"><rect x="20" y="30" width="60" height="58" rx="10" fill="${dk}" stroke="${col}" stroke-width="4"/><rect x="10" y="10" width="80" height="20" rx="6" fill="#d8d8e6" stroke="${col}" stroke-width="4"/></svg>`;
+  if(x.t==='Q')return `<svg viewBox="0 0 100 100" style="transform:rotate(${rot}deg)"><rect x="12" y="14" width="76" height="76" rx="8" fill="${dk}" stroke="${col}" stroke-width="5"/><rect x="8" y="8" width="84" height="14" rx="5" fill="#eaf6ff" stroke="${col}" stroke-width="3"/></svg>`;
+  if(x.t==='Z')return `<svg viewBox="0 0 100 100" style="transform:rotate(${rot}deg)"><rect x="14" y="14" width="72" height="72" rx="36" fill="${dk}" stroke="${col}" stroke-width="5"/><line x1="22" y1="22" x2="78" y2="78" stroke="#eaf6ff" stroke-width="8" stroke-linecap="round" opacity=".9"/><line x1="22" y1="22" x2="78" y2="78" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 6"/></svg>`;
   // 거울: 반사면 o(위) · o+1(오른쪽) → 위·오른쪽이 열린 삼각형, 대각선이 거울
   return `<svg viewBox="0 0 100 100" style="transform:rotate(${rot}deg)"><polygon points="8,8 8,92 92,92" fill="${dk}" stroke="${col}" stroke-width="5" stroke-linejoin="round"/><line x1="12" y1="10" x2="90" y2="88" stroke="#eaf6ff" stroke-width="9" stroke-linecap="round"/></svg>`}
-const nameOf=t=>({K:'왕',M:'거울',S:'방패',E:'발사대'})[t];
+const nameOf=t=>({K:'왕',M:'세모기사',Q:'네모기사',Z:'스플리터',E:'레이저'})[t];
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -532,28 +541,29 @@ function render(){
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(myTurn&&sel!=null){const x=b[sel];
-    if(x.t==='E'){const d2=EDIR[ME].find(d=>d!==x.d);ctl=`<div class="rot"><button data-a="lzx">취소</button><button class="pri" data-a="lzaim" data-d="${d2}">발사대 방향 바꾸기</button></div>`}
+    if(x.t==='E'){const okv=v=>aimOk(sel,(x.d+(v>0?1:3))%4);ctl=`<div class="rot"><button data-a="lzrot" data-v="-1" ${okv(-1)?'':'disabled'}>↺ 왼쪽으로</button><button data-a="lzx">취소</button><button data-a="lzrot" data-v="1" ${okv(1)?'':'disabled'}>↻ 오른쪽으로</button></div>`}
     else if(x.t==='K')ctl=`<div class="waitp">${nameOf(x.t)}: 옮길 빈칸을 누르세요</div>`;
     else ctl=`<div class="rot"><button data-a="lzrot" data-v="-1">↺ 왼쪽으로</button><button data-a="lzx">취소</button><button data-a="lzrot" data-v="1">↻ 오른쪽으로</button></div>`}
   else if(myTurn)ctl=`<div class="waitp">내 차례입니다. 움직이거나 돌릴 말을 누르세요</div>`;
   else ctl=`<div class="waitp">${watch?'관전 중':esc(pname(V.cur))+' 차례…'}</div>`;
-  const help=CFG.help&&myTurn?`<div class="help">말을 1칸 옮기거나 돌리면 <b>내 레이저가 자동 발사</b>됩니다. 거울 대각선에 맞으면 꺾이고, 뒷면에 맞으면 없어집니다. <b>내 왕이 맞아도 집니다.</b></div>`:'';
+  const help=CFG.help&&myTurn?`<div class="help">말을 1칸 옮기거나 90도 돌리면 <b>내 레이저가 자동 발사</b>됩니다. 거울(흰 면)에 맞으면 꺾이거나 막히고, 다른 면에 맞으면 없어집니다. <b>내 왕이 맞아도 집니다.</b></div>`:'';
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>레이저 장기 · ${V.ply}/${V.opts.maxp}수</b><small>상대 왕을 레이저로 맞히면 승리</small></span>${hgHTML}</div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>레이저 장기 · ${V.ply}수${V.opts.maxp?'/'+V.opts.maxp:''}</b><small>상대 왕을 레이저로 맞히면 승리</small></span>${hgHTML}</div>
    ${board}
    <div class="mine"><div class="ctlw">${ctl}${help}</div></div></div>`;
   if(UI.beam)drawBeam(UI.beam);
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   hgTick();
 }
-function drawBeam(B){const s=$('#beam');if(!s)return;const pts=B.path.map(([r,c])=>{let rr=r,cc=c;if(FL()){rr=H-1-r;cc=W-1-c}return `${cc+.5},${rr+.5}`}).join(' ');
-  s.innerHTML=`<polyline points="${pts}" stroke="${PCOL[B.p]}" stroke-width=".22" opacity=".45"/><polyline points="${pts}" stroke="#fff" stroke-width=".07"/>`}
+function drawBeam(B){const s=$('#beam');if(!s)return;
+  s.innerHTML=B.paths.map(path=>{const pts=path.map(([r,c])=>{let rr=r,cc=c;if(FL()){rr=H-1-r;cc=W-1-c}return `${cc+.5},${rr+.5}`}).join(' ');
+    return `<polyline points="${pts}" stroke="${PCOL[B.p]}" stroke-width=".22" opacity=".45"/><polyline points="${pts}" stroke="#fff" stroke-width=".07"/>`}).join('')}
 function rulesHTML(){
-  return `<h4>목표</h4>레이저로 <b>상대 왕</b>을 맞히면 이깁니다.
-    <h4>말</h4><ul><li><b>왕</b>: 레이저에 맞으면 그 주인이 집니다.</li><li><b>거울</b> 4개: 대각선(반사면)에 맞으면 레이저가 90도 꺾입니다. 뒷면에 맞으면 거울이 없어집니다.</li><li><b>방패</b> 2개: 앞면(회색)에 맞으면 레이저를 막습니다. 옆이나 뒤에 맞으면 없어집니다.</li><li><b>발사대</b>: 움직이지 않고, 두 방향 중 하나로 돌릴 수 있습니다. 레이저를 막습니다.</li></ul>
-    <h4>차례</h4>내 차례에 한 가지를 합니다: 말 1개를 옆 빈칸(8방향)으로 1칸 옮기기, 거울·방패를 90도 돌리기, 발사대 방향 바꾸기. 그다음 <b>내 레이저가 자동으로 발사</b>됩니다. 내 왕이 맞아도 집니다.
-    <h4>끝</h4>${G?G.opts.maxp:80}수가 지나면 남은 말이 많은 사람이 이기고, 같으면 무승부입니다.`;
+  return `<h4>목표</h4>레이저로 <b>상대 왕</b>을 맞혀 없애면 이깁니다. 먼저 왕이 없어진 사람이 집니다.
+    <h4>판과 말</h4>가로 8칸 × 세로 10칸 판입니다. 각자 아래 말을 가지고 시작합니다.<ul><li><b>레이저</b> 1개: 움직일 수 없고 돌리기만 할 수 있습니다. 판 밖을 향하게 돌릴 수는 없습니다. 맞아도 없어지지 않습니다.</li><li><b>스플리터</b> 1개: 레이저가 그대로 지나가면서 동시에 꺾여 <b>두 갈래</b>로 나뉩니다. 맞아도 없어지지 않습니다.</li><li><b>왕</b> 1개: 어느 면이든 레이저에 맞으면 없어집니다.</li><li><b>세모기사</b> 5개: 빗면(거울)에 맞으면 레이저가 90도 꺾입니다. 다른 면에 맞으면 없어집니다.</li><li><b>네모기사</b> 2개: 앞면(거울)에 맞으면 레이저를 막습니다. 다른 면에 맞으면 없어집니다.</li></ul>
+    <h4>차례</h4>내 차례에 한 가지를 합니다: 말 1개를 옆 빈칸(상하좌우·대각선)으로 1칸 옮기기, 또는 말 1개를 90도 돌리기. 그다음 <b>내 레이저가 자동으로 발사</b>됩니다. 누구의 말이든 거울이 아닌 면에 맞으면 없어지고, <b>내 왕이 맞아도 집니다.</b>
+    <h4>끝</h4>한쪽 왕이 없어질 때까지 계속합니다. 수 제한은 없습니다.`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
@@ -564,7 +574,7 @@ function drawSheet(keep){
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 레이저 장기 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   else if(k==='end'){center=true;const w=G.win,me=w===ME;
-    const why=G.why==='self'?'자기 레이저에 자기 왕이 맞았습니다':G.why==='turns'?`${G.opts.maxp}수 끝 · 남은 말 ${pieceN(G.bd,0)} : ${pieceN(G.bd,1)}`:'레이저로 왕을 맞혔습니다';
+    const why=G.why==='self'?'자기 레이저에 자기 왕이 맞았습니다':G.why==='turns'?`${G.opts.maxp}수 끝 · 남은 말 ${pieceN(G.bd,0)} : ${pieceN(G.bd,1)}`:`레이저로 왕을 맞혔습니다 · ${G.ply}수`;
     const row=p=>{const P=G.players[p];return `<div class="${p===w?'w':''}">${avH(P)}<span class="en">${esc(pname(p))}</span><span class="m">말 ${pieceN(G.bd,p)}</span></div>`};
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
       ${!NET?'<button class="sub" data-a="quit">게임 로비로 돌아가기</button>':NET.role==='host'?'<button class="sub" data-a="toroom">게임 로비로 돌아가기</button>':'<button class="sub" data-a="sheetx">판 보기</button>'}`;
@@ -578,7 +588,6 @@ function gameClick(a,b,myTurn){
   else if(a==='lzx'){UI.sel=null;render()}
   else if(a==='lzmv'&&UI.sel!=null){const i=UI.sel;UI.sel=null;doAct(ME,{t:'mv',i,to:+b.dataset.i})}
   else if(a==='lzrot'&&UI.sel!=null){const i=UI.sel;UI.sel=null;doAct(ME,{t:'rot',i,v:+b.dataset.v})}
-  else if(a==='lzaim'&&UI.sel!=null){const i=UI.sel;UI.sel=null;doAct(ME,{t:'aim',i,d:+b.dataset.d})}
 }
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
@@ -595,16 +604,16 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='act'){V.bd=e.bd;V.last={i:e.a.i,to:e.a.to!=null?e.a.to:e.a.i,t:e.a.t};V.ply=(V.ply||0)+1;UI.beam=null;UI.hit=null}
-  else if(e.k==='fire'){if(e.hit&&e.hit.k==='kill')V.bd[e.hit.i]=null;UI.beam=null;UI.hit=null}
+  else if(e.k==='fire'){(e.hits||[]).forEach(h=>{V.bd[h.i]=null});UI.beam=null;UI.hit=null}
   else if(e.k==='turn')V.cur=e.p;
   else if(e.k==='end'){V.phase='end';V.win=e.w;V.why=e.why}
 }
 function animEv(e,V){
   if(e.k==='act'){sfx('flip');return 250}
-  if(e.k==='fire'){UI.beam={path:e.path,p:e.p};if(e.hit&&e.hit.k!=='block')UI.hit=e.hit.i;render();sfx(e.hit&&e.hit.k!=='block'?'take':'chip');
-    if(e.hit&&e.hit.k==='kill')banner(nameOf(e.hit.t)+' 파괴',e.hit.o===ME?'내 말이 없어졌습니다':'상대 말을 없앴습니다');
-    if(e.hit&&e.hit.k==='king')banner('왕 명중!',e.hit.o===ME?'내 왕이 맞았습니다':'상대 왕을 맞혔습니다');
-    vib(e.hit&&e.hit.k!=='block'?[80,40,80]:30);return e.hit&&e.hit.k!=='block'?1500:900}
+  if(e.k==='fire'){const hs=e.hits||[],kh=hs.find(h=>h.k==='king'),h0=kh||hs[0];UI.beam={paths:e.paths,p:e.p};UI.hit=h0?h0.i:null;render();sfx(h0?'take':'chip');
+    if(kh)banner('왕 명중!',kh.o===ME?'내 왕이 맞았습니다':'상대 왕을 맞혔습니다');
+    else if(h0)banner(hs.map(h=>nameOf(h.t)).join('·')+' 제거',hs.every(h=>h.o===ME)?'내 말이 없어졌습니다':hs.every(h=>h.o!==ME)?'상대 말을 없앴습니다':'양쪽 말이 없어졌습니다');
+    vib(h0?[80,40,80]:30);return h0?1500:900}
   return 0}
 function fxFrom(prevV){
   if(!prevV)return;
@@ -724,7 +733,7 @@ function pxMenu(){
   if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 갑니다',confirm:'방 설정으로 돌아갈까요?',confirmSub:'지금 게임은 사라집니다.',yes:'돌아가기',fn:quit})}
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
-  PXM.open({info:`2명 · 6×8 판 · ${G.opts.maxp}수 제한`,
+  PXM.open({info:`2명 · 8×10 판${G.opts.maxp?' · '+G.opts.maxp+'수 제한':' · 수 제한 없음'}`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'화면 아래에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,

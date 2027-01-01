@@ -159,7 +159,12 @@ button{font:inherit;color:inherit;cursor:pointer}
 .gbtn button:active{transform:translateY(3px);box-shadow:none}
 .pl .v.neg{color:#ff9a9a}
 .pls .pl{min-width:0}.pls .pl .sv-avw{width:28px;height:28px}
-.pl.lock{opacity:.55}
+.mine .ctlw{min-height:123px;justify-content:flex-start}
+.pl.turn{border-color:var(--gold)!important;box-shadow:0 0 0 2px rgba(233,196,106,.35)}
+.gbtn .pas{flex:.7;background:linear-gradient(#5b6274,#3a3f4d);color:#fff;box-shadow:0 4px 0 #22252e;font-size:17px}
+.tmr{display:flex;align-items:center;justify-content:center;gap:8px;height:22px;font-size:12.5px;font-weight:900;color:var(--mute)}
+.tmr b{color:var(--gold);min-width:34px}.tmr b.low{color:#ff8b8b}
+.waitp2{height:66px;display:flex;align-items:center;justify-content:center;font-weight:900;color:var(--mute);font-size:14px;text-align:center}
 .cntl{display:flex;flex-direction:column;gap:6px;margin:8px 0 12px;max-height:50vh;overflow:auto}
 .cntl>div{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px;font-weight:800}
 .cntl .gt{--w:34px}
@@ -318,7 +323,8 @@ function svBack(){clearInterval(survDone.t);if(NET&&NET.role==='host')pbgHubGo((
    '합': 고른 3장이 모양·모양 색·배경 색 세 가지 모두에서 '셋 다 같거나 셋 다 다름'이면 +1점.
         틀리거나 이미 나온 합이면 -1점.
    '결': 남은 합이 더 없으면 +3점, 아직 남아 있으면 -1점. 결이 맞으면 다음 라운드.
-   틀리면 3초 동안 외칠 수 없음. 정한 라운드가 끝나면 점수가 높은 순서로 순위. */
+   두 사람이 번갈아 10초씩 차례. 합을 맞히면 5초 안에 결을 외칠 기회. 모두 합쳐 6번 연속 아무것도 외치지 않으면 라운드 끝.
+   10라운드 뒤 점수가 같으면 연장 라운드. */
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function addLog(G,e){G.seq++;e.n=G.seq;G.log.push(e);if(G.log.length>300)G.log.splice(0,G.log.length-300)}
 const ALLT=()=>{const a=[];for(let s=0;s<3;s++)for(let c=0;c<3;c++)for(let b=0;b<3;b++)a.push(s*9+c*3+b);return a};
@@ -326,65 +332,74 @@ const att=t=>[Math.floor(t/9),Math.floor(t/3)%3,t%3];
 function isHap(ts){const A=ts.map(att);return [0,1,2].every(k=>{const v=new Set(A.map(x=>x[k])).size;return v===1||v===3})}
 function allHaps(tiles){const r=[];for(let i=0;i<9;i++)for(let j=i+1;j<9;j++)for(let k=j+1;k<9;k++)if(isHap([tiles[i],tiles[j],tiles[k]]))r.push([i,j,k]);return r}
 const hkey=a=>a.slice().sort((x,y)=>x-y).join('-');
-const defOpts=()=>({tl:0,rounds:CFG.rounds||5});
+const TURN=10000,GW=5000;
+const defOpts=()=>({tl:0,rounds:CFG.rounds||10});
 function newGame(names,ais,opts,lvs){
-  const o=Object.assign({tl:0,rounds:5},opts||{});o.tl=0;
+  const o=Object.assign({tl:0,rounds:10},opts||{});o.tl=0;
   const G={n:names.length,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,sc:0,hit:0,miss:0})),
-    round:0,tiles:[],found:[],haps:0,lock:{},plan:{},rdy:null,phase:'play',seq:0,log:[],startAt:Date.now()};
-  addLog(G,{k:'start'});newRound(G);return G;
+    round:0,ext:0,tiles:[],found:[],haps:0,cur:Math.floor(Math.random()*names.length),first:0,passes:0,dl:0,gw:null,plan:{},rdy:null,phase:'play',seq:0,log:[],startAt:Date.now()};
+  G.first=G.cur;addLog(G,{k:'start'});newRound(G);return G;
 }
 function newRound(G){
-  G.round++;G.tiles=shuffle(ALLT()).slice(0,9);G.found=[];G.haps=allHaps(G.tiles).length;G.lock={};G.phase='play';G.rdy=null;G.at=Date.now();
-  addLog(G,{k:'round',r:G.round,tiles:G.tiles.slice()});
+  G.round++;G.tiles=shuffle(ALLT()).slice(0,9);G.found=[];G.haps=allHaps(G.tiles).length;G.passes=0;G.gw=null;G.phase='play';G.rdy=null;
+  G.cur=(G.first+G.round-1)%G.n;G.dl=Date.now()+TURN;G.tk=(G.tk||0)+1;
+  addLog(G,{k:'round',r:G.round,tiles:G.tiles.slice(),cur:G.cur,ext:G.ext});
 }
-function actorsOf(G){if(G.phase==='play')return G.players.map((P,i)=>i);if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
+function nextTurn(G,p){G.cur=(p+1)%G.n;G.gw=null;G.dl=Date.now()+TURN;G.tk=(G.tk||0)+1;addLog(G,{k:'turn',p:G.cur})}
+function actorsOf(G){if(G.phase==='play')return [G.gw?G.gw.p:G.cur];if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
 function act(G,p,a){
   a=a||{};const P=G.players[p];
   if(G.phase==='rend'){if(a.t!=='next')return '지금은 할 수 없습니다';if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p});
-    if(G.players.every((Q,i)=>G.rdy[i])){if(G.round>=G.opts.rounds)finish(G);else newRound(G)}return true}
+    if(G.players.every((Q,i)=>G.rdy[i])){const sc=G.players.map(Q=>Q.sc),tie=sc.filter(v=>v===Math.max(...sc)).length>1;
+      if(G.round>=G.opts.rounds+G.ext&&tie){G.ext++;newRound(G)}else if(G.round>=G.opts.rounds+G.ext)finish(G);else newRound(G)}return true}
   if(G.phase!=='play')return '지금은 할 수 없습니다';
-  if(G.lock[p]&&Date.now()<G.lock[p])return '잠시 뒤에 다시 외칠 수 있습니다';
+  if(G.gw){if(p!==G.gw.p)return '지금은 상대가 결을 외칠 수 있는 시간입니다';
+    if(a.t==='gyul')return doGyul(G,p);
+    if(a.t==='skip'||a.t==='pass'){addLog(G,{k:'skip',p});nextTurn(G,p);return true}
+    return '결!을 외치거나 넘기세요'}
+  if(p!==G.cur)return '내 차례가 아닙니다';
+  if(a.t==='pass'){G.passes++;addLog(G,{k:'pass',p,auto:a.auto?1:0,n:G.passes});if(G.passes>=6){endRound(G,-1,'pass');return true}nextTurn(G,p);return true}
   if(a.t==='hap'){
     const ix=(a.ix||[]).map(Number);if(ix.length!==3||new Set(ix).size!==3||ix.some(i=>!(i>=0&&i<9)))return '그림 3장을 고르세요';
-    const key=hkey(ix),dup=G.found.some(f=>f.key===key),ok=!dup&&isHap(ix.map(i=>G.tiles[i]));
-    if(ok){P.sc++;P.hit++;G.found.push({key,ix:ix.slice().sort((x,y)=>x-y),p});addLog(G,{k:'hap',p,ix,ok:1,sc:P.sc})}
-    else{P.sc--;P.miss++;G.lock[p]=Date.now()+3000;addLog(G,{k:'hap',p,ix,ok:0,dup:dup?1:0,sc:P.sc})}
-    return true}
-  if(a.t==='gyul'){
-    if(G.found.length>=G.haps){P.sc+=3;P.hit++;addLog(G,{k:'gyul',p,ok:1,sc:P.sc,left:0});endRound(G,p)}
-    else{P.sc--;P.miss++;G.lock[p]=Date.now()+3000;addLog(G,{k:'gyul',p,ok:0,sc:P.sc})}
-    return true}
+    G.passes=0;const key=hkey(ix),dup=G.found.some(f=>f.key===key),ok=!dup&&isHap(ix.map(i=>G.tiles[i]));
+    if(ok){P.sc++;P.hit++;G.found.push({key,ix:ix.slice().sort((x,y)=>x-y),p});addLog(G,{k:'hap',p,ix,ok:1,sc:P.sc});G.gw={p,until:Date.now()+GW};G.tk=(G.tk||0)+1;addLog(G,{k:'gw',p});return true}
+    P.sc--;P.miss++;addLog(G,{k:'hap',p,ix,ok:0,dup:dup?1:0,sc:P.sc});nextTurn(G,p);return true}
+  if(a.t==='gyul'){G.passes=0;return doGyul(G,p)}
   return '알 수 없는 행동';
 }
-function endRound(G,p){
-  G.phase='rend';G.rdy={};G.players.forEach((P,i)=>{if(P.ai)G.rdy[i]=0});
-  addLog(G,{k:'rend',r:G.round,p,sc:G.players.map(P=>P.sc),last:G.round>=G.opts.rounds});
+function doGyul(G,p){const P=G.players[p];
+  if(G.found.length>=G.haps){P.sc+=3;P.hit++;addLog(G,{k:'gyul',p,ok:1,sc:P.sc});endRound(G,p,'gyul');return true}
+  P.sc--;P.miss++;addLog(G,{k:'gyul',p,ok:0,sc:P.sc});nextTurn(G,p);return true}
+function endRound(G,p,why){
+  G.phase='rend';G.gw=null;G.rdy={};G.players.forEach((P,i)=>{if(P.ai)G.rdy[i]=0});
+  const last=G.round>=G.opts.rounds+G.ext;const sc=G.players.map(Q=>Q.sc),tie=sc.filter(v=>v===Math.max(...sc)).length>1;
+  G.last=last&&!tie?1:0;
+  addLog(G,{k:'rend',r:G.round,p,why,left:G.haps-G.found.length,sc,last:G.last,tie:last&&tie?1:0});
 }
 function finish(G){G.phase='end';G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.players[b].sc-G.players[a].sc||G.players[a].miss-G.players[b].miss);addLog(G,{k:'end',rank:G.rank})}
 function survRank(G){const g=[];G.rank.forEach(i=>{const s=G.players[i].sc,l=g[g.length-1];if(l&&G.players[l[0]].sc===s)l.push(i);else g.push([i])});return g}
 function survNote(G){return G.rank.map(i=>G.players[i].name+' '+G.players[i].sc).join(' · ')}
 /* ---------- AI ----------
-   AI마다 '다음 합을 찾는 데 걸리는 시간'을 정해 두고 그때 외침(남은 합이 적을수록 찾기 어려워 오래 걸림).
-   합을 다 찾았으면 '결'을 외치는 데도 시간이 걸림. 쉬울수록 느리고 가끔 틀린 합이나 이른 결을 외침. */
-const BOTP=[{t:[13,22],g:[9,16],err:.16},{t:[8,14],g:[5,10],err:.07},{t:[4.5,9],g:[2.5,5],err:.025}];
-function planOf(G,p){const P=G.players[p],K=BOTP[P.lv==null?1:P.lv],key=G.round+':'+G.found.length;let pl=G.plan[p];
-  if(!pl||pl.key!==key){const left=G.haps-G.found.length,base=left>0?K.t:K.g,f=left>0?1+Math.max(0,3-left)*.18:1;
-    pl=G.plan[p]={key,at:Date.now()+(typeof window!=='undefined'&&window.BOT_FAST?30:1000)*f*(base[0]+Math.random()*(base[1]-base[0]))}}
+   자기 차례마다 '찾는 데 걸리는 시간'을 정함(쉬움 5~14초 · 보통 3~9초 · 어려움 1.5~5초). 10초를 넘기면 그냥 넘어감.
+   남은 합이 있으면 하나를 외치고(쉬울수록 가끔 틀림), 없다고 보면 결. 합을 맞힌 뒤 남은 합이 없으면 바로 결(어려울수록 잘 알아챔). */
+const BOTP=[{t:[5,14],err:.15,see:.4},{t:[3,9],err:.06,see:.7},{t:[1.5,5],err:.02,see:.95}];
+function planOf(G,p){const P=G.players[p],K=BOTP[P.lv==null?1:P.lv],key=G.round+':'+G.tk;let pl=G.plan[p];
+  if(!pl||pl.key!==key){const left=G.haps-G.found.length,f=left>0?1+Math.max(0,3-left)*.2:1;
+    pl=G.plan[p]={key,at:Date.now()+(G.gw?800+Math.random()*1500:1000*f*(K.t[0]+Math.random()*(K.t[1]-K.t[0])))*(typeof window!=='undefined'&&window.BOT_FAST?.03:1)}}
   return pl}
 function botAction(G,p,lvOver){
   if(G.phase==='rend')return G.rdy&&!G.rdy[p]?{t:'next'}:null;
   if(G.phase!=='play')return null;
-  const P=G.players[p];if(G.lock[p]&&Date.now()<G.lock[p])return null;
-  const lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv];
-  if(lvOver==null&&P.ai){const pl=planOf(G,p);if(Date.now()<pl.at-50)return null}
+  const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv];
+  if(G.gw){if(p!==G.gw.p)return null;    return G.found.length>=G.haps&&Math.random()<K.see?{t:'gyul'}:{t:'skip'}}
+  if(p!==G.cur)return null;
+  if(lvOver==null&&P.ai){const pl=planOf(G,p);if(pl.at>G.dl-900)return {t:'pass'}}
   const done=new Set(G.found.map(f=>f.key)),left=allHaps(G.tiles).filter(h=>!done.has(hkey(h)));
-  if(Math.random()<K.err){ // 실수
-    if(left.length&&Math.random()<.35)return {t:'gyul'};
-    const r=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3);return {t:'hap',ix:r}}
-  if(!left.length)return {t:'gyul'};
+  if(Math.random()<K.err){if(left.length&&Math.random()<.35)return {t:'gyul'};const r=shuffle([0,1,2,3,4,5,6,7,8]).slice(0,3);return {t:'hap',ix:r}}
+  if(!left.length)return Math.random()<K.see?{t:'gyul'}:{t:'pass'};
   return {t:'hap',ix:left[Math.floor(Math.random()*left.length)]};
 }
-const BOTD=(G,p)=>{if(G.phase!=='play')return 900;const pl=planOf(G,p),lk=G.lock[p]?G.lock[p]-Date.now():0;return Math.max(300,pl.at-Date.now(),lk+100)};
+const BOTD=(G,p)=>{if(G.phase!=='play')return 900;const pl=planOf(G,p);const at=G.gw?pl.at:Math.min(pl.at,G.dl-1400);return Math.max(200,at-Date.now())};
 function iWon(){return G.rank&&G.rank[0]===ME}
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,isHap,allHaps};
 
@@ -392,7 +407,7 @@ if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAc
 const SKEY='gh-solo-v1',CKEY='gh-cfg-v1';
 const AINAMES=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'];
 let ME=0;
-let CFG={name:'나',ais:['잭'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',rounds:5};
+let CFG={name:'나',ais:['잭'],tl:0,help:true,bgm:true,sfx:true,vib:true,mode:'ai',rounds:10};
 let G=null,UI={sheet:null,view:null};
 try{Object.assign(CFG,JSON.parse(localStorage.getItem(CKEY)||'{}'))}catch(e){}
 // 소리·진동은 모든 게임과 로비가 같이 쓰는 설정(js/pbg-sound.js)을 따름
@@ -479,7 +494,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
   const logo=`${[0,13,26].map((v,i)=>tileH(v,{style:`--w:54px;transform:rotate(${(i-1)*9}deg)`})).join('')}`;
-  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${segRow('라운드 수','결을 맞히면 다음 라운드로 넘어갑니다','crounds',[[3,'3'],[5,'5'],[7,'7']],CFG.rounds||5)}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">차례 없이 누구나 먼저 외치는 사람이 점수를 얻습니다.</p></div>`;
+  const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${segRow('라운드 수','방송은 10라운드','crounds',[[5,'5'],[7,'7'],[10,'10']],CFG.rounds||10)}<p style="margin:8px 0 0;font-size:12px;color:var(--mute)">차례 없이 누구나 먼저 외치는 사람이 점수를 얻습니다.</p></div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
       <p style="color:var(--mute);font-size:12px;margin:8px 0 0;line-height:1.5">방장은 <b>방 만들기</b>로 QR을 만들고, 친구는 QR을 찍거나 방 코드로 들어옵니다.</p></div>`
@@ -504,33 +519,43 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
   const can=!UI.view&&!watch&&ph==='play';
-  const locked=G.lock&&G.lock[ME]&&Date.now()<G.lock[ME];
-  UI.sel=(UI.sel||[]).filter(i=>i>=0&&i<9);if(!can)UI.sel=[];
+  const gw=V.gw,mine=can&&(gw?gw.p===ME:V.cur===ME),who=gw?gw.p:V.cur;
+  UI.sel=(UI.sel||[]).filter(i=>i>=0&&i<9);if(!mine||gw)UI.sel=[];
   const order=[ME,...V.players.map((P,i)=>i).filter(i=>i!==ME)];
-  const pls=order.map(i=>{const P=V.players[i],lk=G.lock&&G.lock[i]&&Date.now()<G.lock[i];return `<div class="pl ${i===ME?'me':''} ${lk?'lock':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span><span class="v ${P.sc<0?'neg':''}">${P.sc}점</span></div>`}).join('');
+  const pls=order.map(i=>{const P=V.players[i];return `<div class="pl ${i===ME?'me':''} ${ph==='play'&&i===who?'turn':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(i===ME?meNm():P.name)}</span><span class="v ${P.sc<0?'neg':''}">${P.sc}점</span></div>`}).join('');
   const fl=V.found||[],hl=UI.hl||null;
-  const grid=`<div class="grid">${(V.tiles||[]).map((t,i)=>{const cls=(UI.sel.includes(i)?'sel ':'')+(can?'ok ':'')+(hl&&hl.ix.includes(i)?(hl.ok?'hl':'bad'):'');return tileH(t,{no:i+1,cls,attr:`id="gt${i}" ${can?`data-a="gsel" data-i="${i}"`:''}`})}).join('')}</div>`;
+  const grid=`<div class="grid">${(V.tiles||[]).map((t,i)=>{const cls=(UI.sel.includes(i)?'sel ':'')+(mine&&!gw?'ok ':'')+(hl&&hl.ix.includes(i)?(hl.ok?'hl':'bad'):'');return tileH(t,{no:i+1,cls,attr:`id="gt${i}" ${mine&&!gw?`data-a="gsel" data-i="${i}"`:''}`})}).join('')}</div>`;
   const fH=fl.length?fl.map(f=>`<span class="${f.p===ME?'me':''}">${f.ix.map(i=>i+1).join('-')}</span>`).join(''):`<span class="none">아직 찾은 합이 없습니다</span>`;
   const board=`<div class="board">${grid}<div class="found">${fH}</div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.round>=V.opts.rounds?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
+  else if(ph==='rend')ctl=V.rdy&&!V.rdy[ME]&&!UI.view&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`;
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
-  else ctl=`<div class="gbtn"><button class="hap" data-a="ghap" ${UI.sel.length===3&&!locked?'':'disabled'}>합!<small>${UI.sel.length===3?UI.sel.map(i=>i+1).join('-'):`그림 ${UI.sel.length}/3장`}</small></button><button class="gyul" data-a="ggyul" ${locked?'disabled':''}>결!<small>${locked?'잠시 뒤에':'남은 합이 없다'}</small></button></div>`;
+  else if(!mine)ctl=`<div class="waitp2">${gw?`${esc(pname(who))} 님이 결을 외칠지 고르는 중…`:`${esc(pname(who))} 님 차례`}</div>`;
+  else if(gw)ctl=`<div class="gbtn"><button class="gyul" data-a="ggyul">결!<small>남은 합이 없다</small></button><button class="pas" data-a="gskip">넘기기<small>다음 차례로</small></button></div>`;
+  else ctl=`<div class="gbtn"><button class="hap" data-a="ghap" ${UI.sel.length===3?'':'disabled'}>합!<small>${UI.sel.length===3?UI.sel.map(i=>i+1).join('-'):`그림 ${UI.sel.length}/3장`}</small></button><button class="gyul" data-a="ggyul">결!<small>남은 합이 없다</small></button><button class="pas" data-a="gpass">패스<small>연속 ${V.passes||0}/6</small></button></div>`;
+  const tmr=ph==='play'?`<div class="tmr">${gw?'결 기회':`${V.cur===ME?'내':esc(pname(V.cur))} 차례`} <b id="ghT"></b> · 연속 패스 ${V.passes||0}/6</div>`:`<div class="tmr"></div>`;
   const help=CFG.help&&ph==='play'?`<div class="help"><b>모양 · 모양 색 · 배경 색</b>이 각각 <b>셋 다 같거나 셋 다 다른</b> 3장이 합입니다.</div>`:'';
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>결합 · ${V.round}/${V.opts.rounds}라운드</b><small>합 +1 · 결 +3 · 틀리면 -1</small></span><button class="ib cnt" data-a="count">📊</button></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>결합 · ${V.round>V.opts.rounds?'연장':V.round+'/'+V.opts.rounds+'라운드'}</b><small>합 +1 · 결 +3 · 틀리면 -1</small></span><button class="ib cnt" data-a="count">📊</button></div>
    <div class="pls">${pls}</div>${board}
-   <div class="mine"><div class="ctlw">${ctl}${help}</div></div></div>`;
+   <div class="mine"><div class="ctlw">${tmr}${ctl}${help}</div></div></div>`;
   if(UI.sheet&&['end','count'].includes(UI.sheet.k))drawSheet(true);
-  if(locked){clearTimeout(UI.lkT);UI.lkT=setTimeout(()=>{if(G&&!UI.view)render()},G.lock[ME]-Date.now()+50)}
+  ghTick();
 }
+var ghI=null,ghTo=null;
+function ghTick(){clearInterval(ghI);clearTimeout(ghTo);if(!G||G.phase!=='play')return;
+  const dl=()=>G.gw?G.gw.until:G.dl;
+  const f=()=>{const el=$('#ghT');if(!el||!G||G.phase!=='play'){return}const s=Math.max(0,Math.ceil((dl()-Date.now())/1000));el.textContent=s+'초';el.classList.toggle('low',s<=3)};f();ghI=setInterval(f,250);
+  if(isHost()){const who=G.gw?G.gw.p:G.cur;if(G.players[who]&&!G.players[who].ai){const s=G.seq,fire=()=>{if(!G||G.seq!==s||G.phase!=='play')return;if(ANIM){ghTo=setTimeout(fire,300);return}
+      if(who===ME){toast('시간 초과! 자동으로 넘어갑니다');UI.sel=[]}doAct(who,G.gw?{t:'skip'}:{t:'pass',auto:1})};
+    ghTo=setTimeout(fire,Math.max(0,dl()-Date.now())+150)}}}
 function rulesHTML(){
-  return `<h4>목표</h4>정한 라운드가 끝났을 때 점수가 가장 높으면 이깁니다.
+  return `<h4>목표</h4>정한 라운드(기본 10라운드)가 끝났을 때 점수가 가장 높으면 이깁니다.
     <h4>그림</h4>그림 타일은 <b>모양</b>(원·세모·네모), <b>모양 색</b>(빨강·파랑·노랑), <b>배경 색</b>(흰색·회색·검정)이 모두 다른 27종입니다. 라운드마다 9장을 놓고 1~9 번호를 붙입니다.
     <h4>합</h4>3장을 골라 <b>합!</b>을 외칩니다. 세 가지 특징이 각각 <b>셋 다 같거나 셋 다 달라야</b> 합입니다.<ul><li>맞으면 <b>+1점</b></li><li>틀리거나 이미 나온 합이면 <b>-1점</b></li></ul>
     <h4>결</h4>남은 합이 더 없다고 생각하면 <b>결!</b>을 외칩니다.<ul><li>맞으면 <b>+3점</b>, 다음 라운드로 넘어갑니다.</li><li>아직 합이 남아 있으면 <b>-1점</b></li></ul>
-    <h4>진행</h4>차례가 없습니다. 누구나 아무 때나 외칠 수 있고, 먼저 외친 사람이 점수를 얻습니다. 틀리면 3초 동안 외칠 수 없습니다.`;
+    <h4>차례</h4><ul><li>돌아가며 <b>10초</b>씩 차례를 가집니다. 내 차례에 합이나 결을 외치거나 패스합니다. 시간이 지나면 패스입니다.</li><li>합을 맞히면 <b>5초</b> 동안 이어서 결을 외칠 기회가 있습니다.</li><li>틀리면 차례가 넘어갑니다.</li><li>모두 합쳐 <b>6번 연속</b> 패스하면 결 없이 라운드가 끝납니다.</li><li>마지막 라운드 뒤 1위가 같은 점수면 <b>연장 라운드</b>를 합니다.</li></ul>`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
@@ -558,6 +583,8 @@ function gameClick(a,b,myTurn){
   if(a==='gsel'){const i=+b.dataset.i;UI.sel=UI.sel||[];const k=UI.sel.indexOf(i);if(k>=0)UI.sel.splice(k,1);else if(UI.sel.length<3)UI.sel.push(i);else{UI.sel.shift();UI.sel.push(i)}render()}
   else if(a==='ghap'&&UI.sel&&UI.sel.length===3){const ix=UI.sel.slice();UI.sel=[];doAct(ME,{t:'hap',ix})}
   else if(a==='ggyul'){UI.sel=[];doAct(ME,{t:'gyul'})}
+  else if(a==='gpass'){UI.sel=[];doAct(ME,{t:'pass'})}
+  else if(a==='gskip'){doAct(ME,{t:'skip'})}
 }
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
@@ -574,15 +601,21 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='round'){V.round=e.r;V.tiles=e.tiles;V.found=[];V.phase='play';V.rdy=null}
-  else if(e.k==='hap'){P.sc=e.sc;if(e.ok){P.hit++;V.found=(V.found||[]).concat([{key:e.ix.slice().sort((a,b)=>a-b).join('-'),ix:e.ix.slice().sort((a,b)=>a-b),p:e.p}])}else P.miss++;UI.hl=null}
-  else if(e.k==='gyul'){P.sc=e.sc;if(e.ok)P.hit++;else P.miss++}
-  else if(e.k==='rend'){V.phase='rend';V.rdy={}}
+  if(e.k==='round'){V.round=e.r;V.tiles=e.tiles;V.found=[];V.phase='play';V.rdy=null;V.cur=e.cur;V.gw=null;V.passes=0}
+  else if(e.k==='turn'){V.cur=e.p;V.gw=null}
+  else if(e.k==='gw'){V.gw={p:e.p}}
+  else if(e.k==='pass'){V.passes=e.n}
+  else if(e.k==='skip'){V.gw=null}
+  else if(e.k==='hap'){P.sc=e.sc;V.passes=0;if(e.ok){P.hit++;V.found=(V.found||[]).concat([{key:e.ix.slice().sort((a,b)=>a-b).join('-'),ix:e.ix.slice().sort((a,b)=>a-b),p:e.p}])}else P.miss++;UI.hl=null}
+  else if(e.k==='gyul'){P.sc=e.sc;V.passes=0;if(e.ok)P.hit++;else P.miss++}
+  else if(e.k==='rend'){V.phase='rend';V.rdy={};V.gw=null;V.last=e.last}
   else if(e.k==='end'){V.phase='end';V.rank=e.rank}
 }
 function animEv(e,V){
   const who=e.p===ME?'나':e.p!=null?pname(e.p):'';
-  if(e.k==='round'){sfx('flip');if(e.r>1)banner(e.r+'라운드','새 그림 9장');return e.r>1?1200:300}
+  if(e.k==='round'){sfx('flip');if(e.r>1)banner(e.ext&&e.r>V.opts.rounds?'연장 라운드':e.r+'라운드','새 그림 9장');return e.r>1?1200:300}
+  if(e.k==='pass'){if(e.auto&&e.p!==ME)toast(who+' 시간 초과 · 패스');return 250}
+  if(e.k==='rend'){if(e.why==='pass'){banner('라운드 끝','6번 연속 패스 · 남은 합 '+e.left+'개');return 1400}if(e.tie){banner('동점!','연장 라운드를 합니다');return 1400}return 0}
   if(e.k==='hap'){UI.hl={ix:e.ix,ok:e.ok};render();sfx(e.ok?'take':'chip');banner(e.ok?'합!':'땡!',`${who} ${e.ix.map(i=>i+1).join('-')} · ${e.ok?'+1':'-1'}${e.dup?' (이미 나온 합)':''}`);if(e.p===ME)vib(e.ok?[60,30,60]:[200]);return 1100}
   if(e.k==='gyul'){sfx(e.ok?'fanfare':'chip');banner(e.ok?'결!':'땡!',`${who} ${e.ok?'+3 · 남은 합 없음':'-1 · 아직 합이 남았습니다'}`);if(e.p===ME)vib(e.ok?[80,40,80]:[200]);return 1300}
   return 0}
@@ -738,7 +771,7 @@ function hostResume(c){const h=lsGet('gh-host-'+c,null);if(h&&h.room&&h.room.pla
 
 /* ---------- 방장 ---------- */
 function viewFor(seat){
-  const c=JSON.parse(JSON.stringify(G));delete c.dlKey;delete c.plan;c.log=c.log.slice(-60);c.gid=G.startAt;c.haps=null;
+  const c=JSON.parse(JSON.stringify(G));delete c.dlKey;delete c.plan;c.log=c.log.slice(-60);c.gid=G.startAt;c.haps=null;delete c.tk;
   return c;
 }
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('gh-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('gh-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}
@@ -883,7 +916,7 @@ function renderRoom(){
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
       ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
-    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${segRow('라운드 수','결을 맞히면 다음 라운드','rrounds',[[3,'3'],[5,'5'],[7,'7']],o.rounds||5,!host)}</div>
+    <div class="card"><h3>방 설정 ${host?'':'<small>방장만 바꿀 수 있어요</small>'}</h3>${segRow('라운드 수','방송은 10라운드','rrounds',[[5,'5'],[7,'7'],[10,'10']],o.rounds||10,!host)}</div>
     ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;

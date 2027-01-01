@@ -441,7 +441,7 @@ body.svon .list{opacity:.55}
     <div class="game gyulhap" data-game="gyulhap">
       <a class="main">
       <span class="ic"><svg viewBox="0 0 40 40" width="36" height="36"><rect x="4" y="4" width="11" height="11" rx="2.5" fill="#e0574f" stroke="#fff" stroke-width="1"/><rect x="15" y="15" width="11" height="11" rx="2.5" fill="#3f8fd8" stroke="#fff" stroke-width="1"/><rect x="26" y="26" width="11" height="11" rx="2.5" fill="#f0b429" stroke="#fff" stroke-width="1"/><circle cx="9.5" cy="9.5" r="3" fill="#fff"/><path d="M20.5 17l3.5 6h-7z" fill="#fff"/><rect x="29" y="29" width="5" height="5" fill="#fff"/></svg></span>
-      <span class="tx"><span class="hd"><span class="hl"><b>결합</b><span class="tags"><span class="tag">데스매치</span><span class="tag">순발력</span><span class="tag">패턴</span><span class="tag hide">관찰</span><span class="tag hide">실시간</span></span></span><span class="nt"><span>⏱ 10~15분</span></span></span><span class="desc">셋 다 같거나 셋 다 다르게</span></span></a>
+      <span class="tx"><span class="hd"><span class="hl"><b>결합</b><span class="tags"><span class="tag">데스매치</span><span class="tag">순발력</span><span class="tag">패턴</span><span class="tag hide">관찰</span><span class="tag hide">차례</span></span></span><span class="nt"><span>⏱ 10~15분</span></span></span><span class="desc">셋 다 같거나 셋 다 다르게</span></span></a>
       <div class="acts"><a class="go" href="gyulhap.html">플레이</a><a class="tut" href="#">게임 설명</a></div>
       <div class="reqs"></div>
     </div>
@@ -561,7 +561,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
 (function(){
   var GAMES={
     minusauction:{file:'minusauction.html',name:'마이너스 경매',min:3,max:8,dm:false,
-      rule:'-3~-35 숫자 큐브를 차례로 경매합니다. 칩 1개를 내고 거부하거나, 쌓인 칩과 함께 낙찰합니다. 이어지는 숫자는 절댓값이 가장 작은 것만 계산하고, 남은 칩은 1개당 +1점. 점수가 높을수록 순위가 높습니다.'},
+      rule:'-3~-35 숫자 큐브 중 1개를 몰래 빼 두고(히든 큐브) 나머지를 차례로 경매합니다. 칩 1개를 내고 거부하거나, 쌓인 칩과 함께 낙찰합니다. 이어지는 숫자는 절댓값이 가장 작은 것만 계산하고, 남은 칩은 1개당 +1점. 점수가 높을수록 순위가 높습니다.'},
     todaymenu:{file:'todaymenu.html',name:'오늘의 메뉴',min:3,max:12,dm:false,
       rule:'짜장면·짬뽕·볶음밥 중 하나를 몰래 고르고, 나와 같은 메뉴를 고른 사람이 몇 명일지 예측합니다. 맞히면 칸에 적힌 점수(1명 5점, 2~3명 3점 …). 4라운드 합계로 순위를 정합니다.'},
     virus:{file:'virus.html',name:'바이러스 게임',min:6,max:12,dm:false,
@@ -571,13 +571,13 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     blackwhite:{file:'blackwhite.html',name:'흑과 백',min:2,max:2,dm:true,
       rule:'0~8 숫자 타일(짝수 검정, 홀수 흰색)을 한 개씩 숨겨서 냅니다. 상대에게는 색만 보이고, 큰 숫자가 승점 1점. 9라운드 동안 승점이 많거나 먼저 5점이면 승리.'},
     janggi12:{file:'janggi12.html',name:'십이장기',min:2,max:2,dm:true,
-      rule:'3×4 판 위의 작은 장기. 잡은 말은 내 것이 되어 빈칸에 내려놓을 수 있습니다. 상대 왕을 잡거나, 내 왕이 상대 진영에서 한 턴을 버티면 승리.'},
+      rule:'3×4 판 위의 작은 장기. 무승부 없음. 잡은 말은 내 것이 되어 빈칸에 내려놓을 수 있습니다. 상대 왕을 잡거나, 내 왕이 상대 진영에서 한 턴을 버티면 승리.'},
     gyulhap:{file:'gyulhap.html',name:'결합',min:2,max:6,dm:true,
-      rule:'9장의 그림 중 모양·색·배경이 각각 셋 다 같거나 셋 다 다른 3장을 먼저 찾아냅니다. 맞히면 점수, 틀리면 감점과 잠깐 정지. 점수가 가장 높은 사람이 승리.'},
+      rule:'9장의 그림 중 모양·색·배경이 각각 셋 다 같거나 셋 다 다른 3장(합)을 찾습니다. 10초씩 돌아가며 합(+1)이나 결(+3)을 외치고, 틀리면 -1. 10라운드 뒤 점수가 가장 높은 사람이 승리.'},
     indianpoker:{file:'indianpoker.html',name:'인디언 포커',min:2,max:2,dm:true,
       rule:'자기 카드는 못 보고 상대 카드만 보며 칩을 겁니다. 숫자가 큰 쪽이 판돈을 가져가고, 10을 들고 다이하면 칩 10개 벌칙. 칩이 떨어지면 패배.'},
     laserjanggi:{file:'laserjanggi.html',name:'레이저 장기',min:2,max:2,dm:true,
-      rule:'말을 한 칸 옮기거나 돌린 뒤 레이저를 쏩니다. 거울에 반사된 레이저에 맞은 말은 사라지고, 상대 왕을 먼저 맞히면 승리.'}};
+      rule:'세모기사·네모기사·스플리터로 레이저를 꺾고 나눕니다. 말을 한 칸 옮기거나 90도 돌리면 레이저가 발사되고, 거울이 아닌 면에 맞은 말은 사라집니다. 상대 왕을 먼저 맞히면 승리.'}};
   var BROKERS=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
   var TOP='pbg-surv-hub-v1/',SKEY='pbg-surv-session',NKEY='pbg-name',STALE=15000,LATE=12000,SPIN=7000;
   var AIN=['잭','몰리','토비','루나','빌','코코','레오','미아','해리','조이','샘','벨라'];

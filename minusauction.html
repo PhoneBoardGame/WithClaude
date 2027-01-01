@@ -317,7 +317,7 @@ function survDone(){if(!SM||!G||G.phase!=='end'||!NET||NET.role!=='host'||SM.don
 function svBack(){clearInterval(survDone.t);if(NET&&NET.role==='host')pbgHubGo(()=>location.replace('survival.html'));else location.replace('survival.html')}
 
 /* ===================== 마이너스 경매 규칙 =====================
-   -3 ~ -35 숫자 큐브 33개 중 2개는 몰래 빼 둠(히든 큐브). 모두 칩 9개로 시작.
+   -3 ~ -35 숫자 큐브 33개 중 1개는 몰래 빼 둠(히든 큐브). 모두 칩 9개로 시작.
    큐브 1개가 경매에 오르면, 차례대로 '낙찰'(큐브와 거기 쌓인 칩을 가져감) 또는 '거부'(칩 1개를 냄).
    칩이 없으면 게임 화폐(생존 모드)로 거부할 수 있고, 그것도 없으면 낙찰해야 함.
    낙찰한 사람부터 다음 큐브 경매를 시작. 큐브가 다 떨어지면 점수 계산:
@@ -331,7 +331,7 @@ const scoreOf=P=>cubeSum(P.cubes)+(P.chips||0);
 function newGame(names,ais,opts,lvs){
   const n=names.length,o=Object.assign({tl:0,chips:9,open:false},opts||{});
   const all=[];for(let v=3;v<=35;v++)all.push(v);shuffle(all);
-  const hid=all.splice(0,2);
+  const hid=all.splice(0,1);
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,chips:o.chips,cubes:[],coins:0})),
     deck:all,hid,card:null,pot:0,potc:0,cur:Math.floor(Math.random()*n),passes:[],phase:'bid',seq:0,log:[],startAt:Date.now()};
   G.card=G.deck.pop();addLog(G,{k:'start',c:G.card,p:G.cur,dn:G.deck.length});return G;
@@ -521,7 +521,7 @@ function render(){
 }
 function rulesHTML(){
   return `<h4>목표</h4>경매가 끝났을 때 점수가 가장 높으면 이깁니다.
-    <h4>준비</h4><b>-3 ~ -35</b> 숫자 큐브 33개 중 2개는 아무도 모르게 빼 둡니다(히든 큐브). 모두 <b>칩 9개</b>로 시작합니다.
+    <h4>준비</h4><b>-3 ~ -35</b> 숫자 큐브 33개 중 1개는 아무도 모르게 빼 둡니다(히든 큐브). 모두 <b>칩 9개</b>로 시작합니다.
     <h4>경매</h4><ul><li>큐브 1개가 경매에 오르면 차례대로 <b>낙찰</b>하거나 <b>거부</b>합니다.</li><li>거부하려면 칩 1개를 큐브 위에 냅니다. 칩이 없으면 낙찰해야 합니다.</li><li>낙찰하면 큐브와 그 위에 쌓인 칩을 모두 가져갑니다.</li><li>낙찰한 사람부터 다음 큐브 경매를 시작합니다.</li></ul>
     <h4>점수</h4>낙찰한 큐브의 숫자를 모두 더하고, 남은 칩 1개당 +1점입니다. 단, <b>이어지는 숫자</b>(예: -10, -11, -12)는 절댓값이 가장 작은 것 하나(-10)만 계산합니다.
     <h4>생존 모드</h4>칩이 다 떨어지면 게임 화폐 1개로 거부할 수 있습니다. 게임 화폐는 점수에 들어가지 않고, 낙찰한 사람이 가져갑니다.`;
@@ -691,7 +691,7 @@ function pxMenu(){
   if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 갑니다',confirm:'방 설정으로 돌아갈까요?',confirmSub:'지금 게임은 사라집니다.',yes:'돌아가기',fn:quit})}
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
-  PXM.open({info:`${G.n}명 · 칩 ${G.opts.chips}개 · 히든 큐브 2개`,
+  PXM.open({info:`${G.n}명 · 칩 ${G.opts.chips}개 · 히든 큐브 1개`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'화면 아래에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,

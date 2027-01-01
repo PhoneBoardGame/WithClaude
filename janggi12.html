@@ -362,7 +362,6 @@ function act(G,p,a){
   if(r.kc){finish(G,p,'cap');return true}
   const nx=1-p;
   if(kingIn(G,nx)){finish(G,nx,'king');return true}
-  if(G.ply>=MAXPLY){finish(G,-1,'draw');return true}
   addLog(G,{k:'turn',p:nx,warn:kingIn(G,p)?p:-1});return true;
 }
 function finish(G,w,why){G.phase='end';G.win=w;G.why=why;addLog(G,{k:'end',w,why})}
@@ -551,7 +550,7 @@ function rulesHTML(){
   return `<h4>판과 말</h4>가로 3칸 × 세로 4칸 판입니다. 각자 <b>王·將·相·子</b> 4개로 시작합니다. 내 쪽 맨 아랫줄이 <b>내 진영</b>, 맨 윗줄이 <b>상대 진영</b>입니다.
     <ul><li><b>王(왕)</b>: 8방향으로 1칸</li><li><b>將(장)</b>: 앞뒤좌우로 1칸</li><li><b>相(상)</b>: 대각선으로 1칸</li><li><b>子(자)</b>: 앞으로 1칸. 상대 진영에 들어가면 <b>侯(후)</b>로 바뀝니다.</li><li><b>侯(후)</b>: 앞뒤좌우와 앞쪽 대각선으로 1칸</li></ul>말에 찍힌 <b>점</b>이 갈 수 있는 방향입니다.
     <h4>잡기와 내려놓기</h4>상대 말이 있는 칸으로 가면 그 말을 잡아 내 것이 됩니다(侯는 子가 됩니다). 내 차례에 말을 움직이는 대신, 잡은 말 1개를 빈칸에 내려놓을 수 있습니다. 단, 상대 진영 줄에는 내려놓을 수 없습니다.
-    <h4>승리</h4><ul><li>상대 <b>王</b>을 잡으면 승리</li><li>내 <b>王</b>이 상대 진영에 들어가서, 상대 차례 한 번을 버티면 승리</li></ul>${MAXPLY}수가 넘도록 끝나지 않으면 무승부입니다.`;
+    <h4>승리</h4><ul><li>상대 <b>王</b>을 잡으면 승리</li><li>내 <b>王</b>이 상대 진영에 들어가서, 상대 차례 한 번을 버티면 승리</li></ul>무승부는 없습니다. 승부가 날 때까지 계속합니다.`;
 }
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
