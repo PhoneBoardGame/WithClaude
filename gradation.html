@@ -382,7 +382,7 @@ function rkKey(G,p){return p===G.win?1e6:G.players[p].dw}
 function survNote(G){return G.players[G.win].name+' 2연승'}
 /* ---------- AI ----------
    배치: 합 26~30이 되도록 오름차순 묶음을 무작위로 여러 개 만든 뒤, 가운데를 낮게·양끝(검정)을 높게 두는 등 모양이 다양하게 나오게 고름.
-   통 고르기: 상대가 낸 색(검정·은색·회색·하양)과 이미 공개된 숫자로 상대 숫자를 어림함(색이 같은 두 통 중 남은 쪽).
+   통 고르기: 상대 숫자는 알 수 없고 색만 보이므로, 그 색 자리들의 평균으로 어림함.
    뒤에 낼 때는 어림값을 간신히 이길 가장 작은 통, 이길 수 없으면 가장 작은 통을 버림. 먼저 낼 때는 남은 통 중 가운데쯤 값을 냄(지니어스는 상대 남은 값에 맞춰 조절).
    새내기는 어림이 거칠고 가끔 무작위로 냄. */
 function aiLay(lv){let best=null,bs=-1e9;for(let t=0;t<300;t++){const pool=[];for(let v=0;v<=9;v++){pool.push(v);pool.push(v)}shuffle(pool);
@@ -390,8 +390,8 @@ function aiLay(lv){let best=null,bs=-1e9;for(let t=0;t<300;t++){const pool=[];fo
   return best||[0,1,2,4,6,8,9]}
 const PRI=[.6,1.8,3,4.2,5.4,7,8.6];
 function guessOpp(G,p,o,b){const col=COL[b];const ps=[0,1,2,3,4,5,6].filter(i=>COL[i]===col);
-  const rev=G.rh.filter(r=>r.b[o]!=null&&COL[r.b[o]]===col).map(r=>r.v[o]);const tot=ps.reduce((s,i)=>s+PRI[i],0);
-  if(ps.length===1)return PRI[ps[0]];if(rev.length)return Math.max(0,Math.min(9,tot-rev[0]));return tot/ps.length}
+  // 상대 숫자는 모르고 색만 앎: 그 색 자리들의 평균 어림값(이미 그 색을 한 번 냈으면 남은 쪽은 반대편일 확률을 반반으로)
+  return ps.reduce((s,i)=>s+PRI[i],0)/ps.length}
 function botAction(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),pick=a=>a[Math.floor(Math.random()*a.length)];
   if(G.phase==='dend')return G.rdy[p]?null:{t:'next'};
@@ -480,7 +480,7 @@ function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
 const ix=x=>typeof x==='string'?COL.indexOf(x):x;
-const binH=(i,v,o)=>{o=o||{};i=ix(i);const c=COL[i];return `<button class="bin ${c} ${o.cls||''}" ${o.attr||''}>${v==null?'<span style="font-size:13px;opacity:.7">'+CN[c]+'</span>':v}${o.tag?`<span class="tg">${o.tag}</span>`:''}</button>`};
+const binH=(i,v,o)=>{o=o||{};i=ix(i);const c=COL[i];return `<button class="bin ${c} ${o.cls||''}" ${o.attr||''}>${v==null?'':v}${o.tag?`<span class="tg">${o.tag}</span>`:''}</button>`};
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -535,13 +535,16 @@ function render(){
     vals.forEach(x=>{const i=[0,1,2,3,4,5,6].find(k=>COL[k]===x.c&&slot[k]==null&&usd[k]);if(i!=null)slot[i]=x.v});
     return [0,1,2,3,4,5,6].map(i=>binH(i,slot[i],{cls:usd[i]&&ph==='play'?'used':'',attr:'disabled'})).join('')};
   const oRow=grpRow(o);
-  const myLay=(Mi.lay&&(inDuel||showAll))?Mi.lay:(showAll&&L[me]?L[me]:null);const revM={};rh.forEach(r=>{if(r.b[me]!=null&&typeof r.b[me]!=='string')revM[r.b[me]]=r.v[me]});
-  const mRow=!inDuel&&!showAll?grpRow(me):[0,1,2,3,4,5,6].map(i=>{const v=myLay?myLay[i]:revM[i]!=null?revM[i]:null;const used=(Mi.used||[]).includes(i);
+  const myLay=inDuel?(Mi.lay||(L[me]||null)):null;const revM={};rh.forEach(r=>{if(r.b[me]!=null&&typeof r.b[me]!=='string')revM[r.b[me]]=r.v[me]});
+  const mRow=!inDuel?[0,1,2,3,4,5,6].map(i=>binH(i,null,{attr:'disabled'})).join(''):[0,1,2,3,4,5,6].map(i=>{const v=myLay?myLay[i]:revM[i]!=null?revM[i]:null;const used=(Mi.used||[]).includes(i);
     return binH(i,v,{cls:(used&&ph==='play'?'used':'')+(myTurn&&UI.b===i?' on':''),attr:myTurn&&!used?`data-a="bsel" data-v="${i}"`:'disabled'})}).join('');
   const lastR=rh.length?rh[rh.length-1]:null;const cur=ph==='play';
-  const sl=(p)=>{const P=V.players[p];if(cur&&P.sub!=null)return binH(P.sub,null,{attr:'disabled'});if(lastR&&V.showRes&&lastR.b[p]!=null)return binH(lastR.b[p],lastR.v[p],{attr:'disabled',cls:lastR.w===p?'on':''});return ''};
-  const arena=`<div class="arena"><div><div class="slot">${sl(o)}</div><div class="nm2">${o===ME?'나':esc(O.name)}</div></div><div><div class="score">${O.pt||0} : ${Mi.pt||0}</div><div class="vs" style="text-align:center;font-size:11px">${ph==='setup'?'배치 중':ph==='play'?V.rd+'/7 라운드':'대결 끝'}</div></div><div><div class="slot">${sl(me)}</div><div class="nm2">${me===ME?'나':esc(Mi.name)}</div></div></div>`;
-  const board=`<div class="board"><div class="lbl"><span>${o===ME?'나':esc(O.name)}</span><span>${V.duel}번째 대결</span></div><div class="row7">${oRow}</div>${arena}<div class="row7">${mRow}</div><div class="lbl"><span>${me===ME?'나':esc(Mi.name)}${inDuel?'':' (관전)'}</span><span>합 ${myLay&&(inDuel||showAll)?myLay.reduce((a,b)=>a+b,0):'?'}</span></div></div>`;
+  const canSee=p=>p===ME&&inDuel;
+  const sl=(p)=>{const P=V.players[p];if(cur&&P.sub!=null)return binH(P.sub,canSee(p)?Mi.lay&&Mi.lay[ix(P.sub)]:null,{attr:'disabled'});if(lastR&&V.showRes&&lastR.b[p]!=null)return binH(lastR.b[p],canSee(p)?lastR.v[p]:(lastR.w===p?'승':lastR.w<0?'=':'패'),{attr:'disabled',cls:lastR.w===p?'on':''});return ''};
+  const usedC=(V.players[o].used||[]).map(x=>typeof x==='string'?x:COL[x]);const tot={B:2,S:2,G:2,W:1};
+  const left=['B','S','G','W'].map(c=>`<span style="display:flex;align-items:center;gap:3px;font-size:12px;font-weight:900"><i class="bin ${c}" style="width:14px;height:16px;border-radius:3px;display:inline-block"></i>×${tot[c]-usedC.filter(x=>x===c).length}</span>`).join('');
+  const arena=`<div class="arena"><div style="display:flex;flex-direction:column;gap:3px">${left}</div><div><div class="slot">${sl(o)}</div><div class="nm2">${o===ME?'나':esc(O.name)}</div></div><div><div class="score">${O.pt||0} : ${Mi.pt||0}</div><div class="vs" style="text-align:center;font-size:11px">${ph==='setup'?'배치 중':ph==='play'?V.rd+'/7 라운드':'대결 끝'}</div></div><div><div class="slot">${sl(me)}</div><div class="nm2">${me===ME?'나':esc(Mi.name)}</div></div></div>`;
+  const board=`<div class="board"><div class="lbl"><span>${o===ME?'나':esc(O.name)}</span><span>${V.duel}번째 대결</span></div>${arena}<div class="row7">${mRow}</div><div class="lbl"><span>${me===ME?'나':esc(Mi.name)}${inDuel?'':' (관전)'}</span><span>합 ${myLay&&inDuel?myLay.reduce((a,b)=>a+b,0):'?'}</span></div></div>`;
   const meb=`<div class="myb ${actG?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${M.dw}승${V.streak&&V.streak.p===ME?' · '+V.streak.n+'연승 중':''}${inDuel?'':' · 다음 대결을 기다리는 중'}</small></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
@@ -552,7 +555,7 @@ function render(){
       <div class="pal">${[0,1,2,3,4,5,6,7,8,9].map(v=>`<button data-a="num" data-v="${v}" ${cnt(v)>0||UI.lay[UI.slot]===v?'':'disabled'}>${v}<small>${cnt(v)}</small></button>`).join('')}</div>
       <div class="stat">합 <b class="${s>30?'bad':''}">${s}</b> / 30 · 왼쪽→오른쪽 오름차순${er?' · <span class="bad">'+er+'</span>':''}</div>
       <div class="btnrow"><button class="sec" data-a="lrnd">자동 배치</button><button class="pri" data-a="lok" ${UI.lay.includes(null)||er?'disabled':''}>배치 완료</button></div>`}
-  else if(myTurn){const Op=O;ctl=`<div class="stat"><b>내 차례</b> · ${Op.sub!=null?'상대가 <b>'+CN[COL[Op.sub]]+'</b> 통을 냈습니다. 낼 통을 고르세요':'먼저 낼 통을 고르세요'}</div><div class="btnrow"><button class="pri" data-a="bok" ${UI.b!=null?'':'disabled'}>${UI.b!=null?Mi.lay[UI.b]+' 통 내기':'아래 내 통을 누르세요'}</button></div>`}
+  else if(myTurn){const Op=O;ctl=`<div class="stat"><b>내 차례</b> · ${Op.sub!=null?'상대가 통을 냈습니다. 낼 통을 고르세요':'먼저 낼 통을 고르세요'}</div><div class="btnrow"><button class="pri" data-a="bok" ${UI.b!=null?'':'disabled'}>${UI.b!=null?Mi.lay[UI.b]+' 통 내기':'아래 내 통을 누르세요'}</button></div>`}
   else ctl=`<div class="waitp">${watch||!inDuel?'관전 중':ph==='setup'?'상대가 배치하는 중…':esc(pname(V.cur))+' 님이 고르는 중…'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
@@ -563,9 +566,9 @@ function render(){
   hgTick();
 }
 function rulesHTML(){
-  return `<h4>통과 큐브</h4>각자 통 7개를 받습니다. 색은 <b>검정·은색·회색·하양·회색·은색·검정</b> 순으로 양끝에서 가운데로 갈수록 밝아집니다. 숫자 큐브는 <b>0~9 각 2개</b>입니다.
+  return `<h4>통과 큐브</h4>각자 통 7개를 받습니다. 양끝에서 가운데로 갈수록 밝아지는 색입니다(가장 어두운 색·중간·밝은 회색이 2개씩, 가장 밝은 색이 1개). 숫자 큐브는 <b>0~9 각 2개</b>입니다.
     <h4>배치</h4>대결 전에 비공개로 통마다 큐브를 1개씩 넣습니다. <b>합은 30 이하</b>, 왼쪽에서 오른쪽으로 <b>오름차순</b>이어야 합니다(같은 수는 괜찮습니다).
-    <h4>라운드</h4><ul><li>선이 통 하나를 내고, 상대도 통 하나를 냅니다. 통의 원래 위치는 안 보이고 <b>색만</b> 보입니다.</li><li>숫자를 공개해 큰 쪽이 1점을 얻고 다음 라운드의 선이 됩니다. 비기면 점수와 선이 그대로입니다.</li></ul>
+    <h4>라운드</h4><ul><li>선이 통 하나를 내고, 상대도 통 하나를 냅니다. 통의 원래 위치는 안 보이고 <b>색만</b> 보입니다(같은 색 두 통 중 어느 쪽인지 모름).</li><li>숫자를 비교해 큰 쪽이 1점을 얻고(상대 숫자는 공개되지 않고 승패만 알 수 있습니다), 다음 라운드의 선이 됩니다. 비기면 점수와 선이 그대로입니다.</li></ul>
     <h4>대결</h4>7라운드 뒤 점수가 높은 쪽이 대결 1승입니다. 동점이면 다시 배치해 재대결합니다. 대결 승자는 기다리던 사람과 새 대결을 하고, 첫 라운드의 선이 됩니다.
     <h4>승리</h4>대결을 <b>2연승</b>한 사람이 우승합니다.
     <p style="font-size:12px;color:var(--mute)">방송은 3명이었습니다. 앱에서 2명이면 같은 두 사람이 계속 대결하고, 먼저 2연승한 사람이 이깁니다.</p>`;
@@ -786,10 +789,11 @@ function viewFor(seat){
   const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-60);c.gid=G.startAt;
   if(G.phase!=='dend'&&G.phase!=='end')c.players.forEach((P,i)=>{if(i!==seat)P.lay=null});
   const hide=i=>i!==seat;c.players.forEach((P,i)=>{if(hide(i)){P.used=(P.used||[]).map(b=>COL[b]);if(P.sub!=null)P.sub=COL[P.sub]}});
-  const sr=r=>{const r2=JSON.parse(JSON.stringify(r));for(const k in r2.b)if(hide(+k))r2.b[k]=COL[r2.b[k]];return r2};
-  c.rh=(c.rh||[]).map(sr);c.hist=c.hist.map(h=>h);
-  c.log=c.log.map(e=>e.k==='bin'&&hide(e.p)?Object.assign({},e,{b:COL[e.b]}):e.k==='res'?Object.assign({},e,{r:sr(e.r)}):e);
-  if(G.phase==='dend'&&G.hist.length){const h=G.hist[G.hist.length-1];c.lastLay=h.lay;c.dwin=h.w;c.dw=h.w}
+  const sr=r=>{const r2=JSON.parse(JSON.stringify(r));for(const k in r2.b)if(hide(+k)){r2.b[k]=COL[r2.b[k]];r2.v[k]=null}return r2};
+  c.lastLay=null;c.hist=c.hist.map(h=>({pair:h.pair,w:h.w,pt:h.pt}));c.players.forEach((P,i)=>{if(hide(i))P.lay=null});
+  c.rh=(c.rh||[]).map(sr);
+  c.log=c.log.map(e=>e.k==='bin'&&hide(e.p)?Object.assign({},e,{b:COL[e.b]}):e.k==='res'?Object.assign({},e,{r:sr(e.r)}):e.k==='dend'?Object.assign({},e,{lay:{}}):e);
+  if(G.phase==='dend'&&G.hist.length){const h=G.hist[G.hist.length-1];c.dwin=h.w;c.dw=h.w}
   return c;
 }
 function netSave(){if(!NET)return;if(NET.role==='host')lsSet('gd-host-'+NET.code,{room:NET.room,G,pid:NET.pid,t:Date.now()});lsSet('gd-sess',{role:NET.role,code:NET.code,pid:NET.pid,name:NET.name,t:Date.now()})}

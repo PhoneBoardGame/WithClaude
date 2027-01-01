@@ -353,7 +353,7 @@ function nextTurn(G){
   G.oi++;while(G.oi<G.order.length&&G.players[G.order[G.oi]].cr<=0){addLog(G,{k:'skip',p:G.order[G.oi]});G.oi++}
   if(G.oi>=G.order.length){newRound(G);return}
   G.cur=G.order[G.oi];G.phase='act';addLog(G,{k:'turn',p:G.cur})}
-function actorsOf(G){return G.phase==='act'?[G.cur]:[]}
+function actorsOf(G){return G.phase==='act'||G.phase==='swap'?[G.cur]:[]}
 function act(G,p,a){
   a=a||{};const P=G.players[p];if(G.phase!=='act')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
   const t=a.t;
@@ -526,7 +526,7 @@ function render(){
   const n=V.n,W=Math.min(innerWidth*.92,360),R=W/2-34,cx=W/2,cy=W/2;
   const ang=i=>(-90+360*((i-ME+n)%n)/n)*Math.PI/180;
   const dead=end?(V.deadL||[]):[];
-  const seats=V.players.map((P,i)=>{const a=ang(i);return `<div class="seat ${V.cur===i&&!end?'cur':''} ${V.aim===i?'aim':''} ${dead.includes(i)?'dead':''} ${(P.z||P.cr===0)?'zero':''}" data-cl="${i}" style="left:${cx+R*Math.cos(a)}px;top:${cy+R*Math.sin(a)}px">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="s">${dead.includes(i)?'💥 탈락':(P.z||P.cr===0)?'크레딧 없음':V.aim===i?'🎯 총구':'&nbsp;'}</span></div>`}).join('');
+  const seats=V.players.map((P,i)=>{const a=ang(i);return `<div data-a="ph" data-v="${i}" class="seat ${V.cur===i&&!end?'cur':''} ${V.aim===i?'aim':''} ${dead.includes(i)?'dead':''} ${(P.z||P.cr===0)?'zero':''}" data-cl="${i}" style="left:${cx+R*Math.cos(a)}px;top:${cy+R*Math.sin(a)}px">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="s">${dead.includes(i)?'💥 탈락':(P.z||P.cr===0)?'크레딧 없음':V.aim===i?'🎯 총구':'&nbsp;'}</span></div>`}).join('');
   // 내가 아는 약실 정보
   const mc=V.mcount||0,kn=(M.kn||[]);const know={};kn.forEach(k=>{if(k.sw)return;know[k.j]={v:k.r[0],old:k.m!==mc};know[(k.j+1)%6]={v:k.r[1],old:k.m!==mc}});
   const bulE=end&&V.bulE?V.bulE:null;
@@ -574,6 +574,13 @@ function drawSheet(keep){
   const k=UI.sheet.k;let h='',center=false;
   if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 러시안 룰렛 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
+  else if(k==='ph'){const V=UI.view||G,p=UI.sheet.d.p,P=V.players[p];const nm=p===ME?'나':esc(pname(p));
+    const rows=[];let r=0;(V.log||G.log).forEach(e=>{if(e.k==='round')r=e.r;if(e.p!==p)return;let t=null;
+      if(e.k==='pub')t='공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번 → '+e.r.map(x=>x?'총알':'빈칸').join(', ');
+      else if(e.k==='priv')t=p===ME&&e.j!=null?'비공개 조사 '+(e.j+1)+'·'+((e.j+1)%6+1)+'번':'비공개 행동';
+      else if(e.k==='private')t='비공개 행동';else if(e.k==='rot')t=e.by+'칸 회전';else if(e.k==='skip')t='크레딧 없음 · 패스';
+      if(t)rows.push(`<div style="display:flex;gap:8px;padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px"><b style="color:var(--mute);width:46px">${r}R</b><span>${t}</span></div>`)});
+    h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>${nm} 님의 행동</h2>${rows.length?rows.join(''):'<p class="sh-sub">아직 행동이 없습니다</p>'}<button class="sub" data-a="sheetx">닫기</button></div>`}
   
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
     const std=`${!NET||NET.role==='host'?'<div class="acts"><button class="sec" data-a="sheetx">판 보기</button><button class="pri" data-a="restart">한 판 더</button></div>':'<p class="sh-sub">방장이 다음 판을 시작하면 바로 이어집니다.</p>'}
@@ -584,6 +591,7 @@ function drawSheet(keep){
   s.innerHTML=`<div class="dim ${center?'center':''} ${keep?'noanim':''}" data-a="dimx">${h}</div>`;
 }
 function gameClick(a,b,myTurn){
+  if(a==='ph'){openSheet('ph',{p:+b.dataset.v});return}
   if(recClick(a,b))return;
   if(!G||UI.view||(NET&&NET.watch))return;
   if(a==='act'){UI.act=b.dataset.v;if(UI.act!=='pub'&&UI.act!=='priv')UI.j=null;render();return}
@@ -777,7 +785,7 @@ function hostResume(c){const h=lsGet('rr-host-'+c,null);if(h&&h.room&&h.room.pla
 
 /* ---------- 방장 ---------- */
 function viewFor(seat){
-  const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-60);c.gid=G.startAt;
+  const c=JSON.parse(JSON.stringify(G));delete c.dlKey;c.log=c.log.slice(-400);c.gid=G.startAt;
   if(G.phase!=='end')c.bul=null;
   c.players.forEach((P,i)=>{if(i!==seat){P.z=P.cr<=0?1:0;P.cr=null;P.mp=null;P.kn=[]}});
   c.log=c.log.map(e=>e.k==='priv'&&e.p!==seat?Object.assign({},e,{j:null}):e);

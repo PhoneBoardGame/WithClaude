@@ -407,7 +407,7 @@ function runWork(G){let guard=0;while(G.work.length&&!G.ask&&G.phase!=='end'&&gu
   if(G.ask){G.phase='ask';addLog(G,{k:'ask',p:G.ask.p,kind:G.ask.kind,opts:G.ask.opts,ctx:G.ask.ctx,pos:G.players.map(P=>P.pos),ev:G.ev.slice()});return}}
 function pushFront(G,arr){G.work.unshift(...arr)}
 function doWork(G,w){const P=G.players[w.p];
-  if(w.k==='turn'){if(P.fin)return;const s=P.sub;const k=P.hand.indexOf(s.card);if(k>=0)P.hand.splice(k,1);
+  if(w.k==='turn'){G.trig={};if(P.fin)return;const s=P.sub;const k=P.hand.indexOf(s.card);if(k>=0)P.hand.splice(k,1);
     if(P.c===1&&s.grav!=null&&active(G,w.p)&&!G.players[s.grav].fin){const t=s.grav,T=G.players[t];G.lastT[1]=t;const to=T.pos>P.pos?P.pos+1:Math.max(0,P.pos-1);ev(G,NM(G,w.p)+' 카드 '+s.card+' 버리고 '+T.name+' 끌어옴');
       pushFront(G,[{k:'mv',p:t,to,ab:1}]);return}
     let d=s.card*(P.c===11?2:1)*s.dir;if(P.c===11&&s.dir>0)P.qf++;
@@ -430,10 +430,10 @@ function doWork(G,w){const P=G.players[w.p];
     tasks.push({k:'pos'});pushFront(G,tasks);return}
   if(w.k==='askT'){if(!active(G,w.p))return;const ts=w.opts.filter(i=>!G.players[i].fin);if(!ts.length)return;G.ask={p:w.p,kind:w.kind,opts:ts,ctx:{d:w.d}};return}
   if(w.k==='pos'){if(G.evc>120)return;
-    const pi=byC(G,3);if(pi>=0&&active(G,pi)){const PP=G.players[pi];if(PP.pos>0){const others=G.players.map((Q,j)=>j).filter(j=>j!==pi&&!G.players[j].fin&&G.players[j].pos===PP.pos).sort((a,b)=>G.players[a].c-G.players[b].c);
-      if(others.length){pushFront(G,others.map(t=>({k:'askPush',p:pi,t})));return}}}
-    const ui=byC(G,6);if(ui>=0&&active(G,ui)){const UP=G.players[ui];if(UP.pos>0){const front=G.players.map((Q,j)=>j).filter(j=>j!==ui&&!G.players[j].fin&&G.players[j].pos===UP.pos+1).sort((a,b)=>G.players[a].c-G.players[b].c);
-      if(front.length){ev(G,NM(G,ui)+' → '+front.map(j=>G.players[j].name).join(', ')+' 끌어들임');pushFront(G,front.map(t=>({k:'mv',p:t,to:UP.pos,ab:1})));return}}}
+    const pi=byC(G,3);if(pi>=0&&active(G,pi)){const PP=G.players[pi];if(PP.pos>0){const others=G.players.map((Q,j)=>j).filter(j=>j!==pi&&!G.players[j].fin&&G.players[j].pos===PP.pos&&!(G.trig||{})['p'+j]).sort((a,b)=>G.players[a].c-G.players[b].c);
+      if(others.length){G.trig=G.trig||{};others.forEach(t=>G.trig['p'+t]=1);pushFront(G,others.map(t=>({k:'askPush',p:pi,t})));return}}}
+    const ui=byC(G,6);if(ui>=0&&active(G,ui)){const UP=G.players[ui];if(UP.pos>0){const front=G.players.map((Q,j)=>j).filter(j=>j!==ui&&!G.players[j].fin&&G.players[j].pos===UP.pos+1&&!(G.trig||{})['u'+j]).sort((a,b)=>G.players[a].c-G.players[b].c);
+      if(front.length){G.trig=G.trig||{};front.forEach(t=>G.trig['u'+t]=1);ev(G,NM(G,ui)+' → '+front.map(j=>G.players[j].name).join(', ')+' 끌어들임');pushFront(G,front.map(t=>({k:'mv',p:t,to:UP.pos,ab:1})));return}}}
     return}
   if(w.k==='askPush'){const PP=G.players[w.p];if(!active(G,w.p)||G.players[w.t].fin||G.players[w.t].pos!==PP.pos)return;G.ask={p:w.p,kind:'push',opts:[1,-1],ctx:{t:w.t}};return}
   if(w.k==='endturn'){G.players.forEach(Q=>{if(Q.fin)return;if(!Q.hand.length){Q.hand=fullHand(Q.c);Q.qf=0}Q.sub=null});
@@ -614,12 +614,12 @@ function render(){
   const board=`<div class="board"><div class="trk">${trk}</div><div class="ev">${(V.ev||[]).slice(-3).map(esc).join('<br>')||(ph==='pick'?'캐릭터를 고르는 중':'')}</div></div>`;
   const MC=CH[M.c];
   const meb=`<div class="myb ${act_?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}${MC?` <span class="ch" style="background:${MC.c};color:#111;border-radius:99px;padding:0 7px;font-size:11px">${M.c} ${MC.k} ${MC.nm}</span>`:''}<span style="margin-left:auto;font-size:12px;color:var(--mute)">${M.fin?M.fin+'등 골인':V.turn?'턴 '+V.turn:''}${V.sil===ME?' · 🔇 능력 없음':''}</span></div><div class="ab">${MC?MC.d:'캐릭터를 고르세요'}</div></div>`;
-  let ctl;const nmOf=i=>esc(i===ME?'나':V.players[i].name);
+  let ctl;const nmOf=i=>esc(i===ME?'나':V.players[i].name);const chB=i=>{const C=CH[V.players[i].c];return C?`<span class="tk" style="background:${C.c};display:inline-flex;vertical-align:-3px;margin-right:4px">${C.k}</span>`:''};
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(act_&&ph==='pick'){const left=[1,2,3,4,5,6,7,8,9,10,11].filter(c=>!V.players.some(Q=>Q.c===c));UI.pc=left.includes(UI.pc)?UI.pc:null;
     ctl=`<div class="chl">${left.map(c=>`<button class="${UI.pc===c?'on':''}" data-a="pc" data-v="${c}"><b style="color:${CH[c].c}"><span class="tk" style="background:${CH[c].c}">${CH[c].k}</span>${c} ${CH[c].nm}</b><br>${CH[c].d}</button>`).join('')}</div><div class="btnrow"><button class="pri" data-a="pok" ${UI.pc?'':'disabled'}>${UI.pc?CH[UI.pc].nm+' 고르기':'캐릭터를 고르세요'}</button></div>`}
   else if(act_&&ph==='sub'){const h=M.hand.slice().sort((a,b)=>a-b);if(!h.includes(UI.cd))UI.cd=null;
-    const tg=(key,lbl,c)=>{const ts=targetsFor(V,ME,c);return `<div class="opt2"><span class="lb">${lbl}</span><button class="${UI[key]==null?'on':''}" data-a="tg" data-k="${key}" data-v="-1">안 씀</button>${ts.map(i=>`<button class="${UI[key]===i?'on':''}" data-a="tg" data-k="${key}" data-v="${i}">${nmOf(i)}</button>`).join('')}</div>`};
+    const tg=(key,lbl,c)=>{const ts=targetsFor(V,ME,c);return `<div class="opt2"><span class="lb">${lbl}</span><button class="${UI[key]==null?'on':''}" data-a="tg" data-k="${key}" data-v="-1">안 씀</button>${ts.map(i=>`<button class="${UI[key]===i?'on':''}" data-a="tg" data-k="${key}" data-v="${i}">${chB(i)}${nmOf(i)}</button>`).join('')}</div>`};
     let extra='';const sl=V.sil===ME;
     if(M.c===10)extra+=tg('sil','무력화',10);
     if(M.c===1&&!sl)extra+=tg('grav','끌어오기',1);
@@ -627,7 +627,7 @@ function render(){
     if(M.c===11){const canF=M.qf<2||sl;if(!canF)UI.dir=-1;if(sl)UI.dir=1;extra+=`<div class="opt2"><span class="lb">방향</span><button class="${UI.dir!==-1?'on':''}" data-a="dir" data-v="1" ${canF?'':'disabled'}>앞으로 (${2-M.qf}번 남음)</button><button class="${UI.dir===-1?'on':''}" data-a="dir" data-v="-1" ${sl?'disabled':''}>뒤로</button></div>`}
     ctl=`<div class="cards">${(M.c===9?[0,1,2,3,4]:[1,2,3,4]).map(c=>`<button class="${UI.cd===c?'on':''}" data-a="cd" data-v="${c}" ${h.includes(c)?'':'disabled'}>${c}</button>`).join('')}</div>${extra}<div class="btnrow"><button class="pri" data-a="sub" ${UI.cd!=null?'':'disabled'}>${UI.cd!=null?'카드 '+UI.cd+' 내기'+(M.c===11?' (×2)':''):'카드를 고르세요'}</button></div>`}
   else if(act_&&ph==='ask'){const A=V.ask;const lbl=A.kind==='one'?'원: 다른 사람이 1을 썼습니다. 어디로 움직일까요?':A.kind==='push'?'푸시: '+nmOf(A.ctx.t)+'님을 어디로 밀까요?':A.kind==='reset'?'리셋: 카드를 리셋할 사람을 고르세요':A.kind==='delete'?'딜리트: 카드를 1장만 남길 사람을 고르세요':'미러: '+Math.abs(A.ctx.d||0)+'칸 반대로 움직일 사람을 고르세요';
-    ctl=`<div class="stat"><b>${lbl}</b></div><div class="opt2">${A.opts.map(v=>`<button data-a="ans" data-v="${v}">${A.kind==='one'||A.kind==='push'?(v>0?'1칸 앞으로':'1칸 뒤로'):nmOf(v)}</button>`).join('')}</div>`}
+    ctl=`<div class="stat"><b>${lbl}</b></div><div class="opt2">${A.opts.map(v=>`<button data-a="ans" data-v="${v}">${A.kind==='one'||A.kind==='push'?(v>0?'1칸 앞으로':'1칸 뒤로'):chB(v)+nmOf(v)}</button>`).join('')}</div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='pick'?esc(pname(V.cur))+' 님이 캐릭터를 고르는 중…':ph==='ask'?esc(pname(V.ask.p))+' 님이 능력을 쓰는 중…':M.fin?'골인했습니다 · 다른 사람을 기다리는 중…':'다른 사람을 기다리는 중…'}</div>`;
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   const oT=$('.trk'),oC=$('.chl'),sT=oT?oT.scrollLeft:null,sC=oC?oC.scrollLeft:0;
@@ -645,7 +645,7 @@ function rulesHTML(){
   return `<h4>목표</h4>30칸 트랙을 달려 <b>1등도 꼴찌도 아닌 중간 순위</b>로 골인합니다. 모든 플레이어가 골인하면 끝납니다.
     <h4>진행</h4><ul><li>각자 능력이 다른 캐릭터를 하나씩 고릅니다. 캐릭터 번호가 출발·이동 순서입니다.</li><li>이동 카드는 1~4 네 장입니다. 매 턴 모두 1장을 비공개로 내고, 캐릭터 번호순으로 그 숫자만큼 움직입니다. 쓴 카드는 회수되고, 4장을 다 쓰면 다시 받습니다.</li></ul>
     <h4>캐릭터</h4><div class="rl">${[1,2,3,4,5,6,7,8,9,10,11].map(c=>`<span class="tk" style="background:${CH[c].c}">${CH[c].k}</span><b>${c} ${CH[c].nm}</b>: ${CH[c].d}`).join('<br>')}</div>
-    <h4>공통</h4><ul><li>다른 플레이어를 지목하는 능력은 같은 사람을 연속으로 지목할 수 없습니다.</li><li>골인하면 능력이 사라지고 지목 대상이 될 수 없습니다.</li><li>여러 말이 움직이면 캐릭터 번호순으로, 연쇄 발동은 하나씩 해결합니다. 푸시·유니온은 출발선에서 발동하지 않고, 둘의 조건이 같이 맞으면 푸시가 먼저입니다.</li></ul>
+    <h4>공통</h4><ul><li>다른 플레이어를 지목하는 능력은 같은 사람을 연속으로 지목할 수 없습니다.</li><li>골인하면 능력이 사라지고 지목 대상이 될 수 없습니다.</li><li>여러 말이 움직이면 캐릭터 번호순으로, 연쇄 발동은 하나씩 해결합니다. 푸시·유니온은 출발선에서 발동하지 않고, 둘의 조건이 같이 맞으면 푸시가 먼저입니다.</li><li>한 사람의 이동에서 시작된 연쇄 안에서 푸시·유니온은 같은 대상에게 한 번씩만 발동합니다(무한 반복 방지).</li></ul>
     <h4>순위</h4>1등과 꼴찌는 탈락 후보입니다. 2등과 끝에서 두 번째는 보너스를 받습니다.
     <p style="font-size:12px;color:var(--mute)">앱에서는 캐릭터 선택 순서를 무작위로 정하고, 딜리트가 남기는 카드는 무작위이며, 40턴이 지나면 위치 순서로 끝냅니다.</p>`;
 }
