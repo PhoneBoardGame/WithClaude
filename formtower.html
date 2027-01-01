@@ -145,6 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tgt .n{font-family:Georgia,serif;font-size:30px;color:var(--gold)}
 .tgt small{display:block;font-size:11px;color:var(--mute)}
 .cols{display:flex;gap:8px;justify-content:center;align-items:flex-end}
+.col.pdst{box-shadow:0 0 0 3px var(--gold);border-color:var(--gold)}
 .col{width:64px;display:flex;flex-direction:column;align-items:stretch;gap:2px;border-radius:10px;padding:4px;background:rgba(255,255,255,.04);border:2px solid transparent;min-height:230px;justify-content:flex-end;box-sizing:border-box;cursor:pointer}
 .col.dst{border-color:#9fe0ff}.col.ok{border-color:#8ff0b0;box-shadow:0 0 12px rgba(143,240,176,.4)}
 .blk{height:26px;border-radius:5px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:900;font-size:15px;color:#fff;border:0;padding:0}
@@ -526,15 +527,16 @@ function render(){
   const myTry=!UI.view&&!watch&&ph==='try'&&V.ch===ME;
   const order=[];for(let k=0;k<V.n;k++)order.push((ME+k)%V.n);const who=i=>i===ME?'나':esc(pname(i));
   const pls=order.map(i=>{const P=V.players[i];const dc=P.dec!=null&&(ph==='under'||ph==='try')?P.dec+'회 선언':'';return `<div class="pl ${i===ME?'me':''} ${(ph==='try'&&V.ch===i)?'cur':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="dc">${dc||'&nbsp;'}</span><span class="sc">${P.sc}</span></div>`}).join('');
-  if(!myTry){UI.sf=null;UI.sk=null}
+  if(!myTry){UI.sf=null;UI.sk=null;UI.pend=null}
   const cols=(V.st||[]).map((s,ci)=>{const v=evalStack(s);const ok=s.length===V.F&&v===V.T;
-    return `<div class="col ${UI.sf!=null&&myTry?'dst':''} ${ok?'ok':''}" data-a="col" data-v="${ci}">${s.map((b,k)=>blkH(b,{cls:UI.sf===ci&&k<UI.sk?'sel':'',attr:myTry?`data-a="blk" data-c="${ci}" data-k="${k}"`:''})).join('')}<div class="eq">=</div><div class="val">${s.length}층</div><div class="lb">${'ABCD'[ci]}</div></div>`}).join('');
+    return `<div class="col ${UI.sf!=null&&myTry&&(!UI.pend||UI.pend.t===ci)?'dst':''} ${UI.pend&&UI.pend.t===ci?'pdst':''} ${ok?'ok':''}" data-a="col" data-v="${ci}">${s.map((b,k)=>blkH(b,{cls:UI.sf===ci&&k<UI.sk?'sel':'',attr:myTry?`data-a="blk" data-c="${ci}" data-k="${k}"`:''})).join('')}<div class="eq">=</div><div class="val">${s.length}층</div><div class="lb">${'ABCD'[ci]}</div></div>`}).join('');
   const board=`<div class="board"><div class="tgt"><div>타깃 넘버<span class="n">${V.T}</span></div><div>목표 층수<span class="n">${V.F}</span></div>${ph==='try'?`<div>이동<span class="n">${V.moves}/${V.best.v}</span></div>`:''}</div><div class="cols">${cols}</div></div>`;
   const meb=`<div class="myb ${actG?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}번째 문제 · ${WIN}점이면 끝</small></div><span class="sc">${M.sc}</span></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(actG&&ph==='buzz'){ctl=`<div class="stat">몇 번 이동하면 만들 수 있나요? 먼저 선언하세요 <span id="cdn"></span></div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="${UI.dv===v?'on':''}" data-a="dv" data-v="${v}">${v}</button>`).join('')}</div><div class="btnrow"><button class="pri" data-a="dec" ${UI.dv?'':'disabled'}>🔔 ${UI.dv?UI.dv+'회로 선언':'횟수를 고르세요'}</button></div>`}
   else if(actG&&ph==='under'){ctl=`<div class="stat">${who(V.best.p)} 님이 <b>${V.best.v}회</b>를 선언했습니다. 더 적게 선언할까요? (한 번만, 성공 +2 · 실패 −2) <span id="cdn"></span></div><div class="kp">${[1,2,3,4,5,6,7,8,9].map(v=>`<button class="${UI.dv===v?'on':''}" data-a="dv" data-v="${v}" ${v<V.best.v?'':'disabled'}>${v}</button>`).join('')}</div><div class="btnrow"><button class="sec" data-a="pass">넘기기</button><button class="pri" data-a="dec" ${UI.dv&&UI.dv<V.best.v?'':'disabled'}>${UI.dv&&UI.dv<V.best.v?UI.dv+'회로 선언':'횟수를 고르세요'}</button></div>`}
+  else if(myTry&&UI.pend){const p=UI.pend,L='ABCD';ctl=`<div class="stat"><b>${p.f===p.t?`${L[p.f]}의 위 ${p.k}개를 제자리에서 뒤집으시겠습니까?`:`${L[p.f]}의 위 ${p.k}개를 ${L[p.t]}로 ${p.flip?'뒤집어서 ':''}옮기시겠습니까?`}</b><br>이동 ${V.moves+1}/${V.best.v}회째 <span id="cdn"></span></div><div class="btnrow"><button class="sec" data-a="mvno">취소</button><button class="pri" data-a="mvok">${p.f===p.t?'뒤집기':'옮기기'}</button></div>`}
   else if(myTry){ctl=`<div class="stat"><b>도전!</b> ${V.best.v}회 안에 만드세요 · ${UI.sf==null?'옮길 블록(그 위 블록까지 함께)을 누르세요':'놓을 자리를 누르세요 (같은 자리를 누르면 제자리 뒤집기)'} <span id="cdn"></span></div><div class="tgl"><button class="${UI.flip?'on':''}" data-a="flip">⇅ 뒤집어서 놓기 ${UI.flip?'켬':'끔'}</button><button data-a="cancel" ${UI.sf!=null?'':'disabled'}>선택 취소</button></div><div class="btnrow"><button class="sec" data-a="give">포기</button></div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='buzz'?'선언을 기다리는 중…':ph==='under'?'더 적게 선언할 사람을 기다리는 중…':ph==='try'?who(V.ch)+' 님이 도전하는 중…':''} <span id="cdn"></span></div>`;
   $('#app').innerHTML=`<div class="game">
@@ -583,11 +585,15 @@ function gameClick(a,b,myTurn){
   if(a==='dec'){const v=UI.dv;UI.dv=null;doAct(ME,{t:'dec',v});return}
   if(a==='pass'||a==='give'){doAct(ME,{t:a});return}
   if(a==='flip'){UI.flip=!UI.flip;render();return}
-  if(a==='cancel'){UI.sf=null;UI.sk=null;render();return}
+  if(a==='cancel'){UI.sf=null;UI.sk=null;UI.pend=null;render();return}
+  if(a==='mvok'){doConfirm();return}
+  if(a==='mvno'){UI.pend=null;render();return}
+  if(UI.pend&&(a==='blk'||a==='col'))return;
   if(a==='blk'){if(UI.sf!=null){const t=+b.dataset.c;doMove(t);return}UI.sf=+b.dataset.c;UI.sk=+b.dataset.k+1;render();return}
   if(a==='col'){if(UI.sf==null)return;doMove(+b.dataset.v);return}
 }
-function doMove(t){const f=UI.sf,k=UI.sk;const flip=f===t?1:(UI.flip?1:0);if(f===t&&k<2){toast('제자리 뒤집기는 블록을 2개 이상 골라야 합니다');return}UI.sf=null;UI.sk=null;UI.flip=false;doAct(ME,{t:'mv',f,k,t2:t,flip})}
+function doMove(t){const f=UI.sf,k=UI.sk;const flip=f===t?1:(UI.flip?1:0);if(f===t&&k<2){toast('제자리 뒤집기는 블록을 2개 이상 골라야 합니다');return}UI.pend={f,k,t,flip};render()}
+function doConfirm(){const p=UI.pend;if(!p)return;UI.pend=null;UI.sf=null;UI.sk=null;UI.flip=false;doAct(ME,{t:'mv',f:p.f,k:p.k,t2:p.t,flip:p.flip})}
 
 /* ---------- 연출: 바뀐 내용을 한 단계씩 보여 준 뒤 결과 표시 ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -612,7 +618,13 @@ function applyEv(V,e){
 function animEv(e,V){const who=i=>i===ME?'나':pname(i);
   if(e.k==='round'){sfx('turn');banner(e.r+'번째 문제','타깃 '+e.T+' · '+e.F+'층');return 1300}
   if(e.k==='dec'){sfx('chip');banner('🔔 '+who(e.p),e.v+'회 선언'+(e.first?'':' (더 적게!)'));return 1100}
-  if(e.k==='mv'){sfx('flip');return 650}
+  if(e.k==='mv'){const m=e.m;const cf=document.querySelector(`.col[data-v="${m.f}"]`),ct=document.querySelector(`.col[data-v="${m.t}"]`);if(!cf||!ct){sfx('flip');return 500}
+    const bs=[...cf.querySelectorAll('.blk')].slice(0,m.k);if(!bs.length){sfx('flip');return 500}const h=bs[0].getBoundingClientRect().height+2;
+    let top;if(m.f===m.t){const rest=[...cf.querySelectorAll('.blk')][m.k];top=rest?rest.getBoundingClientRect().top:cf.querySelector('.eq').getBoundingClientRect().top-2}else{const tb=ct.querySelector('.blk');top=tb?tb.getBoundingClientRect().top:ct.querySelector('.eq').getBoundingClientRect().top-2}
+    const cr=ct.getBoundingClientRect();
+    bs.forEach((el,j)=>{const r=el.getBoundingClientRect();const q=m.flip?m.k-1-j:j;const fy=top-(m.k-q)*h;const dx=cr.left+cr.width/2-(r.left+r.width/2),dy=fy-r.top;const lift=m.f===m.t?-(m.k*h*.5+20):-40;
+      el.style.position='relative';el.style.zIndex=5;el.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,${Math.min(0,dy)+lift}px)${m.flip?' rotateX(90deg)':''}`,offset:.5},{transform:`translate(${dx}px,${dy}px)${m.flip?' rotateX(0deg)':''}`}],{duration:620,easing:'cubic-bezier(.4,.1,.3,1)',fill:'forwards'})});
+    sfx('flip');setTimeout(()=>sfx('chip'),560);return 700}
   if(e.k==='tres'){sfx(e.ok?'fanfare':'take');banner(e.ok?'성공!':'실패',who(e.p)+(e.ok?' +':' −')+e.d);return 1500}
   if(e.k==='void'){banner('무효','아무도 선언하지 않았습니다');return 1000}
   return 0}
