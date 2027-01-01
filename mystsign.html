@@ -412,10 +412,14 @@ function msTick(G){if(!G||G.phase==='end'||!G.dl)return null;if(Date.now()<G.dl)
   if(G.phase==='buzz')return {p:-1,a:{t:'_to'}};if(G.phase==='ans')return {p:G.ansP,a:{t:'to'}};return null}
 function hostTimeout(G){if(G.phase==='buzz'){nextHint(G);return true}if(G.phase==='ans'){act(G,G.ansP,{t:'to'});return true}return false}
 /* ---------- AI ----------
-   AI는 규칙 후보 목록을 가지고 힌트마다 맞지 않는 규칙을 지움. 후보가 하나로 좁혀지면 버저(어려울수록 빨리),
+   AI는 규칙 후보 목록을 가지고 힌트마다 맞지 않는 규칙을 지움. 단, 라운드마다 정해진 수(새내기 4~7 · 도전자 3~5 · 지니어스 2~4)만큼 힌트를 본 뒤에야 후보를 좁힘. 후보가 하나로 좁혀지면 버저(어려울수록 빨리),
    쉬움은 후보가 여럿일 때도 가끔 찍음. 숫자 고르기: 쉬움은 무작위, 어려움은 남은 후보끼리 결과가 가장 많이 갈리는 수. */
 function candOf(G){const all=RULES.map(r=>r.id);return all.filter(id=>G.hints.every(h=>h.ans||RB[id].f(h.a,h.b)===h.r))}
-function knowOf(G,p,lv){const c=candOf(G);if(lv===2)return c;// 쉬울수록 후보 일부를 놓침
+function knowOf(G,p,lv){const P=G.players[p];
+  // 사람은 규칙 목록을 모르므로, AI도 힌트를 몇 개 본 뒤에야 규칙을 알아챔(새내기 4~7개 · 도전자 3~5개 · 지니어스 2~4개)
+  if(P.needR!==G.round){P.needR=G.round;const R=[[4,7],[3,5],[2,4]][lv];P.need=R[0]+Math.floor(Math.random()*(R[1]-R[0]+1))}
+  if(G.hints.filter(h=>!h.ans).length<P.need)return RULES.map(r=>r.id);
+  const c=candOf(G);if(lv===2)return c;// 쉬울수록 후보 일부를 놓침
   const keep=lv===0?.55:.8;let k=c.filter((id,i)=>id===G.rule||Math.random()<keep);if(!k.length)k=c;return k}
 function botAction(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),pick=a=>a[Math.floor(Math.random()*a.length)];
