@@ -346,7 +346,7 @@ function survAuto(){if(!SM||!NET||NET.role!=='host'||G)return;const R=NET.room;
   R.players.sort((a,b)=>ix(a.name)-ix(b.name));R.players.forEach(p=>{const q=SM.players.find(x=>x.name===p.name);if(q&&q.av!=null)p.av=q.av});
   render();netBroadcast()}/* 시작은 방장이 대기실에서 */
 function survReady(){if(!SM||!NET||!NET.room)return true;const R=NET.room;return SM.players.filter(q=>!q.ai).every(q=>R.players.some(p=>p.name===q.name&&!p.ai&&p.on!==false))}
-function survInit(G){if(!SM)return;G.surv={coin:SM.coin,kind:SM.kind};
+function survInit(G){if(!SM)return;if(SM.tour){/* 토너먼트: 생존 게임 화폐 없이 각 게임의 코인·칩을 씀 */G.players.forEach(P=>{const q=SM.players.find(x=>x.name===P.name);if(q&&q.av!=null)P.av=q.av});return}G.surv={coin:SM.coin,kind:SM.kind};
   G.players.forEach(P=>{const q=SM.players.find(x=>x.name===P.name);P.coins=q?(q.coins||0):0;if(q&&q.av!=null)P.av=q.av});
   if(typeof gameSurvInit==='function')gameSurvInit(G)}
 function survDone(){if(!SM||!G||G.phase!=='end'||!NET||NET.role!=='host'||SM.doneG===G.startAt)return;SM.doneG=G.startAt;
