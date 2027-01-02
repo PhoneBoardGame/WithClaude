@@ -1148,7 +1148,7 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
   function svSpin(kind,names,same){
     var S=L.S;names=names||alive().map(function(p){return p.name});
     var pool=poolFor(kind,names.length);if(!pool.length){toast(names.length+'명이 할 수 있는 게임이 없어요');return}
-    var pick=same||pickGame(pool);
+    var pick=same||pickGame(pool,names);
     var hum=names.filter(function(n){return !SP(n).ai});
     var ghost=hum.indexOf(L.name)>=0?L.name:(hum[0]||null);
     var fin=kind==='death'&&alive().length<=L.rule.dm,TC=kind==='tour'&&S.T?S.T.cur:null;if(fin&&!S.fin)S.fin={n:0,w:{}};S.cur={gid:rid(8),kind:kind,final:fin,fn:fin?S.fin.n+1:0,tl:TC?tLabel(TC):'',game:pick,gcode:code4(),players:names,ghost:ghost,pool:Object.keys(GAMES).filter(function(id){return GAMES[id].min<=names.length&&names.length<=GAMES[id].max}),spinAt:Date.now()};
@@ -1156,8 +1156,10 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
     saveSess();publishState();
   }
   /* 게임 고르기: 중복 허용이면 무작위, 아니면 이미 한 게임은 빼고(그 게임을 해 본 사람이 모두 탈락하면 다시 후보) */
-  function pickGame(pool){var S=L.S,R=L.rule,rnd=function(a){return a[Math.floor(Math.random()*a.length)]};
+  function pickGame(pool,names){var S=L.S,R=L.rule,rnd=function(a){return a[Math.floor(Math.random()*a.length)]};
     if(R.dup!==0)return rnd(pool);
+    if(S.tour&&names){/* 토너먼트: 이번 대결의 두 사람 중 누구라도 해 본 게임은 뺌 */var did=function(id){return (S.played[id]||[]).filter(function(n){return names.indexOf(n)>=0}).length};
+      var ok2=pool.filter(function(id){return !did(id)});if(ok2.length)return rnd(ok2);var mn2=Math.min.apply(null,pool.map(did));return rnd(pool.filter(function(id){return did(id)===mn2}))}
     var ok=pool.filter(function(id){var pl=S.played&&S.played[id];return !pl||pl.every(function(n){var p=SP(n);return !p||!p.alive})});
     if(ok.length)return rnd(ok);
     var cnt=function(id){return (S.played[id]||[]).filter(function(n){var p=SP(n);return p&&p.alive}).length};var mn=Math.min.apply(null,pool.map(cnt));return rnd(pool.filter(function(id){return cnt(id)===mn}))}
@@ -1375,8 +1377,8 @@ window.gTime=function(g,n){var m=GMETA[g];if(!m)return 99;if(!n)return (m.t1+m.t
       h+='<div class="ropt"><div class="rl"><b>게임 화폐</b><span>처음 정한 모양으로 모든 게임에 나와요</span></div><div class="segs">'+SURV.CK.map(function(k){return '<button '+(edit?'data-a="rset" data-k="coin" data-v="'+k+'"':'disabled')+' class="'+(R.coin===k?'on':'')+'"><span class="ci">'+SURV.coin(k)+'</span>'+SURV.coinName(k)+'</button>'}).join('')+'</div></div>';
       SEGS.forEach(function(s){if(s[0]==='out'&&R.dm<3)return;h+=segH(s,R,edit)});h+=segH(DSEG,R,edit);
       h+='<p class="rsum">메인매치'+(R.mout?' → 꼴찌 1명 바로 탈락':'')+' → 하위 '+R.dm+'명 데스매치 → '+R.out+'명 탈락을 한 사람만 남을 때까지 반복해요. 남은 인원이 '+R.dm+'명 이하가 되면 결승을 해요. 결승은 데스매치 게임으로 3판 2선승제예요. 게임은 인원에 맞게 무작위로 뽑아요.</p>'}
-    else{TSEGS.forEach(function(s){h+=segH(s,R,edit)});h+=segH(DSEG,R,edit);
-      h+='<p class="rsum">'+(R.fmt==='double'?'승자조에서 지면 패자조로 내려가고, 두 번 지면 탈락해요. 승자조 우승자와 패자조 우승자가 결승을 해요.':'지면 바로 탈락하고 이긴 사람만 다음 라운드로 올라가요.')+' '+tPlan(n,R)+' 게임은 1대1 게임 중에서 무작위로 뽑고, 게임 화폐 대신 각 게임의 코인·칩을 써요.</p>'}
+    else{TSEGS.forEach(function(s){h+=segH(s,R,edit)});h+=segH(['dup','게임 중복','',[[1,'중복 허용'],[0,'했던 게임 제외']]],R,edit);
+      h+='<p class="rsum">'+(R.fmt==='double'?'승자조에서 지면 패자조로 내려가고, 두 번 지면 탈락해요. 승자조 우승자와 패자조 우승자가 결승을 해요.':'지면 바로 탈락하고 이긴 사람만 다음 라운드로 올라가요.')+' '+tPlan(n,R)+' 게임은 1대1 게임 중에서 무작위로 뽑고'+(R.dup===0?'(대결하는 두 사람 중 누구라도 해 본 게임은 빼요)':'')+', 게임 화폐 대신 각 게임의 코인·칩을 써요.</p>'}
     return h+'</div>'}
   function stageName(C){return C.kind==='tour'?(C.tl||'토너먼트'):C.kind==='main'?'메인매치':C.final?(C.players.length===2?'결승':'최종 데스매치')+' '+(C.fn||1)+'경기 (3판 2선승)':'데스매치'}
   function finScore(l){if(!l.fw)return '';return '<p class="finsc">'+Object.keys(l.fw).concat(l.order.filter(function(n){return !l.fw[n]})).filter(function(n,i,a){return a.indexOf(n)===i}).map(function(n){return esc(n)+' <b>'+(l.fw[n]||0)+'</b>승'}).join(' · ')+(l.champ?'':' · 2승을 먼저 하면 우승')+'</p>'}
