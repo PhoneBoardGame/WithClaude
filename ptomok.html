@@ -306,7 +306,8 @@ function survAuto(){if(!SM||!NET||NET.role!=='host'||G)return;const R=NET.room;
   if(!ok)return;
   const ix=n=>{const k=SM.players.findIndex(q=>q.name===n);return k<0?99:k};
   R.players.sort((a,b)=>ix(a.name)-ix(b.name));R.players.forEach(p=>{const q=SM.players.find(x=>x.name===p.name);if(q&&q.av!=null)p.av=q.av});
-  netStart(R.opts)}
+  render();netBroadcast()}/* 시작은 방장이 대기실에서 */
+function survReady(){if(!SM||!NET||!NET.room)return true;const R=NET.room;return SM.players.filter(q=>!q.ai).every(q=>R.players.some(p=>p.name===q.name&&!p.ai&&p.on!==false))}
 function survInit(G){if(!SM)return;G.surv={coin:SM.coin,kind:SM.kind};
   G.players.forEach(P=>{const q=SM.players.find(x=>x.name===P.name);P.coins=q?(q.coins||0):0;if(q&&q.av!=null)P.av=q.av});
   if(typeof gameSurvInit==='function')gameSurvInit(G)}
@@ -789,6 +790,7 @@ function hostOnMsg(d){
 }
 function netStart(opts){
   if(NET.role!=='host')return;
+  if(SM){if(!survReady()){toast('이번 경기 참가자가 모두 들어와야 시작할 수 있어요');return}survAuto()}
   const ps=NET.room.players;
   if(ps.length<MINP){toast(MINP+'명 이상이어야 시작할 수 있어요. AI를 추가해 보세요!');return}
   const off=ps.filter(p=>!p.ai&&!p.host&&p.on===false);
@@ -866,19 +868,19 @@ function renderRoom(){
     const ps=R.players,o=R.opts;
     const rows=ps.map((p,i)=>{
       const tag=p.host?'방장':p.ai?'AI':p.on===false?'<span style="color:var(--bad)">연결 끊김</span>':host&&p.rtt?'📶 '+(p.rtt/1000).toFixed(1)+'초':!host&&NET&&p.pid===NET.pid&&NET.rtt?'📶 '+(NET.rtt/1000).toFixed(1)+'초':'';
-      const nameEl=host&&p.ai?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
-      const x=host&&!p.host?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
+      const nameEl=host&&p.ai&&!SM?`<input data-rai="${i}" maxlength="8" value="${esc(p.name)}">`:`<span style="flex:1;font-weight:800;font-size:15px">${esc(p.name)}${p.pid===NET.pid?' (나)':''}</span>`;
+      const x=host&&!p.host&&!SM?`<button class="xbtn" data-a="rmp" data-i="${i}" aria-label="빼기">✕</button>`:'';
       return `<div class="prow" data-px="${esc(p.pid||'')}"><span class="av">${SURV.av(p.av)}</span>${nameEl}<span class="tag">${tag}</span>${x}</div>`}).join('');
     const _tog=(k,lbl,desc)=>`<div class="opt"><div class="ol"><b>${lbl}</b><span>${desc}</span></div><button class="tog ${o[k]?'on':''}" ${host?`data-a="ropt" data-k="${k}"`:'disabled style="opacity:.6"'} aria-label="${lbl}"></button></div>`;
     body=`
-    ${host?`<div class="card" style="text-align:center"><h3 style="justify-content:center">친구 초대 · 방 코드 <span style="color:var(--gold);font-size:20px;letter-spacing:3px;margin-left:6px">${esc(NET.code)}</span></h3>
+    ${host&&SM?`<div class="card" style="text-align:center"><h3 style="justify-content:center">생존 모드 경기 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">참가자가 모두 들어오면 설정을 고르고 시작하세요</p></div>`:host?`<div class="card" style="text-align:center"><h3 style="justify-content:center">친구 초대 · 방 코드 <span style="color:var(--gold);font-size:20px;letter-spacing:3px;margin-left:6px">${esc(NET.code)}</span></h3>
       ${qrSvg(link)}<p style="color:var(--mute);font-size:12px;margin:8px 0 4px;word-break:break-all">${esc(link)}</p>
       <button class="sub" data-a="copy" style="margin-top:4px">🔗 링크 복사</button></div>`:
       `<div class="card" style="text-align:center"><h3 style="justify-content:center">방 ${esc(NET.code)} 대기실</h3><p style="color:var(--mute);font-size:13px;margin:0">${NET.watch?'지금 판이 진행 중이에요. 끝나면 다음 판부터 함께해요.':'방장이 게임을 시작하면 바로 시작돼요.'}</p></div>`}
     <div class="card"><h3>참가자 ${MINP===MAXP?'':`<small>${ps.length}명 · ${MINP}~${MAXP}명</small>`}</h3>${rows}
-      ${host?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
+      ${host&&!SM?`<button class="addai" data-a="raddai" ${ps.length>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button>`:''}${ps.some(p=>p.ai)?alvHTML(NET.room.opts&&NET.room.opts.alv!=null?+NET.room.opts.alv:1,'ralv',!host):''}</div>
 
-    ${host?`<button class="big" data-a="start">게임 시작</button>`:''}
+    ${host?(SM&&!survReady()?`<button class="big" disabled style="opacity:.5">참가자가 모두 들어오면 시작할 수 있어요</button>`:`<button class="big" data-a="start">게임 시작</button>`):''}${SM?`<p style="color:var(--mute);font-size:12px;text-align:center;margin:6px 0">생존 모드 경기라 참가자는 바꿀 수 없어요</p>`:''}
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
   }
