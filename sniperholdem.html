@@ -358,7 +358,7 @@ const act_=G=>live(G).filter(i=>!G.players[i].fold);
 function nextLive(G,i){for(let k=1;k<=G.n;k++){const j=(i+k)%G.n;if(!G.players[j].out&&!G.players[j].safe)return j}return i}
 function firstFrom(G,s,ok){for(let k=0;k<G.n;k++){const j=(s+k)%G.n;if(!G.players[j].out&&!G.players[j].safe&&ok(j))return j}return -1}
 function newRound(G){G.round++;G.lead=nextLive(G,G.lead);const deck=[];for(let v=1;v<=10;v++)for(let k=0;k<4;k++)deck.push(v);G.deck=shuffle(deck);G.pot=0;G.res=null;G.comm=[];G.snipes=[];G.give=null;
-  G.ante=1+Math.floor((G.round-1)/6);live(G).forEach(i=>{const P=G.players[i];const a=Math.min(G.ante,P.ch);P.ch-=a;G.pot+=a;P.cards=[G.deck.pop(),G.deck.pop()];P.fold=0;P.b=0;P.hb=a;P.sn=null});
+  G.ante=1+Math.floor((G.round-1)/6);live(G).forEach(i=>{const P=G.players[i];const a=Math.min(G.ante,P.ch);P.ch-=a;G.pot+=a;P.cards=[G.deck.pop(),G.deck.pop()];P.fold=0;P.b=0;P.hb=a;P.sn=null;P.rz=0;P.ai_=0});
   G.players.forEach(P=>{if(P.out||P.safe){P.cards=[];P.fold=1}});
   G.comm=[G.deck.pop(),G.deck.pop()];addLog(G,{k:'round',r:G.round,lead:G.lead,pot:G.pot,ante:G.ante,comm:G.comm.slice()});startBet(G,'bet1')}
 function actorsOf(G){if(G.phase==='bet1'||G.phase==='bet2'||G.phase==='snipe'||G.phase==='give')return [G.cur];if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
@@ -415,28 +415,45 @@ function finish(G){G.phase='end';const rest=G.players.map((P,i)=>i).filter(i=>!G
 function rkKey(G,p){return -(G.rank?G.rank.indexOf(p):0)}
 function survNote(G){return G.players[G.elim].name+' 탈락'}
 /* ---------- AI ----------
-   이길 확률: 안 보인 카드로 남의 개인 카드를 몬테카를로로 뽑고(남은 공유 카드도) 내 족보와 비교. 저격 가능성(내 족보가 흔하면 낮춤)을 조금 반영.
-   베팅: 확률이 높으면 레이즈(지니어스는 크게, 칩이 적으면 가끔 올인), 보통이면 콜, 낮으면 포기(콜 비용이 작으면 콜).
-   저격: 공유 카드로 남이 만들 수 있는 족보를 뽑아 보고, 내 족보를 이기는 것 중 가장 자주 나오는 '종류+숫자'를 저격(앞 사람이 이미 저격한 것은 뺌).
-   내 족보를 이기는 게 거의 없으면 넘김(새내기는 무작위 저격). 남은 칩 나눠 주기: 칩이 가장 적은 사람. */
+   남의 패 어림: 안 보인 카드로 남의 개인 카드(와 남은 공유 카드)를 몬테카를로로 뽑되, 많이 건 사람일수록 센 족보일 가능성을 높게 잡음
+   (레이즈·올인·건 칩이 많을수록 가중치가 센 족보 쪽으로 기움, 허세 여지는 남김).
+   저격까지 계산: 내가 저격할 족보 = 이렇게 어림한 남의 족보 중 나를 이기는 것의 최빈값(예: 올인한 사람의 '10 투페어', '10 원페어').
+   모의 판마다 그 족보를 저격으로 지우고, 남도 내 족보를 저격할 수 있다고 봄(공유 카드로 흔히 나오는 족보일수록 잘 저격당함). 그렇게 구한 승률로 판단.
+   베팅: 승률이 높으면 레이즈(지니어스는 크게, 가끔 올인), 승률이 판돈 대비 콜 비용보다 넉넉하면 콜(칩 대부분을 거는 콜은 더 신중), 아니면 포기.
+   저격: 같은 가중 어림으로 나를 이기는 족보 중 가장 자주 나오는 '종류+숫자'(앞 사람이 이미 저격한 것은 뺌). 거의 없으면 넘김(새내기는 무작위 저격).
+   남은 칩 나눠 주기: 칩이 가장 적은 사람. */
 function unseen(G,p){const seen=G.comm.concat(G.players[p].cards);const pool=[];for(let v=1;v<=10;v++){let k=4-seen.filter(x=>x===v).length;while(k-->0)pool.push(v)}return pool}
-function winP(G,p,T){const P=G.players[p];const others=act_(G).filter(i=>i!==p);let w=0;T=T||150;
-  for(let t=0;t<T;t++){const pool=shuffle(unseen(G,p));const comm=G.comm.concat(pool.splice(0,4-G.comm.length));const mk=hkey(handOf(comm.concat(P.cards),P.cards));let ok=1;
-    for(const i of others){const c=[pool.pop(),pool.pop()];if(hkey(handOf(comm.concat(c),c))>mk){ok=0;break}}w+=ok}return w/T}
-function snipeDist(G,p){const P=G.players[p];const my=handOf(G.comm.concat(P.cards),P.cards);const mk=hkey(my);const cnt={};const others=act_(G).filter(i=>i!==p).length;
-  for(let t=0;t<300;t++){const pool=shuffle(unseen(G,p));const c=[pool.pop(),pool.pop()];const h=handOf(G.comm.concat(c),c);if(hkey(h)>mk){const k=h.ty+':'+h.nu;cnt[k]=(cnt[k]||0)+1}}
-  return {cnt,my,others}}
+const hstr=h=>h.ty+h.nu/11;/* 0~7 */
+function aggOf(G,i){const Q=G.players[i];const base=G.ante||1;const r=(Q.hb-base)/Math.max(1,Math.min(...act_(G).map(j=>G.players[j].ch+G.players[j].hb)));/* 가진 것 대비 건 비율 */
+  return Math.min(3,(Q.rz||0)*.6+r*4+(Q.la==='올인'?1:0))}
+function sampleWorld(G,p,T){const P=G.players[p];const others=act_(G).filter(i=>i!==p);const ag=others.map(i=>aggOf(G,i));const out=[];
+  for(let t=0;t<T;t++){const pool=shuffle(unseen(G,p));const comm=G.comm.concat(pool.splice(0,4-G.comm.length));const hs={};let w=1;
+    others.forEach((i,k)=>{const c=[pool.pop(),pool.pop()];const h=handOf(comm.concat(c),c);hs[i]=h;if(ag[k]>0)w*=Math.exp(ag[k]*.32*(Math.min(hstr(h),3.2)-1.6))});
+    out.push({comm,hs,w,my:handOf(comm.concat(P.cards),P.cards)})}return out}
+const skey=h=>h.ty+':'+h.nu;
+function snipeTarget(W,done,ag){const cnt={};W.forEach(s=>{const mk=hkey(s.my);Object.entries(s.hs).forEach(([i,h])=>{if(hkey(h)>mk){const k=skey(h);if(!done||!done.has(k))cnt[k]=(cnt[k]||0)+s.w*(1+(ag&&ag[i]||0))}})});/* 많이 건 사람의 족보를 더 노림 */
+  const tot=W.reduce((a,s)=>a+s.w,0)||1;const es=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);return es.length?{k:es[0][0],f:es[0][1]/tot}:null}
+function winP(G,p,T){const W=sampleWorld(G,p,T||200);const ag={};act_(G).forEach(i=>{if(i!==p)ag[i]=aggOf(G,i)});const tg=snipeTarget(W,new Set(G.snipes.filter(x=>x.sn).map(x=>skey(x.sn))),ag);const myT=tg&&tg.f>.04?tg.k:null;
+  const others=act_(G).filter(i=>i!==p).length;/* 남이 내 족보를 저격할 확률: 내 족보(종류+숫자)가 공유 카드로 흔할수록 */
+  const freq={};W.forEach(s=>{Object.values(s.hs).forEach(h=>{if(h.ty>=1){const k=skey(h);freq[k]=(freq[k]||0)+1}})});const nf=W.length*Math.max(1,others);
+  const already=new Set(G.snipes.filter(x=>x.sn).map(x=>skey(x.sn)));let ww=0,tw=0;
+  for(const s of W){const mk=skey(s.my);let sniped=already.has(mk);if(!sniped){const q=Math.min(.55,(freq[mk]||0)/nf*2.2);const left=G.phase==='snipe'?G.sorder.length-1-G.sorder.indexOf(p):others;if(Math.random()<1-Math.pow(1-q,left))sniped=true}
+    const key=(h,k)=>(already.has(skey(h))||skey(h)===myT)?-1:hkey(h);const mine=sniped?-1:hkey(s.my);const oth=Object.values(s.hs).map(h=>key(h));const mx=Math.max(...oth,-2);
+    const r=mine>mx?1:mine===mx?.5/(1+oth.filter(x=>x===mx).length-1||1):0;ww+=r*s.w;tw+=s.w}
+  return tw?ww/tw:0}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.cur!==p)return null;
   if(G.phase==='give'){const L=live(G).sort((a,b)=>G.players[a].ch-G.players[b].ch);return {t:'give',to:L[0]}}
-  if(G.phase==='snipe'){const {cnt,my,others}=snipeDist(G,p);const done=new Set(G.snipes.filter(x=>x.sn).map(x=>x.sn.ty+':'+x.sn.nu));
+  if(G.phase==='snipe'){const done=new Set(G.snipes.filter(x=>x.sn).map(x=>skey(x.sn)));
     if(lv===0&&Math.random()<.5){const ty=Math.floor(Math.random()*4)+1;return {t:'snipe',ty,nu:ty===4?5+Math.floor(Math.random()*6):1+Math.floor(Math.random()*10)}}
-    const es=Object.entries(cnt).filter(([k])=>!done.has(k)).sort((a,b)=>b[1]-a[1]);if(!es.length||es[0][1]<300*(lv===2?.04:.08))return {t:'pass'};const [ty,nu]=es[0][0].split(':').map(Number);return {t:'snipe',ty,nu}}
-  if(G.phase==='bet1'||G.phase==='bet2'){let w=winP(G,p,lv===2?200:100);const n=act_(G).length;const fair=1/n;const need=G.lvl-P.b;
+    const W=sampleWorld(G,p,lv===2?400:200);const ag={};act_(G).forEach(i=>{if(i!==p)ag[i]=aggOf(G,i)});const tg=snipeTarget(W,done,ag);if(!tg||tg.f<(lv===2?.04:.08))return {t:'pass'};const [ty,nu]=tg.k.split(':').map(Number);return {t:'snipe',ty,nu}}
+  if(G.phase==='bet1'||G.phase==='bet2'){let w=winP(G,p,lv===2?260:140);const n=act_(G).length;const fair=1/n;const need=Math.min(G.lvl-P.b,P.ch);
     if(lv===0)w=Math.min(1,Math.max(0,w+(Math.random()-.5)*.4));
-    if(w>fair*1.8&&G.lvl<G.cap&&(P.rz||0)<2){let to=Math.min(G.cap,G.lvl+Math.max(2,Math.round((w-fair)*(lv===2?30:20))));if(lv>=1&&w>.6&&Math.random()<.4)to=G.cap;if(to-P.b<=P.ch)return {t:'raise',to}}
-    if(need===0)return {t:'call'};if(w>fair*.75&&need<=Math.max(3,P.ch*w*.7)||need<=1&&w>fair*.4)return {t:'call'};return {t:'fold'}}
+    if(w>fair*1.7&&G.lvl<G.cap&&(P.rz||0)<2){let to=Math.min(G.cap,G.lvl+Math.max(2,Math.round((w-fair)*(lv===2?30:20))));if(lv>=1&&w>.6&&Math.random()<.4)to=G.cap;if(to-P.b<=P.ch)return {t:'raise',to}}
+    if(need===0)return {t:'call'};
+    const odds=need/(G.pot+need);const risk=need/Math.max(1,P.ch);/* 칩 대부분을 거는 콜은 조금 더 확실해야 */
+    if(w>=odds*(lv===0?1.3:1)+risk*(lv===2?.02:.05)||need<=1&&w>fair*.4)return {t:'call'};return {t:'fold'}}
   return null}
 const BOTD=(G,p)=>G.phase==='snipe'?2000+Math.random()*2000:1100+Math.random()*1200;
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,handOf};
