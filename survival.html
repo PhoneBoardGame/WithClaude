@@ -786,8 +786,8 @@ body.svon .list{opacity:.55}
 <script>
 /* 비슷한 게임의 다른 버전: 한 카드로 묶고 이름 옆 전환 버튼으로 바꿈 (고른 버전은 휴대폰에 기억) */
 (function(){
-  var VG=window.PBG_VARIANTS=[['indianpoker','indianholdem'],['blackwhite','blackwhite2'],['minusauction','minusauction2'],['pairs','samenum'],['fishstore','fruitstore'],['wallgo1','wallgo'],['rectcount1','rectcount'],['eqpyramid','pyramidnum']];
-  var LAB={indianpoker:'포커',indianholdem:'홀덤',blackwhite:'I',blackwhite2:'II',minusauction:'I',minusauction2:'II',pairs:'그림',samenum:'숫자',wallgo1:'I',wallgo:'II',rectcount1:'1',rectcount:'2',eqpyramid:'수식',pyramidnum:'넘버'};
+  var VG=window.PBG_VARIANTS=[['indianpoker','indianholdem'],['blackwhite','blackwhite2'],['minusauction','minusauction2'],['pairs','samenum'],['fishstore','fruitstore'],['wallgo1','wallgo'],['rectcount1','rectcount'],['eqpyramid','pyramidnum'],['cardjanggi','cardchess']];
+  var LAB={indianpoker:'포커',indianholdem:'홀덤',blackwhite:'I',blackwhite2:'II',minusauction:'I',minusauction2:'II',pairs:'그림',samenum:'숫자',wallgo1:'I',wallgo:'II',rectcount1:'1',rectcount:'2',eqpyramid:'수식',pyramidnum:'넘버',cardjanggi:'장기',cardchess:'체스'};
   var K='pbg-surv-var',S={};try{S=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
   function card(g){return document.querySelector('.game[data-game="'+g+'"]')}
   function show(grp,g){grp.forEach(function(x){var c=card(x);if(c)c.classList.toggle('valt',x!==g)})}
