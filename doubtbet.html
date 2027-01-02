@@ -165,6 +165,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .amt{display:flex;gap:6px;justify-content:center;align-items:center;margin-bottom:6px;font-size:12px;font-weight:900;color:var(--mute)}
 .amt button{width:34px;height:32px;border-radius:9px;border:1.5px solid var(--line);background:rgba(255,255,255,.06);color:#fff;font-weight:900;font-size:16px}
 .amt b{font-family:Georgia,serif;font-size:20px;min-width:30px;text-align:center;color:var(--gold)}
+.fpc{display:block;position:fixed;z-index:70;width:18px;height:18px;margin:0;background:linear-gradient(135deg,#ffe08a,#e9b93a);transform-origin:center;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));transition:transform .55s cubic-bezier(.3,.6,.3,1),opacity .2s;pointer-events:none}
 .stat{text-align:center;font-size:12.5px;font-weight:800;color:var(--mute);min-height:18px;margin-bottom:4px}.stat b{color:var(--gold)}
 
 /* ===== 공통: 첫 화면·상단 버튼 (모든 게임 같은 모양) ===== */
@@ -523,8 +524,8 @@ function render(){
   const rows=order.map(i=>{const P=V.players[i];const cs=R&&R.cards?R.cards[i]:Array(P.out?0:P.slots).fill(null);
     const sl=cs.map(c=>ccH(c,{cls:R&&R.cards&&dc?(c===dc.c||c==='w'?'hx':'dx'):''})).join('');const B=V.bet&&V.bet[i];
     return `<div class="pr ${V.cur===i&&['decl','resp','duel'].includes(ph)?'cur':''} ${P.out?'out':''} ${R&&R.w===i?'win':''} ${R&&R.l===i?'lose':''}" data-cl="${i}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}<small>${P.out?'탈락':i===V.lead?'선':''}${B?' · 베팅 '+(B.pc+B.sc):''}</small></span><span class="sl">${sl}</span><span class="rt"><span class="pcs">◆ ${P.pc}</span><span class="scs">슬롯 ${P.slots}</span></span></div>`}).join('');
-  let mid='';if(dc)mid=`<div class="decl">${ccH(dc.c,{cls:'lgc'})}<div><small>${dc.p===ME?'내':esc(pname(dc.p))} 선언</small><span class="cnt">${dc.n}장</span><small>${CN[dc.c]} + 레인보우</small></div></div>`;
-  else mid=`<div class="decl"><div><small>${V.round}라운드</small><span class="cnt" style="font-size:20px">선언 대기</span></div></div>`;
+  let mid='';if(dc)mid=`<div class="decl" id="pot">${ccH(dc.c,{cls:'lgc'})}<div><small>${dc.p===ME?'내':esc(pname(dc.p))} 선언</small><span class="cnt">${dc.n}장</span><small>${CN[dc.c]} + 레인보우</small></div></div>`;
+  else mid=`<div class="decl" id="pot"><div><small>${V.round}라운드</small><span class="cnt" style="font-size:20px">선언 대기</span></div></div>`;
   const D=V.duel;const bets=D&&!R?`<div class="bets"><span>${D.d===ME?'나':esc(pname(D.d))} <b>${(V.bet[D.d]?V.bet[D.d].pc+V.bet[D.d].sc:0)}</b></span><span>vs</span><span>${D.q===ME?'나':esc(pname(D.q))} <b>${(V.bet[D.q]?V.bet[D.q].pc+V.bet[D.q].sc:0)}</b></span></div>`:'';
   const tally=R?`<div class="tally">${R.how==='fold'?(R.w===ME?'내가':esc(pname(R.w))+' 님이')+' 이김 (상대 포기 · 카드 비공개)':`실제 ${R.cnt}장 / 선언 ${R.decl.n}장 → ${R.w===R.decl.p?'선언':'의심'} 성공 · ${R.w===ME?'내가':esc(pname(R.w))+' 님이'} ${R.gain}개 획득`}</div>`:'';
   const board=`<div class="board">${mid}${bets}${tally}</div>`;
@@ -533,7 +534,7 @@ function render(){
   let ctl;const MG=G.players[ME];
   if(end)ctl=`<div class="stat">${V.elim===ME||M.out?'탈락했습니다':'<b>생존!</b>'}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend'){const canBuy=!M.out&&M.pc>=1&&M.slots<5&&!(V.rdy||{})[ME];ctl=`<div class="stat">${V.last?'게임이 끝났습니다':(V.round+1>=15&&(V.round+1-15)%5===0?'<b>다음 라운드에 피스 1개를 냅니다</b>':'피스 1개로 슬롯 1개를 살 수 있습니다')}</div>${canBuy&&!V.last?'<div class="btnrow"><button class="sec" data-a="buy">슬롯 구매 (피스 1)</button></div>':''}`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`)}
-  else if(myTurn&&ph==='decl'){const min=V.decl?V.decl.n+1:1;UI.n=Math.max(min,Math.min(20,UI.n||min));UI.c=UI.c||null;const av=MG.pc+MG.slots-1;UI.b=Math.max(1,Math.min(av,UI.b||1));
+  else if(myTurn&&ph==='decl'){const min=V.decl?V.decl.n+1:1;const dk=V.round+':'+min;if(UI.dk!==dk){UI.dk=dk;UI.n=min;UI.b=1;UI.c=null}UI.n=Math.max(min,Math.min(20,UI.n||min));UI.c=UI.c||null;const av=MG.pc+MG.slots-1;UI.b=Math.max(1,Math.min(av,UI.b||1));
     ctl=`<div class="stat"><b>선언</b> · 색과 장수(${min}~20)를 정하고 걸 양을 고르세요 (피스부터 씀)</div><div class="colp">${COLS.map(c=>`<button class="c${c} ${UI.c===c?'on':''}" data-a="col" data-v="${c}"></button>`).join('')}</div>
      <div class="amt">장수<button data-a="nn" data-v="-1">−</button><b>${UI.n}</b><button data-a="nn" data-v="1">+</button>&nbsp; 베팅<button data-a="bb" data-v="-1">−</button><b>${UI.b}</b><button data-a="bb" data-v="1">+</button></div>
      <div class="btnrow"><button class="pri" data-a="decl" ${UI.c?'':'disabled'}>${UI.c?CN[UI.c]+' '+UI.n+'장 선언':'색을 고르세요'}</button></div>`}
@@ -618,14 +619,23 @@ function applyEv(V,e){
   else if(e.k==='rdy'){V.rdy=V.rdy||{};V.rdy[e.p]=1}
   else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.elim=e.rank[e.rank.length-1]}
 }
+function flyP(from,to,n,delay){if(!from||!to||n<=0)return;n=Math.min(n,10);const a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
+  for(let k=0;k<n;k++)setTimeout(()=>{const c=document.createElement('i');c.className='fpc';const x0=a.left+a.width/2-9+(Math.random()-.5)*18,y0=a.top+a.height/2-9+(Math.random()-.5)*8;
+    c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-9-x0+(Math.random()-.5)*16}px,${b.top+b.height/2-9-y0+(Math.random()-.5)*8}px)`}));
+    setTimeout(()=>{c.style.opacity='0'},560);setTimeout(()=>c.remove(),800)},(delay||0)+k*80)}
+const seatEl=i=>document.querySelector(`[data-cl="${i}"]`);const potEl=()=>document.getElementById('pot');
+const bt=b=>b?b.pc+b.sc:0;const flyDur=n=>650+Math.min(n,10)*80;
 function animEv(e,V){
   if(e.k==='round'){sfx('turn');banner(e.r+'라운드','카드를 나눴습니다');return 1100}
   if(e.k==='tax'){banner('세금','모두 피스 1개를 냅니다'+(e.outs.length?' · 못 낸 사람 탈락':''));return 1300}
-  if(e.k==='decl'){sfx('chip');banner((e.p===ME?'나':pname(e.p))+' 선언',CN[e.c]+' '+e.n+'장 이상');return 1100}
-  if(e.k==='acc'){sfx('tap');banner('인정',(e.p===ME?'내가':pname(e.p)+' 님이')+' 인정하고 새로 선언합니다');return 900}
-  if(e.k==='doubt'){sfx('take');banner('의심!',(e.p===ME?'내가':pname(e.p)+' 님이')+' 의심합니다');return 1200}
-  if(e.k==='draise'){sfx('chip');return 700}
-  if(e.k==='res'){sfx(e.res.w===ME?'fanfare':'flip');return 1400}
+  if(e.k==='decl'){sfx('chip');banner((e.p===ME?'나':pname(e.p))+' 선언',CN[e.c]+' '+e.n+'장 이상');flyP(seatEl(e.p),potEl(),bt(e.b),200);return Math.max(1100,flyDur(bt(e.b))+200)}
+  if(e.k==='acc'){sfx('tap');banner('인정',(e.p===ME?'내가':pname(e.p)+' 님이')+' 인정하고 새로 선언합니다');const n=bt(V.bet&&V.bet[e.to]);flyP(potEl(),seatEl(e.to),n,200);return Math.max(900,flyDur(n)+200)}
+  if(e.k==='doubt'){sfx('take');banner('의심!',(e.p===ME?'내가':pname(e.p)+' 님이')+' 의심합니다');flyP(seatEl(e.p),potEl(),bt(e.b),300);return Math.max(1200,flyDur(bt(e.b))+300)}
+  if(e.k==='dcall'||e.k==='draise'){const n=bt(e.b)-bt(V.bet&&V.bet[e.p]);if(n>0){sfx('chip');flyP(seatEl(e.p),potEl(),n,0)}else sfx('tap');
+    banner(e.k==='dcall'?'콜':'레이즈',(e.p===ME?'나':pname(e.p))+(e.k==='dcall'?(n>0?' · '+n+'개 더':''):' → '+e.to+'개'));return Math.max(900,flyDur(n))}
+  if(e.k==='res'){const tot=Object.keys(V.bet||{}).reduce((s,k)=>s+bt(V.bet[k]),0);const show=e.res.how==='show';
+    if(show){V.phase='rend';V.res=e.res;try{render()}catch(er){}sfx('flip');banner('카드 공개','실제 '+e.res.cnt+'장 / 선언 '+e.res.decl.n+'장')}
+    const d0=show?1800:300;setTimeout(()=>{sfx(e.res.w===ME?'fanfare':'chip');flyP(potEl(),seatEl(e.res.w),tot,0)},d0);return d0+flyDur(tot)+300}
   return 0}
 function fxFrom(prevV){
   if(!prevV)return;
