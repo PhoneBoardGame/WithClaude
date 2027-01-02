@@ -329,12 +329,39 @@ function newGame(names,ais,opts,lvs){const n=names.length,o=Object.assign({tl:0}
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,safe:0,lock:0,wins:0})),prob:0,safes:[],goal:MODE===1?Math.max(1,Math.floor(n/2)):n-1,seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start'});newProb(G);return G}
 /* 판: W×H 칸, 칸마다 숫자(0은 빈칸). 네모 = 칸 직사각형. 안의 숫자 합 = 타깃인 네모의 수가 정답 */
-function countSum(B,T){const {W,H,v}=B;const S=Array.from({length:H+1},()=>Array(W+1).fill(0));for(let r=0;r<H;r++)for(let c=0;c<W;c++)S[r+1][c+1]=S[r][c+1]+S[r+1][c]-S[r][c]+v[r*W+c];
-  let n=0;for(let r1=0;r1<H;r1++)for(let r2=r1+1;r2<=H;r2++)for(let c1=0;c1<W;c1++)for(let c2=c1+1;c2<=W;c2++){const s=S[r2][c2]-S[r1][c2]-S[r2][c1]+S[r1][c1];if(s===T)n++}return n}
+function countSum(B,T){const {W,H,v}=B;const m=B.m||v.map(()=>1);const S=Array.from({length:H+1},()=>Array(W+1).fill(0)),X=Array.from({length:H+1},()=>Array(W+1).fill(0));
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const i=r*W+c;S[r+1][c+1]=S[r][c+1]+S[r+1][c]-S[r][c]+(m[i]?v[i]:0);X[r+1][c+1]=X[r][c+1]+X[r+1][c]-X[r][c]+(m[i]?0:1)}
+  let n=0;for(let r1=0;r1<H;r1++)for(let r2=r1+1;r2<=H;r2++)for(let c1=0;c1<W;c1++)for(let c2=c1+1;c2<=W;c2++){if(X[r2][c2]-X[r1][c2]-X[r2][c1]+X[r1][c1])continue;const s=S[r2][c2]-S[r1][c2]-S[r2][c1]+S[r1][c1];if(s===T)n++}return n}
+/* 판 모양(사각형이 아니어도 됨)과 규칙이 있는 숫자 배치: 대칭·대각선 줄무늬·체크무늬·동심원·줄마다 같은 수·수열 */
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pk=a=>a[Math.floor(Math.random()*a.length)];
+function shapeMask(W,H){const m=Array(W*H).fill(1),at=(r,c)=>r*W+c,ty=pk(['rect','rect','plus','L','step','notch','diamond','T']);
+  if(ty==='plus'){const a=ri(1,Math.max(1,Math.floor(W/3))),b=ri(1,Math.max(1,Math.floor(H/3)));for(let r=0;r<H;r++)for(let c=0;c<W;c++)if((r<b||r>=H-b)&&(c<a||c>=W-a))m[at(r,c)]=0}
+  else if(ty==='L'){const a=ri(1,Math.floor(W/2)),b=ri(1,Math.floor(H/2));const rr=Math.random()<.5,cc=Math.random()<.5;for(let r=0;r<b;r++)for(let c=0;c<a;c++)m[at(rr?r:H-1-r,cc?c:W-1-c)]=0}
+  else if(ty==='step'){for(let r=0;r<H;r++){const k=Math.floor(r*(W-2)/H);for(let c=W-k;c<W;c++)m[at(r,c)]=0}}
+  else if(ty==='notch'){[[0,0],[0,W-1],[H-1,0],[H-1,W-1]].forEach(([r,c])=>m[at(r,c)]=0)}
+  else if(ty==='diamond'){const cr=(H-1)/2,cc=(W-1)/2,R=Math.max(cr,cc)+.6;for(let r=0;r<H;r++)for(let c=0;c<W;c++)if(Math.abs(r-cr)/(cr+.5)+Math.abs(c-cc)/(cc+.5)>1.35)m[at(r,c)]=0}
+  else if(ty==='T'){const a=Math.floor(W/3),b=ri(1,Math.floor(H/2));for(let r=H-b;r<H;r++)for(let c=0;c<W;c++)if(c<a||c>=W-a)m[at(r,c)]=0}
+  return m}
 function genBoard(level){const W=4+Math.min(2,Math.floor(level/2))+Math.floor(Math.random()*2),H=4+Math.min(2,Math.floor((level+1)/2))+Math.floor(Math.random()*2);
-  const fill=.55+Math.random()*.15;const v=Array.from({length:W*H},()=>Math.random()<fill?1+Math.floor(Math.random()*9):0);return {W,H,v}}
+  const m=shapeMask(W,H),v=Array(W*H).fill(0),ty=pk(['mirror','rot','diag','checker','rings','rows','cols','seq']);
+  const cr=(H-1)/2,cc=(W-1)/2,blankP=.25+Math.random()*.15,k=ri(2,4),a=ri(1,5),b=ri(1,9),d=ri(1,3);
+  const rnd=()=>Math.random()<blankP?0:ri(1,9);const rv=[];for(let r=0;r<H;r++)rv.push(Math.random()<.2?0:ri(1,9));const cv=[];for(let c=0;c<W;c++)cv.push(Math.random()<.2?0:ri(1,9));
+  for(let r=0;r<H;r++)for(let c=0;c<W;c++){const i=r*W+c;let x=0;
+    if(ty==='mirror'){const c2=Math.min(c,W-1-c);x=null}
+    else if(ty==='rot')x=null;
+    else if(ty==='diag'){const q=(r+c)%k;x=q===0?0:((a+q*d-1)%9)+1}
+    else if(ty==='checker'){x=(r+c)%2?a:(r%2?0:b)}
+    else if(ty==='rings'){const g=Math.floor(Math.min(r,c,H-1-r,W-1-c));x=g%2?0:((a+g)%9)+1}
+    else if(ty==='rows'){x=(c+r)%k===0?0:rv[r]}
+    else if(ty==='cols'){x=(r+c*2)%k===0?0:cv[c]}
+    else if(ty==='seq'){const q=r*W+c;x=q%(k+1)===k?0:((a+q*d)%9)+1}
+    v[i]=x}
+  if(ty==='mirror')for(let r=0;r<H;r++)for(let c=0;c<Math.ceil(W/2);c++){const x=rnd();v[r*W+c]=x;v[r*W+W-1-c]=x}
+  if(ty==='rot')for(let i=0;i<Math.ceil(W*H/2);i++){const x=rnd();v[i]=x;v[W*H-1-i]=x}
+  for(let i=0;i<W*H;i++)if(!m[i])v[i]=0;return {W,H,v,m,ty}}
 function newProb(G){G.prob++;let B,T,c;const lo=3+G.prob,hi=8+G.prob*3;
-  for(let t=0;t<400;t++){B=genBoard(G.prob);const cand=[];for(let x=6;x<=30;x++){const k=countSum(B,x);if(k>=lo&&k<=hi)cand.push([x,k])}if(cand.length){const pick=cand[Math.floor(Math.random()*cand.length)];T=pick[0];c=pick[1];break}}
+  const zero=G.prob>1&&Math.random()<.15;/* 가끔 답이 0개인 문제 */
+  for(let t=0;t<400;t++){B=genBoard(G.prob);const cand=[];for(let x=6;x<=30;x++){const k=countSum(B,x);if(zero?k===0&&countSum(B,x-1)+countSum(B,x+1)>=2:k>=lo&&k<=hi)cand.push([x,k])}if(cand.length){const pick=cand[Math.floor(Math.random()*cand.length)];T=pick[0];c=pick[1];break}}
   G.fig=B;G.tg=T;G.ans=c;G.bz=null;G.phase='play';G.dl=Date.now()+PT*FASTF();G.players.forEach(P=>{P.lock=0;P.nextAt=null;P.last=null});G.res=null;addLog(G,{k:'prob',nv:G.prob,fig:B,tg:T,dl:G.dl})}
 const rest=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].safe);
 function actorsOf(G){if(G.phase==='play'){if(G.bz)return [G.bz.p];return rest(G).filter(i=>!G.players[i].lock)}if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
@@ -357,7 +384,7 @@ function survNote(G){return MODE===1?G.losers.map(i=>G.players[i].name).join(', 
 /* ---------- AI ----------
    문제마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 70~160초·도전자 40~100초·지니어스 22~60초에 판 크기·정답 수를 반영(√(칸 수/25)·√(정답/6)).
    그 시간이 되면 버저를 누르고 답함. 틀릴 확률 새내기 35%·도전자 20%·지니어스 8%(정답에서 1~3 어긋난 수). */
-function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[70,160],[40,100],[22,60]][lv];return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*Math.sqrt(G.fig.W*G.fig.H/25)*Math.sqrt(Math.max(.6,G.ans/6))*FASTF()}
+function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[70,160],[40,100],[22,60]][lv];return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*Math.sqrt((G.fig.m?G.fig.m.filter(x=>x).length:G.fig.W*G.fig.H)/25)*Math.sqrt(Math.max(.6,G.ans/6))*FASTF()}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.phase!=='play'||P.safe||P.lock)return null;
@@ -439,9 +466,10 @@ function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove())
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
-function figSVG(B,S){const p=3,w=B.W*S+p*2,h=B.H*S+p*2;let g='';
-  for(let r=0;r<B.H;r++)for(let c=0;c<B.W;c++){const x=p+c*S,y=p+r*S,v=B.v[r*B.W+c];g+=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${v?'#fffdf6':'#ebe5d6'}" stroke="#1d1a24" stroke-width="1.6"/>`;if(v)g+=`<text x="${x+S/2}" y="${y+S/2+S*.17}" font-size="${S*.48}" font-weight="900" text-anchor="middle" fill="#1d1a24" font-family="Georgia,serif">${v}</text>`}
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}<rect x="${p}" y="${p}" width="${B.W*S}" height="${B.H*S}" fill="none" stroke="#1d1a24" stroke-width="3"/></svg>`}
+function figSVG(B,S){const p=3,w=B.W*S+p*2,h=B.H*S+p*2;let g='',o='';const m=B.m||B.v.map(()=>1),on=(r,c)=>r>=0&&c>=0&&r<B.H&&c<B.W&&m[r*B.W+c];
+  for(let r=0;r<B.H;r++)for(let c=0;c<B.W;c++){if(!on(r,c))continue;const x=p+c*S,y=p+r*S,v=B.v[r*B.W+c];g+=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${v?'#fffdf6':'#ebe5d6'}" stroke="#1d1a24" stroke-width="1.6"/>`;if(v)g+=`<text x="${x+S/2}" y="${y+S/2+S*.17}" font-size="${S*.48}" font-weight="900" text-anchor="middle" fill="#1d1a24" font-family="Georgia,serif">${v}</text>`;
+    if(!on(r-1,c))o+=`M${x} ${y}h${S}`;if(!on(r+1,c))o+=`M${x} ${y+S}h${S}`;if(!on(r,c-1))o+=`M${x} ${y}v${S}`;if(!on(r,c+1))o+=`M${x+S} ${y}v${S}`}
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}<path d="${o}" fill="none" stroke="#1d1a24" stroke-width="3" stroke-linecap="square"/></svg>`}
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -481,7 +509,7 @@ function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
   const pls=V.players.map((P,i)=>`<div class="pl ${i===ME?'me':''} ${V.bz&&V.bz.p===i?'bz':''} ${P.safe?'safe':''} ${P.lock&&!P.safe?'lock':''} ${end&&(V.losers||[V.elim]).includes(i)?'lose':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${MODE===1?`<span class="wc">${[0,1].map(k=>`<i class="${k<(P.wins||0)?'on':''}"></i>`).join('')}</span>`:''}</span><span class="st ${P.safe?'ok':P.lock?'no':''}">${P.safe?(MODE===1?'승리':'생존'):P.lock?'오답'+(P.last!=null?' '+P.last:''):end&&(V.losers||[V.elim]).includes(i)?(MODE===1?'패배':'탈락'):'&nbsp;'}</span></div>`).join('');
-  const S=Math.max(22,Math.min(48,Math.floor((Math.min(innerWidth,460)-50)/V.fig.W),Math.floor((innerHeight-440)/V.fig.H)));
+  const S=Math.max(18,Math.min(48,Math.floor((Math.min(innerWidth,460)-50)/V.fig.W),Math.floor((UI.figH||innerHeight-400)/V.fig.H)));
   const board=`<div class="board"><div class="hd2"><span><b>${V.prob}</b>번째 문제</span><span>남은 시간 <span class="cdn" id="cdn"></span></span><span>${MODE===1?'승리':'생존'} ${V.safes.length}/${V.goal}</span></div><div class="tgt">타깃 넘버 <b>${V.tg}</b></div><div class="fig">${figSVG(V.fig,S)}</div>${ph==='rend'||end?`<div class="ans">정답 ${V.ansS!=null?V.ansS:V.ans}개</div>`:''}</div>`;
   const myBz=!watch&&ph==='play'&&V.bz&&V.bz.p===ME;
   let ctl;UI.num=UI.num||'';
@@ -497,9 +525,12 @@ function render(){
    <div class="pls" style="--pc:${V.n<=3?V.n:V.n===4?2:3}">${pls}</div>${board}
    <div class="mine"><div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
-  cdTick();
+  fitFig();cdTick();
 }
 let cdT=null;
+function fitFig(){/* 판이 자리보다 크면 칸 크기를 줄여 다시 그림 */const bd=document.querySelector('.board'),fg=document.querySelector('.fig');if(!bd||!fg)return;
+  let used=0;[...bd.children].forEach(x=>{if(x!==fg)used+=x.offsetHeight+6});const av=bd.clientHeight-used-24;const sv=fg.querySelector('svg');if(!sv)return;
+  const H=(UI.view||G).fig.H;if(sv.getBoundingClientRect().height>av+2&&av>60){const want=Math.floor(av/H)*H;if(UI.figH!==want){UI.figH=want;render()}}}
 function cdTick(){clearInterval(cdT);const f=()=>{if(!G||UI.view)return;const el=$('#cdn'),bd=$('#bdn');const now=Date.now();
   if(el){const l=G.phase==='play'?Math.max(0,(G.dl-now)/1000):0;el.textContent=G.phase==='play'?Math.floor(l/60)+':'+String(Math.floor(l%60)).padStart(2,'0'):'';el.classList.toggle('low',l<=30)}
   if(bd&&G.bz)bd.textContent='⏳'+Math.max(0,Math.ceil((G.bz.dl-now)/1000));
