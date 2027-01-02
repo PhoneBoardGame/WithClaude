@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#101818">
-<title>네모 세기</title>
+<title>네모 세기 2</title>
 <style>
 /*PX-BG*/html{background:var(--bg2)}html,body{overscroll-behavior:none}
 .cpy{display:block;margin:18px auto 4px;max-width:440px;text-align:center;font-size:11px;line-height:1.55;opacity:.6;font-weight:500;word-break:keep-all}
@@ -143,6 +143,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px}
 .fig{background:#f4f1ea;border-radius:10px;padding:10px;box-shadow:0 4px 12px rgba(0,0,0,.4)}
 .fig svg{display:block}
+.tgt{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:var(--mute)}.tgt b{min-width:56px;height:44px;border-radius:11px;background:linear-gradient(160deg,#e9c46a,#b88a2a);color:#2a1d00;font-family:Georgia,serif;font-size:26px;display:flex;align-items:center;justify-content:center;padding:0 8px}
+.pl .wc{display:inline-flex;gap:2px;margin-left:3px}.pl .wc i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.18)}.pl .wc i.on{background:#8ff0b0}
 .hd2{display:flex;gap:10px;align-items:center;font-size:12px;font-weight:900;color:var(--mute)}.hd2 b{color:var(--gold)}
 .ans{font-size:14px;font-weight:900;color:var(--gold);text-align:center}
 .pad{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin-bottom:6px}
@@ -313,33 +315,26 @@ function rkNo(p){let n=1;for(const g of rkGroups(G)){if(g.includes(p))return n;n
 function iWon(){return G.rank&&rkTop().includes(ME)}
 function rdyInit(G){G.rdy={};G.players.forEach((P,i)=>{if(P.ai)G.rdy[i]=1})}
 function rdyAct(G,p,go){if(G.rdy[p])return true;G.rdy[p]=1;addLog(G,{k:'rdy',p});if(G.players.every((Q,i)=>G.rdy[i]))go();return true}
-/* ===================== 네모 세기 (방송 규칙, 유배지 매치) =====================
-   선으로 그린 도형에서 '네모(직사각형)'가 모두 몇 개인지 세는 게임. 정답을 알면 버저를 누르고 10초 안에 답함.
-   맞히면 생존 확정, 틀리면 그 문제에서는 더 답할 수 없음. 문제마다 5분. 마지막까지 생존하지 못한 1명이 탈락.
-   앱: 정답자가 없거나 남은 사람이 모두 틀리면 다음 문제. 문제는 점점 복잡해짐. 정사각형도 네모로 셈. */
-const PT=300000,BT=10000;
+/* ===================== 네모 세기 (방송 규칙, 데블스 플랜 데드 어게인) =====================
+   정사각형 칸으로 된 문제 판, 일부 칸에 숫자. 타깃 넘버 공개.
+   판 안의 네모(칸들로 이루어진 직사각형) 중 안에 든 숫자를 더하면 타깃 넘버가 되는 네모가 몇 개인지 찾는 게임.
+   답을 알면 버저를 누르고 10초 안에 개수를 말함. 오답이면 그 문제에서 다시 답할 수 없음. 문제마다 5분, 정답이 나오거나 모두 틀리면 다음 문제.
+   네모 세기 1(미니게임, MODE 1): 정답을 두 번 맞히면 승리하고 빠짐. 전체 인원의 절반이 승리하면 끝, 나머지는 패배.
+   네모 세기 2(유배지, MODE 2): 정답을 맞히면 즉시 생존 확정하고 빠짐. 마지막까지 못 맞힌 1명이 탈락.
+   앱: 팀(1에서 3명까지 팀을 맺는 규칙)은 없이 개인전. 정답이 나오면 그 문제는 끝나고 다음 문제. 승점은 따로 없음(1은 승리·패배만). */
+const MODE=2,PT=300000,BT=10000,NEED=MODE===1?2:1;
 const defOpts=()=>({tl:0});
 function newGame(names,ais,opts,lvs){const n=names.length,o=Object.assign({tl:0},opts||{});
-  const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,safe:0,lock:0})),prob:0,safes:[],seq:0,log:[],startAt:Date.now()};
+  const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,safe:0,lock:0,wins:0})),prob:0,safes:[],goal:MODE===1?Math.max(1,Math.floor(n/2)):n-1,seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start'});newProb(G);return G}
-/* 도형: 격자 위에 직사각형 테두리 여러 개를 겹치거나 맞닿게 그리고, 그중 몇 개에 한쪽 변에서 맞은편 변까지 가로지르는 칸막이를 넣음.
-   선분 끝은 언제나 다른 선 위에 있어 허공에서 끝나는 선이 없음. 전체 모양은 사각형이 아니어도 됨. 네모 = 네 변이 모두 선 위에 있는 직사각형. */
-function genFig(level){const W=5+Math.min(3,level),H=4+Math.min(2,Math.floor(level/2));const hs=[],vs=[];const rects=[];const cov=Array.from({length:H},()=>Array(W).fill(0));
-  const nR=2+Math.min(3,Math.floor(level*.7))+Math.floor(Math.random()*2);
-  for(let t=0;t<200&&rects.length<nR;t++){const w=2+Math.floor(Math.random()*(W-1)),h=2+Math.floor(Math.random()*(H-1));if(w>W||h>H)continue;const x=Math.floor(Math.random()*(W-w+1)),y=Math.floor(Math.random()*(H-h+1));
-    if(rects.length){/* 이미 그린 것과 겹치거나 맞닿아야 함, 완전히 같은 건 제외 */let touch=false;for(const r of rects){if(r.x===x&&r.y===y&&r.w===w&&r.h===h){touch=false;break}if(x<=r.x+r.w&&r.x<=x+w&&y<=r.y+r.h&&r.y<=y+h)touch=true}if(!touch)continue}
-    rects.push({x,y,w,h})}
-  for(const r of rects){hs.push([r.y,r.x,r.x+r.w],[r.y+r.h,r.x,r.x+r.w]);vs.push([r.x,r.y,r.y+r.h],[r.x+r.w,r.y,r.y+r.h]);
-    const nc=Math.random()<.35+level*.1?1+Math.floor(Math.random()*(1+Math.floor(level/2))):0;for(let k=0;k<nc;k++){if(Math.random()<.5&&r.h>=2){const y=r.y+1+Math.floor(Math.random()*(r.h-1));hs.push([y,r.x,r.x+r.w])}else if(r.w>=2){const x=r.x+1+Math.floor(Math.random()*(r.w-1));vs.push([x,r.y,r.y+r.h])}}}
-  let mx=0,my=0,mnx=W,mny=H;rects.forEach(r=>{mnx=Math.min(mnx,r.x);mny=Math.min(mny,r.y);mx=Math.max(mx,r.x+r.w);my=Math.max(my,r.y+r.h)});
-  /* 왼쪽·위 빈 공간 없애기 */hs.forEach(s=>{s[0]-=mny;s[1]-=mnx;s[2]-=mnx});vs.forEach(s=>{s[0]-=mnx;s[1]-=mny;s[2]-=mny});
-  return {W:mx-mnx,H:my-mny,hs,vs}}
-function countRect(f){const {W,H}=f;const hc=Array.from({length:H+1},()=>Array(W).fill(0)),vc=Array.from({length:W+1},()=>Array(H).fill(0));
-  f.hs.forEach(([y,a,b])=>{for(let x=a;x<b;x++)hc[y][x]=1});f.vs.forEach(([x,a,b])=>{for(let y=a;y<b;y++)vc[x][y]=1});
-  const hOK=(y,x1,x2)=>{for(let x=x1;x<x2;x++)if(!hc[y][x])return false;return true},vOK=(x,y1,y2)=>{for(let y=y1;y<y2;y++)if(!vc[x][y])return false;return true};
-  let n=0;for(let x1=0;x1<W;x1++)for(let x2=x1+1;x2<=W;x2++)for(let y1=0;y1<H;y1++)for(let y2=y1+1;y2<=H;y2++)if(hOK(y1,x1,x2)&&hOK(y2,x1,x2)&&vOK(x1,y1,y2)&&vOK(x2,y1,y2))n++;return n}
-function newProb(G){G.prob++;let f,c;for(let t=0;t<200;t++){f=genFig(G.prob);c=countRect(f);if(c>=8+G.prob*4&&c<=28+G.prob*16)break}
-  G.fig=f;G.ans=c;G.bz=null;G.phase='play';G.dl=Date.now()+PT*FASTF();G.players.forEach(P=>{P.lock=0;P.nextAt=null;P.last=null});G.res=null;addLog(G,{k:'prob',n:G.prob,fig:f,dl:G.dl})}
+/* 판: W×H 칸, 칸마다 숫자(0은 빈칸). 네모 = 칸 직사각형. 안의 숫자 합 = 타깃인 네모의 수가 정답 */
+function countSum(B,T){const {W,H,v}=B;const S=Array.from({length:H+1},()=>Array(W+1).fill(0));for(let r=0;r<H;r++)for(let c=0;c<W;c++)S[r+1][c+1]=S[r][c+1]+S[r+1][c]-S[r][c]+v[r*W+c];
+  let n=0;for(let r1=0;r1<H;r1++)for(let r2=r1+1;r2<=H;r2++)for(let c1=0;c1<W;c1++)for(let c2=c1+1;c2<=W;c2++){const s=S[r2][c2]-S[r1][c2]-S[r2][c1]+S[r1][c1];if(s===T)n++}return n}
+function genBoard(level){const W=4+Math.min(2,Math.floor(level/2))+Math.floor(Math.random()*2),H=4+Math.min(2,Math.floor((level+1)/2))+Math.floor(Math.random()*2);
+  const fill=.55+Math.random()*.15;const v=Array.from({length:W*H},()=>Math.random()<fill?1+Math.floor(Math.random()*9):0);return {W,H,v}}
+function newProb(G){G.prob++;let B,T,c;const lo=3+G.prob,hi=8+G.prob*3;
+  for(let t=0;t<400;t++){B=genBoard(G.prob);const cand=[];for(let x=6;x<=30;x++){const k=countSum(B,x);if(k>=lo&&k<=hi)cand.push([x,k])}if(cand.length){const pick=cand[Math.floor(Math.random()*cand.length)];T=pick[0];c=pick[1];break}}
+  G.fig=B;G.tg=T;G.ans=c;G.bz=null;G.phase='play';G.dl=Date.now()+PT*FASTF();G.players.forEach(P=>{P.lock=0;P.nextAt=null;P.last=null});G.res=null;addLog(G,{k:'prob',n:G.prob,fig:B,tg:T,dl:G.dl})}
 const rest=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].safe);
 function actorsOf(G){if(G.phase==='play'){if(G.bz)return [G.bz.p];return rest(G).filter(i=>!G.players[i].lock)}if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
 function act(G,p,a){a=a||{};const P=G.players[p];
@@ -347,28 +342,29 @@ function act(G,p,a){a=a||{};const P=G.players[p];
     if(G.bz&&now>=G.bz.dl-300){const q=G.bz.p;G.players[q].lock=1;G.bz=null;addLog(G,{k:'wrong',p:q,v:null});checkEnd(G);return true}
     if(!G.bz&&now>=G.dl-400){endProb(G,'time');return true}return '아직 시간이 남았습니다'}
   if(G.phase==='rend'){if(a.t!=='next')return '다음을 누르세요';return rdyAct(G,p,()=>{if(G.last){finish(G);return}newProb(G)})}
-  if(G.phase!=='play')return '지금은 할 수 없습니다';if(P.safe)return '이미 생존했습니다';if(P.lock)return '이 문제에서는 더 답할 수 없습니다';
+  if(G.phase!=='play')return '지금은 할 수 없습니다';if(P.safe)return MODE===1?'이미 승리했습니다':'이미 생존했습니다';if(P.lock)return '이 문제에서는 더 답할 수 없습니다';
   if(a.t==='buzz'){if(G.bz)return G.bz.p===p?true:'다른 사람이 답하는 중입니다';G.bz={p,dl:Date.now()+BT*FASTF()};addLog(G,{k:'buzz',p,dl:G.bz.dl});return true}
   if(a.t==='ans'){if(G.bz&&G.bz.p!==p)return '다른 사람이 답하는 중입니다';const v=Math.floor(+a.v);G.bz=null;P.last=v;
-    if(v===G.ans){P.safe=1;G.safes.push(p);addLog(G,{k:'right',p,v});}else{P.lock=1;addLog(G,{k:'wrong',p,v})}checkEnd(G);return true}
+    if(v===G.ans){P.wins++;let sf=0;if(P.wins>=NEED){P.safe=1;G.safes.push(p);sf=1}addLog(G,{k:'right',p,v,wins:P.wins,safe:sf});endProb(G,'right',p);return true}
+    P.lock=1;addLog(G,{k:'wrong',p,v});checkEnd(G);return true}
   return '버저를 누르세요'}
-function checkEnd(G){const R=rest(G);if(R.length<=1){endProb(G,'done');return}if(R.every(i=>G.players[i].lock))endProb(G,'alllock')}
-function endProb(G,why){G.phase='rend';G.bz=null;G.dl=0;rdyInit(G);G.last=rest(G).length<=1;G.rwhy=why;addLog(G,{k:'pend',why,ans:G.ans,last:G.last,safes:G.safes.slice()})}
-function finish(G){G.phase='end';const R=rest(G);G.rank=G.safes.concat(R);G.elim=R[0];addLog(G,{k:'end',rank:G.rank})}
+function checkEnd(G){const R=rest(G);if(R.every(i=>G.players[i].lock))endProb(G,'alllock')}
+function endProb(G,why,w){G.rw=w;G.phase='rend';G.bz=null;G.dl=0;rdyInit(G);G.last=G.safes.length>=G.goal;G.rwhy=why;addLog(G,{k:'pend',why,w,ans:G.ans,last:G.last,safes:G.safes.slice(),wins:G.players.map(P=>P.wins)})}
+function finish(G){G.phase='end';const R=rest(G).sort((a,b)=>G.players[b].wins-G.players[a].wins);G.rank=G.safes.concat(R);G.losers=R;G.elim=G.rank[G.n-1];addLog(G,{k:'end',rank:G.rank,losers:R})}
 function rkKey(G,p){return -(G.rank?G.rank.indexOf(p):0)}
-function survNote(G){return G.players[G.elim].name+' 탈락'}
+function survNote(G){return MODE===1?G.losers.map(i=>G.players[i].name).join(', ')+' 패배':G.players[G.elim].name+' 탈락'}
 /* ---------- AI ----------
-   문제마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 60~150초·도전자 35~90초·지니어스 20~55초에 정답 크기(√(정답/30))를 곱함.
-   그 시간이 되면 버저를 누르고 답함. 틀릴 확률 새내기 30%·도전자 18%·지니어스 8%(정답에서 1~4 어긋난 수). */
-function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[60,150],[35,90],[20,55]][lv];return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*Math.sqrt(Math.max(.5,G.ans/30))*FASTF()}
+   문제마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 70~160초·도전자 40~100초·지니어스 22~60초에 판 크기·정답 수를 반영(√(칸 수/25)·√(정답/6)).
+   그 시간이 되면 버저를 누르고 답함. 틀릴 확률 새내기 35%·도전자 20%·지니어스 8%(정답에서 1~3 어긋난 수). */
+function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[70,160],[40,100],[22,60]][lv];return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*Math.sqrt(G.fig.W*G.fig.H/25)*Math.sqrt(Math.max(.6,G.ans/6))*FASTF()}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.phase!=='play'||P.safe||P.lock)return null;
-  const guess=()=>Math.random()<[.3,.18,.08][lv]?Math.max(1,G.ans+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*4))):G.ans;
+  const guess=()=>Math.random()<[.35,.2,.08][lv]?Math.max(0,G.ans+(Math.random()<.5?-1:1)*(1+Math.floor(Math.random()*3))):G.ans;
   if(G.bz&&G.bz.p===p)return {t:'ans',v:guess()};if(G.bz)return null;if(!P.ai&&lvOver==null)return null;
   if(!P.nextAt){P.nextAt=planNext(G,p);return null}if(Date.now()<P.nextAt)return null;P.nextAt=null;return {t:'ans',v:guess()}}
 const BOTD=(G,p)=>{const P=G.players[p];if(G.phase!=='play')return 1200;if(G.bz)return 2000;if(!P.nextAt)P.nextAt=planNext(G,p);return Math.max(200,P.nextAt-Date.now())/(typeof window!=='undefined'&&window.BOT_FAST?.03:1)};
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,genFig,countRect};
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,genBoard,countSum};
 
 /* ===================== 화면 ===================== */
 const SKEY='rc-solo-v1',CKEY='rc-cfg-v1';
@@ -442,9 +438,9 @@ function banner(t,s){const d=document.createElement('div');d.className='banner';
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
 
-function figSVG(f,S){const pad=3,sw=3;const w=f.W*S+pad*2,h=f.H*S+pad*2;let p='';
-  f.hs.forEach(([y,a,b])=>p+=`<line x1="${pad+a*S}" y1="${pad+y*S}" x2="${pad+b*S}" y2="${pad+y*S}"/>`);f.vs.forEach(([x,a,b])=>p+=`<line x1="${pad+x*S}" y1="${pad+a*S}" x2="${pad+x*S}" y2="${pad+b*S}"/>`);
-  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><g stroke="#1d1a24" stroke-width="${sw}" stroke-linecap="square">${p}</g></svg>`}
+function figSVG(B,S){const p=3,w=B.W*S+p*2,h=B.H*S+p*2;let g='';
+  for(let r=0;r<B.H;r++)for(let c=0;c<B.W;c++){const x=p+c*S,y=p+r*S,v=B.v[r*B.W+c];g+=`<rect x="${x}" y="${y}" width="${S}" height="${S}" fill="${v?'#fffdf6':'#ebe5d6'}" stroke="#1d1a24" stroke-width="1.6"/>`;if(v)g+=`<text x="${x+S/2}" y="${y+S/2+S*.17}" font-size="${S*.48}" font-weight="900" text-anchor="middle" fill="#1d1a24" font-family="Georgia,serif">${v}</text>`}
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${g}<rect x="${p}" y="${p}" width="${B.W*S}" height="${B.H*S}" fill="none" stroke="#1d1a24" stroke-width="3"/></svg>`}
 
 /* ---------- 설정 화면 ---------- */
 function renderSetup(){
@@ -458,7 +454,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const logo=`<span class="fig" style="display:inline-block">${figSVG({W:4,H:3,hs:[[0,0,4],[3,0,4],[1,0,4]],vs:[[0,0,3],[4,0,3],[2,0,3],[3,1,3]]},22)}</span>`;
+  const logo=`<span class="fig" style="display:inline-block">${figSVG({W:4,H:3,v:[3,0,5,2,0,4,1,6,2,0,7,3]},26)}</span>`;
   const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3></div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
@@ -469,7 +465,7 @@ function _renderSetup(){
     <button class="addai" data-a="addai" ${n>=MAXP?'disabled':''}>＋ AI 플레이어 추가</button><button class="addai" data-a="recai" data-n="4" style="margin-top:6px" ${n===4?'disabled':''}>📺 방송 인원 4명으로 맞추기${n===4?' ✔':''}</button>${alvHTML(CFG.alv,'alv')}</div>`;
   $('#app').innerHTML=`<div class="setup">
   <div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div>
-  <div class="logo"><div class="fan">${logo}</div><h1>네모 세기</h1><p>네모가 모두 몇 개?</p></div>
+  <div class="logo"><div class="fan">${logo}</div><h1>네모 세기 2</h1><p>합이 타깃 넘버인 네모는 몇 개?</p></div>
   <div class="card"><h3>게임 방식</h3><div class="ss-modes">
     <button class="ss-mode ${qr?'':'on'}" data-a="mode" data-m="ai"><span class="ic">🤖</span><b>AI와 연습</b><small>나 + AI 플레이어</small></button>
     <button class="ss-mode ${qr?'on':''}" data-a="mode" data-m="qr"><span class="ic">🔳</span><b>QR로 입장</b><small>각자 휴대폰으로</small></button></div></div>
@@ -483,20 +479,20 @@ function _renderSetup(){
 function render(){
   if(!G){if(NET)renderRoom();else renderSetup();return}
   const V=UI.view||G,ph=V.phase,M=V.players[ME],watch=NET&&NET.watch,end=ph==='end';
-  const pls=V.players.map((P,i)=>`<div class="pl ${i===ME?'me':''} ${V.bz&&V.bz.p===i?'bz':''} ${P.safe?'safe':''} ${P.lock&&!P.safe?'lock':''} ${end&&V.elim===i?'lose':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}</span><span class="st ${P.safe?'ok':P.lock?'no':''}">${P.safe?'생존':P.lock?'오답'+(P.last!=null?' '+P.last:''):end&&V.elim===i?'탈락':'&nbsp;'}</span></div>`).join('');
+  const pls=V.players.map((P,i)=>`<div class="pl ${i===ME?'me':''} ${V.bz&&V.bz.p===i?'bz':''} ${P.safe?'safe':''} ${P.lock&&!P.safe?'lock':''} ${end&&(V.losers||[V.elim]).includes(i)?'lose':''}" data-cl="${i}" data-px="${esc(P.pid||'')}">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)}${MODE===1?`<span class="wc">${[0,1].map(k=>`<i class="${k<(P.wins||0)?'on':''}"></i>`).join('')}</span>`:''}</span><span class="st ${P.safe?'ok':P.lock?'no':''}">${P.safe?(MODE===1?'승리':'생존'):P.lock?'오답'+(P.last!=null?' '+P.last:''):end&&(V.losers||[V.elim]).includes(i)?(MODE===1?'패배':'탈락'):'&nbsp;'}</span></div>`).join('');
   const S=Math.max(22,Math.min(48,Math.floor((Math.min(innerWidth,460)-50)/V.fig.W),Math.floor((innerHeight-440)/V.fig.H)));
-  const board=`<div class="board"><div class="hd2"><span><b>${V.prob}</b>번째 문제</span><span>남은 시간 <span class="cdn" id="cdn"></span></span><span>생존 ${V.safes.length}/${V.n-1}</span></div><div class="fig">${figSVG(V.fig,S)}</div>${ph==='rend'||end?`<div class="ans">정답 ${V.ansS!=null?V.ansS:V.ans}개</div>`:''}</div>`;
+  const board=`<div class="board"><div class="hd2"><span><b>${V.prob}</b>번째 문제</span><span>남은 시간 <span class="cdn" id="cdn"></span></span><span>${MODE===1?'승리':'생존'} ${V.safes.length}/${V.goal}</span></div><div class="tgt">타깃 넘버 <b>${V.tg}</b></div><div class="fig">${figSVG(V.fig,S)}</div>${ph==='rend'||end?`<div class="ans">정답 ${V.ansS!=null?V.ansS:V.ans}개</div>`:''}</div>`;
   const myBz=!watch&&ph==='play'&&V.bz&&V.bz.p===ME;
   let ctl;UI.num=UI.num||'';
-  if(end)ctl=`<div class="stat">${V.elim===ME?'탈락했습니다':'<b>생존!</b>'}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
-  else if(ph==='rend')ctl=`<div class="stat">${V.rwhy==='time'?'시간 종료':V.rwhy==='alllock'?'남은 사람이 모두 틀렸습니다':'문제 끝'} · 다음 문제로</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
-  else if(myBz)ctl=`<div class="stat"><b>답하세요!</b> 네모는 모두 몇 개? <span class="cdn low" id="bdn"></span></div><div class="num">${UI.num||'&nbsp;'}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-a="dg" data-v="${d}">${d}</button>`).join('')}</div><div class="btnrow"><button class="sec" data-a="dclr">지우기</button><button class="pri" data-a="ans" ${UI.num?'':'disabled'}>${UI.num||''}개 제출</button></div>`;
+  if(end)ctl=`<div class="stat">${(V.losers||[V.elim]).includes(ME)?(MODE===1?'패배했습니다':'탈락했습니다'):(MODE===1?'<b>승리!</b>':'<b>생존!</b>')}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
+  else if(ph==='rend')ctl=`<div class="stat">${V.rwhy==='time'?'시간 종료 · 정답자 없음':V.rwhy==='alllock'?'모두 틀렸습니다':(V.rw===ME?'내가':esc(pname(V.rw))+' 님이')+' 맞혔습니다'} · 다음 문제로</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
+  else if(myBz)ctl=`<div class="stat"><b>답하세요!</b> 합이 ${V.tg}인 네모는 몇 개? <span class="cdn low" id="bdn"></span></div><div class="num">${UI.num||'&nbsp;'}</div><div class="pad">${[1,2,3,4,5,6,7,8,9,0].map(d=>`<button data-a="dg" data-v="${d}">${d}</button>`).join('')}</div><div class="btnrow"><button class="sec" data-a="dclr">지우기</button><button class="pri" data-a="ans" ${UI.num?'':'disabled'}>${UI.num||''}개 제출</button></div>`;
   else if(watch)ctl=`<div class="waitp">관전 중</div>`;
-  else if(M.safe)ctl=`<div class="waitp">생존 확정 · 다른 사람을 기다리는 중</div>`;
+  else if(M.safe)ctl=`<div class="waitp">${MODE===1?'승리':'생존 확정'} · 다른 사람을 기다리는 중</div>`;
   else if(M.lock)ctl=`<div class="waitp">틀렸습니다 · 이 문제에서는 더 답할 수 없습니다</div>`;
   else ctl=`<div class="stat">${V.bz?esc(pname(V.bz.p))+' 님이 답하는 중…':'다 세었으면 버저! (10초 안에 답, 틀리면 이 문제 끝)'}</div><button class="bz" data-a="buzz" ${V.bz?'disabled':''}>버저</button>`;
   $('#app').innerHTML=`<div class="game">
-   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>네모 세기</b><small>네모가 모두 몇 개? · 맞히면 생존</small></span></div>
+   <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>네모 세기 2</b><small>합이 타깃 넘버인 네모는 몇 개? · 맞히면 생존</small></span></div>
    <div class="pls" style="--pc:${V.n<=3?V.n:V.n===4?2:3}">${pls}</div>${board}
    <div class="mine"><div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
@@ -508,21 +504,22 @@ function cdTick(){clearInterval(cdT);const f=()=>{if(!G||UI.view)return;const el
   if(bd&&G.bz)bd.textContent='⏳'+Math.max(0,Math.ceil((G.bz.dl-now)/1000));
   if(G.phase==='play'&&isHost()&&!ANIM&&((G.bz&&now>=G.bz.dl)||(!G.bz&&now>=G.dl)))doAct(ME,{t:'_to'})};f();cdT=setInterval(f,300)}
 function rulesHTML(){
-  return `<h4>문제</h4>선으로 그린 도형에서 <b>네모(직사각형)</b>가 모두 몇 개인지 셉니다. 정사각형도 네모이고, 여러 칸을 합친 큰 네모도 셉니다.
-    <h4>버저</h4>다 세었으면 버저를 누르고 <b>10초</b> 안에 답합니다. 맞히면 <b>생존 확정</b>, 틀리면 그 문제에서는 더 답할 수 없습니다.
-    <h4>진행</h4>문제마다 5분입니다. 마지막까지 생존하지 못한 1명이 탈락합니다.
-    <p style="font-size:12px;color:var(--mute)">앱에서는 정답자가 없거나 남은 사람이 모두 틀리면 다음 문제로 넘어가고, 문제는 점점 복잡해집니다.</p>`;
+  return `<h4>문제</h4>정사각형 칸으로 된 판이 나오고, 일부 칸에 숫자가 적혀 있습니다. <b>타깃 넘버</b>도 함께 공개됩니다.
+    <h4>찾기</h4>판 안의 네모(칸들로 이루어진 직사각형, 한 칸도 네모) 중 <b>안에 든 숫자를 더하면 타깃 넘버</b>가 되는 네모가 몇 개인지 찾습니다. 빈칸은 0입니다.
+    <h4>버저</h4>개수를 알면 버저를 누르고 <b>10초</b> 안에 답합니다. 틀리면 그 문제에서는 더 답할 수 없습니다. 문제마다 5분, 정답이 나오거나 모두 틀리면 다음 문제로 넘어갑니다.
+    ${MODE===1?'<h4>승리</h4>정답을 <b>두 번</b> 맞히면 승리하고 빠집니다. 전체 인원의 절반이 승리하면 끝나고, 나머지는 패배합니다.':'<h4>생존</h4>정답을 맞히면 즉시 <b>생존 확정</b>하고 빠집니다. 마지막까지 못 맞힌 1명이 탈락합니다.'}
+    <p style="font-size:12px;color:var(--mute)">${MODE===1?'방송의 미니게임(데드 어게인)에서는 3명까지 팀을 맺을 수 있었지만 앱은 개인전입니다. ':'방송 유배지 매치 규칙입니다. '}정답이 나오면 그 문제는 끝나고 다음 문제로 넘어가며, 문제는 점점 커집니다.</p>`;
 }
-function endSub(){return '생존 확정 순 · 마지막 1명 탈락'}
-function edOf(p){return p===G.elim?'탈락':'생존'}
-function mOf(p){return G.safes.includes(p)?(G.safes.indexOf(p)+1)+'번째':'탈락'}
+function endSub(){return MODE===1?'두 번 맞히면 승리 · 절반이 승리하면 끝':'생존 확정 순 · 마지막 1명 탈락'}
+function edOf(p){return (G.losers||[G.elim]).includes(p)?(MODE===1?'패배':'탈락'):(MODE===1?'승리':'생존')}
+function mOf(p){return MODE===1?'정답 '+G.players[p].wins+'회':G.safes.includes(p)?(G.safes.indexOf(p)+1)+'번째':'탈락'}
 function rulesRow(){return `<div class="ss-rules"><button class="ss-rt ${UI.rulesOpen?'open':''}" data-a="rtoggle">📖 게임 규칙 보기<span class="arr">▸</span></button></div>${UI.rulesOpen?`<div class="ss-rbody">${rulesHTML()}</div>`:''}`}
 function openSheet(k,d){UI.sheet={k,d};drawSheet()}
 function closeSheet(){UI.sheet=null;const s=$('#sheet');if(s)s.remove()}
 function drawSheet(keep){
   let s=$('#sheet');if(!s){s=document.createElement('div');s.id='sheet';document.body.appendChild(s)}
   const k=UI.sheet.k;let h='',center=false;
-  if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 네모 세기 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
+  if(k==='rules')h=`<div class="sheet rules"><button class="sx" data-a="sheetx" aria-label="닫기">✕</button><h2>📜 네모 세기 2 규칙</h2>${rulesHTML()}<button class="sub" data-a="sheetx">닫기</button></div>`;
   else if(k==='confirm'){center=true;h=`<div class="sheet" style="text-align:center"><h2 style="justify-content:center">${UI.sheet.d.t}</h2><p class="sh-sub">${UI.sheet.d.s||''}</p><div class="acts"><button class="sec" data-a="sheetx">취소</button><button class="pri" data-a="yes">${UI.sheet.d.y||'확인'}</button></div></div>`}
   
   else if(k==='end'){center=true;const rk=G.rank,top=rkTop(),me=top.includes(ME);
@@ -559,18 +556,18 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='prob'){V.prob=e.n;V.fig=e.fig;V.dl=e.dl;V.bz=null;V.phase='play';V.ansS=null;V.players.forEach(Q=>{Q.lock=0;Q.last=null})}
+  if(e.k==='prob'){V.prob=e.n;V.fig=e.fig;V.tg=e.tg;V.dl=e.dl;V.bz=null;V.phase='play';V.ansS=null;V.players.forEach(Q=>{Q.lock=0;Q.last=null})}
   else if(e.k==='buzz'){V.bz={p:e.p,dl:e.dl}}
-  else if(e.k==='right'){V.bz=null;P.safe=1;V.safes=(V.safes||[]).concat([e.p])}
+  else if(e.k==='right'){V.bz=null;P.wins=e.wins;if(e.safe){P.safe=1;V.safes=(V.safes||[]).concat([e.p])}}
   else if(e.k==='wrong'){V.bz=null;P.lock=1;P.last=e.v}
-  else if(e.k==='pend'){V.phase='rend';V.ansS=e.ans;V.last=e.last;V.rwhy=e.why;V.bz=null;V.rdy={};V.players.forEach((Q,i)=>{if(Q.ai)V.rdy[i]=1})}
+  else if(e.k==='pend'){V.phase='rend';V.ansS=e.ans;V.last=e.last;V.rwhy=e.why;V.rw=e.w;V.bz=null;V.rdy={};V.players.forEach((Q,i)=>{if(Q.ai)V.rdy[i]=1})}
   else if(e.k==='rdy'){V.rdy=V.rdy||{};V.rdy[e.p]=1}
-  else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.elim=e.rank[e.rank.length-1]}
+  else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.losers=e.losers;V.elim=e.rank[e.rank.length-1]}
 }
 function animEv(e,V){
-  if(e.k==='prob'){sfx('turn');banner(e.n+'번째 문제','네모가 모두 몇 개?');return 1000}
+  if(e.k==='prob'){sfx('turn');banner(e.n+'번째 문제','타깃 넘버 '+e.tg);return 1000}
   if(e.k==='buzz'){sfx('tap');if(e.p!==ME)banner(pname(e.p)+' 님 버저!','');UI.num='';return 500}
-  if(e.k==='right'){sfx('fanfare');banner('정답! 생존',(e.p===ME?'내가':pname(e.p)+' 님이')+' '+e.v+'개');return 1300}
+  if(e.k==='right'){sfx('fanfare');banner(e.safe?(MODE===1?'정답! 승리':'정답! 생존'):'정답! (1/2)',(e.p===ME?'내가':pname(e.p)+' 님이')+' '+e.v+'개');return 1300}
   if(e.k==='wrong'){sfx('take');banner('오답',(e.p===ME?'내가':pname(e.p)+' 님이')+' '+(e.v==null?'시간 초과':e.v+'개'));return 1100}
   if(e.k==='pend'){sfx('flip');return 800}
   return 0}
@@ -692,7 +689,7 @@ function pxMenu(){
   if(!NET){room.push({icon:'🔄',label:'같은 설정으로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'게임 설정 화면으로 갑니다',confirm:'방 설정으로 돌아갈까요?',confirmSub:'지금 게임은 사라집니다.',yes:'돌아가기',fn:quit})}
   else if(host){room.push({icon:'🔄',label:'같은 멤버로 새 게임',confirm:'새 게임을 시작할까요?',confirmSub:'지금 판은 사라집니다.',yes:'새 게임',fn:()=>fireA('restart')});room.push({icon:'🚪',label:'방 설정으로 돌아가기',sub:'모두 대기실로 돌아갑니다',confirm:'모두 대기실로 갈까요?',confirmSub:'지금 판은 사라집니다.',yes:'대기실로',fn:toRoom});room.push({icon:'✖',label:'방 닫고 나가기',sub:'모두 방에서 나가게 됩니다',danger:true,confirm:'방을 닫을까요?',confirmSub:'모두 방에서 나가게 됩니다.',yes:'방 닫기',fn:closeRoom})}
   else room.push({icon:'🚪',label:'방에서 나가기',danger:true,confirm:'방에서 나갈까요?',yes:'나가기',fn:closeRoom});
-  PXM.open({info:`${G.n}명 · 맞히면 생존 · 마지막 1명 탈락`,
+  PXM.open({info:`${G.n}명 · ${MODE===1?'두 번 맞히면 승리':'맞히면 생존'}`,
     sound:{get:()=>({bgm:!!CFG.bgm,sfx:!!CFG.sfx,vib:CFG.vib!==false}),set:(k,on)=>{if(k==='vib'){CFG.vib=on;if(on)vib(60)}else CFG[k]=on;saveCfg();sndPush();if(G)render()}},
     settings:[{label:'💬 부연설명',sub:'화면 아래에 할 일을 알려 줍니다',get:()=>!!CFG.help,set:on=>{CFG.help=on;saveCfg();if(G)render()}}],
     rules:()=>openSheet('rules'),room,
@@ -873,13 +870,13 @@ function renderRoom(){
     <button class="sub" data-a="rules">📜 규칙 보기</button>
     <button class="sub" data-a="leave">${host?'방 닫기':'방에서 나가기'}</button>`;
   }
-  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">네모 세기 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo" style="margin-bottom:10px"><h1 style="font-size:24px">네모 세기 2 · 대기실</h1><p>${host?'나는 방장이에요. 설정과 시작은 방장만 할 수 있어요.':'참가자로 들어왔어요.'}</p></div>
     ${NET.status&&R?`<div class="card" style="color:#ffb4b4;font-size:13px;text-align:center">${esc(NET.status)}</div>`:''}${body}${CPY}</div>`;
   const nw=document.querySelector('.setup');if(nw&&keep)nw.scrollTop=keep;
 }
 /* 참가 이름 받기 */
 function renderJoin(code){
-  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo"><h1>네모 세기</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
+  $('#app').innerHTML=`<div class="setup"><div class="ss-top">${HUBLINK()}<span class="sp"></span>${sndBtns()}</div><div class="logo"><h1>네모 세기 2</h1><p>방 <b style="color:var(--gold)">${esc(code)}</b>에 들어가요</p></div>
     <div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="jname" maxlength="8" placeholder="친구들에게 보일 이름" value="${esc(CFG.name==='나'?'':CFG.name)}"></div></div>
     <button class="big" data-a="joingo" data-code="${esc(code)}">입장하기</button>
     <button class="sub" data-a="joinx">처음으로</button>${CPY}</div>`;
