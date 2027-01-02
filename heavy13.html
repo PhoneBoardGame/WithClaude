@@ -134,6 +134,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;padding:14px 26px;border-radius:18px;background:rgba(10,10,14,.92);border:1.5px solid var(--gold);font-size:22px;font-weight:900;color:var(--gold);text-align:center;animation:bnr 1.3s ease both;white-space:nowrap}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+/* 공용 덱: 카드를 뽑아 나눠 주는 모션 */
+.hasdk{position:relative}
+.pdeck{position:absolute;top:6px;right:8px;width:34px;height:60px;z-index:3;pointer-events:none}
+.pdeck i{position:absolute;left:0;width:32px;height:44px;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.pdeck i:nth-child(1){top:6px}.pdeck i:nth-child(2){top:4px}.pdeck i:nth-child(3){top:2px}.pdeck i:nth-child(4){top:0}
+.pdeck b{position:absolute;left:0;right:0;top:47px;text-align:center;font-size:10px;font-weight:900;color:var(--mute)}
+.felt .pdeck{left:50%;right:auto;margin-left:-17px;top:4px;transform:scale(.8);transform-origin:50% 0}
+.flipin{animation:fi-s .8s ease-in-out both}
+.flipin::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-sizing:border-box;animation:fi-b .8s both;pointer-events:none}
+@keyframes fi-s{0%,30%{transform:scaleX(1)}60%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes fi-b{0%,59%{opacity:1}60%,100%{opacity:0}}
+.pdeck.pull i:nth-child(4){animation:dkpull .25s}
+@keyframes dkpull{50%{transform:translate(-4px,-5px) rotate(-6deg)}}
+.fdeal{position:fixed;z-index:75;width:30px;height:42px;margin:0;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.6,.3,1),opacity .25s;pointer-events:none}
 /* ===== 무거운 13 ===== */
 .pls{flex-wrap:wrap;overflow:visible;justify-content:center;gap:4px;padding:2px 6px}
 .pls .pl{flex:0 0 calc(25% - 4px);min-width:0;padding:3px 2px;gap:1px;height:74px;box-sizing:border-box}.pls .pl .sv-avw{width:22px;height:22px}
@@ -178,6 +192,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .chips button .chp{width:16px;height:16px}
 .chips button.on{border-color:var(--gold)}
 .chips button[disabled]{opacity:.25}
+.rem{display:flex;align-items:center;justify-content:center;gap:3px;flex-wrap:nowrap;white-space:nowrap;margin-bottom:6px;font-size:11px;font-weight:900;color:var(--mute)}
+.rem .rc{width:18px;height:25px;border-radius:4px;background:linear-gradient(160deg,#8a7a66,#4d4033);color:#fff;font-family:Georgia,serif;font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.rem .rc.x{opacity:.15}.rem .rch{display:inline-flex;align-items:center;gap:1px;margin-left:2px}.rem .rch .chp{width:14px;height:14px}.rem .rch.x{opacity:.25}.rem .sep{width:1px;height:18px;background:rgba(255,255,255,.15);margin:0 3px}
 .stat{text-align:center;font-size:12.5px;font-weight:800;color:var(--mute);min-height:18px;margin-bottom:4px}
 .stat b{color:var(--gold)}
 
@@ -505,6 +522,17 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
+const deckH=n=>`<div class="pdeck" id="pdeck"><i></i><i></i><i></i><i></i>${n!=null?`<b>${n}장</b>`:''}</div>`;
+/* 덱에서 한 장씩 뽑아 대상에게 날려 보냄. tg: 요소·선택자 배열(한 장씩 차례로). 걸리는 시간(ms)을 돌려줌 */
+function dealFly(tg,gap,delay){const dk=document.getElementById('pdeck');gap=gap||130;delay=delay||0;if(!dk)return 0;const F=window.BOT_FAST?.05:1;
+  tg.forEach((t,k)=>setTimeout(()=>{const el=typeof t==='string'?document.querySelector(t):t;if(!el)return;const a=dk.getBoundingClientRect(),b=el.getBoundingClientRect();
+    const c=document.createElement('i');c.className='fdeal';const kb=getComputedStyle(dk).getPropertyValue('--dkb');if(kb)c.style.setProperty('--dkb',kb);const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
+    try{sfx('flip')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-15-x0}px,${b.top+b.height/2-21-y0}px) rotate(${(Math.random()-.5)*16}deg)`}));
+    setTimeout(()=>{c.style.opacity='0'},480);setTimeout(()=>c.remove(),760)},(delay+k*gap)*F));return (delay+tg.length*gap+500)*F}
+/* 막 들어온 카드: 뒷면으로 보였다가 뒤집힘. flipMark로 표시, 그리는 쪽은 cls에 flipA(키)를 붙임 */
+function flipMark(k,delay){UI.flips=UI.flips||{};UI.flips[k]=Date.now()+(delay||0)}
+function flipA(k){const t=UI.flips&&UI.flips[k];if(!t)return '';const el=Date.now()-t;if(el>900)return '';return `flipin" style="position:relative;animation-delay:${-el}ms;`}
+function flipO(k){const t=UI.flips&&UI.flips[k];const el=t?Date.now()-t:9999;return el>900?{cls:'',style:''}:{cls:'flipin',style:`position:relative;animation-delay:${-el}ms;`}}
 function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
@@ -576,6 +604,7 @@ function render(){
     else{const c=s.ch,pen=(V.ped[c]||[]).reduce((x,y)=>x+y,0)+v>=13?V.ped[c].length:0;ctl=`<div class="stat"><b>내 차례</b> · ${CL[c]} 받침대에 ${v} 큐브를 올립니다 ${pen?'· <b style="color:#ff8a94">벌점 '+pen+'</b>':'· 안전'}</div><div class="btnrow">${canP?'<button class="sec" data-a="pass">미루기(패스)</button>':''}<button class="pri" data-a="put">놓기</button></div>`}
     ctl+=`<div class="stat" style="font-size:11px">${V.stage?'미룬 사람이 역순으로 놓는 중':'미루면 다른 사람이 다 놓은 뒤에 놓습니다(라운드당 한 번)'}</div>`}
   else ctl=`<div class="waitp">${watch?'관전 중':ph==='place'?esc(pname(V.cur))+' 님이 놓는 중…':'다른 사람을 기다리는 중…'}</div>`;
+  if(!end&&!watch&&!(actG&&ph==='sub')&&M.hand&&M.chips){const hd=M.hand;ctl=`<div class="rem"><span>남은 카드</span>${[0,1,2,3,4,5,6].map(v=>`<span class="rc ${hd.includes(v)?'':'x'}">${v}</span>`).join('')}<i class="sep"></i><span>칩</span>${[0,1,2].map(c=>`<span class="rch ${M.chips[c]?'':'x'}">${chpH(c)}×${M.chips[c]}</span>`).join('')}<span class="rch ${M.rb?'':'x'}">${chpH(3)}×${M.rb}</span></div>`+ctl}
   const hgHTML=V.opts.tl&&G.deadline&&!UI.view?`<span class="hg" id="hg"></span>`:'';
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>무거운 13 · ${V.round}/${NR}라운드</b><small>받침대 합을 13 이상으로 만들면 벌점 · 벌점이 적으면 승리</small></span>${hgHTML}</div>
@@ -655,6 +684,9 @@ function animEv(e,V){
   if(e.k==='place'){if(e.pen){sfx('take');banner((e.p===ME?'나':pname(e.p))+' 벌점 +'+e.pen,CL[e.col]+' 받침대 큐브 '+e.pen+'개 가져감');return 1500}sfx('chip');return e.p===ME?250:600}
   if(e.k==='pass'){return 400}
   return 0}
+function introFx(){if(!G||typeof introPrep!=='function'||ANIM)return;if(Date.now()-(G.startAt||0)>8000)return;
+  const K=window.INTRO_K||['round','deal'];const e=G.log.slice().reverse().find(x=>K.includes(x.k));if(!e)return;
+  const V=clone(G);try{if(introPrep(V,e)===false)return}catch(er){return}UI.view=V;ANIM={q:[e]};render();step()}
 function fxFrom(prevV){
   if(!prevV)return;
   const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length)return;
@@ -761,7 +793,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);ANIM=null;UI={sheet:null,view:null};ME=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.ais.map(()=>CFG.alv)]);SURV.assign(G.players,0);saveG();
-  setDeadline();render();schedule();
+  setDeadline();render();introFx();schedule();
   if(actorsOf(G).includes(ME))setTimeout(()=>{sfx('turn');vib([150,80,150])},300);
 }
 window.addEventListener('resize',()=>{if(G)render()});
@@ -876,7 +908,7 @@ function netStart(opts){
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.ai?(opts&&opts.alv!=null?+opts.alv:(CFG.alv!=null?CFG.alv:1)):1));
   G.players.forEach((P,i)=>{P.pid=ps[i].pid;P.av=ps[i].av});SURV.assign(G.players,-1);survInit(G);
   ME=seatOf(NET.pid);
-  setDeadline();saveG();render();schedule();netBroadcast();
+  setDeadline();saveG();render();introFx();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();ANIM=null;G=null;UI={sheet:null,view:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -926,7 +958,7 @@ function guestOnMsg(d){
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
     G=d.v;ME=d.seat;
-    if(first){render();return}
+    if(first){render();introFx();return}
     fxFrom(prev);if(!ANIM)render();
   }
 }
