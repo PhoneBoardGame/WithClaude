@@ -391,19 +391,39 @@ function finish(G){G.phase='end';G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.pl
 function rkKey(G,p){return -G.players[p].pen*1000-G.players[p].lp}
 function survNote(G){return G.rank.map(i=>G.players[i].name+' 벌점 '+G.players[i].pen).join(' · ')}
 /* ---------- AI ----------
-   카드·칩: 받침대마다 '지금 합 + 내 카드 + 남들이 더할 것 같은 양'을 어림해 13을 넘길 위험을 계산하고, 위험이 가장 적은 조합을 고름.
-   0 카드는 모든 받침대가 위험할 때를 위해 아껴 두고, 레인보우는 세 받침대가 모두 8 이상일 때 씀(지니어스는 남은 7라운드 묶음 끝쪽에서도 씀).
-   놓기: 레인보우면 벌점이 없는 받침대 중 합이 가장 커지는 곳(남에게 위험을 넘김), 없으면 합이 가장 작은 곳.
+   카드·칩: 낼 수 있는 조합마다 이번 라운드를 여러 번 모의로 돌려 봄. 남들이 낼 것은 남은 카드·칩(공개 정보)으로 '남도 위험을 피한다'고 어림해 뽑고(15%는 무작위),
+   실제 규칙대로 놓는 순서(레인보우 → 높은 카드 → 자리 순)·미루기·벌점을 적용해 내가 받을 벌점 기댓값을 구함.
+   여기에 '남겨 둘 가치'를 더함: 낮은 카드(특히 0)와 레인보우는 7라운드 묶음 뒤쪽 위험한 순간을 위해 아낄수록 좋고,
+   높은 카드는 받침대가 낮을 때 빨리 쓰는 편이 나음. 칩 색이 한쪽에 몰리면 나중에 고를 수 없으니 조금 손해로 봄.
+   지니어스는 남이 벌점을 받는 것도 조금 이득으로 셈(모의 60번), 도전자 30번, 새내기 10번에 어림이 거침.
+   놓기: 레인보우면 내가 벌점을 안 받는 받침대 중 큐브가 많이 쌓인 곳(다음 사람에게 위험을 넘김), 모두 벌점이면 큐브가 가장 적은 곳.
    미루기: 지금 놓으면 벌점을 받고 뒤에 놓을 사람이 남아 있으면 미룸(새내기는 절반만). */
+function simRound(G,subs,me){/* subs: 각자 {c,ch}. 규칙대로 놓아 보고 각자 받은 벌점 반환 */
+  const ped=G.ped.map(a=>a.slice()),n=G.n,pen=Array(n).fill(0);const ids=[...Array(n).keys()];
+  const ord=ids.sort((a,b)=>{const A=subs[a],B=subs[b];if((A.ch===3)!==(B.ch===3))return A.ch===3?-1:1;return B.c-A.c||seatRank(G,a)-seatRank(G,b)});
+  const colOf=(i)=>{const s=subs[i];if(s.ch!==3)return s.ch;const safe=[0,1,2].filter(x=>psum(ped[x])+s.c<13);return safe.length?safe.sort((a,b)=>ped[b].length-ped[a].length)[0]:[0,1,2].sort((a,b)=>ped[a].length-ped[b].length)[0]};
+  const put=i=>{const col=colOf(i),v=subs[i].c,st=ped[col];if(psum(st)+v>=13){pen[i]+=st.length;ped[col]=[v]}else st.push(v)};
+  const pq=[];ord.forEach((i,k)=>{const col=colOf(i);const would=psum(ped[col])+subs[i].c>=13&&ped[col].length>0;if(would&&k<ord.length-1)pq.push(i);else put(i)});
+  while(pq.length)put(pq.pop());return pen}
+function heurSub(G,p){/* 남이 낼 만한 것: 간단한 위험 어림(+무작위) */const P=G.players[p];let best=null,bs=1e9;const exp=(G.n-1)*.7;
+  for(const c of P.hand)for(let ch=0;ch<4;ch++){if(ch<3&&!P.chips[ch])continue;if(ch===3&&!P.rb)continue;
+    const risk=col=>{const s=psum(G.ped[col]),k=G.ped[col].length;return c===0?0:(s+c>=13?k+2:s+c+exp*(c>=4?.3:.8)>=13?k*.55:0)};
+    let cost=ch===3?Math.min(risk(0),risk(1),risk(2))+(Math.min(...G.ped.map(psum))>=8?0:3):risk(ch);if(c===0)cost+=2;cost+=(6-c)*.08+Math.random()*1.5;
+    if(cost<bs){bs=cost;best={c,ch}}}return best}
+function sampleSub(Q){const c=Q.hand[Math.floor(Math.random()*Q.hand.length)];const pool=[];Q.chips.forEach((k,ch)=>{for(let x=0;x<k;x++)pool.push(ch)});if(Q.rb)pool.push(3);return {c,ch:pool[Math.floor(Math.random()*pool.length)]}}
 function botAction(G,p,lvOver){
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),pick=a=>a[Math.floor(Math.random()*a.length)];
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
-  if(G.phase==='sub'){if(P.sub)return null;const oth=G.n-1,exp=lv===0?0:oth*3/3*(lv===2?.9:.6);
-    const left7=7-((G.round-1)%7);let best=null,bs=1e9;
+  if(G.phase==='sub'){if(P.sub)return null;
+    const left=7-((G.round-1)%7)-1;/* 이 라운드 뒤 묶음에 남은 라운드 */const lf=Math.min(1,left/3);
+    const W=(typeof window!=='undefined'&&window.H13W)||{};const S=lv===2?60:lv===1?30:10;const om=W.om!=null?W.om:.85;const samp=[];for(let k=0;k<S;k++)samp.push(G.players.map((Q,i)=>i===p?null:(om&&Math.random()<om?heurSub(G,i):sampleSub(Q))));
+    let best=null,bs=1e9;
     for(const c of P.hand)for(let ch=0;ch<4;ch++){if(ch<3&&!P.chips[ch])continue;if(ch===3&&!P.rb)continue;
-      let cost;const risk=col=>{const s=psum(G.ped[col]),k=G.ped[col].length;const e=s+c+exp*(c>=4?.3:.8);return c===0?0:(s+c>=13?k+2:e>=13?k*.55:0)};
-      if(ch===3){cost=Math.min(risk(0),risk(1),risk(2))+(Math.min(...G.ped.map(psum))>=8||(lv===2&&left7<=2)?0:4)}else cost=risk(ch);
-      if(c===0)cost+=Math.min(...G.ped.map(psum))>=7?0:2.5;cost+=(6-c)*.06*(left7>2?1:.2)+Math.random()*(lv===0?3:lv===1?1:.3);
+      let my=0,oth=0;samp.forEach(sb=>{const subs=sb.slice();subs[p]={c,ch};const pen=simRound(G,subs,p);my+=pen[p];oth+=pen.reduce((x,y)=>x+y,0)-pen[p]});my/=S;oth/=S;
+      let cost=my-(lv===2?.12:0)*oth/(G.n-1);
+      if(left>0){cost+=(6-c)*(W.wc!=null?W.wc:.12)*lf+(c===0?(W.w0!=null?W.w0:.4)*lf:0)+(ch===3?(W.wr!=null?W.wr:1.3)*lf:0);
+        const ch2=P.chips.slice();if(ch<3)ch2[ch]--;const kinds=ch2.filter(x=>x>0).length;cost+=(3-kinds)*.25*lf}
+      cost+=Math.random()*(lv===0?2.5:lv===1?.6:.15);
       if(cost<bs){bs=cost;best={t:'sub',c,ch}}}
     return best}
   if(G.phase==='place'){if(G.cur!==p)return null;const v=P.sub.c;
@@ -484,7 +504,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -609,11 +629,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;V.lastEv=e;
