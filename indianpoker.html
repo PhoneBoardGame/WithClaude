@@ -141,6 +141,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdeck i:nth-child(1){top:6px}.pdeck i:nth-child(2){top:4px}.pdeck i:nth-child(3){top:2px}.pdeck i:nth-child(4){top:0}
 .pdeck b{position:absolute;left:0;right:0;top:47px;text-align:center;font-size:10px;font-weight:900;color:var(--mute)}
 .felt .pdeck{left:50%;right:auto;margin-left:-17px;top:4px;transform:scale(.8);transform-origin:50% 0}
+.flipin{animation:fi-s .8s ease-in-out both}
+.flipin::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-sizing:border-box;animation:fi-b .8s both;pointer-events:none}
+@keyframes fi-s{0%,30%{transform:scaleX(1)}60%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes fi-b{0%,59%{opacity:1}60%,100%{opacity:0}}
 .pdeck.pull i:nth-child(4){animation:dkpull .25s}
 @keyframes dkpull{50%{transform:translate(-4px,-5px) rotate(-6deg)}}
 .fdeal{position:fixed;z-index:75;width:30px;height:42px;margin:0;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.6,.3,1),opacity .25s;pointer-events:none}
@@ -525,9 +529,13 @@ const deckH=n=>`<div class="pdeck" id="pdeck"><i></i><i></i><i></i><i></i>${n!=n
 /* 덱에서 한 장씩 뽑아 대상에게 날려 보냄. tg: 요소·선택자 배열(한 장씩 차례로). 걸리는 시간(ms)을 돌려줌 */
 function dealFly(tg,gap,delay){const dk=document.getElementById('pdeck');gap=gap||130;delay=delay||0;if(!dk)return 0;const F=window.BOT_FAST?.05:1;
   tg.forEach((t,k)=>setTimeout(()=>{const el=typeof t==='string'?document.querySelector(t):t;if(!el)return;const a=dk.getBoundingClientRect(),b=el.getBoundingClientRect();
-    const c=document.createElement('i');c.className='fdeal';const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
+    const c=document.createElement('i');c.className='fdeal';const kb=getComputedStyle(dk).getPropertyValue('--dkb');if(kb)c.style.setProperty('--dkb',kb);const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
     try{sfx('flip')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-15-x0}px,${b.top+b.height/2-21-y0}px) rotate(${(Math.random()-.5)*16}deg)`}));
     setTimeout(()=>{c.style.opacity='0'},480);setTimeout(()=>c.remove(),760)},(delay+k*gap)*F));return (delay+tg.length*gap+500)*F}
+/* 막 들어온 카드: 뒷면으로 보였다가 뒤집힘. flipMark로 표시, 그리는 쪽은 cls에 flipA(키)를 붙임 */
+function flipMark(k,delay){UI.flips=UI.flips||{};UI.flips[k]=Date.now()+(delay||0)}
+function flipA(k){const t=UI.flips&&UI.flips[k];if(!t)return '';const el=Date.now()-t;if(el>900)return '';return `flipin" style="position:relative;animation-delay:${-el}ms;`}
+function flipO(k){const t=UI.flips&&UI.flips[k];const el=t?Date.now()-t:9999;return el>900?{cls:'',style:''}:{cls:'flipin',style:`position:relative;animation-delay:${-el}ms;`}}
 function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
@@ -582,7 +590,7 @@ function render(){
   const V=UI.view||G,ph=V.phase,M=V.players[ME],op=1-ME,O=V.players[op],watch=NET&&NET.watch;
   const myTurn=!UI.view&&!watch&&ph==='bet'&&V.cur===ME,end=ph==='end',show=ph==='show'||end;
   const R=V.res;
-  const oppCard=O.card!=null?cardH(O.card,{attr:'id="oc"'}):cardH(null,{attr:'id="oc"'});
+  const oppCard=O.card!=null?(()=>{const fo=flipO('o'+V.round);return cardH(O.card,{attr:'id="oc"',cls:fo.cls,style:fo.style})})():cardH(null,{attr:'id="oc"'});
   const myCard=show&&R?cardH(R.cards[ME],{attr:'id="mc"'}):cardH(null,{attr:'id="mc"'});
   const stat=(p)=>{const P=V.players[p];return ph==='bet'&&V.cur===p?(V.acts===0?'선 · 베팅 중…':'고르는 중…'):V.first===p&&ph==='bet'?'선':''};
   const seatH=(p,isOp)=>{const P=V.players[p];return `<div class="seat ${isOp?'op':''} ${ph==='bet'&&V.cur===p?'cur':''}" data-cl="${p}" ${isOp?`data-px="${esc(P.pid||'')}"`:''}>${avH(P)}<div class="who"><b>${P.ai?'🤖 ':''}${p===ME?esc(meNm()):esc(pname(p))}</b><small>${stat(p)||'&nbsp;'}</small>${chipH(P.chips)}</div></div>`};
@@ -676,7 +684,7 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
   an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
-  if(e.k==='deal'){V.round=e.r;V.first=e.first;V.cur=e.first;V.phase='bet';V.res=null;V.last=null;V.acts=0;V.dn=e.dn;V.players.forEach((P,i)=>{P.bet=1;if(P.chips!=null&&e.chips==null)P.chips--;P.card=i===ME?null:e.cards[i]})}
+  if(e.k==='deal'){flipMark('o'+e.r,180);flipMark('cm'+e.r+':0',360);flipMark('cm'+e.r+':1',540);V.round=e.r;V.first=e.first;V.cur=e.first;V.phase='bet';V.res=null;V.last=null;V.acts=0;V.dn=e.dn;V.players.forEach((P,i)=>{P.bet=1;if(P.chips!=null&&e.chips==null)P.chips--;P.card=i===ME?null:e.cards[i]})}
   else if(e.k==='raise'){const P=V.players[e.p];P.chips-=e.c;P.bet=e.bet;V.acts++;V.last={p:e.p,k:e.v}}
   else if(e.k==='turn')V.cur=e.p;
   else if(e.k==='call'){const P=V.players[e.p];P.chips-=e.c;P.bet+=e.c}
@@ -684,8 +692,10 @@ function applyEv(V,e){
   else if(e.k==='shuf'){V.seen=[]}
   else if(e.k==='end'){V.phase='end';V.win=e.w}
 }
+/* 게임 시작 직후 첫 라운드를 모션으로: 카드·기본 칩을 나누기 전 모습 */
+function introPrep(V,e){if(e.k!=='deal')return false;V.players.forEach(P=>{P.chips=(P.chips||0)+1;P.bet=0;P.card=null;if(P.c)P.c=[null,null]});if(V.com)V.com=[];V.phase='deal'}
 function animEv(e,V){
-  if(e.k==='deal'){return Math.max(500,dealFly(['#oc','#mc'],180,100)+100)}
+  if(e.k==='deal'){const to=rectOf('#pile');[0,1].forEach(i=>{const fr=rectOf(`[data-cl="${i}"] .chipi`)||rectOf(`[data-cl="${i}"]`);if(fr&&to)setTimeout(()=>fly('<i class="coin" style="position:relative"></i>',fr,{left:to.left+to.width/2-12+(i?14:-14),top:to.top+to.height-20,width:24,height:10},340),150+i*120)});sfx('chip');return Math.max(700,dealFly(['#oc','#mc'],180,100)+100)}
   if(e.k==='raise'||e.k==='call'){if(!e.c)return 200;sfx('chip');const n=Math.min(e.c,5),fr=rectOf(`[data-cl="${e.p}"] .chipi`)||rectOf(`[data-cl="${e.p}"]`),to=rectOf('#pile');
     for(let i=0;i<n;i++)setTimeout(()=>fly('<i class="coin" style="position:relative"></i>',fr,to&&{left:to.left+to.width/2-12+(i%3-1)*14,top:to.top+to.height-20,width:24,height:10},340),i*70);return 380+n*70}
   if(e.k==='res'){const t=e.why==='die'?(e.w===ME?'상대가 다이':'다이'):e.why==='tie'?'무승부':e.w===ME?'승리':'패배';
@@ -697,6 +707,9 @@ function animEv(e,V){
     return 2600}
   if(e.k==='shuf'){banner('덱을 새로 섞습니다','20장');return 1200}
   return 0}
+function introFx(){if(!G||typeof introPrep!=='function'||ANIM)return;if(Date.now()-(G.startAt||0)>8000)return;
+  const K=window.INTRO_K||['round','deal'];const e=G.log.slice().reverse().find(x=>K.includes(x.k));if(!e)return;
+  const V=clone(G);try{if(introPrep(V,e)===false)return}catch(er){return}UI.view=V;ANIM={q:[e]};render();step()}
 function fxFrom(prevV){
   if(!prevV)return;
   const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length)return;
@@ -803,7 +816,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);ANIM=null;UI={sheet:null,view:null};ME=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.ais.map(()=>CFG.alv)]);SURV.assign(G.players,0);saveG();
-  setDeadline();render();schedule();
+  setDeadline();render();introFx();schedule();
   if(actorsOf(G).includes(ME))setTimeout(()=>{sfx('turn');vib([150,80,150])},300);
 }
 window.addEventListener('resize',()=>{if(G)render()});
@@ -918,7 +931,7 @@ function netStart(opts){
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.ai?(opts&&opts.alv!=null?+opts.alv:(CFG.alv!=null?CFG.alv:1)):1));
   G.players.forEach((P,i)=>{P.pid=ps[i].pid;P.av=ps[i].av});SURV.assign(G.players,-1);survInit(G);
   ME=seatOf(NET.pid);
-  setDeadline();saveG();render();schedule();netBroadcast();
+  setDeadline();saveG();render();introFx();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();ANIM=null;G=null;UI={sheet:null,view:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -968,7 +981,7 @@ function guestOnMsg(d){
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
     G=d.v;ME=d.seat;
-    if(first){render();return}
+    if(first){render();introFx();return}
     fxFrom(prev);if(!ANIM)render();
   }
 }

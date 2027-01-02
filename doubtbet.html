@@ -140,6 +140,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdeck i{position:absolute;left:0;width:32px;height:44px;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.6)}
 .pdeck i:nth-child(1){top:6px}.pdeck i:nth-child(2){top:4px}.pdeck i:nth-child(3){top:2px}.pdeck i:nth-child(4){top:0}
 .pdeck b{position:absolute;left:0;right:0;top:47px;text-align:center;font-size:10px;font-weight:900;color:var(--mute)}
+.felt .pdeck{left:50%;right:auto;margin-left:-17px;top:4px;transform:scale(.8);transform-origin:50% 0}
+.flipin{animation:fi-s .8s ease-in-out both}
+.flipin::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-sizing:border-box;animation:fi-b .8s both;pointer-events:none}
+@keyframes fi-s{0%,30%{transform:scaleX(1)}60%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes fi-b{0%,59%{opacity:1}60%,100%{opacity:0}}
 .pdeck.pull i:nth-child(4){animation:dkpull .25s}
 @keyframes dkpull{50%{transform:translate(-4px,-5px) rotate(-6deg)}}
 .fdeal{position:fixed;z-index:75;width:30px;height:42px;margin:0;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.6,.3,1),opacity .25s;pointer-events:none}
@@ -158,7 +163,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .cc.hx{box-shadow:0 0 0 2px #fff,0 0 10px rgba(255,255,255,.6)}
 .cc.dx{opacity:.4;filter:saturate(.5)}
 .cr{background:#e5484d}.cy{background:#f0c000}.cg{background:#2aa05a}.cb{background:#2f6fd8}.cp{background:#8e44ad}.cw{background:conic-gradient(#e5484d,#f0c000,#2aa05a,#2f6fd8,#8e44ad,#e5484d)}
-.board{--dkb:repeating-linear-gradient(45deg,#3a2a5a,#3a2a5a 4px,#2a1d44 4px,#2a1d44 8px);flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px}
+.game{--dkb:repeating-linear-gradient(45deg,#3a2a5a,#3a2a5a 4px,#2a1d44 4px,#2a1d44 8px);}
+.board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px}
 .decl{display:flex;align-items:center;gap:10px;padding:8px 14px;border-radius:14px;background:rgba(255,255,255,.06)}
 .decl .cnt{font-family:Georgia,serif;font-size:34px;font-weight:900;color:#fff}
 .decl small{display:block;font-size:11px;color:var(--mute);font-weight:900}
@@ -490,9 +496,13 @@ const deckH=n=>`<div class="pdeck" id="pdeck"><i></i><i></i><i></i><i></i>${n!=n
 /* 덱에서 한 장씩 뽑아 대상에게 날려 보냄. tg: 요소·선택자 배열(한 장씩 차례로). 걸리는 시간(ms)을 돌려줌 */
 function dealFly(tg,gap,delay){const dk=document.getElementById('pdeck');gap=gap||130;delay=delay||0;if(!dk)return 0;const F=window.BOT_FAST?.05:1;
   tg.forEach((t,k)=>setTimeout(()=>{const el=typeof t==='string'?document.querySelector(t):t;if(!el)return;const a=dk.getBoundingClientRect(),b=el.getBoundingClientRect();
-    const c=document.createElement('i');c.className='fdeal';const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
+    const c=document.createElement('i');c.className='fdeal';const kb=getComputedStyle(dk).getPropertyValue('--dkb');if(kb)c.style.setProperty('--dkb',kb);const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
     try{sfx('flip')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-15-x0}px,${b.top+b.height/2-21-y0}px) rotate(${(Math.random()-.5)*16}deg)`}));
     setTimeout(()=>{c.style.opacity='0'},480);setTimeout(()=>c.remove(),760)},(delay+k*gap)*F));return (delay+tg.length*gap+500)*F}
+/* 막 들어온 카드: 뒷면으로 보였다가 뒤집힘. flipMark로 표시, 그리는 쪽은 cls에 flipA(키)를 붙임 */
+function flipMark(k,delay){UI.flips=UI.flips||{};UI.flips[k]=Date.now()+(delay||0)}
+function flipA(k){const t=UI.flips&&UI.flips[k];if(!t)return '';const el=Date.now()-t;if(el>900)return '';return `flipin" style="position:relative;animation-delay:${-el}ms;`}
+function flipO(k){const t=UI.flips&&UI.flips[k];const el=t?Date.now()-t:9999;return el>900?{cls:'',style:''}:{cls:'flipin',style:`position:relative;animation-delay:${-el}ms;`}}
 function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
@@ -550,7 +560,7 @@ function render(){
   const tally=R&&V.rvs?`<div class="rvc"><b>${V.cnow}</b> / ${R.decl.n}장</div>`:R?`<div class="tally">${R.how==='fold'?(R.w===ME?'내가':esc(pname(R.w))+' 님이')+' 이김 (상대 포기 · 카드 비공개)':`실제 ${R.cnt}장 / 선언 ${R.decl.n}장 → ${R.w===R.decl.p?'선언':'의심'} 성공 · ${R.w===ME?'내가':esc(pname(R.w))+' 님이'} ${R.gain}개 획득`}</div>`:'';
   const board=`<div class="board hasdk">${deckH()}${mid}${bets}${tally}</div>`;
   const mc=R&&R.cards?R.cards[ME]:M.cards||[];
-  const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small style="color:var(--mute);font-size:11.5px">${V.round}라운드${ME===V.lead?' · 선':''}${M.out?' · 탈락':''}</small><span class="rs"><span class="pcs">◆ 피스 ${M.pc}</span> · <span class="scs">슬롯 ${M.slots} (칩 ${Math.max(0,M.slots-1)})</span></span></div><div class="cds">${mc.map((c,j)=>ccH(c,{cls:'lgc '+hl(c,ME,j),attr:`data-ck="${ME}:${j}"`})).join('')}</div></div>`;
+  const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small style="color:var(--mute);font-size:11.5px">${V.round}라운드${ME===V.lead?' · 선':''}${M.out?' · 탈락':''}</small><span class="rs"><span class="pcs">◆ 피스 ${M.pc}</span> · <span class="scs">슬롯 ${M.slots} (칩 ${Math.max(0,M.slots-1)})</span></span></div><div class="cds">${mc.map((c,j)=>ccH(c,{cls:'lgc '+hl(c,ME,j)+' '+flipA('m'+V.round+':'+j),attr:`data-ck="${ME}:${j}"`})).join('')}</div></div>`;
   let ctl;const MG=G.players[ME];
   if(end)ctl=`<div class="stat">${V.elim===ME||M.out?'탈락했습니다':'<b>생존!</b>'}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend'&&V.rvs)ctl=`<div class="waitp">카드 공개 중…</div>`;
@@ -628,7 +638,7 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='round'){V.round=e.r;V.lead=e.lead;V.decl=null;V.bet={};V.phase='decl';V.cur=e.lead;V.res=null;V.duel=null;e.slots.forEach((s,i)=>{V.players[i].slots=s||V.players[i].slots})}
+  if(e.k==='round'){V.round=e.r;V.lead=e.lead;V.decl=null;V.bet={};V.phase='decl';V.cur=e.lead;V.res=null;V.duel=null;if(G.round===e.r&&G.players[ME].cards)V.players[ME].cards=G.players[ME].cards.slice();(V.players[ME].cards||[]).forEach((c,j)=>flipMark('m'+e.r+':'+j,j*80));e.slots.forEach((s,i)=>{V.players[i].slots=s||V.players[i].slots})}
   else if(e.k==='tax'){e.pcs.forEach((x,i)=>V.players[i].pc=x);e.outs.forEach(i=>V.players[i].out=1)}
   else if(e.k==='decl'){V.decl={p:e.p,c:e.c,n:e.nv};V.bet=V.bet||{};V.bet[e.p]=e.b;P.pc=e.pcs;P.slots=e.slots}
   else if(e.k==='turn'){V.cur=e.p;V.phase=e.ph}
@@ -646,6 +656,8 @@ function flyP(from,to,n,delay){if(!from||!to||n<=0)return;n=Math.min(n,10);const
     setTimeout(()=>{c.style.opacity='0'},560);setTimeout(()=>c.remove(),800)},(delay||0)+k*80)}
 const seatEl=i=>document.querySelector(`[data-cl="${i}"]`);const potEl=()=>document.getElementById('pot');
 const bt=b=>b?b.pc+b.sc:0;const flyDur=n=>650+Math.min(n,10)*80;
+/* 게임 시작 직후 첫 라운드를 모션으로: 카드·기본 칩을 나누기 전 모습 */
+function introPrep(V,e){if(e.k!=='round')return false;V.players.forEach(P=>{P.slots=0;P.cards=[]});V.decl=null;V.phase='deal'}
 function animEv(e,V){
   if(e.k==='round'){sfx('turn');banner(e.r+'라운드','카드를 나눕니다');const mx=Math.max(...e.slots);const tg=[];for(let r=0;r<mx;r++)e.slots.forEach((s,i)=>{if(s>r)tg.push(seatEl(i))});return Math.max(1100,dealFly(tg,70,300)+200)}
   if(e.k==='tax'){banner('세금','모두 피스 1개를 냅니다'+(e.outs.length?' · 못 낸 사람 탈락':''));return 1300}
@@ -665,6 +677,9 @@ function animEv(e,V){
     tm+=1300;setTimeout(()=>{if(!live())return;V.rvs=null;rr();sfx(R.w===ME?'fanfare':'chip');flyP(potEl(),seatEl(R.w),tot,0)},tm*F);
     return (tm+flyDur(tot)+400)*F}
   return 0}
+function introFx(){if(!G||typeof introPrep!=='function'||ANIM)return;if(Date.now()-(G.startAt||0)>8000)return;
+  const K=window.INTRO_K||['round','deal'];const e=G.log.slice().reverse().find(x=>K.includes(x.k));if(!e)return;
+  const V=clone(G);try{if(introPrep(V,e)===false)return}catch(er){return}UI.view=V;ANIM={q:[e]};render();step()}
 function fxFrom(prevV){
   if(!prevV)return;
   const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length)return;
@@ -771,7 +786,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);ANIM=null;UI={sheet:null,view:null};ME=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.ais.map(()=>CFG.alv)]);SURV.assign(G.players,0);saveG();
-  setDeadline();render();schedule();
+  setDeadline();render();introFx();schedule();
   if(actorsOf(G).includes(ME))setTimeout(()=>{sfx('turn');vib([150,80,150])},300);
 }
 window.addEventListener('resize',()=>{if(G)render()});
@@ -882,7 +897,7 @@ function netStart(opts){
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.ai?(opts&&opts.alv!=null?+opts.alv:(CFG.alv!=null?CFG.alv:1)):1));
   G.players.forEach((P,i)=>{P.pid=ps[i].pid;P.av=ps[i].av});SURV.assign(G.players,-1);survInit(G);
   ME=seatOf(NET.pid);
-  setDeadline();saveG();render();schedule();netBroadcast();
+  setDeadline();saveG();render();introFx();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();ANIM=null;G=null;UI={sheet:null,view:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -932,7 +947,7 @@ function guestOnMsg(d){
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
     G=d.v;ME=d.seat;
-    if(first){render();return}
+    if(first){render();introFx();return}
     fxFrom(prev);if(!ANIM)render();
   }
 }

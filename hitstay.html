@@ -140,6 +140,11 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pdeck i{position:absolute;left:0;width:32px;height:44px;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.6)}
 .pdeck i:nth-child(1){top:6px}.pdeck i:nth-child(2){top:4px}.pdeck i:nth-child(3){top:2px}.pdeck i:nth-child(4){top:0}
 .pdeck b{position:absolute;left:0;right:0;top:47px;text-align:center;font-size:10px;font-weight:900;color:var(--mute)}
+.felt .pdeck{left:50%;right:auto;margin-left:-17px;top:4px;transform:scale(.8);transform-origin:50% 0}
+.flipin{animation:fi-s .8s ease-in-out both}
+.flipin::after{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-sizing:border-box;animation:fi-b .8s both;pointer-events:none}
+@keyframes fi-s{0%,30%{transform:scaleX(1)}60%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes fi-b{0%,59%{opacity:1}60%,100%{opacity:0}}
 .pdeck.pull i:nth-child(4){animation:dkpull .25s}
 @keyframes dkpull{50%{transform:translate(-4px,-5px) rotate(-6deg)}}
 .fdeal{position:fixed;z-index:75;width:30px;height:42px;margin:0;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.6,.3,1),opacity .25s;pointer-events:none}
@@ -505,9 +510,13 @@ const deckH=n=>`<div class="pdeck" id="pdeck"><i></i><i></i><i></i><i></i>${n!=n
 /* 덱에서 한 장씩 뽑아 대상에게 날려 보냄. tg: 요소·선택자 배열(한 장씩 차례로). 걸리는 시간(ms)을 돌려줌 */
 function dealFly(tg,gap,delay){const dk=document.getElementById('pdeck');gap=gap||130;delay=delay||0;if(!dk)return 0;const F=window.BOT_FAST?.05:1;
   tg.forEach((t,k)=>setTimeout(()=>{const el=typeof t==='string'?document.querySelector(t):t;if(!el)return;const a=dk.getBoundingClientRect(),b=el.getBoundingClientRect();
-    const c=document.createElement('i');c.className='fdeal';const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
+    const c=document.createElement('i');c.className='fdeal';const kb=getComputedStyle(dk).getPropertyValue('--dkb');if(kb)c.style.setProperty('--dkb',kb);const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
     try{sfx('flip')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-15-x0}px,${b.top+b.height/2-21-y0}px) rotate(${(Math.random()-.5)*16}deg)`}));
     setTimeout(()=>{c.style.opacity='0'},480);setTimeout(()=>c.remove(),760)},(delay+k*gap)*F));return (delay+tg.length*gap+500)*F}
+/* 막 들어온 카드: 뒷면으로 보였다가 뒤집힘. flipMark로 표시, 그리는 쪽은 cls에 flipA(키)를 붙임 */
+function flipMark(k,delay){UI.flips=UI.flips||{};UI.flips[k]=Date.now()+(delay||0)}
+function flipA(k){const t=UI.flips&&UI.flips[k];if(!t)return '';const el=Date.now()-t;if(el>900)return '';return `flipin" style="position:relative;animation-delay:${-el}ms;`}
+function flipO(k){const t=UI.flips&&UI.flips[k];const el=t?Date.now()-t:9999;return el>900?{cls:'',style:''}:{cls:'flipin',style:`position:relative;animation-delay:${-el}ms;`}}
 function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
@@ -558,17 +567,18 @@ function render(){
   const myTurn=!UI.view&&!watch&&['bet1','bet2','hit'].includes(ph)&&V.cur===ME;
   const shown=(ph==='rend'||end)&&V.res?V.res:null;
   const order=[];for(let k=1;k<V.n;k++)order.push((ME+k)%V.n);
-  const rows=order.map(i=>{const P=V.players[i];const all=shown&&shown.all[i];const cs=all?all.cards:(P.cards||[]);
-    const cds=cs.map((c,k)=>cdH(all||(P.op||[]).includes(k)?c:null)).join('');const win=shown&&shown.ws.includes(i);
+  const RV=i=>!V.rvs||V.rvs.includes(i),done=shown&&!V.rvs&&!V.payP;const rows=order.map(i=>{const P=V.players[i];const all=shown&&shown.all[i]&&RV(i)?shown.all[i]:null;const cs=all?all.cards:(P.cards||[]);
+    const cds=cs.map((c,k)=>cdH(all||(P.op||[]).includes(k)?c:null,{cls:flipA('r'+V.round+':'+i+':'+k)})).join('');const win=done&&shown.ws.includes(i);
     const st=P.out?'탈락':P.fold?'포기':P.stay&&ph==='hit'?'STAY':(ph==='bet1'||ph==='bet2')&&P.la?P.la:'';
     return `<div class="pr ${V.cur===i&&['bet1','bet2','hit'].includes(ph)?'cur':''} ${P.fold?'fd':''} ${P.out?'out':''} ${win?'win':''}" data-cl="${i}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}<small>${i===V.lead?'선 · ':''}${st||'&nbsp;'}</small></span><span class="cds">${cds}</span><span class="rt"><span class="ch">${win?'<span class="tw">🏆 </span>':''}<i class="chi"></i>${P.ch}</span>${shown&&all&&!P.out?`<span class="sm ${cs.reduce((x,y)=>x+y,0)>V.lim?'bu':''}">${cs.reduce((x,y)=>x+y,0)} / ${V.lim}</span>`:`<span class="bt">${P.hb?'베팅 '+P.hb:'&nbsp;'}</span>`}</span></div>`}).join('');
-  const resH=shown?`<div class="res">${shown.ws.length===V.n||shown.sc.every(x=>x.bust)&&shown.sc.length>1?'모두 넘어 무승부':shown.ws.map(i=>i===ME?'내가':esc(pname(i))+' 님이').join(', ')+' 판돈 '+shown.pot+'개'}</div>`:'';
-  const board=`<div class="board hasdk">${deckH(V.dn!=null?V.dn:null)}<div class="lim"><div class="dv">${V.lim}</div><small>한계 숫자</small></div><div class="pot" id="pot">${pileH(shown?0:V.pot)}<span class="pv">${shown?'🏆':V.pot}</span><small>${shown?'':'판돈'}</small></div>${resH||`<div class="lim"><small>남은 카드 ${V.dn!=null?V.dn:(V.deck||[]).length}장</small><small>기본 ${1+Math.floor((V.round-1)/10)}개</small></div>`}</div>`;
+  const resH=done?`<div class="res">${shown.ws.length===V.n||shown.sc.every(x=>x.bust)&&shown.sc.length>1?'모두 넘어 무승부':shown.ws.map(i=>i===ME?'내가':esc(pname(i))+' 님이').join(', ')+' 판돈 '+shown.pot+'개'}</div>`:'';
+  const board=`<div class="board hasdk">${deckH(V.dn!=null?V.dn:null)}<div class="lim"><div class="dv">${V.lim}</div><small>한계 숫자</small></div><div class="pot" id="pot">${pileH(done?0:V.pot)}<span class="pv">${done?'🏆':V.pot}</span><small>${done?'':'판돈'}</small></div>${resH||`<div class="lim"><small>남은 카드 ${V.dn!=null?V.dn:(V.deck||[]).length}장</small><small>기본 ${1+Math.floor((V.round-1)/10)}개</small></div>`}</div>`;
   const myAll=shown&&shown.all[ME];const mc=myAll?myAll.cards:(M.cards||[]);const s=mc.reduce((a,b)=>a+b,0);
-  const myC=mc.map((c,k)=>cdH(c,{cls:'mb '+((M.op||[]).includes(k)||myAll?'':'hdn')+(ph==='reveal'&&actG&&UI.rk===k?' on':''),attr:ph==='reveal'&&actG?`data-a="rk" data-v="${k}"`:''})).join('');
+  const myC=mc.map((c,k)=>cdH(c,{cls:'mb '+((M.op||[]).includes(k)||myAll?'':'hdn')+(ph==='reveal'&&actG&&UI.rk===k?' on':'')+' '+flipA('m'+V.round+':'+k),attr:ph==='reveal'&&actG?`data-a="rk" data-v="${k}"`:''})).join('');
   const meb=`<div class="myb ${actG||myTurn?'cur':''} ${shown&&shown.ws.includes(ME)?'win':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small style="color:var(--mute);font-size:11.5px">${V.round}라운드${ME===V.lead?' · 선':''}${M.fold?' · 포기':(ph==='bet1'||ph==='bet2')&&M.la?' · '+M.la:''}${M.out?' · 탈락':''}</small><span class="ch"><i class="chi"></i>${M.ch}</span></div><div class="cds"><span class="cdsc">${myC}</span><span class="sum">합 <b style="color:${s>V.lim?'#ff8a94':'#fff'}">${s}</b> / ${V.lim}${M.hb?' · 베팅 '+M.hb:''}</span></div></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
+  else if(ph==='rend'&&(V.rvs||V.payP))ctl=`<div class="waitp">카드 공개 중…</div>`;
   else if(ph==='rend')ctl=`<div class="stat">${V.last?'게임이 끝났습니다':'라운드 결과'}</div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`);
   else if(actG&&ph==='reveal')ctl=`<div class="stat"><b>공개할 카드</b>를 한 장 누르세요 (점선 카드는 나만 봅니다)</div><div class="btnrow"><button class="pri" data-a="rv" ${UI.rk!=null?'':'disabled'}>${UI.rk!=null?'이 카드 공개':'카드를 고르세요'}</button></div>`;
   else if(myTurn&&ph==='hit')ctl=`<div class="stat"><b>내 차례</b> · 지금 합 ${s} · 한계 ${V.lim}</div><div class="btnrow"><button class="sec" data-a="stay">STAY</button><button class="pri" data-a="hit">HIT (1장 더)</button></div>`;
@@ -646,7 +656,7 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='round'){V.round=e.r;V.lim=e.lim;V.lead=e.lead;V.pot=e.pot;V.dn=e.dn;V.res=null;V.phase='reveal';V.rdy=null;V.players.forEach(Q=>{Q.fold=0;Q.stay=0;Q.b=0;Q.hb=Q.out?0:e.ante;Q.op=[];Q.rv=null})}
+  if(e.k==='round'){V.round=e.r;V.lim=e.lim;V.lead=e.lead;V.pot=e.pot;V.dn=e.dn;V.res=null;V.phase='reveal';V.rdy=null;V.players.forEach((Q,i)=>{Q.fold=0;Q.stay=0;Q.b=0;Q.hb=Q.out?0:e.ante;Q.op=[];Q.rv=null;Q.cards=Q.out?[]:i===ME&&G.round===e.r&&G.players[ME].cards?G.players[ME].cards.slice(0,3):[null,null,null]});[0,1,2].forEach(j=>flipMark('m'+e.r+':'+j,j*100))}
   else if(e.k==='open'){e.op.forEach((o,i)=>{if(o){const Q=V.players[i];Q.op=[o.k];if(i!==ME&&Q.cards)Q.cards[o.k]=o.v}})}
   else if(e.k==='bet'){V.phase=e.ph;V.cur=e.p;V.cap=e.cap;V.lvl=0;V.players.forEach(Q=>{Q.b=0;Q.la=''})}
   else if(e.k==='turn'){V.cur=e.p}
@@ -654,9 +664,9 @@ function applyEv(V,e){
   else if(e.k==='call'){P.la=e.v?'콜':'체크';P.b+=e.v;P.hb=(P.hb||0)+e.v;P.ch-=e.v;V.pot=e.pot}
   else if(e.k==='raise'){P.la='레이즈 '+e.to;const pay=e.to-P.b;P.ch-=pay;P.hb=(P.hb||0)+pay;P.b=e.to;V.lvl=e.to;V.pot=e.pot}
   else if(e.k==='hitp'){V.phase='hit';V.cur=e.p}
-  else if(e.k==='hit'){P.cards=(P.cards||[]).concat([e.c]);P.op=(P.op||[]).concat([P.cards.length-1]);V.dn=e.dn}
+  else if(e.k==='hit'){if(e.p===ME)flipMark('m'+V.round+':'+(P.cards||[]).length);P.cards=(P.cards||[]).concat([e.c]);P.op=(P.op||[]).concat([P.cards.length-1]);V.dn=e.dn}
   else if(e.k==='stay'){P.stay=1}
-  else if(e.k==='show'){V.res=e.res;V.phase='rend';V.last=e.last;e.ch.forEach((c,i)=>V.players[i].ch=c);e.outs.forEach(i=>V.players[i].out=1);V.pot=0;V.rdy={};V.players.forEach((Q,i)=>{if(Q.ai)V.rdy[i]=1})}
+  else if(e.k==='show'){V.rvs=null;V.payP=null;V.res=e.res;V.phase='rend';V.last=e.last;e.ch.forEach((c,i)=>V.players[i].ch=c);e.outs.forEach(i=>V.players[i].out=1);V.pot=0;V.rdy={};V.players.forEach((Q,i)=>{if(Q.ai)V.rdy[i]=1})}
   else if(e.k==='rdy'){V.rdy=V.rdy||{};V.rdy[e.p]=1}
   else if(e.k==='end'){V.phase='end'}
 }
@@ -665,13 +675,23 @@ function flyCoins(from,to,n,delay){if(!from||!to)return;const a=from.getBounding
     c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-11-x0+(Math.random()-.5)*14}px,${b.top+b.height/2-11-y0}px)`}));
     setTimeout(()=>{c.style.opacity='0'},560);setTimeout(()=>c.remove(),800)},(delay||0)+k*70)}
 const seatEl=i=>document.querySelector(`[data-cl="${i}"]`);
+/* 게임 시작 직후 첫 라운드를 모션으로: 카드·기본 칩을 나누기 전 모습 */
+function introPrep(V,e){if(e.k!=='round')return false;V.players.forEach(P=>{if(!P.out){P.ch+=P.hb||0;P.hb=0;P.cards=[];P.op=[]}});V.pot=0;V.phase='reveal';V.res=null}
 function animEv(e,V){
   if(e.k==='round'){V.players.forEach((Q,i)=>{if(!Q.out)flyCoins(seatEl(i),$('#pot'),1,300+i*60)});sfx('turn');banner(e.r+'라운드','한계 숫자 '+e.lim+(e.ante>1?' · 기본 '+e.ante+'개':''));const L=V.players.map((Q,i)=>i).filter(i=>!V.players[i].out);const tg=[];for(let r=0;r<3;r++)L.forEach(i=>tg.push(seatEl(i)));return Math.max(1200,dealFly(tg,90,500)+200)}
   if(e.k==='open'){sfx('flip');return 700}
   if(e.k==='hit'){return Math.max(600,dealFly([seatEl(e.p)],0,0)+100)}
   if(e.k==='raise'||e.k==='call'){const P=V.players[e.p];const pay=e.k==='call'?e.v:e.to-P.b;if(pay>0){flyCoins(seatEl(e.p),$('#pot'),Math.min(pay,8),0);sfx('chip');return 650+Math.min(pay,8)*70}sfx('tap');return 350}
-  if(e.k==='show'){sfx('fanfare');const ws=(e.res&&e.res.ws)||[];const pot=e.res?e.res.pot:V.pot;if(ws.length&&ws.length<V.n){const per=Math.max(1,Math.min(10,Math.round(pot/ws.length)));ws.forEach((w,k)=>flyCoins($('#pot'),seatEl(w),per,700+k*150));setTimeout(()=>sfx('chip'),900);return 1900}return 1200}
+  if(e.k==='show'){const R=e.res,F=window.BOT_FAST?.05:1,live=()=>UI.view===V,rr=()=>{if(live())try{render()}catch(er){}};if(!R){return 1200}
+    const A=R.all.map((x,i)=>x&&!x.fold&&i!==ME?i:-1).filter(i=>i>=0);V.res=R;V.phase='rend';V.rvs=[];V.payP=1;rr();banner('카드 공개','한 명씩 카드를 엽니다');let tm=900;
+    A.forEach(i=>{setTimeout(()=>{if(!live())return;V.rvs.push(i);const Q=V.players[i];(R.all[i].cards||[]).forEach((c,k)=>{if(!(Q.op||[]).includes(k))flipMark('r'+V.round+':'+i+':'+k)});rr();sfx('flip')},tm*F);tm+=800});
+    const ws=R.ws||[];tm+=300;setTimeout(()=>{if(!live())return;V.rvs=null;rr();banner(ws.length===V.n?'무승부':ws.includes(ME)?'승리!':'결과',ws.length===V.n?'모두 넘어 판돈을 나눔':ws.map(i=>i===ME?'나':pname(i)).join(', ')+' 님이 가져갑니다');sfx(ws.includes(ME)?'win':'take')},tm*F);
+    tm+=1400;setTimeout(()=>{if(!live())return;V.payP=null;rr();if(ws.length&&ws.length<V.n){const per=Math.max(1,Math.min(10,Math.round(R.pot/ws.length)));ws.forEach((w,k)=>flyCoins($('#pot'),seatEl(w),per,k*150));sfx('chip')}},tm*F);
+    return (tm+1400)*F}
   return 0}
+function introFx(){if(!G||typeof introPrep!=='function'||ANIM)return;if(Date.now()-(G.startAt||0)>8000)return;
+  const K=window.INTRO_K||['round','deal'];const e=G.log.slice().reverse().find(x=>K.includes(x.k));if(!e)return;
+  const V=clone(G);try{if(introPrep(V,e)===false)return}catch(er){return}UI.view=V;ANIM={q:[e]};render();step()}
 function fxFrom(prevV){
   if(!prevV)return;
   const evs=G.log.filter(e=>e.n>prevV.seq);if(!evs.length)return;
@@ -778,7 +798,7 @@ function startGame(opts){
   botT.forEach(clearTimeout);ANIM=null;UI={sheet:null,view:null};ME=0;
   const names=[CFG.name||'나',...CFG.ais],ais=[false,...CFG.ais.map(()=>true)];
   G=newGame(names,ais,opts,[1,...CFG.ais.map(()=>CFG.alv)]);SURV.assign(G.players,0);saveG();
-  setDeadline();render();schedule();
+  setDeadline();render();introFx();schedule();
   if(actorsOf(G).includes(ME))setTimeout(()=>{sfx('turn');vib([150,80,150])},300);
 }
 window.addEventListener('resize',()=>{if(G)render()});
@@ -893,7 +913,7 @@ function netStart(opts){
   G=newGame(ps.map(p=>p.name),ps.map(p=>!!p.ai),opts,ps.map(p=>p.ai?(opts&&opts.alv!=null?+opts.alv:(CFG.alv!=null?CFG.alv:1)):1));
   G.players.forEach((P,i)=>{P.pid=ps[i].pid;P.av=ps[i].av});SURV.assign(G.players,-1);survInit(G);
   ME=seatOf(NET.pid);
-  setDeadline();saveG();render();schedule();netBroadcast();
+  setDeadline();saveG();render();introFx();schedule();netBroadcast();
 }
 function toRoom(){botT.forEach(clearTimeout);closeSheet();ANIM=null;G=null;UI={sheet:null,view:null};saveG();render();netBroadcast()}
 function closeRoom(){
@@ -943,7 +963,7 @@ function guestOnMsg(d){
     if(first){ANIM=null;UI={sheet:null,view:null};closeSheet()}
     if(same&&d.v.seq===G.seq){G=d.v;ME=d.seat;if(!ANIM)render();return}
     G=d.v;ME=d.seat;
-    if(first){render();return}
+    if(first){render();introFx();return}
     fxFrom(prev);if(!ANIM)render();
   }
 }
