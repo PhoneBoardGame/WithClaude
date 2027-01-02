@@ -334,7 +334,7 @@ function genBoard(level){const W=4+Math.min(2,Math.floor(level/2))+Math.floor(Ma
   const fill=.55+Math.random()*.15;const v=Array.from({length:W*H},()=>Math.random()<fill?1+Math.floor(Math.random()*9):0);return {W,H,v}}
 function newProb(G){G.prob++;let B,T,c;const lo=3+G.prob,hi=8+G.prob*3;
   for(let t=0;t<400;t++){B=genBoard(G.prob);const cand=[];for(let x=6;x<=30;x++){const k=countSum(B,x);if(k>=lo&&k<=hi)cand.push([x,k])}if(cand.length){const pick=cand[Math.floor(Math.random()*cand.length)];T=pick[0];c=pick[1];break}}
-  G.fig=B;G.tg=T;G.ans=c;G.bz=null;G.phase='play';G.dl=Date.now()+PT*FASTF();G.players.forEach(P=>{P.lock=0;P.nextAt=null;P.last=null});G.res=null;addLog(G,{k:'prob',n:G.prob,fig:B,tg:T,dl:G.dl})}
+  G.fig=B;G.tg=T;G.ans=c;G.bz=null;G.phase='play';G.dl=Date.now()+PT*FASTF();G.players.forEach(P=>{P.lock=0;P.nextAt=null;P.last=null});G.res=null;addLog(G,{k:'prob',nv:G.prob,fig:B,tg:T,dl:G.dl})}
 const rest=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].safe);
 function actorsOf(G){if(G.phase==='play'){if(G.bz)return [G.bz.p];return rest(G).filter(i=>!G.players[i].lock)}if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
 function act(G,p,a){a=a||{};const P=G.players[p];
@@ -433,7 +433,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -556,7 +556,7 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='prob'){V.prob=e.n;V.fig=e.fig;V.tg=e.tg;V.dl=e.dl;V.bz=null;V.phase='play';V.ansS=null;V.players.forEach(Q=>{Q.lock=0;Q.last=null})}
+  if(e.k==='prob'){V.prob=e.nv;V.fig=e.fig;V.tg=e.tg;V.dl=e.dl;V.bz=null;V.phase='play';V.ansS=null;V.players.forEach(Q=>{Q.lock=0;Q.last=null})}
   else if(e.k==='buzz'){V.bz={p:e.p,dl:e.dl}}
   else if(e.k==='right'){V.bz=null;P.wins=e.wins;if(e.safe){P.safe=1;V.safes=(V.safes||[]).concat([e.p])}}
   else if(e.k==='wrong'){V.bz=null;P.lock=1;P.last=e.v}
@@ -565,7 +565,7 @@ function applyEv(V,e){
   else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.losers=e.losers;V.elim=e.rank[e.rank.length-1]}
 }
 function animEv(e,V){
-  if(e.k==='prob'){sfx('turn');banner(e.n+'번째 문제','타깃 넘버 '+e.tg);return 1000}
+  if(e.k==='prob'){sfx('turn');banner(e.nv+'번째 문제','타깃 넘버 '+e.tg);return 1000}
   if(e.k==='buzz'){sfx('tap');if(e.p!==ME)banner(pname(e.p)+' 님 버저!','');UI.num='';return 500}
   if(e.k==='right'){sfx('fanfare');banner(e.safe?(MODE===1?'정답! 승리':'정답! 생존'):'정답! (1/2)',(e.p===ME?'내가':pname(e.p)+' 님이')+' '+e.v+'개');return 1300}
   if(e.k==='wrong'){sfx('take');banner('오답',(e.p===ME?'내가':pname(e.p)+' 님이')+' '+(e.v==null?'시간 초과':e.v+'개'));return 1100}

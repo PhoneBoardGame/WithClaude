@@ -354,7 +354,7 @@ function movable(G,o,card){return G.pcs.some((p,i)=>!p.dead&&p.o===o&&dests(G,i,
 function act(G,p,a){a=a||{};const P=G.players[p];
   if(G.phase==='rend'){if(a.t!=='next')return '다음을 누르세요';return rdyAct(G,p,()=>{if(G.players.some(Q=>Q.w>=2)){finish(G);return}startRound(G)})}
   if(G.phase==='arr'){if(a.t!=='arr')return '카드 순서를 정하세요';if(P.q!=null)return true;const q=(a.q||[]).slice();
-    if(q.length!==P.need||new Set(q).size!==q.length||q.some(c=>!CARDS.includes(c)))return '카드 '+P.need+'장의 순서를 정하세요';P.q=q;P.used=[];addLog(G,{k:'arrd',p,n:q.length});
+    if(q.length!==P.need||new Set(q).size!==q.length||q.some(c=>!CARDS.includes(c)))return '카드 '+P.need+'장의 순서를 정하세요';P.q=q;P.used=[];addLog(G,{k:'arrd',p,nv:q.length});
     if(G.players.every(Q=>Q.q!=null)){G.phase='move';beginTurn(G)}return true}
   if(G.phase==='move'){if(p!==G.cur)return '내 차례가 아닙니다';const card=P.cc;
     if(a.t==='pass'){if(movable(G,p,card))return '움직일 수 있는 말이 있습니다';addLog(G,{k:'pass',p,card});endTurn(G);return true}
@@ -466,7 +466,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -596,7 +596,7 @@ const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
   if(e.k==='round'){V.rnd=e.r;V.first=e.first;V.cur=e.first;V.phase='arr';V.last=null;V.pcs=[{o:0,big:1,r:2,c:0},{o:0,r:1,c:1},{o:0,r:2,c:1},{o:0,r:3,c:1},{o:1,big:1,r:2,c:5},{o:1,r:1,c:4},{o:1,r:2,c:4},{o:1,r:3,c:4}];V.players.forEach(Q=>{Q.used=[];Q.qn=0;Q.cc=null})}
-  else if(e.k==='arrd'){P.qn=e.n;P.used=[]}
+  else if(e.k==='arrd'){P.qn=e.nv;P.used=[]}
   else if(e.k==='rearr'){V.phase='arr';P.qn=0;P.used=[]}
   else if(e.k==='card'){V.phase='move';V.cur=e.p;P.used=(P.used||[]).concat([e.card]);P.qn=Math.max(0,(P.qn||0)-1);P.cc=e.card}
   else if(e.k==='mv'){const pc=V.pcs[e.i];if(e.cap>=0)V.pcs[e.cap].dead=1;pc.r=e.to.r;pc.c=e.to.c;V.last={fr:e.fr,to:e.to}}

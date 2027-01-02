@@ -329,7 +329,7 @@ function genFig(level){const N=3+Math.min(3,level)+Math.floor(Math.random()*2),M
   if(h[0][0]===0)h[0][0]=1;return {N,M,h}}
 const countCube=f=>f.h.flat().reduce((a,b)=>a+b,0);
 function newProb(G){G.prob++;let f,c;for(let t=0;t<300;t++){f=genFig(G.prob);c=countCube(f);if(c>=12+G.prob*6&&c<=30+G.prob*15)break}
-  G.fig=f;G.ans=c;G.phase='play';G.t0=Date.now();G.dl=Date.now()+PT*FASTF();G.order=[];G.players.forEach(P=>{P.done=0;P.lockU=0;P.nextAt=null;P.last=null});addLog(G,{k:'prob',n:G.prob,fig:f,dl:G.dl})}
+  G.fig=f;G.ans=c;G.phase='play';G.t0=Date.now();G.dl=Date.now()+PT*FASTF();G.order=[];G.players.forEach(P=>{P.done=0;P.lockU=0;P.nextAt=null;P.last=null});addLog(G,{k:'prob',nv:G.prob,fig:f,dl:G.dl})}
 const rest=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].done);
 function actorsOf(G){if(G.phase==='play')return rest(G);if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
 function act(G,p,a){a=a||{};const P=G.players[p];
@@ -424,7 +424,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -549,7 +549,7 @@ function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createE
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;
-  if(e.k==='prob'){V.prob=e.n;V.fig=e.fig;V.dl=e.dl;V.phase='play';V.ansS=null;V.order=[];V.players.forEach(Q=>{Q.done=0;Q.lockU=0;Q.last=null})}
+  if(e.k==='prob'){V.prob=e.nv;V.fig=e.fig;V.dl=e.dl;V.phase='play';V.ansS=null;V.order=[];V.players.forEach(Q=>{Q.done=0;Q.lockU=0;Q.last=null})}
   else if(e.k==='right'){P.done=1;V.order=(V.order||[]).concat([e.p])}
   else if(e.k==='wrong'){P.lockU=e.until;P.last=e.v}
   else if(e.k==='pend'){V.phase='rend';V.ansS=e.ans;V.last=e.last;V.rwhy=e.why;e.tot.forEach((x,i)=>V.players[i].pts=x);V.rdy={};V.players.forEach((Q,i)=>{if(Q.ai)V.rdy[i]=1})}
@@ -557,7 +557,7 @@ function applyEv(V,e){
   else if(e.k==='end'){V.phase='end';V.rank=e.rank;V.elim=e.rank[e.rank.length-1]}
 }
 function animEv(e,V){
-  if(e.k==='prob'){sfx('turn');banner(e.n+'라운드','큐브가 모두 몇 개?');return 1000}
+  if(e.k==='prob'){sfx('turn');banner(e.nv+'라운드','큐브가 모두 몇 개?');return 1000}
   if(e.k==='right'){sfx('fanfare');banner(e.rk+'등 통과',(e.p===ME?'내가':pname(e.p)+' 님이')+' 맞혔습니다');return 1100}
   if(e.k==='wrong'){sfx('take');if(e.p===ME)banner('오답','20초 동안 답할 수 없습니다');return e.p===ME?900:200}
   if(e.k==='pend'){sfx('flip');return 800}
