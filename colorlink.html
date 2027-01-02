@@ -364,7 +364,7 @@ function act(G,p,a){a=a||{};
   if(G.phase==='rend'){if(a.t!=='next')return '다음을 누르세요';return rdyAct(G,p,()=>{if(G.players.some(Q=>Q.w>=3)||G.rnd>=5){finish(G);return}G.phase='order';addLog(G,{k:'order',p:G.chooser})})}
   if(G.phase==='order'){if(p!==G.chooser)return '선택할 차례가 아닙니다';if(a.t!=='order')return '선공·후공을 정하세요';G.first=a.f?p:1-p;addLog(G,{k:'ordd',p,f:!!a.f});startRound(G);return true}
   if(G.phase!=='place')return '지금은 할 수 없습니다';if(p!==G.cur)return '내 차례가 아닙니다';
-  if(a.t==='decl'){if(!G.lastP)return '아직 상대가 놓지 않았습니다';const res=solve(G,400000);const ok=res.ok!==false;G.proof=res.paths||null;endRound(G,ok?1-p:p,ok?'proved':'impossible',{decl:p,unk:res.ok==null});return true}
+  if(a.t==='decl'){if(!G.lastP)return '아직 상대가 놓지 않았습니다';let res=quickSolve(G,300);if(!res){res=solve(G,400000);if(res.ok==null){const q2=quickSolve(G,3000);if(q2)res=q2}}const ok=res.ok!==false;G.proof=res.paths||null;endRound(G,ok?1-p:p,ok?'proved':'impossible',{decl:p,unk:res.ok==null});return true}
   if(a.t==='concede'){if(G.left.some(x=>x>0))return '아직 놓을 말이 있습니다';endRound(G,1-p,'full');return true}
   if(a.t!=='place')return '말을 놓으세요';const ps=(a.ps||[]).map(x=>({c:+x.c,i:+x.i}));if(ps.length!==Math.min(need(G),G.left.filter(x=>x>0).length))return '말 '+need(G)+'개를 놓으세요';
   if(ps.length===2&&ps[0].c===ps[1].c)return '서로 다른 색 2개를 놓으세요';
@@ -399,6 +399,25 @@ function solve(G,budget){const n=G.bn,N=n*n,M=G.mask;const used=new Uint8Array(N
       if(dfs(p.a))return true;if(over)return false}
     return false}
   const all=pairs.concat(singles);if(!feasible(all))return {ok:false};const r=rec(all);return over?{ok:null}:r?{ok:true,paths:sol}:{ok:false}}
+function quickSolve(G,tries){/* 무작위 탐욕 + 재시작으로 빠르게 해 하나를 찾음(찾으면 증명 경로로 보여 줌) */const n=G.bn,N=n*n,M=G.mask;const ep={};
+  for(let i=0;i<N;i++){if(M[i]&&G.st[i]>=0)(ep[G.st[i]]=ep[G.st[i]]||[]).push(i)}const items=Object.keys(ep).map(k=>({c:+k,a:ep[k][0],b:ep[k].length===2?ep[k][1]:null}));
+  const NB=Array.from({length:N},(_,i)=>{if(!M[i])return [];const r=Math.floor(i/n),c=i%n,o=[];if(r>0)o.push(i-n);if(r<n-1)o.push(i+n);if(c>0)o.push(i-1);if(c<n-1)o.push(i+1);return o.filter(j=>M[j])});
+  const base=new Uint8Array(N);for(let i=0;i<N;i++)if(!M[i]||G.st[i]>=0)base[i]=1;
+  const reach=(used,a,b)=>{const s=new Uint8Array(N);s[a]=1;const q=[a];for(let h=0;h<q.length;h++)for(const y of NB[q[h]]){if(y===b)return true;if(s[y]||used[y])continue;s[y]=1;q.push(y)}return false};
+  const room=(used,a)=>{let k=0;const s=new Uint8Array(N);s[a]=1;const q=[a];for(let h=0;h<q.length&&k<5;h++)for(const y of NB[q[h]]){if(s[y]||used[y])continue;s[y]=1;k++;q.push(y)}return k>=5};
+  const okRest=(used,rest)=>rest.every(p=>p.b==null?room(used,p.a):reach(used,p.a,p.b));
+  for(let t=0;t<tries;t++){const used=base.slice();const order=shuffle(items.slice());const sol=[];let fail=false;
+    for(let k=0;k<order.length&&!fail;k++){const p=order[k],rest=order.slice(k+1);let got=null;
+      for(let a=0;a<40&&!got;a++){/* 무작위 길 찾기: 목표 쪽으로 기울인 걸음, 6칸 이상 */const path=[p.a];const inP=new Set([p.a]);let x=p.a,steps=0;
+        while(steps++<40){const ns=NB[x].filter(y=>!inP.has(y)&&(!used[y]||y===p.b));if(!ns.length)break;
+          if(p.b!=null&&ns.includes(p.b)&&path.length>=5){path.push(p.b);got=path;break}
+          const cand=ns.filter(y=>y!==p.b);if(!cand.length)break;
+          const w=cand.map(y=>{if(p.b==null)return 1+Math.random();const d=Math.abs(Math.floor(y/n)-Math.floor(p.b/n))+Math.abs(y%n-p.b%n);return (path.length<5?1.2:3)/(1+d)+Math.random()*.8});
+          let bi=0;w.forEach((v,j)=>{if(v>w[bi])bi=j});x=cand[bi];path.push(x);inP.add(x);if(p.b==null&&path.length>=6){got=path;break}}
+        if(got){const u2=used.slice();got.forEach(i=>u2[i]=1);if(!okRest(u2,rest))got=null;else{got.forEach(i=>used[i]=1)}}}
+      if(!got)fail=true;else sol.push({c:p.c,path:got})}
+    if(!fail)return {ok:true,paths:sol}}
+  return null}
 /* ---------- AI ----------
    놓기: 남은 색 중 2개(첫 배치는 1개)와 빈칸을 무작위로 여러 번 골라, 놓은 뒤에도 '증명 가능'한 것만 후보로 남김.
    지니어스는 후보 중 남는 자리가 가장 빠듯해지는(경로 길이 합이 큰) 것을 고르고, 도전자는 후보 중 무작위, 새내기는 확인을 덜 함.
