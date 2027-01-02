@@ -135,8 +135,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 울타리 치기 ===== */
-.pls{justify-content:center;gap:4px;padding:2px 6px;flex-wrap:wrap}
-.pls .pl{flex:1 1 0;min-width:30%;max-width:48%;height:62px;box-sizing:border-box;padding:3px 2px;position:relative}.pls .pl .sv-avw{width:20px;height:20px}
+.pls{display:grid!important;grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));gap:4px;padding:2px 6px}
+/* 가로폭 동일: 4명 2×2, 5·6명 3열 */.pls .pl{min-width:0;width:auto;max-width:none;height:62px;box-sizing:border-box;padding:3px 2px;position:relative}.pls .pl .sv-avw{width:20px;height:20px}
 .pls .pl.me{border:1.5px solid rgba(255,255,255,.5)}.pls .pl.safe{background:rgba(143,240,176,.12)}.pls .pl.lock{opacity:.5}.pls .pl.lose{border-color:#ff8a94}
 .pl .st{font-size:10px;font-weight:900;color:var(--mute)}.pl .st.ok{color:#8ff0b0}.pl .st.no{color:#ff8a94}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:4px}
@@ -495,7 +495,7 @@ function render(){
   else{const lk=MG.lockU>now;ctl=`<div class="stat">${lk?`<span class="bad">틀렸습니다</span> · <span class="cdn low" id="ldn"></span> 뒤에 다시 낼 수 있습니다`:'점 사이를 눌러 선을 긋고 지우세요 · 숫자 = 그 칸을 둘러싼 선의 수'}</div><div class="btnrow"><button class="sec" data-a="eclr">모두 지우기</button><button class="pri" data-a="sub" ${lk?'disabled':''}>완성! 제출</button></div>`}
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>울타리 치기</b><small>숫자에 맞게 한 줄 고리 · 먼저 완성할수록 안전</small></span></div>
-   <div class="pls">${pls}</div>${board}
+   <div class="pls" style="--pc:${V.n<=3?V.n:V.n===4?2:3}">${pls}</div>${board}
    <div class="mine"><div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   cdTick();

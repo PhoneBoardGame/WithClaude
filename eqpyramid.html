@@ -135,8 +135,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 /* ===== 수식 피라미드 ===== */
-.pls{justify-content:center;gap:5px;padding:2px 6px}
-.pls .pl{flex:1 1 0;max-width:48%;height:64px;box-sizing:border-box;padding:3px 2px;position:relative}.pls .pl .sv-avw{width:22px;height:22px}
+.pls{display:grid!important;grid-template-columns:repeat(var(--pc,2),minmax(0,1fr));gap:4px;padding:2px 6px}
+/* 가로폭 동일: 4명 2×2, 5·6명 3열 */.pls .pl{min-width:0;width:auto;max-width:none;height:64px;box-sizing:border-box;padding:3px 2px;position:relative}.pls .pl .sv-avw{width:22px;height:22px}
 .pls .pl.me{border:1.5px solid rgba(255,255,255,.5)}.pls .pl.bz{border-color:var(--gold);box-shadow:0 0 12px rgba(233,196,106,.5)}
 .pl .ps{font-family:Georgia,serif;font-size:16px;font-weight:900;color:var(--gold)}
 .board{flex:1 1 0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px}
@@ -505,7 +505,7 @@ function render(){
   else ctl=`<div class="stat">${V.bz?esc(pname(V.bz.p))+' 님이 답하는 중…':pre?'피라미드를 살펴보세요':'정답을 찾으면 버저! (10초 안에 답, 틀리면 −1)'}</div><div class="expr">${expr?`<span style="color:var(--mute)">${expr}</span>`:'&nbsp;'}</div><button class="bz" data-a="buzz" ${V.bz||pre?'disabled':''}>버저</button>`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>수식 피라미드</b><small>칸 3개로 타깃 넘버 만들기 · 맞히면 +1 틀리면 −1</small></span></div>
-   <div class="pls">${pls}</div>${board}
+   <div class="pls" style="--pc:${V.n<=3?V.n:V.n===4?2:3}">${pls}</div>${board}
    <div class="mine"><div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
   cdTick();
