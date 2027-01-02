@@ -383,8 +383,8 @@ function survNote(G){return G.win<0?'무승부':G.players[G.win].name+' 승리'}
 /* ---------- AI ----------
    할 수 있는 모든 수를 해 보고 레이저 결과로 점수를 매김(상대 왕 맞히기 > 상대 말 없애기 > 내 말 지키기).
    보통 이상은 그 뒤 상대의 모든 수까지 확인해서, 다음 차례에 내 왕이 맞을 수 있는 수는 피함(어려움은 말 손실까지 계산).
-   교착을 피하려고 상대 왕 쪽으로 다가가는 수에 작은 점수. */
-const BOTP=[{noise:60,deep:0},{noise:15,deep:1},{noise:4,deep:2}];
+   교착을 피하려고 상대 왕 쪽으로 다가가는 수에 작은 점수. 가끔 대충 둠(쉬움 20%·보통 10%·어려움 4%). */
+const BOTP=[{noise:80,deep:0,bl:.2},{noise:25,deep:1,bl:.1},{noise:8,deep:2,bl:.04}];
 function evalAfter(b,p,a){const c=b.map(x=>x&&Object.assign({},x));applyMove(c,p,a);const F=fire(c,p);let s=0,end=false;
   F.hits.forEach(h=>{c[h.i]=null;if(h.k==='king'){end=true;s+=h.o===p?-300000:100000}else s+=h.o===p?-160:120});
   return {b:c,s,end}}
@@ -394,6 +394,7 @@ function kingD(b,p){const k=b.findIndex(x=>x&&x.o===1-p&&x.t==='K');if(k<0)retur
 function botAction(G,p,lvOver){
   if(G.phase!=='play'||G.cur!==p)return null;
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv],ms=movesOf(G.bd,p);
+  if(Math.random()<K.bl&&ms.length)return ms[Math.floor(Math.random()*ms.length)];/* 가끔 대충 둠 */
   let best=null,bv=-1e12;const d0=kingD(G.bd,p);
   for(const a of ms){const r=evalAfter(G.bd,p,a);let v=r.s;
     if(!r.end&&K.deep){const t=threat(r.b,1-p);v-=K.deep>=2?t:(t>=100000?t:0)}
@@ -473,7 +474,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -597,11 +598,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='act'){V.bd=e.bd;V.last={i:e.a.i,to:e.a.to!=null?e.a.to:e.a.i,t:e.a.t};V.ply=(V.ply||0)+1;UI.beam=null;UI.hit=null}

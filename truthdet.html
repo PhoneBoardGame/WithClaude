@@ -371,7 +371,7 @@ function survNote(G){return G.players[G.win].name+' 승리'}
 /* 질문한 사람 p가 지금까지 얻은 대답으로 가능한 상대 암호 후보 */
 function candsFor(qa,p){let c=ALLPW;qa.forEach(h=>{if(h.p!==p)return;if(h.q)c=c.filter(pw=>qTrue(h.q,pw)!==h.o);else if(h.g&&!h.ok)c=c.filter(pw=>!pw.every((x,i)=>x===h.g[i]))});return c}
 /* ---------- AI ----------
-   질문: 가능한 모든 질문에 대해 '상대가 가장 애매한 거짓말을 골랐을 때' 남는 후보 수를 따져 가장 많이 줄이는 질문을 고름(쉬울수록 일부만 보고 고름).
+   질문: 가능한 모든 질문에 대해 '상대가 가장 애매한 거짓말을 골랐을 때' 남는 후보 수를 따져 가장 많이 줄이는 질문을 고름(새내기 4개·도전자 10개·지니어스 24개만 무작위로 살펴보고 고름).
    후보가 하나 남으면 정답을 외침(어려움은 2개면 찍기도 함). 대답: 상대에게 후보가 가장 많이 남는 거짓말을 고름(쉬움은 아무 거짓말). */
 function allQs(){const a=[];for(let k=0;k<=9;k++){a.push({t:'has',k,n:0});a.push({t:'cnt',k,n:0})}for(let n=0;n<4;n++){a.push({t:'par',n,k:0});a.push({t:'dig',n,k:0});a.push({t:'hi',n,k:0})}for(let k=6;k<=30;k+=2)a.push({t:'sum',k,n:0});return a}
 function qScore(q,c){const no=qOpts(q).length,byTrue=new Array(no).fill(0);c.forEach(pw=>byTrue[qTrue(q,pw)]++);const N=c.length;
@@ -386,7 +386,7 @@ function botAction(G,p,lvOver){
     const c=candsFor(G.qa,1-p);let best=opts[0],bn=-1;opts.forEach(o=>{const n=c.filter(pw=>qTrue(q,pw)!==o).length+Math.random();if(n>bn){bn=n;best=o}});return {t:'ans',o:best}}
   if(G.phase==='ask'){const c=candsFor(G.qa,p);
     if(c.length===1||(lv===2&&c.length===2&&Math.random()<.5)||(lv===0&&c.length<=3&&Math.random()<.5))return {t:'guess',pw:pick(c)};
-    let Q=allQs();if(lv===0)Q=shuffle(Q).slice(0,4);else if(lv===1)Q=shuffle(Q).slice(0,14);
+    let Q=shuffle(allQs()).slice(0,[4,10,24][lv]);
     let best=Q[0],bs=1e9;Q.forEach(q=>{const s=qScore(q,c)+Math.random()*.01;if(s<bs){bs=s;best=q}});
     if(bs>=c.length-.5&&c.length<=6)return {t:'guess',pw:pick(c)};
     return {t:'ask',q:best}}
@@ -462,7 +462,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -592,11 +592,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='set'){V.players[e.p].set=1}

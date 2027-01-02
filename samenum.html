@@ -369,9 +369,9 @@ function finish(G){G.phase='end';const s=G.players.map(P=>P.sc);G.win=s[0]===s[1
 function rkKey(G,p){return p===G.win?1:0}
 function survNote(G){return G.players[G.win].sc+' : '+G.players[1-G.win].sc}
 /* ---------- AI ----------
-   시작 5초 동안 칸마다 기억할 확률(쉬움 35%·보통 60%·어려움 85%)로 뒷면을 외우고, 공개된 칸은 모두 기억함.
+   시작 5초 동안 칸마다 기억할 확률(쉬움 30%·보통 55%·어려움 75%)로 뒷면을 외우고, 공개된 칸은 모두 기억함.
    기억한 칸만으로 타깃 넘버 수식을 찾을 수 있으면 버저를 누르고(어려울수록 빨리), 없으면 한참 뒤에 어림짐작으로 누름. */
-const BOTP=[{mem:.35,t:[3.5,7]},{mem:.6,t:[2,4.5]},{mem:.85,t:[1,2.6]}];
+const BOTP=[{mem:.3,t:[4,8]},{mem:.55,t:[2.5,5.5]},{mem:.75,t:[1.6,3.6]}];
 function knownOf(G,p){const P=G.players[p];if(!P.ai)return null;const K=BOTP[P.lv==null?1:P.lv];
   if(!P.mem0){P.mem0=1;G.F.forEach((f,i)=>{if(Math.random()<K.mem)P.mem[i]=f})}return P.mem}
 function botAction(G,p,lvOver){
@@ -461,7 +461,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -573,11 +573,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='tgt'){V.phase='tgt';V.tgt=e.t;V.used=(V.used||[]).concat([e.t]);V.cur=-1}

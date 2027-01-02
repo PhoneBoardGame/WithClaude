@@ -373,7 +373,7 @@ function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv
   if(G.phase==='pick'&&G.ch===p){const any=G.bd.some(v=>v>=0);const cand=[];
     for(let r=0;r<N;r++)for(let c=0;c<N;c++){const x=r*N+c;if(G.bd[x]!==-1)continue;if(any?!near(G,x,2):Math.abs(r-9)+Math.abs(c-9)>3)continue;
       for(const [dr,dc] of DIRS){const y=x+dr*N+dc,z=x+2*(dr*N+dc);if(at(G,r+dr,c+dc)!==-1||at(G,r+2*dr,c+2*dc)!==-1)continue;const cs=[x,y,z];
-        const v=cs.reduce((s,q)=>s+lineVal(G,q,p)-lineVal(G,q,o)*.6,0)+Math.random()*(lv===0?60:lv===1?15:4);cand.push({cs,v})}}
+        const v=cs.reduce((s,q)=>s+lineVal(G,q,p)-lineVal(G,q,o)*.6,0)+Math.random()*(lv===0?60:lv===1?25:12);cand.push({cs,v})}}
     if(!cand.length){for(let x=0;x<N*N;x++){const r=Math.floor(x/N),c=x%N;for(const [dr,dc] of DIRS)if(at(G,r,c)===-1&&at(G,r+dr,c+dc)===-1&&at(G,r+2*dr,c+2*dc)===-1)return {t:'pick',cs:[x,x+dr*N+dc,x+2*(dr*N+dc)]}}return null}
     cand.sort((a,b)=>b.v-a.v);return {t:'pick',cs:cand[0].cs}}
   if(G.phase==='bid'&&!P.bid){const pts=P.pts;const u=G.sel.map(x=>{const m=lineVal(G,x,p),t=lineVal(G,x,o);return m>=1000?1000:t>=1000?900:Math.max(m,t*.85)});
@@ -428,7 +428,7 @@ function sfx(n){if(!CFG.sfx)return;const c=ac();if(!c||c.state!=='running')retur
   else if(n==='win'){[72,76,79,84,88].forEach((m,k)=>tone(mf(m),t+.7+k*.1,.6,{vol:.1}))}
 }
 const BGM=[[57,60,64,69],[53,57,60,65],[55,59,62,67],[52,55,59,64]];
-/*BGMX*/const BGMID='surv';window.SVP={"int":1,"key":42,"ms":150,"mot":0,"prog":[[0,0],[0,0],[1,1],[0,0],[0,0],[0,0],[-2,1],[-1,1]]};
+/*BGMX*/const BGMID='surv';window.SVP={"int":2,"key":42,"ms":130,"mot":0,"prog":[[0,0],[0,0],[-4,1],[-5,1],[0,0],[0,0],[1,1],[-5,1]]};
 /* ---------- 배경 음악: 게임마다 분위기에 맞는 짧은 반복곡 ----------
    ms: 8분음표 하나의 길이 · key: 으뜸음(MIDI) · sc: 음계 · pr: 마디별 화음 뿌리(음계 단계)
    b: 베이스 8칸(x 뿌리, o 다섯째, h 한 옥타브 위, . 쉼) · a: 펼침화음 8칸(0~5 화음음, . 쉼)
@@ -451,7 +451,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}

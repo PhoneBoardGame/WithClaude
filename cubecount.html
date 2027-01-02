@@ -346,9 +346,9 @@ function finish(G){G.phase='end';G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.pl
 function rkKey(G,p){return -(G.rank?G.rank.indexOf(p):0)}
 function survNote(G){return G.rank.map(i=>G.players[i].name+' '+G.players[i].pts).join(' · ')}
 /* ---------- AI ----------
-   라운드마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 50~120초·도전자 30~75초·지니어스 18~45초에 √(정답/30)을 곱함. 그 시간이 되면 답함.
+   라운드마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 50~120초·도전자 30~75초·지니어스 25~60초에 √(정답/30)을 곱함. 그 시간이 되면 답함.
    틀릴 확률 새내기 30%·도전자 18%·지니어스 8%(정답에서 1~3 어긋난 수). 틀리면 20초 잠긴 뒤 다시 어림해 답함. */
-function planNext(G,p,retry){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=retry?[[20,40],[12,25],[6,15]][lv]:[[50,120],[30,75],[18,45]][lv];return Math.max(G.players[p].lockU||0,Date.now())+(r[0]+Math.random()*(r[1]-r[0]))*1000*(retry?1:Math.sqrt(Math.max(.5,G.ans/30)))*FASTF()}
+function planNext(G,p,retry){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=retry?[[20,40],[12,25],[6,15]][lv]:[[50,120],[30,75],[25,60]][lv];return Math.max(G.players[p].lockU||0,Date.now())+(r[0]+Math.random()*(r[1]-r[0]))*1000*(retry?1:Math.sqrt(Math.max(.5,G.ans/30)))*FASTF()}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.phase!=='play'||P.done)return null;if(!P.ai&&lvOver==null)return null;

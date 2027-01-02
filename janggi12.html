@@ -368,7 +368,7 @@ function act(G,p,a){
 function finish(G,w,why){G.phase='end';G.win=w;G.why=why;addLog(G,{k:'end',w,why})}
 function survRank(G){return G.win>=0?[[G.win],[1-G.win]]:[[0,1]]}
 function survNote(G){return G.why==='cap'?'왕 잡기':G.why==='king'?'왕 입성':'무승부'}
-/* ---------- AI: 알파-베타 탐색 (쉬움 1수, 보통 2수, 어려움 4수 앞까지) ---------- */
+/* ---------- AI: 알파-베타 탐색 (쉬움 1수, 보통 2수, 어려움 3수 앞까지, 가끔 대충 둠: 20%·10%·4%) ---------- */
 const VAL={K:0,R:5,B:4.5,G:5.5,P:1.6},HVAL={R:4.6,B:4.2,P:1.5};
 function evalS(s,o){let v=0;
   for(let i=0;i<12;i++){const q=s.b[i];if(!q)continue;let x=VAL[q.t];
@@ -387,12 +387,13 @@ function nega(s,o,d,al,be,ply,cnt){
     if(v>best)best=v;if(v>al)al=v;if(al>=be)break;if(cnt.n>250000)break}
   return best===-1e9?-WIN+ply:best;
 }
-const BOTP=[{d:1,noise:3},{d:2,noise:.8},{d:4,noise:.15}];
+const BOTP=[{d:1,noise:4,bl:.2},{d:2,noise:1.5,bl:.1},{d:3,noise:.6,bl:.04}];/* bl: 가끔 대충 두는 확률 */
 function botAction(G,p,lvOver){
   if(G.phase!=='play'||G.turn!==p)return null;
   const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv),K=BOTP[lv];
   const s={b:G.b.map(q=>q&&{o:q.o,t:q.t}),h:[G.h[0].slice(),G.h[1].slice()],turn:p};
   const ms=genMoves(s,p);if(!ms.length)return null;
+  if(Math.random()<K.bl){const m=ms[Math.floor(Math.random()*ms.length)];return m.t==='mv'?{t:'mv',f:m.f,to:m.to}:{t:'dr',p:m.p,to:m.to}}
   let best=ms[0],bv=-1e9;const cnt={n:0};
   for(const m of ms){const c={b:s.b.slice(),h:[s.h[0].slice(),s.h[1].slice()],turn:p};const r=applyMove(c,p,m);
     let v=r.kc?WIN:-nega(c,1-p,K.d-1,-1e9,1e9,1,cnt);
@@ -471,7 +472,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -587,11 +588,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='mv'){const s={b:V.b,h:V.h,turn:V.turn};applyMove(s,e.p,{t:'mv',f:e.f,to:e.to});V.turn=s.turn;V.last={f:e.f,to:e.to,o:e.p};V.ply++}

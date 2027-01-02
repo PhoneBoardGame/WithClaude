@@ -376,7 +376,7 @@ function finish(G){G.phase='end';G.win=G.players[0].w>=2?0:1;G.rank=[G.win,1-G.w
 function rkKey(G,p){return G.players[p].w}
 function survNote(G){return G.players[G.win].name+' 승리'}
 /* ---------- AI ----------
-   알파베타 탐색(새내기 1수·도전자 2수·지니어스 4수 앞까지, 지니어스는 잡는 수를 한 번 더 봄).
+   알파베타 탐색(새내기 1수·도전자 2수·지니어스 3수 앞까지, 지니어스는 잡는 수를 한 번 더 봄). 가끔 대충 둠(20%·10%·4%).
    평가: 말 수 차이 ×100, 상대 성에 올라간 내 말 +400(다음 차례에 잡히지 않으면 승리), 성까지의 거리, 중앙 장악, 다음에 받을 카드까지 고려(대기 카드는 상대에게 감).
    카드 나누기(후공): 가능한 30가지 배분마다 2수 탐색 점수로 가장 좋은 것(새내기는 무작위). 새내기는 평가에 흔들림이 큼. */
 function ccl(S){return {pcs:S.pcs.map(p=>({...p})),hand:[S.hand[0].slice(),S.hand[1].slice()],wait:S.wait,queen:S.queen}}
@@ -388,11 +388,11 @@ function search(S,o,d,al,be){if(!alive(S,o)||!alive(S,1-o)||d===0)return evalS(S
   ms.sort((a,b)=>(b.cap>=0)-(a.cap>=0));let best=-1e9;for(const m of ms){const T=ccl(S);applyMove(T,m,o);const v=-search(T,1-o,d-1,-be,-al);if(v>best)best=v;if(best>al)al=best;if(al>=be)break}return best}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='send')return G.rdy[p]?null:{t:'next'};
-  if(G.cur!==p)return null;const D=[1,2,4][lv];
+  if(G.cur!==p)return null;const D=[1,2,3][lv];
   if(G.phase==='dist'){const cs=shuffle(CT.slice());if(lv===0)return {t:'dist',mine:cs.slice(0,2),his:cs.slice(2,4),w:cs[4]};let best=null,bv=-1e9;
     for(let a=0;a<5;a++)for(let b=a+1;b<5;b++){const rest=CT.filter((_,k)=>k!==a&&k!==b);for(let w=0;w<3;w++){const his=rest.filter((_,k)=>k!==w);const S=ccl({pcs:G.pcs,hand:[[],[]],wait:rest[w],queen:0});S.hand[p]=[CT[a],CT[b]];S.hand[1-p]=his;
       const v=-search(S,1-p,2,-1e9,1e9)+Math.random()*5;if(v>bv){bv=v;best={t:'dist',mine:[CT[a],CT[b]],his,w:rest[w]}}}}return best}
-  if(G.phase==='move'){const ms=allMoves(G,p);if(!ms.length)return {t:'pass',k:G.hand[p][0]};let best=null,bv=-1e9;
+  if(G.phase==='move'){const ms=allMoves(G,p);if(!ms.length)return {t:'pass',k:G.hand[p][0]};if(Math.random()<[.2,.1,.04][lv]){const m=ms[Math.floor(Math.random()*ms.length)];return {t:'mv',i:m.i,r:m.r,c:m.c,k:m.k}}let best=null,bv=-1e9;
     for(const m of shuffle(ms)){const T=ccl(G);applyMove(T,m,p);let v=alive(T,1-p)?-search(T,1-p,D-1,-1e9,1e9):99999;v+=lv===0?Math.random()*120:lv===1?Math.random()*15:Math.random()*2;if(v>bv){bv=v;best=m}}
     return {t:'mv',i:best.i,r:best.r,c:best.c,k:best.k}}
   return null}
@@ -466,7 +466,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}

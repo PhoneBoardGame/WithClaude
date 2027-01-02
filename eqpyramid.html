@@ -365,9 +365,9 @@ function finish(G){G.phase='end';G.rank=G.players.map((P,i)=>i).sort((a,b)=>G.pl
 function rkKey(G,p){return G.players[p].sc}
 function survNote(G){return G.rank.map(i=>G.players[i].name+' '+G.players[i].sc).join(' · ')}
 /* ---------- AI ----------
-   라운드가 시작되면 '다음 정답을 찾는 데 걸리는 시간'을 정해 둠(새내기 35~90초, 도전자 20~55초, 지니어스 10~30초, 찾은 정답이 늘수록 조금 더 걸림).
+   라운드가 시작되면 '다음 정답을 찾는 데 걸리는 시간'을 정해 둠(새내기 35~90초, 도전자 20~55초, 지니어스 16~40초, 찾은 정답이 늘수록 조금 더 걸림).
    그 시간이 되면 버저를 누르고 아직 안 나온 정답 중 하나를 말함. 가끔 틀린 답(새내기 15%·도전자 8%·지니어스 3%)이나 이미 나온 답을 말함. 사람이 버저를 누르면 기다림. */
-function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[35,90],[20,55],[10,30]][lv];const k=1+G.found.length*.25;return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*k*FASTF()}
+function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[35,90],[20,55],[16,40]][lv];const k=1+G.found.length*.25;return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*k*FASTF()}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.phase!=='play')return null;

@@ -382,9 +382,9 @@ function finish(G){G.phase='end';const R=rest(G).sort((a,b)=>G.players[b].wins-G
 function rkKey(G,p){return -(G.rank?G.rank.indexOf(p):0)}
 function survNote(G){return MODE===1?G.losers.map(i=>G.players[i].name).join(', ')+' 패배':G.players[G.elim].name+' 탈락'}
 /* ---------- AI ----------
-   문제마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 70~160초·도전자 40~100초·지니어스 22~60초에 판 크기·정답 수를 반영(√(칸 수/25)·√(정답/6)).
+   문제마다 '세는 데 걸리는 시간'을 정해 둠: 새내기 70~160초·도전자 40~100초·지니어스 30~75초에 판 크기·정답 수를 반영(√(칸 수/25)·√(정답/6)).
    그 시간이 되면 버저를 누르고 답함. 틀릴 확률 새내기 35%·도전자 20%·지니어스 8%(정답에서 1~3 어긋난 수). */
-function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[70,160],[40,100],[22,60]][lv];return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*Math.sqrt((G.fig.m?G.fig.m.filter(x=>x).length:G.fig.W*G.fig.H)/25)*Math.sqrt(Math.max(.6,G.ans/6))*FASTF()}
+function planNext(G,p){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=[[70,160],[40,100],[30,75]][lv];return Date.now()+(r[0]+Math.random()*(r[1]-r[0]))*1000*Math.sqrt((G.fig.m?G.fig.m.filter(x=>x).length:G.fig.W*G.fig.H)/25)*Math.sqrt(Math.max(.6,G.ans/6))*FASTF()}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.phase!=='play'||P.safe||P.lock)return null;

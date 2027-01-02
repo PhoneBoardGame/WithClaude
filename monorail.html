@@ -430,7 +430,7 @@ function oneTurnWin(b,R){const r=solve(b,Math.min(3,R),true,20000);
   return null}
 /* ---------- AI ----------
    후보: 열린 끝에서 한 줄로 1~3개 이어 붙이는 수. 점수: 상대가 한 번에 완성할 수 있게 되면 나쁨, 완성 불가능한 판을 만들면(상대가 불가능 선언) 나쁨.
-   어려움은 상대의 안전한 응수가 없게 만드는 수를 찾음. */
+   어려움은 상대의 안전한 응수가 없게 만드는 수를 찾음. 가끔 따져 보지 않고 둠(쉬움 15%·보통 8%·어려움 4%). */
 function cands(b,R){const out=[],seen=new Set(),ends=openEnds(b);if(!ends)return out;
   for(const e of ends){const d=e.d;for(const L of [d,{1:2,2:4,4:8,8:1}[d],{1:8,2:1,4:2,8:4}[d]]){
     for(let len=1;len<=Math.min(3,R);len++){const cells=[e.c];let ok=!b[e.c];for(let k=1;k<len&&ok;k++){const j=nb(cells[k-1],L);if(j<0||b[j])ok=false;else cells.push(j)}
@@ -451,6 +451,7 @@ function botAction(G,p,lvOver){
   if(cf===false&&(lv>0||Math.random()<.6))return {t:'imp'};
   let cs=shuffle(cands(G.b,R));if(!cs.length)return {t:'imp'};
   if(lv===0)cs=cs.slice(0,10);
+  if(Math.random()<[.15,.08,.04][lv]&&cs.length)return {t:'place',tiles:cs[0]};/* 가끔 대충 둠 */
   let best=cs[0],bv=-1e9;const t0=Date.now();
   for(const c of cs){const b=applyT(G.b,c),r=R-c.length;let v=Math.random()*2;
     if(isLoop(b)){v=1000}
@@ -536,7 +537,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -673,11 +674,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='pl'){e.tiles.forEach(t=>{V.b[t.i]={m:t.m,o:e.p}});V.left=e.left;V.players[e.p].used+=e.tiles.length;V.last=e.tiles.map(t=>t.i)}

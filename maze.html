@@ -373,10 +373,10 @@ function act(G,p,a){
 function rkKey(G,p){return p===G.win?1:0}
 function survNote(G){return G.players[G.win].name+' 도착 · 벽에 막힌 횟수 '+G.players[G.win].fail}
 /* ---------- AI ----------
-   지나가 본 길과 부딪힌 벽(내 것·상대 것 모두)을 기억함. 기억을 떠올릴 확률: 쉬움 60% · 보통 82% · 어려움 97%.
+   지나가 본 길과 부딪힌 벽(내 것·상대 것 모두)을 기억함. 기억을 떠올릴 확률: 쉬움 55% · 보통 78% · 어려움 90%.
    아는 벽은 피하고, 모르는 칸은 열려 있다고 보되 조금 비싸게 쳐서 가장 짧은 길을 찾고 그 앞 3칸을 감.
    앞 6칸이 모두 아는 길이면(보통·어려움) 더블찬스를 씀. */
-const REC=[.6,.82,.97];
+const REC=[.55,.78,.9];
 function plan(G,p,lv){const P=G.players[p],m={};Object.entries(G.kn||{}).forEach(([k,v])=>{if(Math.random()<REC[lv])m[k]=v});
   const cost=(a,b)=>{const v=m[ek(a,b)];return v===-1?1e6:v===1?1:2.2};
   const d=new Array(N*N).fill(1e9),pv=new Array(N*N).fill(-1);d[P.at]=0;const done=new Set();
@@ -465,7 +465,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -579,11 +579,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='move'){const P=V.players[e.p];if(e.fail){P.at=ST[e.p];P.fail++}else P.at=e.done.length?e.done[e.done.length-1]:P.at;if(e.dbl)P.dbl--}

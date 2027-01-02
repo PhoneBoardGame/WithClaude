@@ -353,9 +353,9 @@ function finish(G,why){G.phase='end';const rest=G.players.map((P,i)=>i).filter(i
 function rkKey(G,p){return -(G.rank?G.rank.indexOf(p):0)}
 function survNote(G){return G.players[G.elim].name+' 탈락'}
 /* ---------- AI ----------
-   푸는 시간을 미리 정함: 새내기 150~330초·도전자 90~210초·지니어스 50~130초. 그동안 진행률이 조금씩 오름(10분이 지나면 진행률 = 맞춘 숫자 칸 비율로 순위).
+   푸는 시간을 미리 정함: 새내기 150~330초·도전자 90~210초·지니어스 70~170초. 그동안 진행률이 조금씩 오름(10분이 지나면 진행률 = 맞춘 숫자 칸 비율로 순위).
    시간이 되면 정답을 냄. 가끔(새내기 30%·도전자 15%·지니어스 5%) 틀린 답을 내 20초 잠김. */
-function planNext(G,p,retry){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=retry?[[20,50],[15,35],[8,20]][lv]:[[150,330],[90,210],[50,130]][lv];return Math.max(Date.now(),G.players[p].lockU||0)+(r[0]+Math.random()*(r[1]-r[0]))*1000*FASTF()}
+function planNext(G,p,retry){const lv=G.players[p].lv==null?1:G.players[p].lv;const r=retry?[[20,50],[15,35],[8,20]][lv]:[[150,330],[90,210],[70,170]][lv];return Math.max(Date.now(),G.players[p].lockU||0)+(r[0]+Math.random()*(r[1]-r[0]))*1000*FASTF()}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase!=='play'||P.done)return null;if(!P.ai&&lvOver==null)return null;
   const sub=()=>{if(Math.random()<[.3,.15,.05][lv]){const es=G.sol.map((v,i)=>v?i:-1).filter(i=>i>=0);es.pop();return {t:'sub',es}}return {t:'sub',es:G.sol.map((v,i)=>v?i:-1).filter(i=>i>=0)}};
@@ -433,7 +433,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}

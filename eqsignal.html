@@ -375,7 +375,7 @@ function survNote(G){return G.players[G.win].name+' 승리'}
    추리 후보도 같은 꼴들을 모두 만들어 봄(상대가 등호 2개나 식=식을 써도 찾을 수 있게).
    추리: 지금까지의 색 정보와 모두 맞는 수식을 무작위로 만들어 찾음(초록 칸은 고정, 빨강만 나온 기호는 빼고, 노랑·빨강이 나온 자리엔 그 기호를 안 씀).
    찾은 것 중 첫 번째를 냄. 시도 횟수: 새내기 1500 · 도전자 5000 · 지니어스 15000번. 못 찾으면 가장 많이 맞는 것을 냄.
-   생각 시간: 새내기 40~90초, 도전자 25~60초, 지니어스 15~40초(첫 추리는 조금 빠름). */
+   생각 시간: 새내기 40~90초, 도전자 25~60초, 지니어스 25~55초(첫 추리는 조금 빠름). */
 function rint(a,b){return a+Math.floor(Math.random()*(b-a+1))}
 function genSide(len,off,allow,pw){pw=pw==null?.75:pw;let s='',num=0,zero=false;for(let i=0;i<len;i++){const last=i===len-1;let opts=[];const A=allow?allow[off+i]:null;
     for(const c of SY){if(c==='=')continue;if(A&&!A.has(c))continue;if(isD(c)){if(zero)continue;if(c==='0'&&num===0&&!last&&Math.random()<.6)continue;opts.push(c)}else{if(num===0||last)continue;if(c==='^'&&Math.random()<pw)continue;opts.push(c)}}
@@ -406,7 +406,7 @@ function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv
   if(G.phase==='set'&&!P.ans){const r=Math.random();const s=r<[.5,.75,.85][lv]?genEq2(null,8000,{tri:[.15,.3,.35][lv],pw:[.6,.45,.35][lv],ee:[.2,.4,.5][lv]}):null;return {t:'ans',s:s||genEq(null,8000,1)}}
   if(G.phase==='guess'&&P.sub==null){const C=consOf(P.gs);const T=[1500,5000,15000][lv];const s=(Math.random()<.5?genEq2(C,T)||genEq(C,T):genEq(C,T)||genEq2(C,T))||genEq(null)||'12+34=46x';return {t:'g',s}}
   return null}
-const BOTD=(G,p)=>{const lv=G.players[p].lv==null?1:G.players[p].lv;if(G.phase==='set')return 8000+Math.random()*12000;const f=G.rd<=1?.5:1;return ([[40,90],[25,60],[15,40]][lv].reduce((a,b)=>a+Math.random()*(b-a)))*1000*f};
+const BOTD=(G,p)=>{const lv=G.players[p].lv==null?1:G.players[p].lv;if(G.phase==='set')return 8000+Math.random()*12000;const f=G.rd<=1?.5:1;return ([[40,90],[25,60],[25,55]][lv].reduce((a,b)=>a+Math.random()*(b-a)))*1000*f};
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,validEq,colorize,genEq,genEq2,evalE,consOf};
 
 /* ===================== 화면 ===================== */

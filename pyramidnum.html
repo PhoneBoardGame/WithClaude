@@ -387,14 +387,14 @@ function rkKey(G,p){return G.players[p].sc}
 function survNote(G){return G.players[G.win].name+' 승리'}
 /* ---------- AI ----------
    라운드 시작에 '찾을 목표'와 걸리는 시간을 정함: 지니어스는 만들 수 있는 가장 높은 층을 주로, 새내기는 낮은 층 위주.
-   시간: 새내기 40~100초·도전자 25~60초·지니어스 12~35초(층이 높을수록 더 걸림). 가끔 틀린 수식을 냄(새내기 15%·도전자 7%·지니어스 2%).
+   시간: 새내기 40~100초·도전자 25~60초·지니어스 18~45초(층이 높을수록 더 걸림). 가끔 틀린 수식을 냄(새내기 15%·도전자 7%·지니어스 2%).
    만들 수 있는 목표가 없는 판이면 그 시간 뒤 불가능 선언(새내기 40%·도전자 70%·지니어스 90%).
    반격(30초): 더 높은 층이 있으면 새내기 30%·도전자 55%·지니어스 80% 확률로 시간 안에 찾음. 불가능 선언을 받으면(1분) 50%·75%·95%. */
 const solsOf=G=>{const out=[];G.levels.forEach((row,k)=>row.forEach(v=>{if(G.E[v])out.push({v,L:k+1,toks:G.E[v].toks})}));return out};
 function plan(G,p,mode){const lv=G.players[p].lv==null?1:G.players[p].lv;const S=solsOf(G);const now=Date.now(),F=FASTF();
-  if(mode==='play'){if(!S.length){return {at:now+([40,25,12][lv]+Math.random()*[60,35,23][lv])*1000*F,imp:Math.random()<[.4,.7,.9][lv]}}
+  if(mode==='play'){if(!S.length){return {at:now+([40,25,18][lv]+Math.random()*[60,35,27][lv])*1000*F,imp:Math.random()<[.4,.7,.9][lv]}}
     const w=S.map(s=>lv===2?Math.pow(2,s.L):lv===1?1+s.L*.5:5-s.L);let r=Math.random()*w.reduce((a,b)=>a+b,0);let pick=S[0];for(let k=0;k<S.length;k++){r-=w[k];if(r<=0){pick=S[k];break}}
-    return {at:now+([40,25,12][lv]+Math.random()*[60,35,23][lv])*1000*(1+pick.L*.15)*F,s:pick}}
+    return {at:now+([40,25,18][lv]+Math.random()*[60,35,27][lv])*1000*(1+pick.L*.15)*F,s:pick}}
   if(mode==='ctr'){const hi=S.filter(s=>s.L>G.best.L);if(!hi.length||Math.random()>[.3,.55,.8][lv])return {at:now+CT*F*.9,give:1};const s=hi[Math.floor(Math.random()*hi.length)];return {at:now+CT*F*(.2+Math.random()*.65),s}}
   if(mode==='imp'){if(!S.length||Math.random()>[.5,.75,.95][lv])return {at:now+IT*F*.9,give:1};return {at:now+IT*F*(.15+Math.random()*.7),s:S[Math.floor(Math.random()*S.length)]}}}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
@@ -475,7 +475,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
