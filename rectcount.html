@@ -322,18 +322,23 @@ const defOpts=()=>({tl:0});
 function newGame(names,ais,opts,lvs){const n=names.length,o=Object.assign({tl:0},opts||{});
   const G={n,opts:o,players:names.map((nm,i)=>({name:nm,ai:!!ais[i],lv:lvs&&lvs[i]!=null?lvs[i]:1,safe:0,lock:0})),prob:0,safes:[],seq:0,log:[],startAt:Date.now()};
   addLog(G,{k:'start'});newProb(G);return G}
-/* 도형: W×H 격자 위에 테두리 + 가로·세로 선분 몇 개. 네모 = 네 변이 모두 선 위에 있는 직사각형. */
-function genFig(level){const W=4+Math.min(4,level)+Math.floor(Math.random()*2),H=3+Math.min(3,Math.floor(level/2))+Math.floor(Math.random()*2);
-  const hs=[],vs=[];hs.push([0,0,W],[H,0,W]);vs.push([0,0,H],[W,0,H]);
-  const nh=1+Math.floor(Math.random()*(1+level)),nv=1+Math.floor(Math.random()*(1+level));
-  for(let k=0;k<nh;k++){const y=1+Math.floor(Math.random()*(H-1));let a=Math.floor(Math.random()*W),b=a+1+Math.floor(Math.random()*(W-a));if(Math.random()<.45){a=0;b=W}hs.push([y,a,b])}
-  for(let k=0;k<nv;k++){const x=1+Math.floor(Math.random()*(W-1));let a=Math.floor(Math.random()*H),b=a+1+Math.floor(Math.random()*(H-a));if(Math.random()<.45){a=0;b=H}vs.push([x,a,b])}
-  return {W,H,hs,vs}}
+/* 도형: 격자 위에 직사각형 테두리 여러 개를 겹치거나 맞닿게 그리고, 그중 몇 개에 한쪽 변에서 맞은편 변까지 가로지르는 칸막이를 넣음.
+   선분 끝은 언제나 다른 선 위에 있어 허공에서 끝나는 선이 없음. 전체 모양은 사각형이 아니어도 됨. 네모 = 네 변이 모두 선 위에 있는 직사각형. */
+function genFig(level){const W=5+Math.min(3,level),H=4+Math.min(2,Math.floor(level/2));const hs=[],vs=[];const rects=[];const cov=Array.from({length:H},()=>Array(W).fill(0));
+  const nR=2+Math.min(3,Math.floor(level*.7))+Math.floor(Math.random()*2);
+  for(let t=0;t<200&&rects.length<nR;t++){const w=2+Math.floor(Math.random()*(W-1)),h=2+Math.floor(Math.random()*(H-1));if(w>W||h>H)continue;const x=Math.floor(Math.random()*(W-w+1)),y=Math.floor(Math.random()*(H-h+1));
+    if(rects.length){/* 이미 그린 것과 겹치거나 맞닿아야 함, 완전히 같은 건 제외 */let touch=false;for(const r of rects){if(r.x===x&&r.y===y&&r.w===w&&r.h===h){touch=false;break}if(x<=r.x+r.w&&r.x<=x+w&&y<=r.y+r.h&&r.y<=y+h)touch=true}if(!touch)continue}
+    rects.push({x,y,w,h})}
+  for(const r of rects){hs.push([r.y,r.x,r.x+r.w],[r.y+r.h,r.x,r.x+r.w]);vs.push([r.x,r.y,r.y+r.h],[r.x+r.w,r.y,r.y+r.h]);
+    const nc=Math.random()<.35+level*.1?1+Math.floor(Math.random()*(1+Math.floor(level/2))):0;for(let k=0;k<nc;k++){if(Math.random()<.5&&r.h>=2){const y=r.y+1+Math.floor(Math.random()*(r.h-1));hs.push([y,r.x,r.x+r.w])}else if(r.w>=2){const x=r.x+1+Math.floor(Math.random()*(r.w-1));vs.push([x,r.y,r.y+r.h])}}}
+  let mx=0,my=0,mnx=W,mny=H;rects.forEach(r=>{mnx=Math.min(mnx,r.x);mny=Math.min(mny,r.y);mx=Math.max(mx,r.x+r.w);my=Math.max(my,r.y+r.h)});
+  /* 왼쪽·위 빈 공간 없애기 */hs.forEach(s=>{s[0]-=mny;s[1]-=mnx;s[2]-=mnx});vs.forEach(s=>{s[0]-=mnx;s[1]-=mny;s[2]-=mny});
+  return {W:mx-mnx,H:my-mny,hs,vs}}
 function countRect(f){const {W,H}=f;const hc=Array.from({length:H+1},()=>Array(W).fill(0)),vc=Array.from({length:W+1},()=>Array(H).fill(0));
   f.hs.forEach(([y,a,b])=>{for(let x=a;x<b;x++)hc[y][x]=1});f.vs.forEach(([x,a,b])=>{for(let y=a;y<b;y++)vc[x][y]=1});
   const hOK=(y,x1,x2)=>{for(let x=x1;x<x2;x++)if(!hc[y][x])return false;return true},vOK=(x,y1,y2)=>{for(let y=y1;y<y2;y++)if(!vc[x][y])return false;return true};
   let n=0;for(let x1=0;x1<W;x1++)for(let x2=x1+1;x2<=W;x2++)for(let y1=0;y1<H;y1++)for(let y2=y1+1;y2<=H;y2++)if(hOK(y1,x1,x2)&&hOK(y2,x1,x2)&&vOK(x1,y1,y2)&&vOK(x2,y1,y2))n++;return n}
-function newProb(G){G.prob++;let f,c;for(let t=0;t<200;t++){f=genFig(G.prob);c=countRect(f);if(c>=8+G.prob*4&&c<=30+G.prob*18)break}
+function newProb(G){G.prob++;let f,c;for(let t=0;t<200;t++){f=genFig(G.prob);c=countRect(f);if(c>=8+G.prob*4&&c<=28+G.prob*16)break}
   G.fig=f;G.ans=c;G.bz=null;G.phase='play';G.dl=Date.now()+PT*FASTF();G.players.forEach(P=>{P.lock=0;P.nextAt=null;P.last=null});G.res=null;addLog(G,{k:'prob',n:G.prob,fig:f,dl:G.dl})}
 const rest=G=>G.players.map((P,i)=>i).filter(i=>!G.players[i].safe);
 function actorsOf(G){if(G.phase==='play'){if(G.bz)return [G.bz.p];return rest(G).filter(i=>!G.players[i].lock)}if(G.phase==='rend')return G.players.map((P,i)=>i).filter(i=>!G.rdy[i]);return []}
