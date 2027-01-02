@@ -484,7 +484,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -552,9 +552,12 @@ function render(){
    <div class="pls">${pls}</div>${board}
    <div class="mine">${meb}<div class="ctlw">${ctl}</div></div></div>`;
   if(UI.sheet&&UI.sheet.k==='end')drawSheet(true);
-  cdTick();
+  fitGb();cdTick();
 }
 let cdT=null;
+function fitGb(){/* 판이 자리보다 크면 칸 크기를 줄임 */const bd=document.querySelector('.board'),gb=document.querySelector('.gb'),bh=document.querySelector('.bh');if(!bd||!gb)return;
+  const n=+getComputedStyle(gb).getPropertyValue('--nr')||9,nc=+getComputedStyle(gb).getPropertyValue('--nc')||n;const av=bd.clientHeight-(bh?bh.offsetHeight:0)-18,aw=bd.clientWidth-16;
+  const cur=parseFloat(getComputedStyle(gb).getPropertyValue('--cs'));const fit=Math.floor(Math.min((av-8)/n,(aw-8)/nc))-1;if(fit>0&&fit<cur)gb.style.setProperty('--cs',Math.max(14,fit)+'px')}
 function cdTick(){clearInterval(cdT);const f=()=>{const el=$('#cdn');if(!G||!G.dl||UI.view||G.phase!=='place'){if(el)el.innerHTML='';return}
   const left=Math.max(0,(G.dl-Date.now())/1000);if(el)el.textContent='⏳ '+Math.floor(left/60)+':'+String(Math.floor(left%60)).padStart(2,'0');
   if(left<=0&&isHost()&&!ANIM){clearInterval(cdT);doAct(ME,{t:'_to'})}};f();cdT=setInterval(f,500)}

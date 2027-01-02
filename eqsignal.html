@@ -370,28 +370,43 @@ function reveal(G){const res=G.players.map((Q,i)=>{if(!Q.sub)return null;const c
 function rkKey(G,p){return p===G.win?1:0}
 function survNote(G){return G.players[G.win].name+' 승리'}
 /* ---------- AI ----------
-   정답: 무작위로 성립하는 9칸 수식(식=수, 수=식 꼴)을 만듦.
+   정답: 무작위로 성립하는 9칸 수식. 꼴을 섞음: 식=수, 수=식, 식=식(예: 2×6=3×4), 등호 2개(예: 9^1=9=9÷1). 거듭제곱·나눗셈도 씀(지니어스일수록 다양).
+   추리 후보도 같은 꼴들을 모두 만들어 봄(상대가 등호 2개나 식=식을 써도 찾을 수 있게).
    추리: 지금까지의 색 정보와 모두 맞는 수식을 무작위로 만들어 찾음(초록 칸은 고정, 빨강만 나온 기호는 빼고, 노랑·빨강이 나온 자리엔 그 기호를 안 씀).
    찾은 것 중 첫 번째를 냄. 시도 횟수: 새내기 1500 · 도전자 5000 · 지니어스 15000번. 못 찾으면 가장 많이 맞는 것을 냄.
    생각 시간: 새내기 40~90초, 도전자 25~60초, 지니어스 15~40초(첫 추리는 조금 빠름). */
 function rint(a,b){return a+Math.floor(Math.random()*(b-a+1))}
-function genSide(len,off,allow){let s='',num=0,zero=false;for(let i=0;i<len;i++){const last=i===len-1;let opts=[];const A=allow?allow[off+i]:null;
-    for(const c of SY){if(c==='=')continue;if(A&&!A.has(c))continue;if(isD(c)){if(zero)continue;if(c==='0'&&num===0&&!last&&Math.random()<.6)continue;opts.push(c)}else{if(num===0||last)continue;if(c==='^'&&Math.random()<.75)continue;opts.push(c)}}
+function genSide(len,off,allow,pw){pw=pw==null?.75:pw;let s='',num=0,zero=false;for(let i=0;i<len;i++){const last=i===len-1;let opts=[];const A=allow?allow[off+i]:null;
+    for(const c of SY){if(c==='=')continue;if(A&&!A.has(c))continue;if(isD(c)){if(zero)continue;if(c==='0'&&num===0&&!last&&Math.random()<.6)continue;opts.push(c)}else{if(num===0||last)continue;if(c==='^'&&Math.random()<pw)continue;opts.push(c)}}
     if(!opts.length)return null;const c=opts[Math.floor(Math.random()*opts.length)];s+=c;if(isD(c)){if(num===0&&c==='0')zero=true;num++}else{num=0;zero=false}}return s}
 function genEq(allow,tries,needOp){tries=tries||4000;for(let t=0;t<tries;t++){const k=allow&&allow.eqAt!=null?allow.eqAt:rint(3,7);const sw=Math.random()<.3;
     const la=sw?8-k:k,oa=sw?k+1:0;const A=genSide(la,oa,allow);if(!A)continue;if(needOp&&![...A].some(isO))continue;const v=evalE(A);if(!v||v.d!==1n||v.n<0n)continue;const B=v.n.toString();if(B.length!==8-la)continue;
     const s=sw?B+'='+A:A+'='+B;if(allow&&!allow.okAll(s))continue;if(!validEq(s))return s}return null}
+function genEq2(allow,tries,o){/* 여러 꼴: 식=수, 수=식, 식=식, a=b=c(등호 2개). 거듭제곱·나눗셈도 섞음 */o=o||{};tries=tries||6000;const pw=o.pw==null?.45:o.pw,tri=o.tri==null?.25:o.tri,ee=o.ee==null?.35:o.ee;
+  const mustEq=[],canEq=[];for(let i=0;i<LEN;i++){const A=allow?allow[i]:null;if(A&&A.size===1&&A.has('='))mustEq.push(i);if(!A||A.has('='))canEq.push(i)}
+  for(let t=0;t<tries;t++){const ne=mustEq.length>=2?2:Math.random()<tri?2:1;let eqs=mustEq.slice();let guard=0;
+    while(eqs.length<ne&&guard++<20){const c=canEq[Math.floor(Math.random()*canEq.length)];if(c>0&&c<LEN-1&&!eqs.some(e=>Math.abs(e-c)<2))eqs.push(c)}
+    if(eqs.length!==ne)continue;eqs.sort((a,b)=>a-b);if(eqs[0]<1||eqs[eqs.length-1]>LEN-2)continue;
+    const segs=[];let st=0;eqs.concat([LEN]).forEach(e=>{segs.push([st,e-st]);st=e+1});if(segs.some(s=>s[1]<1))continue;
+    const ci=Math.floor(Math.random()*segs.length);/* 이 칸은 값으로 채움 */let val=null,ok=true;const out=Array(segs.length);
+    for(let k=0;k<segs.length&&ok;k++){if(k===ci)continue;const [off,len]=segs[k];let s=null;
+      for(let a=0;a<(val?40:1);a++){const x=genSide(len,off,allow,pw);if(!x)continue;if(![...x].some(isO)&&(segs.length===2||Math.random()<.6))continue;const v=evalE(x);if(!v)continue;if(val==null||(v.n===val.n&&v.d===val.d)){s=x;val=v;break}}
+      if(!s)ok=false;else out[k]=s}
+    if(!ok||!val||val.d!==1n||val.n<0n)continue;const [off,len]=segs[ci];let B=val.n.toString();
+    if(B.length!==len){/* 같은 값의 식으로 채워 보기(식=식) */let f=null;if(len>=3&&Math.random()<ee){for(let a=0;a<60;a++){const x=genSide(len,off,allow,pw);if(!x||![...x].some(isO))continue;const v=evalE(x);if(v&&v.n===val.n&&v.d===val.d){f=x;break}}}if(!f)continue;B=f}
+    if(val.n===0n&&Math.random()<.85)continue;if(val.n===1n&&Math.random()<.5)continue;
+    out[ci]=B;const s=out.join('=');if(s.length!==LEN)continue;if(allow&&allow.okAll&&!allow.okAll(s))continue;if(!validEq(s))return s}return null}
 function consOf(hist){const allow=Array.from({length:LEN},()=>new Set(SY));const min={},max={};let eqAt=null;
   hist.forEach(h=>{const cnt={},red={};for(let i=0;i<LEN;i++){const c=h.g[i];if(h.c[i]===2){allow[i]=new Set([c]);if(c==='=')eqAt=i}else allow[i].delete(c);if(h.c[i]>0)cnt[c]=(cnt[c]||0)+1;else red[c]=1}
     for(const c in cnt)min[c]=Math.max(min[c]||0,cnt[c]);for(const c in red)max[c]=Math.min(max[c]==null?99:max[c],cnt[c]||0)});
   for(const c in max)if(max[c]===0)allow.forEach((A,i)=>{if(A.size>1)A.delete(c)});
   allow.eqAt=eqAt;allow.okAll=s=>hist.every(h=>colorize(h.g,s).join('')===h.c.join(''));return allow}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
-  if(G.phase==='set'&&!P.ans)return {t:'ans',s:genEq(null,8000,1)};
-  if(G.phase==='guess'&&P.sub==null){const C=consOf(P.gs);const s=genEq(C,[1500,5000,15000][lv])||genEq(null)||'12+34=46x';return {t:'g',s}}
+  if(G.phase==='set'&&!P.ans){const r=Math.random();const s=r<[.5,.75,.85][lv]?genEq2(null,8000,{tri:[.15,.3,.35][lv],pw:[.6,.45,.35][lv],ee:[.2,.4,.5][lv]}):null;return {t:'ans',s:s||genEq(null,8000,1)}}
+  if(G.phase==='guess'&&P.sub==null){const C=consOf(P.gs);const T=[1500,5000,15000][lv];const s=(Math.random()<.5?genEq2(C,T)||genEq(C,T):genEq(C,T)||genEq2(C,T))||genEq(null)||'12+34=46x';return {t:'g',s}}
   return null}
 const BOTD=(G,p)=>{const lv=G.players[p].lv==null?1:G.players[p].lv;if(G.phase==='set')return 8000+Math.random()*12000;const f=G.rd<=1?.5:1;return ([[40,90],[25,60],[15,40]][lv].reduce((a,b)=>a+Math.random()*(b-a)))*1000*f};
-if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,validEq,colorize,genEq,evalE};
+if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,validEq,colorize,genEq,genEq2,evalE,consOf};
 
 /* ===================== 화면 ===================== */
 const SKEY='eqs-solo-v1',CKEY='eqs-cfg-v1';
@@ -460,7 +475,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
