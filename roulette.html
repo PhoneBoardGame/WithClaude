@@ -175,6 +175,10 @@ button{font:inherit;color:inherit;cursor:pointer}
 .frw .fn{display:flex;align-items:center;gap:4px;width:78px;flex:0 0 78px;font-weight:900}.frw .fn .sv-avw{width:20px;height:20px}
 .frw.sw{background:rgba(255,90,100,.08)}
 .hub{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#15171b;box-shadow:0 0 0 2px #5c626c}
+.ordr{display:flex;flex-wrap:wrap;gap:3px 4px;justify-content:center;align-items:center;max-width:400px;margin-top:2px}
+.ordr span{display:inline-flex;align-items:center;padding:1px 6px;border-radius:99px;background:rgba(255,255,255,.07);font-size:10.5px;font-weight:900;height:18px;white-space:nowrap}
+.ordr span.cur{background:rgba(233,196,106,.28);color:var(--gold)}.ordr span.dn{opacity:.35}.ordr i{font-style:normal;color:var(--mute);font-size:10px}
+.ordr .nx{background:none;color:#9fe0ff}
 .evl{font-size:11.5px;font-weight:800;color:#dfe6ee;text-align:center;height:46px;overflow:hidden;line-height:1.35;max-width:420px}
 .myb{display:flex;align-items:center;gap:10px;padding:4px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:5px;height:48px;box-sizing:border-box}
 .myb.cur{border-color:var(--gold)}
@@ -494,7 +498,7 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -566,8 +570,10 @@ function render(){
   const a0=ang(V.aim);const chs=[0,1,2,3,4,5].map(j=>{const a=a0+Math.PI/3*j;const kk=bulE?{v:bulE[j],old:false}:know[j];const cls=kk?(kk.v?'b':'e')+(kk.old?' old':''):mk[j]!=null?(mk[j]?'mb':'me'):'';
     const tgt=(V.aim+j)%n;const sel=UI.j===j||(UI.j!=null&&(UI.j+1)%6===j);
     return `<button class="ch ${cls} ${sel?'sel':''} ${end&&!firedJ.has(j)?'old':''} ${end&&firedJ.has(j)&&bulE&&bulE[j]?'fire':''}" style="left:${75+50*Math.cos(a)}px;top:${75+50*Math.sin(a)}px" data-a="jsel" data-v="${j}">${kk?(kk.v?'●':'○'):mk[j]!=null?(mk[j]?'●?':'○?'):j+1}</button>`}).join('');
+  const ordH=(()=>{if(end||ph==='fire'||V.lead==null)return '';const od=[];for(let k=0;k<V.n;k++)od.push((V.lead+k)%V.n);const ci=od.indexOf(V.cur);
+    return `<div class="ordr">${od.map((i,k)=>`<span class="${i===V.cur&&(ph==='act'||ph==='swap')?'cur':k<ci?'dn':''}">${k+1}. ${i===ME?'나':esc(pname(i))}</span>`).join('<i>→</i>')}<span class="nx">다음 라운드 선: ${(V.lead+1)%V.n===ME?'나':esc(pname((V.lead+1)%V.n))}</span></div>`})();
   const aimA=ang(V.aim)*180/Math.PI-90;const rA=UI.rotA&&UI.rotA.aim===V.aim&&Date.now()<UI.rotA.until?UI.rotA:null;
-  const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline ${rA?'spin':''}" style="transform:rotate(${aimA}deg);${rA?`--a0:${rA.a0}deg;--a1:${rA.a1}deg`:''}"></div><div class="cyl ${rA?'spin':''}" style="${rA?`--cd:${rA.d}deg`:''}">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V,cnt).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div></div>`;
+  const board=`<div class="board"><div class="tbl" style="width:${W}px;height:${W}px">${seats}<div class="aimline ${rA?'spin':''}" style="transform:rotate(${aimA}deg);${rA?`--a0:${rA.a0}deg;--a1:${rA.a1}deg`:''}"></div><div class="cyl ${rA?'spin':''}" style="${rA?`--cd:${rA.d}deg`:''}">${chs}<div class="hub"></div></div></div><div class="evl">${evText(V,cnt).slice(-3).map(esc).join('<br>')||'약실 번호 = 격발 순서 · 1번은 총구가 가리키는 사람, 2번부터 시계 방향'}</div>${ordH}</div>`;
   const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}">${avH(M)}<div class="info">${esc(meNm())}<small>${V.round}라운드 · 조작 적립 ${M.mp||0}/6</small></div><span style="font-size:11px;color:var(--mute);font-weight:900">크레딧</span><span class="cr">${M.cr}</span></div>`;
   let ctl;
   if(end)ctl=`<div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div><div class="btnrow"><button class="sec" data-a="full">📋 내역 보기 (비공개 행동 포함)</button></div>`;
@@ -653,11 +659,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   const P=e.p!=null?V.players[e.p]:null;const nm=i=>i===ME?'나':pname(i);const ev=t=>{V.ev=(V.ev||[]).concat([t]).slice(-6)};
@@ -683,7 +690,7 @@ function animEv(e,V){
     e.shots.forEach((s,k)=>{const at=T0+k*ST;
       setTimeout(()=>{let tgt=(-90+360*((s.p-ME+n)%n)/n)-90;while(tgt<cur-1)tgt+=360;const steps=Math.round((tgt-cur)/(360/n));cur=tgt;
         if(al){al.style.transition='transform .6s cubic-bezier(.35,.05,.2,1)';al.style.transform=`rotate(${tgt}deg)`}for(let q=0;q<Math.max(1,steps)*2;q++)setTimeout(()=>gunS('tick'),q*90);
-        document.querySelectorAll('.ch').forEach(x=>x.classList.remove('fire'));const ch=document.querySelector(`.ch[data-v="${s.j}"]`);if(ch)ch.classList.add('fire')},at);
+        document.querySelectorAll('.ch').forEach(x=>x.classList.remove('fire'));setTimeout(()=>{const ch=document.querySelector(`.ch[data-v="${s.j}"]`);if(ch)ch.classList.add('fire')},650)},at);
       setTimeout(()=>{gunS('click');const seat=document.querySelector(`.seat[data-v="${s.p}"]`);const ch=document.querySelector(`.ch[data-v="${s.j}"]`);
         if(s.hit){setTimeout(()=>{gunS('bang');vib([80,40,160]);const f=document.createElement('div');f.className='gflash';document.body.appendChild(f);setTimeout(()=>f.remove(),500);
           if(tb){tb.classList.remove('shake');void tb.offsetWidth;tb.classList.add('shake')}if(seat){seat.classList.add('shot','dead');const sm=seat.querySelector('.s');if(sm)sm.textContent='💥 탈락'}if(ch){ch.classList.add('b');ch.textContent='●'}},90)}
