@@ -398,7 +398,7 @@ function solve(G,budget){const n=G.bn,N=n*n,M=G.mask;const used=new Uint8Array(N
         for(const y of NB[x]){if(used[y]||y===p.b)continue;used[y]=1;path.push(y);const ok=dfs(y);path.pop();used[y]=0;if(ok)return true}return false};
       if(dfs(p.a))return true;if(over)return false}
     return false}
-  const all=pairs.concat(singles);if(!feasible(all))return {ok:false};const r=rec(all);return over?{ok:null}:r?{ok:true,paths:sol}:{ok:false}}
+  const all=pairs.concat(singles);if(!feasible(all))return {ok:false,quick:true};const r=rec(all);return over?{ok:null}:r?{ok:true,paths:sol}:{ok:false}}
 function quickSolve(G,tries){/* 무작위 탐욕 + 재시작으로 빠르게 해 하나를 찾음(찾으면 증명 경로로 보여 줌) */const n=G.bn,N=n*n,M=G.mask;const ep={};
   for(let i=0;i<N;i++){if(M[i]&&G.st[i]>=0)(ep[G.st[i]]=ep[G.st[i]]||[]).push(i)}const items=Object.keys(ep).map(k=>({c:+k,a:ep[k][0],b:ep[k].length===2?ep[k][1]:null}));
   const NB=Array.from({length:N},(_,i)=>{if(!M[i])return [];const r=Math.floor(i/n),c=i%n,o=[];if(r>0)o.push(i-n);if(r<n-1)o.push(i+n);if(c>0)o.push(i-1);if(c<n-1)o.push(i+1);return o.filter(j=>M[j])});
@@ -419,21 +419,23 @@ function quickSolve(G,tries){/* 무작위 탐욕 + 재시작으로 빠르게 해
     if(!fail)return {ok:true,paths:sol}}
   return null}
 /* ---------- AI ----------
-   놓기: 남은 색 중 2개(첫 배치는 1개)와 빈칸을 무작위로 여러 번 골라, 놓은 뒤에도 '증명 가능'한 것만 후보로 남김.
-   지니어스는 후보 중 남는 자리가 가장 빠듯해지는(경로 길이 합이 큰) 것을 고르고, 도전자는 후보 중 무작위, 새내기는 확인을 덜 함.
-   선언: 상대가 놓은 뒤 경로 찾기로 '불가능'이 확인되면 선언(지니어스 항상, 도전자 80%, 새내기 50%). */
+   놓기: 남은 색 중 2개(첫 배치는 1개)와 빈칸을 무작위로 몇 번(새내기 4·도전자 8·지니어스 16) 골라, 놓은 뒤에도 '증명 가능'한 것만 후보로 남김.
+   지니어스는 대체로(70%) 후보 중 남는 자리가 가장 빠듯해지는(경로 길이 합이 큰) 것을 고르고, 도전자는 후보 중 무작위, 새내기는 확인을 덜 함.
+   선언: 상대가 놓은 뒤 짧게 경로 찾기를 해서 '불가능'이 확인되면 선언. 길이 아예 막힌 뻔한 경우는 지니어스 95%·도전자 80%·새내기 55%,
+   깊이 따져야 하는 경우는 65%·35%·15%만 알아챔. 새내기는 15%, 도전자는 5% 확률로 확인 없이 놓는 실수를 함. 생각 시간 5~12초. */
 function cands(G,k){const fr=[];for(let i=0;i<G.mask.length;i++)if(G.mask[i]&&G.st[i]<0)fr.push(i);const cs=[];for(let c=0;c<14;c++)if(G.left[c]>0)cs.push(c);
   const out=[];for(let t=0;t<k;t++){const cc=shuffle(cs.slice()).slice(0,Math.min(need(G),cs.length));const ii=shuffle(fr.slice()).slice(0,cc.length);out.push(cc.map((c,j)=>({c,i:ii[j]})))}return out}
 function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv==null?1:P.lv);
   if(G.phase==='rend')return G.rdy[p]?null:{t:'next'};
   if(G.phase==='order'&&G.chooser===p)return {t:'order',f:Math.random()<.5?1:0};
   if(G.phase!=='place'||G.cur!==p)return null;
-  if(G.lastP){const r=solve(G,[30000,120000,300000][lv]);if(r.ok===false&&Math.random()<[.5,.8,1][lv])return {t:'decl'}}
+  if(G.lastP){const r=solve(G,[6000,25000,80000][lv]);/* 한눈에 보이는 불가능(길이 아예 막힘)은 잘 알아채고, 깊이 따져야 하는 불가능은 덜 알아챔 */if(r.ok===false&&Math.random()<(r.quick?[.55,.8,.95]:[.15,.35,.65])[lv])return {t:'decl'}}
   if(!G.left.some(x=>x>0))return {t:'concede'};
-  const cs=cands(G,[6,14,24][lv]);let best=null,bv=-1;for(const ps of cs){ps.forEach(x=>G.st[x.i]=x.c);const r=solve(G,lv===0?8000:30000);
-    let v=-1;if(r.ok){v=lv===2?r.paths.reduce((s,q)=>s+q.path.length,0):Math.random()}else if(r.ok==null)v=0;ps.forEach(x=>G.st[x.i]=-1);if(v>bv){bv=v;best=ps}}
+  if(Math.random()<[.15,.05,0][lv]){const c0=cands(G,1)[0];return {t:'place',ps:c0}}/* 가끔 확인 없이 놓음(실수) */
+  const cs=cands(G,[4,8,16][lv]);let best=null,bv=-1;for(const ps of cs){ps.forEach(x=>G.st[x.i]=x.c);const r=solve(G,lv===0?8000:30000);
+    let v=-1;if(r.ok){v=lv===2&&Math.random()<.7?r.paths.reduce((s,q)=>s+q.path.length,0):Math.random()}else if(r.ok==null)v=0;ps.forEach(x=>G.st[x.i]=-1);if(v>bv){bv=v;best=ps}}
   return {t:'place',ps:best||cs[0]}}
-const BOTD=(G,p)=>G.phase==='place'?3000+Math.random()*4000:1500;
+const BOTD=(G,p)=>G.phase==='place'?5000+Math.random()*7000:1500;
 if(typeof module!=='undefined'&&module.exports)module.exports={newGame,act,botAction,solve,shape};
 
 /* ===================== 화면 ===================== */
