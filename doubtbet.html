@@ -145,7 +145,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .pcs{color:var(--gold)}.scs{color:#9fe0ff}
 .cc{width:22px;height:30px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .cc.bk{background:repeating-linear-gradient(45deg,#3a2a5a,#3a2a5a 4px,#2a1d44 4px,#2a1d44 8px)}
-.cc.big{width:40px;height:56px;border-radius:8px}
+.cc.lgc{width:40px;height:56px;border-radius:8px}
 .cc.hx{box-shadow:0 0 0 2px #fff,0 0 10px rgba(255,255,255,.6)}
 .cc.dx{opacity:.4;filter:saturate(.5)}
 .cr{background:#e5484d}.cy{background:#f0c000}.cg{background:#2aa05a}.cb{background:#2f6fd8}.cp{background:#8e44ad}.cw{background:conic-gradient(#e5484d,#f0c000,#2aa05a,#2f6fd8,#8e44ad,#e5484d)}
@@ -155,7 +155,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .decl small{display:block;font-size:11px;color:var(--mute);font-weight:900}
 .bets{display:flex;gap:14px;font-size:12px;font-weight:900;color:var(--mute)}.bets b{color:var(--gold);font-size:16px}
 .tally{font-size:13px;font-weight:900;color:var(--gold);text-align:center}
-.myb{padding:6px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:6px;box-sizing:border-box;height:88px}
+.myb{padding:6px 10px;border-radius:16px;background:rgba(255,255,255,.05);border:1.5px solid transparent;margin-bottom:6px;box-sizing:border-box;min-height:100px}
 .myb.cur{border-color:var(--gold)}
 .myb .hd{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px}.myb .hd .sv-avw{width:26px;height:26px}.myb .hd .rs{margin-left:auto;font-size:12.5px}
 .myb .cds{display:flex;gap:5px;margin-top:4px;align-items:center}
@@ -492,7 +492,7 @@ function tlRow(cur,act,dis){return `<div class="opt" style="display:block"><div 
       <div class="segs">${[0,15,30,60].map(s=>`<button ${dis?'disabled':`data-a="${act}" data-s="${s}"`} class="${cur===s?'on':''}">${s?s+'초':'없음'}</button>`).join('')}</div></div>`}
 function _renderSetup(){
   const n=1+CFG.ais.length,qr=CFG.mode==='qr'&&BUILD==='web';
-  const logo=`<span style="display:inline-flex;gap:6px">${['r','b','w','y','p'].map(c=>ccH(c,{cls:'big'})).join('')}</span>`;
+  const logo=`<span style="display:inline-flex;gap:6px">${['r','b','w','y','p'].map(c=>ccH(c,{cls:'lgc'})).join('')}</span>`;
   const opts=`<div class="card"><h3>방 설정${qr?' <small>방을 만든 뒤에도 바꿀 수 있습니다</small>':''}</h3>${tlRow(CFG.tl,'tl')}</div>`;
   const people=qr?`<div class="card"><h3>내 이름</h3><div class="prow"><span class="av">${SURV.av(SURV.myAv())}</span><input id="myname" maxlength="8" value="${esc(CFG.name)}" placeholder="친구들에게 보일 이름"></div>
       <div class="prow"><span class="av">🔑</span><input id="jcode" maxlength="4" placeholder="받은 방 코드 4글자" style="text-transform:uppercase;letter-spacing:3px"><button class="xbtn" style="width:auto;padding:0 14px;font-weight:800" data-a="joincode">입장</button></div>
@@ -523,13 +523,13 @@ function render(){
   const rows=order.map(i=>{const P=V.players[i];const cs=R&&R.cards?R.cards[i]:Array(P.out?0:P.slots).fill(null);
     const sl=cs.map(c=>ccH(c,{cls:R&&R.cards&&dc?(c===dc.c||c==='w'?'hx':'dx'):''})).join('');const B=V.bet&&V.bet[i];
     return `<div class="pr ${V.cur===i&&['decl','resp','duel'].includes(ph)?'cur':''} ${P.out?'out':''} ${R&&R.w===i?'win':''} ${R&&R.l===i?'lose':''}" data-cl="${i}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}<small>${P.out?'탈락':i===V.lead?'선':''}${B?' · 베팅 '+(B.pc+B.sc):''}</small></span><span class="sl">${sl}</span><span class="rt"><span class="pcs">◆ ${P.pc}</span><span class="scs">슬롯 ${P.slots}</span></span></div>`}).join('');
-  let mid='';if(dc)mid=`<div class="decl">${ccH(dc.c,{cls:'big'})}<div><small>${dc.p===ME?'내':esc(pname(dc.p))} 선언</small><span class="cnt">${dc.n}장</span><small>${CN[dc.c]} + 레인보우</small></div></div>`;
+  let mid='';if(dc)mid=`<div class="decl">${ccH(dc.c,{cls:'lgc'})}<div><small>${dc.p===ME?'내':esc(pname(dc.p))} 선언</small><span class="cnt">${dc.n}장</span><small>${CN[dc.c]} + 레인보우</small></div></div>`;
   else mid=`<div class="decl"><div><small>${V.round}라운드</small><span class="cnt" style="font-size:20px">선언 대기</span></div></div>`;
   const D=V.duel;const bets=D&&!R?`<div class="bets"><span>${D.d===ME?'나':esc(pname(D.d))} <b>${(V.bet[D.d]?V.bet[D.d].pc+V.bet[D.d].sc:0)}</b></span><span>vs</span><span>${D.q===ME?'나':esc(pname(D.q))} <b>${(V.bet[D.q]?V.bet[D.q].pc+V.bet[D.q].sc:0)}</b></span></div>`:'';
   const tally=R?`<div class="tally">${R.how==='fold'?(R.w===ME?'내가':esc(pname(R.w))+' 님이')+' 이김 (상대 포기 · 카드 비공개)':`실제 ${R.cnt}장 / 선언 ${R.decl.n}장 → ${R.w===R.decl.p?'선언':'의심'} 성공 · ${R.w===ME?'내가':esc(pname(R.w))+' 님이'} ${R.gain}개 획득`}</div>`:'';
   const board=`<div class="board">${mid}${bets}${tally}</div>`;
   const mc=R&&R.cards?R.cards[ME]:M.cards||[];
-  const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small style="color:var(--mute);font-size:11.5px">${V.round}라운드${ME===V.lead?' · 선':''}${M.out?' · 탈락':''}</small><span class="rs"><span class="pcs">◆ 피스 ${M.pc}</span> · <span class="scs">슬롯 ${M.slots} (칩 ${Math.max(0,M.slots-1)})</span></span></div><div class="cds">${mc.map(c=>ccH(c,{cls:'big '+(R&&R.cards&&dc?(c===dc.c||c==='w'?'hx':'dx'):'')})).join('')}</div></div>`;
+  const meb=`<div class="myb ${myTurn?'cur':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small style="color:var(--mute);font-size:11.5px">${V.round}라운드${ME===V.lead?' · 선':''}${M.out?' · 탈락':''}</small><span class="rs"><span class="pcs">◆ 피스 ${M.pc}</span> · <span class="scs">슬롯 ${M.slots} (칩 ${Math.max(0,M.slots-1)})</span></span></div><div class="cds">${mc.map(c=>ccH(c,{cls:'lgc '+(R&&R.cards&&dc?(c===dc.c||c==='w'?'hx':'dx'):'')})).join('')}</div></div>`;
   let ctl;const MG=G.players[ME];
   if(end)ctl=`<div class="stat">${V.elim===ME||M.out?'탈락했습니다':'<b>생존!</b>'}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`;
   else if(ph==='rend'){const canBuy=!M.out&&M.pc>=1&&M.slots<5&&!(V.rdy||{})[ME];ctl=`<div class="stat">${V.last?'게임이 끝났습니다':(V.round+1>=15&&(V.round+1-15)%5===0?'<b>다음 라운드에 피스 1개를 냅니다</b>':'피스 1개로 슬롯 1개를 살 수 있습니다')}</div>${canBuy&&!V.last?'<div class="btnrow"><button class="sec" data-a="buy">슬롯 구매 (피스 1)</button></div>':''}`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`)}
