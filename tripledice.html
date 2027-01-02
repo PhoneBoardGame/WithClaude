@@ -481,6 +481,8 @@ function endBtns(std){if(!SM||!NET)return std;
 const PIP={1:[[50,50]],2:[[28,28],[72,72]],3:[[27,27],[50,50],[73,73]],4:[[28,28],[72,28],[28,72],[72,72]],5:[[27,27],[73,27],[50,50],[27,73],[73,73]],6:[[28,25],[72,25],[28,50],[72,50],[28,75],[72,75]]};
 function dcH(v,c,o){o=o||{};const col=c==='w'?'#222':'#fff';const inner=v==null?(c==='w'?'':'?'):`<svg viewBox="0 0 100 100">${PIP[v].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="10" fill="${col}"/>`).join('')}</svg>`;
   return `<${o.btn?'button':'span'} class="dc ${c==='w'?'':c} ${v==null&&c!=='w'?'hid':''} ${o.cls||''}" ${o.attr||''}>${inner}</${o.btn?'button':'span'}>`}
+/* 주사위 정렬: 숫자가 작은 것부터, 같은 숫자면 흰색 먼저. 숫자를 모르는 히든 주사위는 맨 뒤 */
+const SRT=(ds,known)=>ds.slice().sort((a,b)=>{const av=(a.c==='w'||known)?a.v:99,bv=(b.c==='w'||known)?b.v:99;return av-bv||(a.c==='w'?0:1)-(b.c==='w'?0:1)});
 const PCOL={Z:'#5a5a66',N:'#2a8a5a',O:'#2f6fd8',X:'#c0304a'};
 
 /* ---------- 설정 화면 ---------- */
@@ -523,8 +525,8 @@ function render(){
   const act_=!watch&&actorsOf(G).includes(ME)&&(!UI.view||UI.view.phase===G.phase);const MG=G.players[ME];
   const order=[ME];for(let k=1;k<V.n;k++)order.push((ME+k)%V.n);const showAll=ph==='rend'||end;
   const rows=order.map(i=>{const P=V.players[i];const used=new Set((P.subs||[]).flat());
-    const dl=(P.dice||[]).filter(d=>!used.has(d.id)).map(d=>dcH(i===ME||d.c==='w'||showAll?d.v:null,d.c)).join('');
-    const subs=(P.subs||[]).map((ids,s)=>{const rv=V.rev&&V.rev[s]&&V.rev[s][i];const ds=ids.map((id,k)=>{const d=P.dice.find(x=>x.id===id);const v=rv?rv[k].v:(i===ME||d.c==='w'?d.v:null);return dcH(v,d.c)}).join('');const rk=V.rks&&V.rks[s]?V.rks[s][i]:0;
+    const dl=SRT((P.dice||[]).filter(d=>!used.has(d.id)),i===ME||showAll).map(d=>dcH(i===ME||d.c==='w'||showAll?d.v:null,d.c)).join('');
+    const subs=(P.subs||[]).map((ids,s)=>{const rv=V.rev&&V.rev[s]&&V.rev[s][i];const ds=ids.map((id,k)=>{const d=P.dice.find(x=>x.id===id);const v=rv?rv[k].v:(i===ME||d.c==='w'?d.v:null);return {v,c:d.c}}).sort((a,b)=>(b.v==null?-1:b.v)-(a.v==null?-1:a.v)).map(x=>dcH(x.v,x.c)).join('');const rk=V.rks&&V.rks[s]?V.rks[s][i]:0;
       return `<span class="tri ${rk===1?'r1':''}">${ds}${rk?`<span class="rk">${rk}위</span>`:''}</span>`}).join('');
     const pr=P.pred&&(i===ME||showAll)?`<span class="pc ${P.pred} ${showAll&&V.gain?(V.gain[i].ok?'ok':'no'):''}">${PN[P.pred]}</span>`:(P.pred||P.pdd)?'<span class="pc">예측 완료</span>':'<span class="pc">예측 중</span>';
     return `<div class="pr ${i===ME?'me':''} ${ph==='sub'&&V.cur===i?'cur':''}" data-cl="${i}"><div class="l1">${avH(P)}<span class="nm">${i===ME?'나':(P.ai?'🤖':'')+esc(P.name)} ${pr}${i===V.lead&&ph!=='rend'?'<small>선</small>':''}</span><span class="sc">${V.phase!=='pred'?'이번 '+(+(P.rp||0).toFixed(1)):''}<b>${P.tot}</b></span></div><div class="sbx">${subs}${dl?`<span class="dl ${subs?'f':''}">${dl}</span>`:''}</div></div>`}).join('');
@@ -532,12 +534,12 @@ function render(){
   let ctl;
   if(end){ctl=`<div class="stat">${V.elim===ME?'최하위로 탈락했습니다':'<b>생존!</b>'}</div><div class="btnrow"><button class="pri" data-a="showend">🏆 결과 보기</button></div>`}
   else if(ph==='rend'){const g=V.gain[ME];ctl=`<div class="stat">이번 라운드 ${+M.rp.toFixed(1)}점 · 예측 ${PN[M.pred]} ${g.ok?'<b>성공</b> → '+(M.pred==='Z'?'+40':'×2'):'실패'} · <b>+${+g.g.toFixed(1)}</b></div>`+((UI.view?(G.phase===V.phase?G:null):V)&&(UI.view?G:V).rdy&&!(UI.view?G:V).rdy[ME]&&!watch?`<div class="btnrow"><button class="pri" data-a="next">${V.last?'🏆 최종 결과':'다음 라운드 ▶'}</button></div>`:`<div class="waitp">다른 사람을 기다리는 중…</div>`)}
-  else if(act_&&ph==='pred'){ctl=`<div class="stat">내 주사위를 보고 이번 라운드 점수를 <b>예측</b>하세요 (성공하면 2배, ZERO는 +40)</div><div class="myd">${MG.dice.map(d=>dcH(d.v,d.c,{cls:'m'})).join('')}</div>
+  else if(act_&&ph==='pred'){ctl=`<div class="stat">내 주사위를 보고 이번 라운드 점수를 <b>예측</b>하세요 (성공하면 2배, ZERO는 +40)</div><div class="myd">${SRT(MG.dice,1).map(d=>dcH(d.v,d.c,{cls:'m'})).join('')}</div>
      <div class="preds">${PRED.map(k=>`<button class="${UI.pd===k?'on':''}" style="background:${PCOL[k]}" data-a="pd" data-v="${k}">${PN[k]}<small>${PD[k]}</small></button>`).join('')}</div><div class="btnrow"><button class="pri" data-a="pred" ${UI.pd?'':'disabled'}>예측 제출</button></div>`}
   else if(act_&&ph==='sub'){UI.sel=UI.sel||[];const used=new Set(MG.subs.flat());const k=UI.sel.length===3?key(UI.sel.map(id=>MG.dice.find(d=>d.id===id).v)):0;
-    ctl=`<div class="stat"><b>${V.sub}번째 제출</b> · 주사위 3개를 고르세요 · 예측 <b>${PN[MG.pred]}</b> · 지금 ${+MG.rp.toFixed(1)}점${k?' · '+kname(k):''}</div><div class="myd">${MG.dice.map(d=>used.has(d.id)?'':dcH(d.v,d.c,{btn:1,cls:'m '+(UI.sel.includes(d.id)?'sel':''),attr:`data-a="dsel" data-v="${d.id}"`})).join('')}</div>
+    ctl=`<div class="stat"><b>${V.sub}번째 제출</b> · 주사위 3개를 고르세요 · 예측 <b>${PN[MG.pred]}</b> · 지금 ${+MG.rp.toFixed(1)}점${k?' · '+kname(k):''}</div><div class="myd">${SRT(MG.dice,1).map(d=>used.has(d.id)?'':dcH(d.v,d.c,{btn:1,cls:'m '+(UI.sel.includes(d.id)?'sel':''),attr:`data-a="dsel" data-v="${d.id}"`})).join('')}</div>
      <div class="btnrow"><button class="pri" data-a="sub" ${UI.sel.length===3?'':'disabled'}>내기</button></div>`}
-  else ctl=`<div class="waitp">${watch?'관전 중':ph==='pred'?'다른 사람이 예측하는 중…':esc(pname(V.cur))+' 님이 주사위를 내는 중…'}</div>${ph==='sub'&&MG&&MG.dice?`<div class="myd" style="opacity:.7">${MG.dice.filter(d=>!new Set(MG.subs.flat()).has(d.id)).map(d=>dcH(d.v,d.c,{cls:'m'})).join('')}</div>`:''}`;
+  else ctl=`<div class="waitp">${watch?'관전 중':ph==='pred'?'다른 사람이 예측하는 중…':esc(pname(V.cur))+' 님이 주사위를 내는 중…'}</div>${ph==='sub'&&MG&&MG.dice?`<div class="myd" style="opacity:.7">${SRT(MG.dice.filter(d=>!new Set(MG.subs.flat()).has(d.id)),1).map(d=>dcH(d.v,d.c,{cls:'m'})).join('')}</div>`:''}`;
   $('#app').innerHTML=`<div class="game">
    <div class="top"><button class="ib" data-a="menu" aria-label="메뉴">☰</button><button class="ib" data-a="rules" aria-label="규칙 보기" style="font-weight:900">?</button><span class="ttl tst2"><b>트리플 다이스</b><small>주사위 3개씩 세 번 · 점수를 맞히면 2배</small></span></div>
    ${info}<div class="prs">${rows}</div>
