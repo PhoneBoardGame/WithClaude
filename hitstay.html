@@ -134,6 +134,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;padding:14px 26px;border-radius:18px;background:rgba(10,10,14,.92);border:1.5px solid var(--gold);font-size:22px;font-weight:900;color:var(--gold);text-align:center;animation:bnr 1.3s ease both;white-space:nowrap}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+/* 공용 덱: 카드를 뽑아 나눠 주는 모션 */
+.hasdk{position:relative}
+.pdeck{position:absolute;top:6px;right:8px;width:34px;height:60px;z-index:3;pointer-events:none}
+.pdeck i{position:absolute;left:0;width:32px;height:44px;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.pdeck i:nth-child(1){top:6px}.pdeck i:nth-child(2){top:4px}.pdeck i:nth-child(3){top:2px}.pdeck i:nth-child(4){top:0}
+.pdeck b{position:absolute;left:0;right:0;top:47px;text-align:center;font-size:10px;font-weight:900;color:var(--mute)}
+.pdeck.pull i:nth-child(4){animation:dkpull .25s}
+@keyframes dkpull{50%{transform:translate(-4px,-5px) rotate(-6deg)}}
+.fdeal{position:fixed;z-index:75;width:30px;height:42px;margin:0;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.6,.3,1),opacity .25s;pointer-events:none}
 /* ===== HIT, STAY ===== */
 .prs{display:flex;flex-direction:column;gap:4px;padding:2px 8px}
 .pr{display:flex;align-items:center;gap:6px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.05);border:1.5px solid transparent;height:46px;box-sizing:border-box}
@@ -492,7 +501,14 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+const deckH=n=>`<div class="pdeck" id="pdeck"><i></i><i></i><i></i><i></i>${n!=null?`<b>${n}장</b>`:''}</div>`;
+/* 덱에서 한 장씩 뽑아 대상에게 날려 보냄. tg: 요소·선택자 배열(한 장씩 차례로). 걸리는 시간(ms)을 돌려줌 */
+function dealFly(tg,gap,delay){const dk=document.getElementById('pdeck');gap=gap||130;delay=delay||0;if(!dk)return 0;const F=window.BOT_FAST?.05:1;
+  tg.forEach((t,k)=>setTimeout(()=>{const el=typeof t==='string'?document.querySelector(t):t;if(!el)return;const a=dk.getBoundingClientRect(),b=el.getBoundingClientRect();
+    const c=document.createElement('i');c.className='fdeal';const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
+    try{sfx('flip')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-15-x0}px,${b.top+b.height/2-21-y0}px) rotate(${(Math.random()-.5)*16}deg)`}));
+    setTimeout(()=>{c.style.opacity='0'},480);setTimeout(()=>c.remove(),760)},(delay+k*gap)*F));return (delay+tg.length*gap+500)*F}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -547,7 +563,7 @@ function render(){
     const st=P.out?'탈락':P.fold?'포기':P.stay&&ph==='hit'?'STAY':(ph==='bet1'||ph==='bet2')&&P.la?P.la:'';
     return `<div class="pr ${V.cur===i&&['bet1','bet2','hit'].includes(ph)?'cur':''} ${P.fold?'fd':''} ${P.out?'out':''} ${win?'win':''}" data-cl="${i}">${avH(P)}<span class="nm">${P.ai?'🤖':''}${esc(P.name)}<small>${i===V.lead?'선 · ':''}${st||'&nbsp;'}</small></span><span class="cds">${cds}</span><span class="rt"><span class="ch">${win?'<span class="tw">🏆 </span>':''}<i class="chi"></i>${P.ch}</span>${shown&&all&&!P.out?`<span class="sm ${cs.reduce((x,y)=>x+y,0)>V.lim?'bu':''}">${cs.reduce((x,y)=>x+y,0)} / ${V.lim}</span>`:`<span class="bt">${P.hb?'베팅 '+P.hb:'&nbsp;'}</span>`}</span></div>`}).join('');
   const resH=shown?`<div class="res">${shown.ws.length===V.n||shown.sc.every(x=>x.bust)&&shown.sc.length>1?'모두 넘어 무승부':shown.ws.map(i=>i===ME?'내가':esc(pname(i))+' 님이').join(', ')+' 판돈 '+shown.pot+'개'}</div>`:'';
-  const board=`<div class="board"><div class="lim"><div class="dv">${V.lim}</div><small>한계 숫자</small></div><div class="pot" id="pot">${pileH(shown?0:V.pot)}<span class="pv">${shown?'🏆':V.pot}</span><small>${shown?'':'판돈'}</small></div>${resH||`<div class="lim"><small>남은 카드 ${V.dn!=null?V.dn:(V.deck||[]).length}장</small><small>기본 ${1+Math.floor((V.round-1)/10)}개</small></div>`}</div>`;
+  const board=`<div class="board hasdk">${deckH(V.dn!=null?V.dn:null)}<div class="lim"><div class="dv">${V.lim}</div><small>한계 숫자</small></div><div class="pot" id="pot">${pileH(shown?0:V.pot)}<span class="pv">${shown?'🏆':V.pot}</span><small>${shown?'':'판돈'}</small></div>${resH||`<div class="lim"><small>남은 카드 ${V.dn!=null?V.dn:(V.deck||[]).length}장</small><small>기본 ${1+Math.floor((V.round-1)/10)}개</small></div>`}</div>`;
   const myAll=shown&&shown.all[ME];const mc=myAll?myAll.cards:(M.cards||[]);const s=mc.reduce((a,b)=>a+b,0);
   const myC=mc.map((c,k)=>cdH(c,{cls:'mb '+((M.op||[]).includes(k)||myAll?'':'hdn')+(ph==='reveal'&&actG&&UI.rk===k?' on':''),attr:ph==='reveal'&&actG?`data-a="rk" data-v="${k}"`:''})).join('');
   const meb=`<div class="myb ${actG||myTurn?'cur':''} ${shown&&shown.ws.includes(ME)?'win':''}" data-cl="${ME}"><div class="hd">${avH(M)}${esc(meNm())}<small style="color:var(--mute);font-size:11.5px">${V.round}라운드${ME===V.lead?' · 선':''}${M.fold?' · 포기':(ph==='bet1'||ph==='bet2')&&M.la?' · '+M.la:''}${M.out?' · 탈락':''}</small><span class="ch"><i class="chi"></i>${M.ch}</span></div><div class="cds"><span class="cdsc">${myC}</span><span class="sum">합 <b style="color:${s>V.lim?'#ff8a94':'#fff'}">${s}</b> / ${V.lim}${M.hb?' · 베팅 '+M.hb:''}</span></div></div>`;
@@ -650,9 +666,9 @@ function flyCoins(from,to,n,delay){if(!from||!to)return;const a=from.getBounding
     setTimeout(()=>{c.style.opacity='0'},560);setTimeout(()=>c.remove(),800)},(delay||0)+k*70)}
 const seatEl=i=>document.querySelector(`[data-cl="${i}"]`);
 function animEv(e,V){
-  if(e.k==='round'){V.players.forEach((Q,i)=>{if(!Q.out)flyCoins(seatEl(i),$('#pot'),1,300+i*60)});sfx('turn');banner(e.r+'라운드','한계 숫자 '+e.lim+(e.ante>1?' · 기본 '+e.ante+'개':''));return 1200}
+  if(e.k==='round'){V.players.forEach((Q,i)=>{if(!Q.out)flyCoins(seatEl(i),$('#pot'),1,300+i*60)});sfx('turn');banner(e.r+'라운드','한계 숫자 '+e.lim+(e.ante>1?' · 기본 '+e.ante+'개':''));const L=V.players.map((Q,i)=>i).filter(i=>!V.players[i].out);const tg=[];for(let r=0;r<3;r++)L.forEach(i=>tg.push(seatEl(i)));return Math.max(1200,dealFly(tg,90,500)+200)}
   if(e.k==='open'){sfx('flip');return 700}
-  if(e.k==='hit'){sfx('flip');return 600}
+  if(e.k==='hit'){return Math.max(600,dealFly([seatEl(e.p)],0,0)+100)}
   if(e.k==='raise'||e.k==='call'){const P=V.players[e.p];const pay=e.k==='call'?e.v:e.to-P.b;if(pay>0){flyCoins(seatEl(e.p),$('#pot'),Math.min(pay,8),0);sfx('chip');return 650+Math.min(pay,8)*70}sfx('tap');return 350}
   if(e.k==='show'){sfx('fanfare');const ws=(e.res&&e.res.ws)||[];const pot=e.res?e.res.pot:V.pot;if(ws.length&&ws.length<V.n){const per=Math.max(1,Math.min(10,Math.round(pot/ws.length)));ws.forEach((w,k)=>flyCoins($('#pot'),seatEl(w),per,700+k*150));setTimeout(()=>sfx('chip'),900);return 1900}return 1200}
   return 0}

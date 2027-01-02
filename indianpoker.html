@@ -134,6 +134,16 @@ button{font:inherit;color:inherit;cursor:pointer}
 .banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;padding:14px 26px;border-radius:18px;background:rgba(10,10,14,.92);border:1.5px solid var(--gold);font-size:22px;font-weight:900;color:var(--gold);text-align:center;animation:bnr 1.3s ease both;white-space:nowrap}
 .banner small{display:block;font-size:12.5px;color:var(--ink);font-weight:800;margin-top:3px}
 @keyframes bnr{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
+/* 공용 덱: 카드를 뽑아 나눠 주는 모션 */
+.hasdk{position:relative}
+.pdeck{position:absolute;top:6px;right:8px;width:34px;height:60px;z-index:3;pointer-events:none}
+.pdeck i{position:absolute;left:0;width:32px;height:44px;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid rgba(255,255,255,.75);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+.pdeck i:nth-child(1){top:6px}.pdeck i:nth-child(2){top:4px}.pdeck i:nth-child(3){top:2px}.pdeck i:nth-child(4){top:0}
+.pdeck b{position:absolute;left:0;right:0;top:47px;text-align:center;font-size:10px;font-weight:900;color:var(--mute)}
+.felt .pdeck{left:50%;right:auto;margin-left:-17px;top:4px;transform:scale(.8);transform-origin:50% 0}
+.pdeck.pull i:nth-child(4){animation:dkpull .25s}
+@keyframes dkpull{50%{transform:translate(-4px,-5px) rotate(-6deg)}}
+.fdeal{position:fixed;z-index:75;width:30px;height:42px;margin:0;border-radius:5px;background:var(--dkb,repeating-linear-gradient(45deg,#3b4a6a,#3b4a6a 4px,#2a3650 4px,#2a3650 8px));border:1.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.55);transition:transform .45s cubic-bezier(.3,.6,.3,1),opacity .25s;pointer-events:none}
 /* ===== 인디언 포커 ===== */
 .ipc{--w:64px;width:var(--w);height:calc(var(--w)*1.42);border-radius:calc(var(--w)*.13);display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;position:relative;
   background:linear-gradient(165deg,#fffdf6,#e9e1cc);color:#7a1a22;font-family:Georgia,serif;font-weight:900;font-size:calc(var(--w)*.62);box-shadow:inset 0 0 0 2px #fff,0 4px 10px rgba(0,0,0,.5)}
@@ -511,7 +521,14 @@ function segClick(a,b,cmap,rmap){
   if(cmap&&cmap[a]){CFG[cmap[a]]=+b.dataset.v;saveCfg();renderSetup();return true}
   if(rmap&&rmap[a]){if(NET&&NET.role==='host'){const k=rmap[a];NET.room.opts[k]=+b.dataset.v;CFG[k]=NET.room.opts[k];saveCfg();render();netSave();netBroadcast()}return true}
   return false}
-function banner(t,s){const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+const deckH=n=>`<div class="pdeck" id="pdeck"><i></i><i></i><i></i><i></i>${n!=null?`<b>${n}장</b>`:''}</div>`;
+/* 덱에서 한 장씩 뽑아 대상에게 날려 보냄. tg: 요소·선택자 배열(한 장씩 차례로). 걸리는 시간(ms)을 돌려줌 */
+function dealFly(tg,gap,delay){const dk=document.getElementById('pdeck');gap=gap||130;delay=delay||0;if(!dk)return 0;const F=window.BOT_FAST?.05:1;
+  tg.forEach((t,k)=>setTimeout(()=>{const el=typeof t==='string'?document.querySelector(t):t;if(!el)return;const a=dk.getBoundingClientRect(),b=el.getBoundingClientRect();
+    const c=document.createElement('i');c.className='fdeal';const x0=a.left+1,y0=a.top;c.style.left=x0+'px';c.style.top=y0+'px';document.body.appendChild(c);dk.classList.remove('pull');void dk.offsetWidth;dk.classList.add('pull');
+    try{sfx('flip')}catch(e){}requestAnimationFrame(()=>requestAnimationFrame(()=>{c.style.transform=`translate(${b.left+b.width/2-15-x0}px,${b.top+b.height/2-21-y0}px) rotate(${(Math.random()-.5)*16}deg)`}));
+    setTimeout(()=>{c.style.opacity='0'},480);setTimeout(()=>c.remove(),760)},(delay+k*gap)*F));return (delay+tg.length*gap+500)*F}
+function banner(t,s){document.querySelectorAll('.banner').forEach(x=>x.remove());const d=document.createElement('div');d.className='banner';d.innerHTML=t+(s?`<small>${s}</small>`:'');document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
 /* 결과 창 아래 버튼: 생존 모드면 '생존 게임으로 돌아가기' */
 function endBtns(std){if(!SM||!NET)return std;
   return `<button class="svback" data-a="svback">생존 게임으로 돌아가기<small id="svcd">${NET.role==='host'?'잠시 후 자동으로 돌아갑니다':'방장이 돌아가면 함께 돌아갑니다'}</small></button>`}
@@ -573,7 +590,7 @@ function render(){
   if(show&&R){la=R.why==='die'?`${R.p===ME?'내가':esc(pname(R.p))+'님이'} 다이했습니다${R.pen?` · 10 벌칙 ${R.pen}개`:''}`:R.why==='tie'?`같은 숫자! 판돈 ${R.pot}개는 다음 라운드로`:`${R.w===ME?'내가':esc(pname(R.w))+'님이'} 판돈 ${R.pot}개를 가져갑니다`}
   else if(V.last)la=`${V.last.p===ME?'나':esc(pname(V.last.p))}: ${V.last.k}개 더 걸기`;
   const pot=show&&R?R.pot:potOf(V);
-  const table=`<div class="table"><div class="felt">
+  const table=`<div class="table"><div class="felt hasdk">${deckH(V.dn!=null?V.dn:null)}
     <div class="frow">
       <div class="fore">${myCard}<small>${show?'내 카드':'내 카드 (나만 못 봄)'}</small><span class="bt">건 칩 <b>${show?'-':M.bet}</b></span></div>
       <div class="potw"><div class="pile" id="pile">${pileH(show&&R&&R.why!=='tie'?0:pot)}</div><div class="pot" id="pot">판돈 <b>${pot}</b>${V.carry&&!show?`<small>(이월 ${V.carry})</small>`:''}</div></div>
@@ -651,11 +668,12 @@ let ANIM=null,animEnd=0;
 function rectOf(sel){const e=$(sel);return e?e.getBoundingClientRect():null}
 function fly(html,from,to,dur,cls){if(!from||!to)return;const d=document.createElement('div');d.className='flyer '+(cls||'');d.innerHTML=html;
   const fx=from.left+from.width/2,fy=from.top+from.height/2,tx=to.left+to.width/2,ty=to.top+to.height/2;
-  d.style.cssText=`left:${fx}px;top:${fy}px;visibility:hidden`;document.body.appendChild(d);
+  d.style.cssText=`left:0;top:0;visibility:hidden`;document.body.appendChild(d);
   const hw=d.offsetWidth/2,hh=d.offsetHeight/2;
-  d.style.cssText=`left:${fx-hw}px;top:${fy-hh}px;transition:left ${dur}ms cubic-bezier(.35,.1,.25,1),top ${dur}ms cubic-bezier(.35,.1,.25,1),opacity .2s ${dur-120}ms`;
-  requestAnimationFrame(()=>requestAnimationFrame(()=>{d.style.left=(tx-hw)+'px';d.style.top=(ty-hh)+'px'}));
-  setTimeout(()=>{d.style.opacity=0},dur-60);setTimeout(()=>d.remove(),dur+200)}
+  d.style.cssText=`left:0;top:0;will-change:transform,opacity;transform:translate3d(${fx-hw}px,${fy-hh}px,0)`;
+  const dx=tx-fx,dy=ty-fy,lift=Math.min(40,Math.hypot(dx,dy)*.12);
+  const an=d.animate([{transform:`translate3d(${fx-hw}px,${fy-hh}px,0) scale(1)`},{transform:`translate3d(${fx-hw+dx*.5}px,${fy-hh+dy*.5-lift}px,0) scale(1.06)`,offset:.5},{transform:`translate3d(${tx-hw}px,${ty-hh}px,0) scale(1)`}],{duration:dur,easing:'cubic-bezier(.35,.1,.25,1)',fill:'forwards'});
+  an.onfinish=()=>{d.animate([{opacity:1},{opacity:0}],{duration:160,fill:'forwards'}).onfinish=()=>d.remove()};setTimeout(()=>d.remove(),dur+600)}
 const chipEl=i=>`[data-ch="${i}"]`;
 function applyEv(V,e){
   if(e.k==='deal'){V.round=e.r;V.first=e.first;V.cur=e.first;V.phase='bet';V.res=null;V.last=null;V.acts=0;V.dn=e.dn;V.players.forEach((P,i)=>{P.bet=1;if(P.chips!=null&&e.chips==null)P.chips--;P.card=i===ME?null:e.cards[i]})}
@@ -667,7 +685,7 @@ function applyEv(V,e){
   else if(e.k==='end'){V.phase='end';V.win=e.w}
 }
 function animEv(e,V){
-  if(e.k==='deal'){sfx('flip');return 500}
+  if(e.k==='deal'){return Math.max(500,dealFly(['#oc','#mc'],180,100)+100)}
   if(e.k==='raise'||e.k==='call'){if(!e.c)return 200;sfx('chip');const n=Math.min(e.c,5),fr=rectOf(`[data-cl="${e.p}"] .chipi`)||rectOf(`[data-cl="${e.p}"]`),to=rectOf('#pile');
     for(let i=0;i<n;i++)setTimeout(()=>fly('<i class="coin" style="position:relative"></i>',fr,to&&{left:to.left+to.width/2-12+(i%3-1)*14,top:to.top+to.height-20,width:24,height:10},340),i*70);return 380+n*70}
   if(e.k==='res'){const t=e.why==='die'?(e.w===ME?'상대가 다이':'다이'):e.why==='tie'?'무승부':e.w===ME?'승리':'패배';
