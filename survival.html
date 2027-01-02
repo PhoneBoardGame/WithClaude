@@ -426,8 +426,8 @@ body.svon .list{opacity:.55}
   <div class="topl"><button class="betab" id="betaBtn" aria-label="테스트 중인 서바이벌 게임">beta</button><a class="betab" href="index.html" style="font-size:13.5px">‹ 보드게임</a></div>
 <script>/* beta: 테스트 중인 서바이벌 게임(주소로만 올린 게임) — 보드게임 beta와 따로 */
 (function(){
-  var BETA=[['트리플 다이스','tripledice.html'],['저격 홀덤','sniperholdem.html'],['의심 베팅','doubtbet.html'],['보석 암시장','gemmarket.html'],['초이스 홀덤','choiceholdem.html']];
-  var STOP=[['관전자나 게스트가 필요한 게임','플레이어 외에 관전자나 게스트가 따로 있어야 해서 제외',['해 달 별','베팅 가위바위보','콰트로','하우머치']],['필승법이 알려진 게임','필승법이 방송에 노출되어, 방송에 나온 요소를 빼면 운에 기대는 게임이 되어 제외',['오픈, 패스']],['운 요소만 남는 게임','방송 고유의 규칙을 빼면 운 요소밖에 남지 않아 제외',['미스터리 거래소']],['재미 없는 게임','사이트 주인의 주관적 취향에 맞지 않아 제외',['중간 달리기']]];
+  var BETA=[['트리플 다이스','tripledice.html'],['저격 홀덤','sniperholdem.html'],['의심 베팅','doubtbet.html'],['초이스 홀덤','choiceholdem.html']];
+  var STOP=[['관전자나 게스트가 필요한 게임','플레이어 외에 관전자나 게스트가 따로 있어야 해서 제외',['해 달 별','베팅 가위바위보','콰트로','하우머치']],['필승법이 알려진 게임','필승법이 방송에 노출되어, 방송에 나온 요소를 빼면 운에 기대는 게임이 되어 제외',['오픈, 패스']],['운 요소만 남는 게임','방송 고유의 규칙을 빼면 운 요소밖에 남지 않아 제외',['미스터리 거래소']],['연맹이 필수적인 게임','혼자서는 어렵고 연맹을 맺어야만 하는 구조라 휴대폰 게임으로 맞지 않아 제외',['중간 달리기','보석 암시장']]];
   function esc(t){return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   function open(){var d=document.createElement('div');d.className='dim';
     d.innerHTML='<div class="pop"><h2>🧪 beta</h2><p>'+(BETA.length?'지금 테스트 중인 서바이벌 게임입니다.':'지금 테스트 중인 서바이벌 게임이 없습니다.')+'</p>'+(BETA.length?'<div class="bl g2">'+BETA.map(function(g){return '<a href="'+g[1]+'">'+esc(g[0])+'</a>'}).join('')+'</div>':'')

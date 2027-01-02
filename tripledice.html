@@ -375,7 +375,30 @@ function survNote(G){return G.rank.map(i=>G.players[i].name+' '+G.players[i].tot
    세기 추정: 남의 흰 주사위(공개)로 만들 수 있는 가장 센 조합과 약한 조합 사이에서 무작위로 낸다고 보고, 이미 낸 사람의 조합은 그대로(히든은 무작위).
    예측: 내가 남은 제출을 모두 센 조합으로 냈을 때의 예상 점수로 MIN/MORE/MAX를 정함. 주사위가 약하면 ZERO(새내기 가끔, 도전자·지니어스는 다른 사람이 ZERO를 노릴 낌새가 없을 때).
    제출: 가능한 조합(최대 165가지)마다 이번 제출에서 얻을 점수 기댓값을 어림하고, 지금 점수 + 기댓값 + 남은 제출 어림이 예측 구간 가운데에 가장 가까운 조합을 냄.
-   ZERO면 가장 약한 조합, MAX면 가장 센 조합 위주. 새내기는 어림이 거칠고 가끔 실수. */
+   ZERO면 가장 약한 조합, MAX면 가장 센 조합 위주. 새내기는 어림이 거칠고 가끔 실수.
+   ZERO 견제: 이번 라운드 점수가 0인 채로(이미 한 번 이상 꼴찌) 가장 약한 조합만 내는 사람은 ZERO를 노린다고 봄.
+   그 사람이 이번 제출을 이미 냈으면 그보다 약하거나 같은 조합(히든 주사위는 가장 낮게 잡음) 중 가장 센 것을 내서 꼴찌를 빼앗음(3명이면 더 약해야 함).
+   아직 안 냈으면 그 사람이 낼 가장 약한 조합보다 내 가장 약한 조합이 확실히 약할 때, 마지막 제출이면 절반 이상 확률일 때도 견제.
+   지니어스는 늘, 도전자는 70%, 새내기는 안 함. 내가 ZERO면 견제하지 않음. */
+function zKeys(Q,ids,lo){/* ids 조합의 족보값. 히든은 lo면 가장 낮게(최솟값 탐색), 아니면 무작위 */const ds=ids.map(id=>Q.dice.find(x=>x.id===id));const hid=ds.filter(d=>d.c!=='w').length;
+  if(!lo)return key(ds.map(d=>d.c==='w'?d.v:rd()));let mn=1e9;const vs=[1,2,3,4,5,6];const go=(k,acc)=>{if(k===ds.length){mn=Math.min(mn,key(acc));return}const d=ds[k];if(d.c==='w')go(k+1,acc.concat([d.v]));else vs.forEach(v=>go(k+1,acc.concat([v])))};go(0,[]);return mn}
+function zSuspect(G,p){const out=[];G.players.forEach((Q,i)=>{if(i===p)return;let s=0;
+    if(G.sub>=2&&Q.rp===0)s+=2;
+    /* 낸 조합이 낼 수 있던 것 중 가장 약한 쪽인지 */Q.subs.forEach((ids,si)=>{const used=new Set(Q.subs.slice(0,si).flat());const ds=Q.dice.filter(d=>!used.has(d.id)&&d.c==='w');const ks=combos(ds).map(x=>key(x.map(d=>d.v))).sort((a,b)=>a-b);
+      if(ids.every(id=>Q.dice.find(d=>d.id===id).c==='w')){const k=zKeys(Q,ids,1);if(ks.length&&k<=ks[Math.floor(ks.length*.12)])s+=1}else s+=.5});
+    if(s>=2||(G.sub===1&&s>=1))out.push(i)});return out}
+function zBlock(G,p,lv,cand){const P=G.players[p];if(P.pred==='Z'||lv===0||(lv===1&&Math.random()<.3))return null;const sus=zSuspect(G,p);if(!sus.length)return null;const strict=G.n===3;
+  const asc=cand.slice().sort((a,b)=>a.k-b.k);let pick=null;
+  sus.forEach(q=>{const Q=G.players[q];let lim;
+    if(G.done.includes(q))lim=zKeys(Q,Q.subs[G.sub-1],1);
+    else{const used=new Set(Q.subs.flat());const rem=Q.dice.filter(d=>!used.has(d.id));
+      const minK=ids=>zKeys(Q,ids,1);const all=combos(rem).map(x=>x.map(d=>d.id));
+      const qMin=Math.min(...all.map(minK));/* 그 사람이 낼 수 있는 가장 약한 것(히든을 최저로 잡음) */
+      if(asc[0].k<(strict?qMin:qMin+1))lim=qMin;
+      else if(G.sub===3){let ok=0;for(let t=0;t<40;t++){const mk=Math.min(...all.map(ids=>zKeys(Q,ids,0)));if(strict?asc[0].k<mk:asc[0].k<=mk)ok++}if(ok>=20)lim=asc[0].k+(strict?1:0)}
+      if(lim==null)return}
+    const ok=asc.filter(c=>strict?c.k<lim:c.k<=lim);if(ok.length){const c=ok[ok.length-1];if(!pick||c.k<pick.k)pick=c}});
+  return pick}
 function combos(ds){const out=[];for(let a=0;a<ds.length;a++)for(let b=a+1;b<ds.length;b++)for(let c=b+1;c<ds.length;c++)out.push([ds[a],ds[b],ds[c]]);return out}
 function remDice(G,i,seer){const P=G.players[i];const used=new Set(P.subs.flat());return P.dice.filter(d=>!used.has(d.id)).map(d=>({id:d.id,v:(i===seer||d.c==='w')?d.v:rd(),c:d.c}))}
 function oppKey(G,i,seer,strong){const ds=remDice(G,i,seer);const ks=combos(ds).map(t=>key(t.map(d=>d.v))).sort((a,b)=>b-a);if(!ks.length)return 0;
@@ -396,6 +419,7 @@ function botAction(G,p,lvOver){const P=G.players[p],lv=lvOver!=null?lvOver:(P.lv
   if(G.phase==='sub'&&G.cur===p){const used=new Set(P.subs.flat());const ds=P.dice.filter(d=>!used.has(d.id));const cs=combos(ds).map(t=>({t,k:key(t.map(d=>d.v))}));
     const uniq={};cs.forEach(c=>{if(!uniq[c.k]||Math.random()<.3)uniq[c.k]=c});let cand=Object.values(uniq).sort((a,b)=>b.k-a.k);
     if(P.pred==='Z'){const c=cand[cand.length-1];return {t:'sub',ids:c.t.map(d=>d.id)}}
+    const zb=zBlock(G,p,lv,Object.values(cs.reduce((m,c)=>{if(!m[c.k])m[c.k]=c;return m},{})));if(zb)return {t:'sub',ids:zb.t.map(d=>d.id)};
     if(P.pred==='X'&&lv<2){const c=cand[0];return {t:'sub',ids:c.t.map(d=>d.id)}}
     const band={N:[1,6],O:[7,10],X:[11,18]}[P.pred];const mid=(band[0]+band[1])/2;const left=3-G.sub;
     if(cand.length>14){const keep=[];const step=(cand.length-1)/13;for(let x=0;x<14;x++)keep.push(cand[Math.round(x*step)]);cand=keep}
